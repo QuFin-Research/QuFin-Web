@@ -476,9 +476,7 @@ def test_euro_area_candidates_are_staged_with_exact_series_keys(db_session):
 
         def series(self, flow, key, start):
             self.asked.append((flow, key))
-            return SimpleNamespace(
-                observations=[(date(2026, 8, 1), 6.5), (date(2026, 9, 1), 6.5)]
-            )
+            return SimpleNamespace(observations=[(date(2026, 8, 1), 6.5), (date(2026, 9, 1), 6.5)])
 
     eurostat, oecd = Eurostat(), Oecd()
     results = ingest(

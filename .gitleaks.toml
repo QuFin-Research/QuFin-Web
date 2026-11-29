@@ -13,7 +13,8 @@ paths = [
   '''uv\.lock$''',
 ]
 
-# Public series identifiers that look like keys to the generic rule (a FRED series id, not a credential).
+# Public series identifiers that look like keys to the generic rule, not credentials.
 regexes = [
   '''COMREPUSQ159N''',
+  '''EA\.UNE_LF_M\.PT_LF_SUB\._Z\.Y\._T\.Y_GE15\._Z\.M''',
 ]
