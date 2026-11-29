@@ -127,6 +127,49 @@ def test_the_catalog_declares_the_series_from_1990_with_the_right_change_kind():
     assert EUROSTAT_BY_ID["ESTAT_IP_EA21"].country == "EA"
 
 
+def test_euro_area_unemployment_and_gdp_are_catalogued_with_verified_metadata():
+    from app.data.indicator_concepts import SERIES_CONCEPTS
+    from app.data.series_units import SERIES_UNITS
+    from app.data.source_baseline import BASELINE
+
+    unemployment = EUROSTAT_BY_ID["ESTAT_UNE_EA21"]
+    assert unemployment.country == "EA" and unemployment.dataset == "une_rt_m"
+    assert unemployment.filters == {
+        "freq": "M",
+        "s_adj": "SA",
+        "age": "TOTAL",
+        "unit": "PC_ACT",
+        "sex": "T",
+        "geo": "EA21",
+    }
+    assert (unemployment.units, unemployment.adjustment, unemployment.dimension) == (
+        "Percent",
+        "Seasonally Adjusted",
+        "labour",
+    )
+    gdp = EUROSTAT_BY_ID["ESTAT_GDP_EA21"]
+    assert gdp.country == "EA" and gdp.dataset == "namq_10_gdp"
+    assert gdp.filters == {
+        "freq": "Q",
+        "unit": "CLV20_MNAC",
+        "s_adj": "SCA",
+        "na_item": "B1GQ",
+        "geo": "EA21",
+    }
+    assert (gdp.frequency, gdp.currency, gdp.dimension, gdp.cycle) == (
+        "Quarterly",
+        "EUR",
+        "growth",
+        "coincident",
+    )
+    assert SERIES_CONCEPTS[("EA", unemployment.id)] == "unemployment_rate"
+    assert SERIES_CONCEPTS[("EA", gdp.id)] == "real_gdp"
+    assert SERIES_UNITS[gdp.id] == ("amount_currency", "EUR")
+    decisions = {b.series_id: b for b in BASELINE}
+    assert decisions[unemployment.id].status == decisions[gdp.id].status == "confirmed"
+    assert decisions[gdp.id].predecessor.series_id == "OECD_GDP_EA"
+
+
 def test_eurostat_residential_hpi_batch_is_live_catalogued_with_reviewed_metadata():
     from app.data.candidates import CANDIDATES
     from app.data.gap_ids import BATCH_F_HPI

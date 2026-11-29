@@ -16,7 +16,7 @@ pairs are measured.
 from dataclasses import dataclass
 
 from app.data.bis_ids import MEASURES
-from app.data.gap_ids import HICP_GEO
+from app.data.gap_ids import _GDP, _UNE, HICP_GEO
 from app.data.indicator_concepts import BIS_CONCEPT, SERIES_CONCEPTS
 from app.domain.source_selection import Producer
 
@@ -581,4 +581,59 @@ FLOW_GAP_CANDIDATES: tuple[Candidate, ...] = (
     ),
 )
 CANDIDATES = (*CANDIDATES, *FLOW_GAP_CANDIDATES)
+
+# These were staged on 29 Nov 2026 before Eurostat was selected under rule 38. Keep the definitions
+# as review evidence, but do not register them for recurring staging after the source decision.
+EURO_AREA_CANDIDATES: tuple[Candidate, ...] = (
+    Candidate(
+        id="CAND_ESTAT_UNE_EA21",
+        country="EA",
+        concept="unemployment_rate",
+        source="eurostat",
+        producer="bloc",
+        area="EA21",
+        serves="",
+        flow="une_rt_m",
+        key=_estat_key({**_UNE, "geo": "EA21"}),
+        title="Unemployment rate, seasonally adjusted, total, EA21",
+        units="Percent",
+        adjustment="Seasonally Adjusted",
+        dimension="labour",
+        cycle="lagging",
+    ),
+    Candidate(
+        id="CAND_OECD_UNE_EA",
+        country="EA",
+        concept="unemployment_rate",
+        source="oecd",
+        producer="global",
+        area="EA",
+        serves="",
+        flow="OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,",
+        key="EA.UNE_LF_M.PT_LF_SUB._Z.Y._T.Y_GE15._Z.M",
+        title="Unemployment rate, Euro Area",
+        units="Percent",
+        adjustment="Seasonally Adjusted",
+        dimension="labour",
+        cycle="lagging",
+    ),
+    Candidate(
+        id="CAND_ESTAT_GDP_EA21",
+        country="EA",
+        concept="real_gdp",
+        source="eurostat",
+        producer="bloc",
+        area="EA21",
+        serves="",
+        flow="namq_10_gdp",
+        key=_estat_key({**_GDP, "geo": "EA21"}),
+        months=3,
+        title="Real GDP, chain linked volumes (2020), seasonally and calendar adjusted, EA21",
+        units="National currency, chain linked volumes (2020)",
+        adjustment="Seasonally and Calendar Adjusted",
+        dimension="growth",
+        cycle="coincident",
+        frequency="Quarterly",
+    ),
+)
 CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}

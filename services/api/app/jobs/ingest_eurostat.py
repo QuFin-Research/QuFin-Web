@@ -1,4 +1,4 @@
-"""Ingest Eurostat series (industrial production, core HICP) into the point-in-time macro store.
+"""Ingest catalogued Eurostat series into the point-in-time macro store.
 
 Eurostat gives current values with no vintages, so each period is dated by its usual release lag
 (`app/data/eurostat_calendar.py`), erring late.

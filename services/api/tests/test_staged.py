@@ -10,7 +10,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.connectors.sdmx import SdmxError
-from app.data.candidates import CANDIDATES, PREFIX, Candidate
+from app.data.candidates import CANDIDATES, EURO_AREA_CANDIDATES, PREFIX, Candidate
 from app.data.macro_catalog import BY_ID
 from app.jobs import refresh
 from app.jobs.ingest_staged import ingest, prune_staged, staging_due, stale_staged
@@ -456,6 +456,81 @@ def test_gap_candidates_are_not_timed_and_no_decision_is_asked_of_them(db_sessio
     assert plan(db_session, gaps, TODAY) == []
 
 
+def test_euro_area_candidates_are_staged_with_exact_series_keys(db_session):
+    class Eurostat:
+        def __init__(self):
+            self.asked = []
+
+        def series(self, dataset, filters, start, **kwargs):
+            self.asked.append((dataset, dict(filters), kwargs))
+            periods = (
+                [date(2026, 4, 1), date(2026, 7, 1)]
+                if kwargs.get("quarterly")
+                else [date(2026, 8, 1), date(2026, 9, 1)]
+            )
+            return SimpleNamespace(observations=[(p, 1.5) for p in periods])
+
+    class Oecd:
+        def __init__(self):
+            self.asked = []
+
+        def series(self, flow, key, start):
+            self.asked.append((flow, key))
+            return SimpleNamespace(
+                observations=[(date(2026, 8, 1), 6.5), (date(2026, 9, 1), 6.5)]
+            )
+
+    eurostat, oecd = Eurostat(), Oecd()
+    results = ingest(
+        {"eurostat": eurostat, "oecd": oecd},
+        db_session,
+        EURO_AREA_CANDIDATES,
+        today=TODAY,
+        sleep=lambda _: None,
+    )
+    assert [r.series_id for r in results] == [
+        "CAND_ESTAT_UNE_EA21",
+        "CAND_OECD_UNE_EA",
+        "CAND_ESTAT_GDP_EA21",
+    ]
+    assert all(r.error is None and r.rows == 2 for r in results)
+    assert eurostat.asked == [
+        (
+            "une_rt_m",
+            {
+                "freq": "M",
+                "s_adj": "SA",
+                "age": "TOTAL",
+                "unit": "PC_ACT",
+                "sex": "T",
+                "geo": "EA21",
+            },
+            {},
+        ),
+        (
+            "namq_10_gdp",
+            {
+                "freq": "Q",
+                "unit": "CLV20_MNAC",
+                "s_adj": "SCA",
+                "na_item": "B1GQ",
+                "geo": "EA21",
+            },
+            {"quarterly": True},
+        ),
+    ]
+    assert oecd.asked == [
+        (
+            "OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M,",
+            "EA.UNE_LF_M.PT_LF_SUB._Z.Y._T.Y_GE15._Z.M",
+        )
+    ]
+    store = MacroStore(db_session)
+    assert all(store.lifecycle_of(c.id) == "staged" for c in EURO_AREA_CANDIDATES)
+    assert {c.id for c in EURO_AREA_CANDIDATES}.isdisjoint({c.id for c in CANDIDATES})
+    assert {c.id for c in EURO_AREA_CANDIDATES} <= set(stale_staged(db_session))
+
+
 def _bis_oecd_gaps():
     from app.data.candidates import BIS_GAP_CANDIDATES, OECD_SURVEY_GAP_CANDIDATES
 
@@ -594,8 +669,12 @@ def test_batch_c_series_are_in_the_catalog_with_a_unit_a_cycle_a_concept_and_a_d
     from app.data.series_units import SERIES_UNITS
     from app.data.source_baseline import BASELINE
 
-    new = [s for s in EUROSTAT_SERIES if s.id.startswith(("ESTAT_GDP_", "ESTAT_CA_"))]
-    assert len(new) == 19 and len(OECD_FLOW_SERIES) == 17
+    new = [
+        s
+        for s in EUROSTAT_SERIES
+        if s.id.startswith(("ESTAT_GDP_", "ESTAT_CA_")) and s.id != "ESTAT_GDP_EA21"
+    ]
+    assert len(new) == 19 and len(OECD_FLOW_SERIES) == 16
     for s in [*new, *OECD_FLOW_SERIES]:
         assert s.frequency == "Quarterly" and s.id in BY_ID
         assert SERIES_CONCEPTS[(s.country, s.id)] == s.concept

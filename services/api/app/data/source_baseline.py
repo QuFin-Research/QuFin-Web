@@ -139,6 +139,7 @@ _US_COMMERCIAL_PROPERTY = BaselineDecision(
 BATCH_A_DATE = date(2026, 11, 22)
 BATCH_E_DATE = date(2026, 11, 25)
 BATCH_F_DATE = date(2026, 11, 25)
+EURO_AREA_DATE = date(2026, 11, 29)
 
 
 def _batch_a(code: str, area: str) -> BaselineDecision:
@@ -222,6 +223,36 @@ def _batch_f_eurostat_hpi(geo: str, country: str) -> BaselineDecision:
     )
 
 
+_EURO_AREA_UNEMPLOYMENT = BaselineDecision(
+    "EA",
+    "unemployment_rate",
+    "ESTAT_UNE_EA21",
+    "eurostat",
+    EURO_AREA_DATE,
+    "confirmed",
+    "Bloc aggregator first (rule 38): Eurostat is the priority source for this Euro Area pair. "
+    "The EA21 monthly series is current through September 2026; the owner accepted commercial "
+    "reuse with attribution on 29 Nov 2026.",
+)
+_EURO_AREA_GDP = BaselineDecision(
+    "EA",
+    "real_gdp",
+    "ESTAT_GDP_EA21",
+    "eurostat",
+    EURO_AREA_DATE,
+    "confirmed",
+    "Bloc aggregator first (rule 38): Eurostat is the priority source for this Euro Area pair. "
+    "The EA21 quarterly series is current through 2026 Q3; the owner accepted commercial reuse "
+    "with attribution on 29 Nov 2026.",
+    Predecessor(
+        "OECD_GDP_EA",
+        "oecd",
+        BATCH_A_DATE,
+        "Served Euro Area real GDP before the source change to Eurostat on 29 Nov 2026.",
+    ),
+)
+
+
 def _batch_d_oecd(concept: str, series_id: str, country: str) -> BaselineDecision:
     return BaselineDecision(
         country,
@@ -259,6 +290,8 @@ BASELINE: tuple[BaselineDecision, ...] = (
     ),
     *(_batch_e_eurostat_trade(geo, country) for geo, country in BATCH_E_TRADE.items()),
     *(_batch_f_eurostat_hpi(geo, country) for geo, country in BATCH_F_HPI.items()),
+    _EURO_AREA_UNEMPLOYMENT,
+    _EURO_AREA_GDP,
     *(_batch_d_oecd(s.concept, s.id, s.country) for s in OECD_FLOW_SERIES),
 )
 
