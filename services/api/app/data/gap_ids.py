@@ -271,13 +271,14 @@ EUROSTAT_SERIES: tuple[EurostatSeries, ...] = (
     ),
 )
 # Monthly unemployment (seasonally adjusted, percent of the labour force, ages 15 to 74 and over as
-# Eurostat defines it) for the EU members that had only the World Bank's annual figure
-# (rule 38 (b)):
+# Eurostat defines it) for the EU members that had only the World Bank's annual figure and the
+# Euro Area aggregate (rule 38 (b)):
 # probed live on 13 Nov 2026, current to September or October 2026. Greece is "EL" at Eurostat.
 # Bulgaria and Malta answered HTTP 307 on 13 Nov, during Eurostat's announced maintenance window;
 # both answered 200 on 14 Nov, so they were loaded then.
 _UNE = {"freq": "M", "s_adj": "SA", "age": "TOTAL", "unit": "PC_ACT", "sex": "T"}
 _UNE_GEO: dict[str, str] = {
+    "EA21": "EA",
     "AT": "AT",
     "BE": "BE",
     "BG": "BG",
@@ -601,6 +602,28 @@ EUROSTAT_SERIES = (
         for geo, country in BATCH_F_HPI.items()
     ),
 )
+# Euro Area GDP is separate from batch C: it replaces the OECD series already serving the pair.
+EUROSTAT_SERIES = (
+    *EUROSTAT_SERIES,
+    EurostatSeries(
+        "ESTAT_GDP_EA21",
+        "EA",
+        "namq_10_gdp",
+        {**_GDP, "geo": "EA21"},
+        "Real GDP, chain linked volumes (2020), seasonally and calendar adjusted, EA21",
+        "National currency, chain linked volumes (2020)",
+        "Seasonally and Calendar Adjusted",
+        "real_gdp",
+        "growth",
+        "amount_currency",
+        "coincident",
+        "Output is the cycle itself: real GDP moves with it.",
+        "pct",
+        release="Eurostat National accounts",
+        frequency="Quarterly",
+        currency="EUR",
+    ),
+)
 EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
 
 
@@ -631,7 +654,7 @@ class OecdFlowSeries:
 _QNA_FLOW = "OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_NATIO_CURR,"
 _BOP_FLOW = "OECD.SDD.TPS,DSD_BOP@DF_BOP,"
 BATCH_C_OECD_GDP: dict[str, tuple[str, str]] = {  # area -> (ISO2, currency)
-    "EA": ("EA", "EUR"), "NZL": ("NZ", "NZD"), "BRA": ("BR", "BRL"), "SAU": ("SA", "SAR"),
+    "NZL": ("NZ", "NZD"), "BRA": ("BR", "BRL"), "SAU": ("SA", "SAR"),
     "COL": ("CO", "COP"),
 }  # fmt: skip
 BATCH_C_OECD_CA: dict[str, str] = {

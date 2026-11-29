@@ -304,9 +304,10 @@ def test_the_baseline_switches_every_eurostat_pair_once_and_keeps_the_old_series
         if b.predecessor:
             assert b.predecessor.series_id not in BY_ID  # no longer declared beside it
     # 37 until batch A (98 BIS pairs), batch B (62 Eurostat and 10 OECD pairs), batch C (19
-    # Eurostat pairs), batch D (17 OECD pairs), batch E (24 Eurostat trade), and batch F (20 HPI);
-    # Kosovo, US property and those have no predecessor.
-    assert len(BASELINE) == 287 and len(PREDECESSORS) == 35
+    # Eurostat pairs), batch D (17 OECD pairs), batch E (24 Eurostat trade), batch F (20 HPI),
+    # and the Euro Area source changes (2); Kosovo, US property and new unemployment have no
+    # predecessor.
+    assert len(BASELINE) == 288 and len(PREDECESSORS) == 36
 
     put(db_session, "IMF_CPI_DEU", months(date(2020, 1, 1), 60), source="imf")
     put(db_session, "ESTAT_HICP_DE", months(date(2020, 1, 1), 62), source="eurostat")
@@ -314,8 +315,8 @@ def test_the_baseline_switches_every_eurostat_pair_once_and_keeps_the_old_series
     assert cli.main(["source-decision", "--baseline"]) == 0
     assert cli.main(["source-decision", "--baseline"]) == 0
     out = capsys.readouterr().out
-    assert "baseline: 287 decisions recorded, 0 already there" in out
-    assert "baseline: 0 decisions recorded, 287 already there" in out
+    assert "baseline: 288 decisions recorded, 0 already there" in out
+    assert "baseline: 0 decisions recorded, 288 already there" in out
 
     old, new = SourceStore(db_session).history("DE", "consumer_prices")
     assert old.series_id == "IMF_CPI_DEU" and old.effective_to == new.effective_from
@@ -328,6 +329,15 @@ def test_the_baseline_switches_every_eurostat_pair_once_and_keeps_the_old_series
     served = {s.meta.id for s in MacroStore(db_session).list_series()}
     assert "ESTAT_HICP_DE" in served and "IMF_CPI_DEU" not in served  # retired, not served
     assert MacroStore(db_session).as_of("IMF_CPI_DEU")  # but its history is still there
+    gdp_before, gdp_after = SourceStore(db_session).history("EA", "real_gdp")
+    assert gdp_before.series_id == "OECD_GDP_EA"
+    assert gdp_before.effective_from == date(2026, 11, 22)
+    assert gdp_before.effective_to == date(2026, 11, 29)
+    assert gdp_after.series_id == "ESTAT_GDP_EA21" and gdp_after.status == CONFIRMED
+    assert (
+        SourceStore(db_session).in_force("EA", "unemployment_rate", date(2026, 11, 29)).series_id
+        == "ESTAT_UNE_EA21"
+    )
 
 
 def test_a_pair_already_switched_once_is_closed_and_switched_again(db_session, monkeypatch):
@@ -383,10 +393,10 @@ def test_every_eurostat_pair_is_confirmed_by_bloc_aggregator_first_and_only_us_p
     waiting = [b.series_id for b in BASELINE if b.status != "confirmed"]
     # BIS commercial property of the US, the 98 BIS pairs of batch A and the 10 OECD pairs of batch
     # B: the measures still decide
-    assert waiting[0] == "BIS_CPP_US" and len(waiting) == 126
+    assert waiting[0] == "BIS_CPP_US" and len(waiting) == 125
     assert all(w.startswith(("BIS_", "OECD_")) for w in waiting)
     hicp = [b for b in BASELINE if b.source == "eurostat"]
-    assert len(hicp) == 161 and all("Bloc aggregator first" in b.reason for b in hicp)
+    assert len(hicp) == 163 and all("Bloc aggregator first" in b.reason for b in hicp)
     tied = {b.country for b in hicp if "also held October 2026" in b.reason}
     assert tied == {"AL", "BE", "CH", "EE", "LU", "SI"}  # level with the IMF, still Eurostat
 
