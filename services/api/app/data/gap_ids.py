@@ -494,8 +494,10 @@ BATCH_C_GDP: dict[str, str] = {  # Eurostat geo -> currency
     "CH": "CHF", "NO": "NOK", "SE": "SEK", "DK": "DKK", "CZ": "CZK", "HU": "HUF", "PL": "PLN",
     "TR": "TRY",
 }  # fmt: skip
+# Turkey is left out: its latest quarter was 2026 Q1 when the others had Q2, and the release check
+# marked it overdue (it stays a staged candidate until Eurostat catches up, rule 3).
 BATCH_C_CA: tuple[str, ...] = (
-    "DE", "FR", "IT", "CH", "NO", "SE", "DK", "CZ", "HU", "PL", "TR",
+    "DE", "FR", "IT", "CH", "NO", "SE", "DK", "CZ", "HU", "PL",
 )  # fmt: skip
 # Batch E, 25 Nov 2026: the 24 staged EU-country goods balances. Eurostat uses `EL` for Greece.
 BATCH_E_TRADE: dict[str, str] = {

@@ -652,3 +652,12 @@ was read live first: see `docs/bis-probe-2026-11-17.md`.
 | Rights and attribution | Owner accepted 29 Nov 2026 | The owner accepts commercial reuse of the Eurostat EA21 unemployment and GDP data under the general Eurostat reuse policy, with acknowledgement. The JSON-stat API response contains no dataset-specific ownership or licence annotation; third-party exceptions in the general policy still apply. Cite Eurostat, dataset name/code, and access date (no dataset DOI was verified). |
 | Eligibility/source change | Prepared locally; review required | `ESTAT_UNE_EA21` and `ESTAT_GDP_EA21` are declared with confirmed Eurostat decisions; OECD GDP is recorded as the GDP predecessor. The OECD unemployment comparison is no longer registered for recurring staging. The staged rows remain in the local database and are not served. Apply the baseline and run `ingest-eurostat` only after the eligibility change is reviewed and merged; no live source decision or served-data change has been applied here. |
 
+## 5l. Correction to batch C: Turkey's current account and the decision text (1 Dec 2026)
+
+| Judgement | Status | Basis |
+|---|---|---|
+| Turkey's current account is held back | Correction | Batch C (section 5g) served 19 Eurostat series. `ESTAT_CA_TR` stopped at 2026 Q1 while the other economies had Q2, and the release check marked it overdue (60 days on 1 Dec 2026): the staging screen (a quarter counts as current within 345 days) let it through. It is a staged candidate again (`CAND_ESTAT_CA_TR`) until Eurostat publishes its Q2; batch C serves 18 series. Rule 3 keeps an overdue pair out of every score meanwhile |
+| The decision text no longer names a quarter | Correction | The 18 decisions said "its latest quarter was 2026-Q2" for every series; seven real GDP series were at 2026 Q3 and Norway's and Turkey's at Q2. They now say the series was current when staged and loaded on 22 Nov 2026, and that the release check keeps watching it. A database that already holds the old text keeps it: `source-decision --baseline` does not rewrite a decision it finds |
+| Lesson for the staging screen | Design choice | Compare each quarterly series with the latest quarter of its peers, not only with a fixed window, before staging or serving it (as was done for the BIS in batch A) |
+| Local database | Open | `ESTAT_CA_TR` is still live in the database that served batch C: `prune-stale --yes` removes it once this change is merged (it backs up first), and its source decision then names a series the catalog no longer lists |
+
