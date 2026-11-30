@@ -63,13 +63,12 @@ _POUNDS = re.compile(r"^(millions?|billions?|trillions?|thousands?) of pounds")
 
 
 def _national_amount(text: str, country: str) -> str | None:
-    """Amounts the source states in a currency that is not named "dollars" or "euro": yen and
-    pounds sterling by name, and FRED's "Domestic Currency", which is the country's own."""
+    """Amounts in a country currency the source names as national or domestic."""
     if re.search(r"yen", text):
         return "JPY"
     if _POUNDS.match(text):
         return "GBP"
-    if "domestic currency" in text and _AMOUNT_OF.match(text):
+    if "national currency" in text or ("domestic currency" in text and _AMOUNT_OF.match(text)):
         from app.data.taxonomy import COUNTRY_BY_ISO2  # taxonomy imports the catalog
 
         place = COUNTRY_BY_ISO2.get(country)
