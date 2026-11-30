@@ -47,7 +47,14 @@ def hpi_release(period: date) -> date:
     return _first_of(period.year, period.month + 6) + timedelta(days=14)
 
 
+def survey_release(period: date) -> date:
+    """The European Commission publishes its surveys at the end of the month they describe: the
+    last weekday of that month. Dating each month by it is never early (rule 9)."""
+    return _last_weekday_before(_first_of(period.year, period.month + 1))
+
+
 RELEASES: dict[str, Callable[[date], date]] = {
+    "ei_bssi_m_r2": survey_release,
     "namq_10_gdp": quarterly_release,
     "ei_bpm6ca_q": quarterly_release,
     "prc_hpi_q": hpi_release,

@@ -74,6 +74,8 @@ def parse(body: dict) -> EurostatSeries:
         raise EurostatError("Eurostat returned no data for that selection")
     ids, sizes = body["id"], body["size"]
     time_axis = ids.index("time")
+    if any(sizes[i] == 0 for i in range(len(ids))):
+        raise EurostatError("Eurostat returned no data for that selection")
     if any(sizes[i] != 1 for i in range(len(ids)) if i != time_axis):
         raise EurostatError("The selection holds more than one series")
     times = body["dimension"]["time"]["category"]["index"]
