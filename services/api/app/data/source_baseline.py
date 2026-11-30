@@ -183,7 +183,7 @@ def _batch_b_oecd(concept: str, series_id: str, country: str) -> BaselineDecisio
     )
 
 
-def _batch_c_eurostat(concept: str, series_id: str, country: str, quarter: str) -> BaselineDecision:
+def _batch_c_eurostat(concept: str, series_id: str, country: str) -> BaselineDecision:
     return BaselineDecision(
         country,
         concept,
@@ -191,8 +191,9 @@ def _batch_c_eurostat(concept: str, series_id: str, country: str, quarter: str) 
         "eurostat",
         BATCH_A_DATE,
         "confirmed",
-        f"Bloc aggregator first (rule 38): Eurostat serves the pair whenever it publishes it; "
-        f"its latest quarter was {quarter} on 22 Nov 2026.",
+        "Bloc aggregator first (rule 38): Eurostat serves the pair whenever it publishes it; "
+        "the series was current when staged and loaded on 22 Nov 2026, and the release check "
+        "keeps watching it.",
     )
 
 
@@ -283,11 +284,8 @@ BASELINE: tuple[BaselineDecision, ...] = (
         for m, areas in _OECD_BATCH_B.items()
         for a in areas
     ),
-    *(_batch_c_eurostat("real_gdp", f"ESTAT_GDP_{g}", g, "2026-Q2") for g in BATCH_C_GDP),
-    *(
-        _batch_c_eurostat("current_account_to_gdp", f"ESTAT_CA_{g}", g, "2026-Q2")
-        for g in BATCH_C_CA
-    ),
+    *(_batch_c_eurostat("real_gdp", f"ESTAT_GDP_{g}", g) for g in BATCH_C_GDP),
+    *(_batch_c_eurostat("current_account_to_gdp", f"ESTAT_CA_{g}", g) for g in BATCH_C_CA),
     *(_batch_e_eurostat_trade(geo, country) for geo, country in BATCH_E_TRADE.items()),
     *(_batch_f_eurostat_hpi(geo, country) for geo, country in BATCH_F_HPI.items()),
     _EURO_AREA_UNEMPLOYMENT,

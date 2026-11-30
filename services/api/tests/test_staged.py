@@ -597,7 +597,8 @@ def test_the_trade_current_account_and_gdp_candidates_describe_themselves_and_re
 
     gaps = FLOW_GAP_CANDIDATES
     # 60 remain staged; batch E declares 24 Eurostat trade series for the eligibility PR.
-    assert len(gaps) == 60 and len({c.id for c in gaps}) == 60
+    # Turkey's current account (a quarter behind) is a candidate again
+    assert len(gaps) == 61 and len({c.id for c in gaps}) == 61
     held = {
         (country, concept) for (country, sid), concept in SERIES_CONCEPTS.items() if sid in BY_ID
     }
@@ -672,7 +673,7 @@ def test_batch_c_series_are_in_the_catalog_with_a_unit_a_cycle_a_concept_and_a_d
         for s in EUROSTAT_SERIES
         if s.id.startswith(("ESTAT_GDP_", "ESTAT_CA_")) and s.id != "ESTAT_GDP_EA21"
     ]
-    assert len(new) == 19 and len(OECD_FLOW_SERIES) == 16
+    assert len(new) == 18 and len(OECD_FLOW_SERIES) == 16
     for s in [*new, *OECD_FLOW_SERIES]:
         assert s.frequency == "Quarterly" and s.id in BY_ID
         assert SERIES_CONCEPTS[(s.country, s.id)] == s.concept

@@ -365,6 +365,7 @@ CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
 # (batch C: `BATCH_C_*` in `gap_ids.py`); OECD real GDP and current account were promoted on
 # 22 Nov 2026 (batch D, `OECD_FLOW_SERIES` in `gap_ids.py`).
 _ESTAT_FLOWS = {
+    "current_account_to_gdp": {"TR": "TR"},  # a quarter behind the other economies
     "merchandise_trade_balance": {
         "SE": "SE",
         "DK": "DK",
