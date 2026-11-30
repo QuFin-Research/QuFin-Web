@@ -47,6 +47,12 @@ def test_every_catalog_series_declares_a_known_unit_kind_and_currency():
             "CAD",
         ),  # FRED: the country's own
         ("Millions of Pounds, chained volume measures", "GB", "amount_currency", "GBP"),  # ONS
+        (
+            "National currency, chain linked volumes (2020)",
+            "EA",
+            "amount_currency",
+            "EUR",
+        ),  # Eurostat
         ("Dollars per Pound", "US", "price_per_unit", "USD"),  # a weight, not sterling
         ("Millions of Domestic Currency", "ZZ", "unknown", None),  # no such country: not guessed
         ("Dollars", "CA", "unknown", None),  # which dollar is not stated: never guessed
