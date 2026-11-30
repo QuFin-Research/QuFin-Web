@@ -638,3 +638,102 @@ EURO_AREA_CANDIDATES: tuple[Candidate, ...] = (
     ),
 )
 CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
+
+
+# Eurostat's business and consumer surveys (probe of 30 Nov 2026, rule 34): the economies Eurostat
+# serves that hold no confidence series. The European Commission's harmonised surveys
+# (`ei_bssi_m_r2`, monthly, seasonally adjusted balances): the industrial confidence indicator
+# stands in for business confidence and the consumer confidence indicator for the OECD's
+# consumer confidence. Staged only; the scales differ from the OECD's index (long-term average
+# 100), so the comparison notice applies. Switzerland, Iceland, Norway and Kosovo have no data
+# there; Malta's business series was a month behind.
+_ESTAT_SURVEYS = {
+    "business_confidence": (
+        {
+            "AL": "AL",
+            "AT": "AT",
+            "BE": "BE",
+            "BG": "BG",
+            "CY": "CY",
+            "EE": "EE",
+            "ES": "ES",
+            "FI": "FI",
+            "GR": "EL",
+            "HR": "HR",
+            "IE": "IE",
+            "LT": "LT",
+            "LU": "LU",
+            "LV": "LV",
+            "ME": "ME",
+            "MK": "MK",
+            "NL": "NL",
+            "PT": "PT",
+            "RO": "RO",
+            "RS": "RS",
+            "SI": "SI",
+            "SK": "SK",
+        }
+    ),
+    "consumer_sentiment": (
+        {
+            "AL": "AL",
+            "AT": "AT",
+            "BE": "BE",
+            "BG": "BG",
+            "CY": "CY",
+            "EE": "EE",
+            "ES": "ES",
+            "FI": "FI",
+            "GR": "EL",
+            "HR": "HR",
+            "IE": "IE",
+            "LT": "LT",
+            "LU": "LU",
+            "LV": "LV",
+            "ME": "ME",
+            "MK": "MK",
+            "MT": "MT",
+            "NL": "NL",
+            "PT": "PT",
+            "RO": "RO",
+            "RS": "RS",
+            "SI": "SI",
+            "SK": "SK",
+        }
+    ),
+}
+_ESTAT_SURVEY_SPEC = {
+    "business_confidence": (
+        "BCI", "BS-ICI-BAL", "Industrial confidence indicator, balance, seasonally adjusted",
+        "growth",
+    ),
+    "consumer_sentiment": (
+        "CCI", "BS-CSMCI-BAL", "Consumer confidence indicator, balance, seasonally adjusted",
+        "sentiment",
+    ),
+}  # fmt: skip
+SURVEY_GAP_CANDIDATES: tuple[Candidate, ...] = tuple(
+    Candidate(
+        id=f"{PREFIX}ESTAT_{code}_{iso2}",
+        country=iso2,
+        concept=concept,
+        source="eurostat",
+        producer="bloc",
+        area=geo,
+        serves="",
+        flow="ei_bssi_m_r2",
+        key=_estat_key({"freq": "M", "indic": indic, "s_adj": "SA", "geo": geo}),
+        months=1,
+        title=f"{title}, {iso2}",
+        units="Balance of opinions (percentage points)",
+        adjustment="Seasonally Adjusted",
+        dimension=dimension,
+        cycle="leading",
+        frequency="Monthly",
+    )
+    for concept, economies in _ESTAT_SURVEYS.items()
+    for code, indic, title, dimension in [_ESTAT_SURVEY_SPEC[concept]]
+    for iso2, geo in economies.items()
+)
+CANDIDATES = (*CANDIDATES, *SURVEY_GAP_CANDIDATES)
+CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}

@@ -661,3 +661,15 @@ was read live first: see `docs/bis-probe-2026-11-17.md`.
 | Lesson for the staging screen | Design choice | Compare each quarterly series with the latest quarter of its peers, not only with a fixed window, before staging or serving it (as was done for the BIS in batch A) |
 | Local database | Open | `ESTAT_CA_TR` is still live in the database that served batch C: `prune-stale --yes` removes it once this change is merged (it backs up first), and its source decision then names a series the catalog no longer lists |
 
+## 5m. Findings staged: Eurostat's business and consumer surveys (1 Dec 2026)
+
+| Judgement | Status | Basis |
+|---|---|---|
+| 45 series are staged | Result | From the 30 Nov 2026 probe: the European Commission's harmonised surveys in Eurostat (`ei_bssi_m_r2`, monthly, seasonally adjusted balances), the industrial confidence indicator as business confidence for 22 economies (AL, AT, BE, BG, CY, EE, ES, FI, GR, HR, IE, LT, LU, LV, ME, MK, NL, PT, RO, RS, SI, SK) and the consumer confidence indicator for 23 (the same plus MT). Each loaded live on 1 Dec 2026 (45 of 45) and is staged, never served. Coverage is unchanged at 44% |
+| Not staged | Result | Malta's business series (a month behind, last April 2026, rule 3). Switzerland, Iceland, Norway and Kosovo: Eurostat holds no data for them in this dataset (the client had called it "more than one series"; an empty selection now reads "no data") |
+| Eurostat serves its economies | Per rule 38 | Staged for economies Eurostat serves; the OECD's series for the others are unchanged |
+| Definition differs from the OECD's | Open | The survey balances (percentage points) are not the OECD's amplitude-adjusted index (long-term average 100), and the industrial confidence indicator covers manufacturing only; the concept notice says so before one is served beside the other (rules 10 and 23) |
+| Licence (rule 7) | Open | Eurostat's reuse decision (CC BY 4.0) is in the licence register, but these surveys are produced by the Commission's DG ECFIN and distributed through Eurostat: the owner confirms their terms before the eligibility PR |
+| Release dates | Design choice | A month is dated by the last weekday of that month, as the Commission publishes its surveys at month end (rule 9, errs late) |
+| The daily refresh loads them | Open | `ingest-staged` now holds more candidates; split the staging step from the refresh if it crowds the run |
+

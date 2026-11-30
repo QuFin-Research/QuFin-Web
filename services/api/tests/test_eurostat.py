@@ -244,3 +244,18 @@ def test_a_quarterly_dataset_is_read_with_each_quarter_dated_at_its_first_month(
     from app.connectors.eurostat import parse
 
     assert parse(body).observations == [(date(2026, 1, 1), 1.5), (date(2026, 4, 1), 1.6)]
+
+
+def test_an_empty_selection_is_no_data_not_more_than_one_series():
+    import pytest
+
+    from app.connectors.eurostat import EurostatError, parse
+
+    body = {
+        "id": ["freq", "geo", "time"],
+        "size": [1, 0, 1],
+        "dimension": {"time": {"category": {"index": {"2026-09": 0}}}},
+        "value": {},
+    }
+    with pytest.raises(EurostatError, match="no data"):
+        parse(body)
