@@ -155,9 +155,33 @@ _MACRO_FLOW_PROBES = (
     ),
 )
 
+# Eurostat's business and consumer surveys (the European Commission's harmonised surveys,
+# `ei_bssi_m_r2`, monthly, seasonally adjusted balances), checked 30 Nov 2026: the industrial
+# confidence indicator is the survey counterpart of the OECD's business confidence, and the
+# consumer confidence indicator of its consumer confidence. The ECB publishes broad money only
+# for the euro area as a whole (`BSI` with a country key returns none), so there is no probe
+# for money supply.
+_EC_SURVEYS = (
+    Probe(
+        "business_confidence",
+        "eurostat",
+        "Industrial confidence indicator, balance, seasonally adjusted",
+        dataset="ei_bssi_m_r2",
+        filters={"freq": "M", "indic": "BS-ICI-BAL", "s_adj": "SA"},
+    ),
+    Probe(
+        "consumer_sentiment",
+        "eurostat",
+        "Consumer confidence indicator, balance, seasonally adjusted",
+        dataset="ei_bssi_m_r2",
+        filters={"freq": "M", "indic": "BS-CSMCI-BAL", "s_adj": "SA"},
+    ),
+)
+
 PROBES: tuple[Probe, ...] = (
     *_BIS_PROBES,
     *_MACRO_FLOW_PROBES,
+    *_EC_SURVEYS,
     Probe(
         "leading_index",
         "oecd",
