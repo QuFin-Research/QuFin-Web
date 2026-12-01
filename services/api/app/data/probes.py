@@ -295,7 +295,7 @@ _EA_ANALOGUES = (
         "ecb",
         "Euro-area government bond yield curve (AAA), spot rate, 2 years",
         flow="YC",
-        key="B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y",
+        key=_k("B", "U2", "EUR", "4F", "G_N_A", "SV_C_YM", "SR_2Y"),
         geos={"EA": "U2"},
     ),
     Probe(
@@ -303,7 +303,7 @@ _EA_ANALOGUES = (
         "ecb",
         "10-year leg: euro-area government bond yield curve (AAA), spot rate, 10 years",
         flow="YC",
-        key="B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y",
+        key=_k("B", "U2", "EUR", "4F", "G_N_A", "SV_C_YM", "SR_10Y"),
         geos={"EA": "U2"},
     ),
     Probe(
@@ -311,7 +311,7 @@ _EA_ANALOGUES = (
         "ecb",
         "3-month leg: euro-area government bond yield curve (AAA), spot rate, 3 months",
         flow="YC",
-        key="B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M",
+        key=_k("B", "U2", "EUR", "4F", "G_N_A", "SV_C_YM", "SR_3M"),
         geos={"EA": "U2"},
     ),
     Probe(
@@ -319,7 +319,7 @@ _EA_ANALOGUES = (
         "ecb",
         "Composite indicator of systemic stress (CISS), euro area",
         flow="CISS",
-        key="D.U2.Z0Z.4F.EC.SS_CIN.IDX",
+        key=_k("D", "U2", "Z0Z", "4F", "EC", "SS_CIN", "IDX"),
         geos={"EA": "U2"},
     ),
 )
