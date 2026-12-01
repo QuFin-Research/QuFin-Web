@@ -749,3 +749,49 @@ def test_the_eurostat_survey_candidates_describe_themselves_and_are_for_eurostat
     assert {c.concept for c in gaps} == {"business_confidence", "consumer_sentiment"}
     # a month is dated by the last weekday of that month
     assert survey_release(date(2026, 10, 1)) == date(2026, 10, 30)
+
+
+def test_the_euro_area_analogue_candidates_describe_themselves_and_are_not_served():
+    from app.data.candidates import EA_ANALOGUE_CANDIDATES
+    from app.data.eurostat_calendar import RELEASES
+
+    gaps = EA_ANALOGUE_CANDIDATES
+    assert len(gaps) == 11 and len({c.id for c in gaps}) == 11
+    assert {c.source for c in gaps} == {"eurostat", "ecb"}
+    for c in gaps:
+        assert c.country == "EA" and c.serves == "" and c.id.startswith(PREFIX)
+        assert c.id not in BY_ID and c.title and c.units and c.adjustment
+        assert c.dimension and c.cycle and c.frequency in ("Monthly", "Quarterly", "Daily")
+        assert "{" not in c.key
+        if c.source == "eurostat":
+            assert c.flow in RELEASES and "geo=EA21" in c.key
+    # the 10y-3m spread is derived from its two legs, so only the legs are candidates (rule 16)
+    legs = [c.id for c in gaps if c.concept == "yield_curve_10y_3m"]
+    assert sorted(legs) == ["CAND_ECB_EA_YC_10Y", "CAND_ECB_EA_YC_3M"]
+
+
+def test_an_ecb_candidate_is_staged_with_daily_release_dates_and_a_bad_answer_is_reported(
+    db_session,
+):
+    from app.data.candidates import EA_ANALOGUE_CANDIDATES
+    from app.data.ecb_calendar import daily_release
+
+    class Ecb:
+        def __init__(self):
+            self.asked = []
+
+        def series(self, flow, key, start):
+            self.asked.append((flow, key))
+            return SimpleNamespace(
+                observations=[(date(2026, 11, 26), 3.0), (date(2026, 11, 27), None)]
+            )
+
+    cand = next(c for c in EA_ANALOGUE_CANDIDATES if c.id == "CAND_ECB_EA_YC_2Y")
+    client = Ecb()
+    [r] = ingest({"ecb": client}, db_session, [cand], today=TODAY)
+    assert r.error is None and r.rows == 1  # a day with no value is not stored
+    assert client.asked == [("YC", cand.key)]
+    meta = MacroStore(db_session).get_series("CAND_ECB_EA_YC_2Y")
+    assert meta.country == "EA" and meta.frequency == "Daily" and "candidate" in meta.title
+    assert MacroStore(db_session).lifecycle_of("CAND_ECB_EA_YC_2Y") == "staged"
+    assert daily_release(date(2026, 11, 27)) == date(2026, 11, 30)  # Friday: the next business day
