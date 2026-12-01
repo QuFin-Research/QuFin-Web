@@ -139,12 +139,30 @@ def probe_bis(
     return [_finding(probe, c.iso3, held, last.get(c.iso3), today) for c in COUNTRIES]
 
 
+def probe_ecb(
+    client: Any, probe: Probe, held: Mapping[str, set[str]], today: date
+) -> list[Finding]:
+    """One fully specified ECB series for the one economy it describes (the euro area)."""
+    found = []
+    for iso2 in probe.geos:
+        iso3 = _ISO3_BY_ISO2[iso2]
+        try:
+            series = client.series(probe.flow, probe.key, _window(today, probe.months))
+        except SdmxError as exc:
+            status = ABSENT if "404" in str(exc) else FAILED
+            found.append(_finding(probe, iso3, held, None, today, status, str(exc)))
+            continue
+        periods = [p for p, v in series.observations if v is not None]
+        found.append(_finding(probe, iso3, held, max(periods) if periods else None, today))
+    return found
+
+
 def probe_eurostat(
     client: Any, probe: Probe, held: Mapping[str, set[str]], today: date, deadline: float
 ) -> list[Finding]:
     """One request per economy Eurostat serves; the other economies are not its to serve."""
     found = []
-    for iso2, geo in HICP_GEO.items():
+    for iso2, geo in (probe.geos or HICP_GEO).items():
         iso3 = _ISO3_BY_ISO2.get(iso2)
         if iso3 is None:
             continue
@@ -190,6 +208,8 @@ def sweep(
             findings += probe_oecd(client, probe, held, today)
         elif probe.source == "bis":
             findings += probe_bis(client, probe, held, today)
+        elif probe.source == "ecb":
+            findings += probe_ecb(client, probe, held, today)
         else:
             findings += probe_eurostat(client, probe, held, today, deadline)
     return findings

@@ -2,3 +2,8 @@
 8fea890d7cf7fdef13b5beb6f91380f429618928:services/api/app/data/candidates.py:generic-api-key:49
 # An OECD series key, not a credential (generic-api-key false positive)
 70c147ee4d0c469ab7aa21949f3c45c362c14dbe:services/api/app/data/probes.py:generic-api-key:89
+# ECB series keys in the probe table, not credentials (generic-api-key false positives)
+47a3e30421271cca3a412f088edb49d68cc340e2:services/api/app/data/probes.py:generic-api-key:298
+47a3e30421271cca3a412f088edb49d68cc340e2:services/api/app/data/probes.py:generic-api-key:306
+47a3e30421271cca3a412f088edb49d68cc340e2:services/api/app/data/probes.py:generic-api-key:314
+47a3e30421271cca3a412f088edb49d68cc340e2:services/api/app/data/probes.py:generic-api-key:322
