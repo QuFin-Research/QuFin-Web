@@ -307,7 +307,7 @@ def test_the_baseline_switches_every_eurostat_pair_once_and_keeps_the_old_series
     # Eurostat pairs), batch D (17 OECD pairs), batch E (24 Eurostat trade), batch F (20 HPI),
     # and the Euro Area source changes (2); Kosovo, US property and new unemployment have no
     # predecessor.
-    assert len(BASELINE) == 287 and len(PREDECESSORS) == 36
+    assert len(BASELINE) == 294 and len(PREDECESSORS) == 36
 
     put(db_session, "IMF_CPI_DEU", months(date(2020, 1, 1), 60), source="imf")
     put(db_session, "ESTAT_HICP_DE", months(date(2020, 1, 1), 62), source="eurostat")
@@ -315,8 +315,8 @@ def test_the_baseline_switches_every_eurostat_pair_once_and_keeps_the_old_series
     assert cli.main(["source-decision", "--baseline"]) == 0
     assert cli.main(["source-decision", "--baseline"]) == 0
     out = capsys.readouterr().out
-    assert "baseline: 287 decisions recorded, 0 already there" in out
-    assert "baseline: 0 decisions recorded, 287 already there" in out
+    assert "baseline: 294 decisions recorded, 0 already there" in out
+    assert "baseline: 0 decisions recorded, 294 already there" in out
 
     old, new = SourceStore(db_session).history("DE", "consumer_prices")
     assert old.series_id == "IMF_CPI_DEU" and old.effective_to == new.effective_from
@@ -396,7 +396,7 @@ def test_every_eurostat_pair_is_confirmed_by_bloc_aggregator_first_and_only_us_p
     assert waiting[0] == "BIS_CPP_US" and len(waiting) == 125
     assert all(w.startswith(("BIS_", "OECD_")) for w in waiting)
     hicp = [b for b in BASELINE if b.source == "eurostat"]
-    assert len(hicp) == 162 and all("Bloc aggregator first" in b.reason for b in hicp)
+    assert len(hicp) == 169 and all("Bloc aggregator first" in b.reason for b in hicp)
     tied = {b.country for b in hicp if "also held October 2026" in b.reason}
     assert tied == {"AL", "BE", "CH", "EE", "LU", "SI"}  # level with the IMF, still Eurostat
 

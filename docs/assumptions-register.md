@@ -697,3 +697,15 @@ was read live first: see `docs/bis-probe-2026-11-17.md`.
 | Release dates | Design choice | Daily ECB series are dated the next business day (`daily_release`), employment like the other quarterly Eurostat series, retail trade and producer prices like the HICP (errs late, rule 9) |
 | Which yield feeds the yield gap | Open | The ECB's AAA curve is staged. Germany's 2-year yield is the alternative the owner may prefer |
 
+## 5p. Eligibility, batch H: seven euro-area analogues of the US scorecard's indicators (2 Dec 2026)
+
+| Judgement | Status | Basis |
+|---|---|---|
+| Seven Eurostat series become served series | Per rule 34 | Euro-area employment (quarterly), retail trade volume, household consumption (quarterly), industrial producer prices, HICP services, and the European Commission's consumer and industrial confidence balances: `ESTAT_EA_*` in `gap_ids.py`, so the catalog, units, concepts, pillars and cycles take them; `ingest-eurostat` loads them. Each was staged and loaded over its full history on 1 Dec 2026 (section 5o) |
+| The owner approved the equivalence table | Owner's decision | On 2 Dec 2026 the owner accepted every row of the draft (ten new matches and eight existing ones) and a separate scoring key: display concepts, the coverage matrix and the US scores stay as they are, and the scoring key that lets one rule serve a US series and its euro-area counterpart is its own change |
+| New display concepts | Design choice | Employment, Retail Trade Volume, Household Consumption, Industrial Producer Prices and HICP Services are new, held by the euro area only, so they add no gap cells; the two surveys join the existing global concepts Consumer Confidence and Business Confidence, whose declared basis now names the Commission's balances |
+| Licence (rule 7) | Met | Eurostat's reuse decision (CC BY 4.0, licence register). The Commission's surveys: its legal notice licenses EU-owned content under CC BY 4.0, with credit and changes indicated, and the survey pages add no restriction (read 2 Dec 2026) |
+| The ECB's four series stay staged | Open | The 2-, 10- and 3-month yields and CISS wait for the owner's reading of the ECB's terms (rule 7). The owner chose the ECB's AAA curve over Germany's 2-year yield for the yield gap (the two differed by 3.6 basis points on average in 2026, from -20 to +8.5) |
+| Unit text of the surveys | Correction | "Balance of opinions (percentage points)" read as an unknown unit; it is now "Index, balance of opinions (percentage points)", so the release check reads it as an index |
+| Staged copies | Design choice | `prune-staged --yes` removes the seven staged copies once the series are loaded; their first-read days are lost, as accepted before |
+

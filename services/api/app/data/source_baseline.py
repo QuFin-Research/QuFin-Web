@@ -267,6 +267,32 @@ def _batch_d_oecd(concept: str, series_id: str, country: str) -> BaselineDecisio
     )
 
 
+EA_ANALOGUE_DATE = date(2026, 12, 2)
+_EA_ANALOGUES = (
+    ("ESTAT_EA_EMP", "employment"),
+    ("ESTAT_EA_RETAIL", "retail_trade_volume"),
+    ("ESTAT_EA_HHCONS", "household_consumption"),
+    ("ESTAT_EA_PPI", "industrial_producer_prices"),
+    ("ESTAT_EA_SERV", "hicp_services"),
+    ("ESTAT_EA_CCI", "consumer_sentiment"),
+    ("ESTAT_EA_ICI", "business_confidence"),
+)
+
+
+def _ea_analogue(series_id: str, concept: str) -> BaselineDecision:
+    return BaselineDecision(
+        "EA",
+        concept,
+        series_id,
+        "eurostat",
+        EA_ANALOGUE_DATE,
+        "confirmed",
+        "Bloc aggregator first (rule 38): Eurostat serves the euro area wherever it publishes the "
+        "indicator. Staged, loaded over its full history and approved by the owner on 2 Dec 2026 "
+        "as the euro-area analogue of a US scorecard indicator.",
+    )
+
+
 BASELINE: tuple[BaselineDecision, ...] = (
     *(_decision(i, g) for i, g in HICP_GEO.items()),
     _US_COMMERCIAL_PROPERTY,
@@ -291,6 +317,7 @@ BASELINE: tuple[BaselineDecision, ...] = (
     _EURO_AREA_UNEMPLOYMENT,
     _EURO_AREA_GDP,
     *(_batch_d_oecd(s.concept, s.id, s.country) for s in OECD_FLOW_SERIES),
+    *(_ea_analogue(sid, concept) for sid, concept in _EA_ANALOGUES),
 )
 
 # Series kept although they are no longer in the catalog: the pair's history stays readable as of

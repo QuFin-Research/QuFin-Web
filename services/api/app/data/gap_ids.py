@@ -211,7 +211,7 @@ class EurostatSeries:
     units: str
     adjustment: str
     concept: str
-    dimension: Literal["growth", "inflation", "labour", "external", "housing"]
+    dimension: Literal["growth", "inflation", "labour", "external", "housing", "sentiment"]
     unit_kind: str
     cycle: Literal["leading", "coincident", "lagging"]
     cycle_reason: str
@@ -626,6 +626,140 @@ EUROSTAT_SERIES = (
         currency="EUR",
     ),
 )
+EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
+
+
+# Euro-area analogues of the US scorecard's indicators, served from 2 Dec 2026 (batch H): the
+# euro area as a whole (`EA21`). Each was staged and loaded over its full history first
+# (probe of 30 Nov 2026; docs/assumptions-register.md, section 5p). The ECB's yields and CISS
+# wait for the owner's reading of the ECB's terms (rule 7) and stay staged. The surveys are the
+# European Commission's, distributed through Eurostat (CC BY 4.0, legal notice read 2 Dec 2026).
+_EA_BALANCE = "Index, balance of opinions (percentage points)"
+EUROSTAT_SERIES = (
+    *EUROSTAT_SERIES,
+    EurostatSeries(
+        "ESTAT_EA_EMP",
+        "EA",
+        "namq_10_pe",
+        {"freq": "Q", "unit": "THS_PER", "s_adj": "SCA", "na_item": "EMP_DC", "geo": "EA21"},
+        "Total employment, domestic concept, seasonally and calendar adjusted, euro area",
+        "Thousand persons",
+        "Seasonally and Calendar Adjusted",
+        "employment",
+        "labour",
+        "count",
+        "coincident",
+        "Employment follows output with a short lag.",
+        "pct",
+        release="Eurostat National accounts: employment",
+        frequency="Quarterly",
+    ),
+    EurostatSeries(
+        "ESTAT_EA_RETAIL",
+        "EA",
+        "sts_trtu_m",
+        {
+            "freq": "M", "indic_bt": "VOL_SLS", "nace_r2": "G47", "s_adj": "SCA", "unit": "I21",
+            "geo": "EA21",
+        },
+        "Retail trade, volume of sales, seasonally and calendar adjusted, euro area",
+        "Index, 2021=100",
+        "Seasonally and Calendar Adjusted",
+        "retail_trade_volume",
+        "growth",
+        "index",
+        "coincident",
+        "Households spend as the cycle runs, so retail volumes move with it.",
+        "pct",
+        release="Eurostat Short-term business statistics: retail trade",
+    ),
+    EurostatSeries(
+        "ESTAT_EA_HHCONS",
+        "EA",
+        "namq_10_gdp",
+        {"freq": "Q", "unit": "CLV20_MEUR", "s_adj": "SCA", "na_item": "P31_S14", "geo": "EA21"},
+        "Household final consumption, chain linked volumes (2020), euro area",
+        "Million euro, chain linked volumes (2020)",
+        "Seasonally and Calendar Adjusted",
+        "household_consumption",
+        "growth",
+        "amount_currency",
+        "coincident",
+        "Consumption is a large part of output and moves with it.",
+        "pct",
+        release="Eurostat National accounts",
+        frequency="Quarterly",
+        currency="EUR",
+    ),
+    EurostatSeries(
+        "ESTAT_EA_PPI",
+        "EA",
+        "sts_inpp_m",
+        {
+            "freq": "M", "indic_bt": "PRC_PRR", "nace_r2": "B-E36", "s_adj": "NSA", "unit": "I21",
+            "geo": "EA21",
+        },
+        "Producer prices in industry, domestic market, euro area",
+        "Index, 2021=100",
+        "Not Seasonally Adjusted",
+        "industrial_producer_prices",
+        "inflation",
+        "index",
+        "coincident",
+        "Factory prices follow input costs and demand as the cycle runs.",
+        "pct",
+        release="Eurostat Short-term business statistics: producer prices",
+    ),
+    EurostatSeries(
+        "ESTAT_EA_SERV",
+        "EA",
+        "prc_hicp_minr",
+        {"freq": "M", "unit": "RCH_A", "coicop18": "SERV", "geo": "EA21"},
+        "HICP services: annual rate of change, euro area",
+        "Percentage change",
+        "Not Seasonally Adjusted",
+        "hicp_services",
+        "inflation",
+        "rate_percent",
+        "lagging",
+        "Services prices follow wages and demand with a lag.",
+        "diff",
+        published_as_change=True,
+        release="Eurostat HICP",
+    ),
+    EurostatSeries(
+        "ESTAT_EA_CCI",
+        "EA",
+        "ei_bssi_m_r2",
+        {"freq": "M", "indic": "BS-CSMCI-BAL", "s_adj": "SA", "geo": "EA21"},
+        "Consumer confidence indicator, balance, seasonally adjusted, euro area",
+        _EA_BALANCE,
+        "Seasonally Adjusted",
+        "consumer_sentiment",
+        "sentiment",
+        "index",
+        "leading",
+        "Households change their plans before they change their spending.",
+        "diff",
+        release="European Commission Business and consumer surveys",
+    ),
+    EurostatSeries(
+        "ESTAT_EA_ICI",
+        "EA",
+        "ei_bssi_m_r2",
+        {"freq": "M", "indic": "BS-ICI-BAL", "s_adj": "SA", "geo": "EA21"},
+        "Industrial confidence indicator, balance, seasonally adjusted, euro area",
+        _EA_BALANCE,
+        "Seasonally Adjusted",
+        "business_confidence",
+        "growth",
+        "index",
+        "leading",
+        "Managers act on orders and expectations before output shows it.",
+        "diff",
+        release="European Commission Business and consumer surveys",
+    ),
+)  # fmt: skip
 EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
 
 

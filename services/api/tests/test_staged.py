@@ -756,8 +756,9 @@ def test_the_euro_area_analogue_candidates_describe_themselves_and_are_not_serve
     from app.data.eurostat_calendar import RELEASES
 
     gaps = EA_ANALOGUE_CANDIDATES
-    assert len(gaps) == 11 and len({c.id for c in gaps}) == 11
-    assert {c.source for c in gaps} == {"eurostat", "ecb"}
+    # 11 until the seven Eurostat ones were served (2 Dec 2026): the ECB's four remain
+    assert len(gaps) == 4 and len({c.id for c in gaps}) == 4
+    assert {c.source for c in gaps} == {"ecb"}
     for c in gaps:
         assert c.country == "EA" and c.serves == "" and c.id.startswith(PREFIX)
         assert c.id not in BY_ID and c.title and c.units and c.adjustment
@@ -795,3 +796,37 @@ def test_an_ecb_candidate_is_staged_with_daily_release_dates_and_a_bad_answer_is
     assert meta.country == "EA" and meta.frequency == "Daily" and "candidate" in meta.title
     assert MacroStore(db_session).lifecycle_of("CAND_ECB_EA_YC_2Y") == "staged"
     assert daily_release(date(2026, 11, 27)) == date(2026, 11, 30)  # Friday: the next business day
+
+
+def test_the_seven_euro_area_analogues_are_in_the_catalog_with_a_concept_a_pillar_and_a_decision():
+    from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
+    from app.data.series_units import SERIES_UNITS
+    from app.data.source_baseline import BASELINE
+    from app.data.taxonomy import pillar_for
+    from app.domain.units import classify
+
+    ids = [i for i in BY_ID if i.startswith("ESTAT_EA_")]
+    assert len(ids) == 7
+    decided = {b.series_id: b for b in BASELINE}
+    expected_pillar = {
+        "employment": "LABOR", "retail_trade_volume": "CONSUMPTION",
+        "household_consumption": "CONSUMPTION", "industrial_producer_prices": "INFLATION",
+        "hicp_services": "INFLATION", "consumer_sentiment": "SURVEYS",
+        "business_confidence": "SURVEYS",
+    }  # fmt: skip
+    for sid in ids:
+        concept = SERIES_CONCEPTS[("EA", sid)]
+        assert concept in CONCEPTS and decided[sid].status == "confirmed"
+        assert decided[sid].source == "eurostat" and decided[sid].concept == concept
+        assert pillar_for("EA", sid) == expected_pillar[concept]
+    # the stored unit text reads as the declared unit, or the release check would flag it
+    from app.data.gap_ids import EUROSTAT_BY_ID
+
+    for sid in ids:
+        spec = EUROSTAT_BY_ID[sid]
+        unit = classify(spec.units, "EA", "eurostat")
+        assert (unit.kind, unit.currency) == SERIES_UNITS[sid]
+    # the staged copies were the same series: no candidate duplicates a served one
+    from app.data.candidates import CANDIDATE_BY_ID
+
+    assert not [i for i in ids if f"CAND_{i.removeprefix('ESTAT_')}" in CANDIDATE_BY_ID]

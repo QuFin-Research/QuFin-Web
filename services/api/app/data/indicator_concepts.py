@@ -109,6 +109,28 @@ CONCEPTS: dict[str, Concept] = {
         "ECI – Employment Cost Index",
         "Employer cost of wages and benefits per hour worked; a key wage-inflation gauge.",
     ),
+    "employment": Concept(
+        "Employment",
+        "Persons in work across the whole economy; the euro area's headline measure of jobs.",
+    ),
+    "retail_trade_volume": Concept(
+        "Retail Trade Volume",
+        "Retail sales adjusted for price changes; a monthly read on household demand.",
+    ),
+    "household_consumption": Concept(
+        "Household Consumption",
+        "What households spend on goods and services, in constant prices.",
+    ),
+    "industrial_producer_prices": Concept(
+        "Industrial Producer Prices",
+        "Prices that factories receive for the goods they sell at home; an early read on goods "
+        "inflation.",
+    ),
+    "hicp_services": Concept(
+        "HICP Services",
+        "Year-on-year change in the prices of services in the harmonised index; services "
+        "inflation moves slowly.",
+    ),
     "nonfarm_payrolls": Concept(
         "NFP – Nonfarm Payrolls",
         "Number of jobs outside farming; the headline monthly jobs figure.",
@@ -677,8 +699,9 @@ COMPARED_AS: dict[str, str] = {
         "already an annual rate of change"
     ),
     "consumer_sentiment": (
-        "Standardised against each series' own history: the Michigan survey (1966:Q1=100) and the "
-        "OECD indicators (long-term average = 100) have different bases"
+        "Standardised against each series' own history: the Michigan survey (1966:Q1=100), the "
+        "OECD indicators (long-term average = 100) and the European Commission's balances of "
+        "opinion (percentage points) have different bases"
     ),
     "leading_index": (
         "The same OECD amplitude-adjusted composite leading indicator (long-term average = 100): "
