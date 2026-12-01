@@ -108,7 +108,12 @@ def test_the_sweep_reports_held_pairs_limits_to_concepts_and_stores_nothing(
     db_session, monkeypatch
 ):
     monkeypatch.setattr(discover, "parse_all", lambda *a: fake_series({"JPN": TODAY}))
-    clients = {"oecd": FakeOecd({}), "eurostat": FakeEurostat(), "bis": FakeBis()}
+    clients = {
+        "oecd": FakeOecd({}),
+        "eurostat": FakeEurostat(),
+        "bis": FakeBis(),
+        "ecb": FakeEcb(),
+    }
     before = len(MacroStore(db_session).list_series(("staged", "live")))
     only_money = discover.sweep(clients, db_session, ["money_supply"], TODAY)
     assert {f.concept for f in only_money} == {"money_supply"}
@@ -205,3 +210,44 @@ def test_the_macro_flow_probes_name_trade_the_current_account_and_real_gdp():
     }  # fmt: skip
     for p in probes:
         assert p.months and (p.source != "oecd" or p.key.count(".") >= 7)
+
+
+class FakeEcb:
+    def __init__(self, last=date(2026, 11, 27), error=None):
+        self.last, self.error, self.asked = last, error, []
+
+    def series(self, flow, key, start):
+        self.asked.append((flow, key))
+        if self.error:
+            raise self.error
+        return SimpleNamespace(observations=[(self.last, 3.0)])
+
+
+def test_an_ecb_probe_reads_one_series_for_the_euro_area():
+    probe = Probe("yield_2y", "ecb", "y", flow="YC", key="B.U2.EUR", geos={"EA": "U2"})
+    client = FakeEcb()
+    [found] = discover.probe_ecb(client, probe, {}, TODAY)
+    assert found.iso3 == "EMU" and found.status == "published" and found.current
+    assert client.asked == [("YC", "B.U2.EUR")]
+    [failed] = discover.probe_ecb(FakeEcb(error=SdmxError("ecb returned 500")), probe, {}, TODAY)
+    assert failed.status == "failed"
+    [absent] = discover.probe_ecb(FakeEcb(error=SdmxError("ecb returned 404")), probe, {}, TODAY)
+    assert absent.status == "absent"
+
+
+def test_a_eurostat_probe_with_geos_asks_only_those_economies():
+    probe = Probe(
+        "nonfarm_payrolls", "eurostat", "e", dataset="namq_10_pe", filters={"freq": "Q"},
+        geos={"EA": "EA21"},
+    )  # fmt: skip
+    found = discover.probe_eurostat(FakeEurostat(), probe, {}, TODAY, time.monotonic() + 60)
+    assert [f.iso3 for f in found] == ["EMU"] and found[0].status == "published"
+
+
+def test_the_euro_area_analogue_probes_name_the_us_concept_they_stand_for():
+    from app.data.indicator_concepts import CONCEPTS
+
+    ea = [p for p in PROBES if p.geos in ({"EA": "EA21"}, {"EA": "U2"})]
+    assert len(ea) == 13 and all(p.source in ("eurostat", "ecb") for p in ea)
+    assert {"yield_2y", "financial_stress", "nonfarm_payrolls"} <= {p.concept for p in ea}
+    assert [p.concept for p in ea if p.concept not in CONCEPTS] == []

@@ -13,7 +13,7 @@ from typing import Literal
 from app.data.bis_ids import MEASURES
 from app.data.indicator_concepts import BIS_CONCEPT
 
-Kind = Literal["oecd", "eurostat", "bis"]
+Kind = Literal["oecd", "eurostat", "bis", "ecb"]
 
 
 @dataclass(frozen=True)
@@ -33,6 +33,9 @@ class Probe:
     version: str = "1.0"
     months: int = 0  # a longer window than the default, for a quarterly indicator
     quarterly: bool = False  # Eurostat: a quarterly dataset (the window and periods differ)
+    # Eurostat: the economies to ask (QuFin ISO2 -> Eurostat geo) instead of every economy it
+    # serves, for an aggregate such as the euro area. ECB: the one economy the series is for.
+    geos: dict[str, str] = field(default_factory=dict)
 
 
 OECD_STES = "OECD.SDD.STES,DSD_STES@"
@@ -178,10 +181,154 @@ _EC_SURVEYS = (
     ),
 )
 
+# Euro-area analogues of the US scorecard's indicators (30 Nov 2026), asked for the euro area
+# as a whole (Eurostat's `EA21`, the ECB's `U2`). The concept is the US indicator the series is the
+# analogue of; whether it becomes the same concept is the design's equivalence table. Keys checked
+# live: the ECB ones return current values; the Eurostat ones were read from each dataset's
+# dimensions and are confirmed by this probe.
+_EA = {"EA": "EA21"}
+_EA_ANALOGUES = (
+    Probe(
+        "nonfarm_payrolls",
+        "eurostat",
+        "Total employment, domestic concept, thousand persons, seasonally adjusted",
+        dataset="namq_10_pe",
+        filters={"freq": "Q", "unit": "THS_PER", "s_adj": "SCA", "na_item": "EMP_DC"},
+        months=_BIS_QUARTERLY_MONTHS,
+        quarterly=True,
+        geos=_EA,
+    ),
+    Probe(
+        "job_openings",
+        "eurostat",
+        "Job vacancy rate, whole economy, seasonally adjusted",
+        dataset="jvs_q_nace2",
+        filters={
+            "freq": "Q",
+            "s_adj": "SA",
+            "nace_r2": "B-S",
+            "sizeclas": "TOTAL",
+            "indic_em": "JVR",
+        },
+        months=_BIS_QUARTERLY_MONTHS,
+        quarterly=True,
+        geos=_EA,
+    ),
+    Probe(
+        "real_retail_sales",
+        "eurostat",
+        "Retail trade, volume of sales, seasonally and calendar adjusted, 2021=100",
+        dataset="sts_trtu_m",
+        filters={
+            "freq": "M",
+            "indic_bt": "VOL_SLS",
+            "nace_r2": "G47",
+            "s_adj": "SCA",
+            "unit": "I21",
+        },
+        geos=_EA,
+    ),
+    Probe(
+        "real_consumer_spending",
+        "eurostat",
+        "Household final consumption, chain linked volumes (2020), seasonally adjusted",
+        dataset="namq_10_gdp",
+        filters={"freq": "Q", "unit": "CLV20_MEUR", "s_adj": "SCA", "na_item": "P31_S14"},
+        months=_BIS_QUARTERLY_MONTHS,
+        quarterly=True,
+        geos=_EA,
+    ),
+    Probe(
+        "building_permits",
+        "eurostat",
+        "Building permits, residential buildings, number of dwellings, seasonally adjusted",
+        dataset="sts_cobp_m",
+        filters={
+            "freq": "M",
+            "indic_bt": "BPRM_DW",
+            "cpa2_1": "CPA_F41001",
+            "s_adj": "SCA",
+            "unit": "I21",
+        },
+        geos=_EA,
+    ),
+    Probe(
+        "producer_prices",
+        "eurostat",
+        "Producer prices in industry, domestic market, 2021=100",
+        dataset="sts_inpp_m",
+        filters={
+            "freq": "M",
+            "indic_bt": "PRC_PRR",
+            "nace_r2": "B-E36",
+            "s_adj": "NSA",
+            "unit": "I21",
+        },
+        geos=_EA,
+    ),
+    Probe(
+        "services_prices",
+        "eurostat",
+        "HICP services, annual rate of change",
+        dataset="prc_hicp_minr",
+        filters={"freq": "M", "unit": "RCH_A", "coicop18": "SERV"},
+        geos=_EA,
+    ),
+    Probe(
+        "consumer_sentiment",
+        "eurostat",
+        "Consumer confidence indicator, euro area, balance, seasonally adjusted",
+        dataset="ei_bssi_m_r2",
+        filters={"freq": "M", "indic": "BS-CSMCI-BAL", "s_adj": "SA"},
+        geos=_EA,
+    ),
+    Probe(
+        "manufacturing_new_orders_survey",
+        "eurostat",
+        "Industrial confidence indicator, euro area, balance, seasonally adjusted",
+        dataset="ei_bssi_m_r2",
+        filters={"freq": "M", "indic": "BS-ICI-BAL", "s_adj": "SA"},
+        geos=_EA,
+    ),
+    Probe(
+        "yield_2y",
+        "ecb",
+        "Euro-area government bond yield curve (AAA), spot rate, 2 years",
+        flow="YC",
+        key="B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y",
+        geos={"EA": "U2"},
+    ),
+    Probe(
+        "yield_curve_10y_3m",
+        "ecb",
+        "10-year leg: euro-area government bond yield curve (AAA), spot rate, 10 years",
+        flow="YC",
+        key="B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y",
+        geos={"EA": "U2"},
+    ),
+    Probe(
+        "yield_curve_10y_3m",
+        "ecb",
+        "3-month leg: euro-area government bond yield curve (AAA), spot rate, 3 months",
+        flow="YC",
+        key="B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M",
+        geos={"EA": "U2"},
+    ),
+    Probe(
+        "financial_stress",
+        "ecb",
+        "Composite indicator of systemic stress (CISS), euro area",
+        flow="CISS",
+        key="D.U2.Z0Z.4F.EC.SS_CIN.IDX",
+        geos={"EA": "U2"},
+    ),
+)
+
 PROBES: tuple[Probe, ...] = (
     *_BIS_PROBES,
     *_MACRO_FLOW_PROBES,
     *_EC_SURVEYS,
+    *_EA_ANALOGUES,
     Probe(
         "leading_index",
         "oecd",
