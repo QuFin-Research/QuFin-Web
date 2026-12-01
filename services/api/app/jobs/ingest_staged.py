@@ -26,6 +26,7 @@ from app.connectors.fred import FredError
 from app.connectors.sdmx import SdmxError
 from app.data.bis_ids import MEASURES
 from app.data.candidates import CANDIDATES, Candidate
+from app.data.ecb_calendar import daily_release as ecb_daily_release
 from app.data.eurostat_calendar import release_of as eurostat_release_of
 from app.data.imf_calendar import imf_release
 from app.data.macro_catalog import DEFAULT_OBSERVATION_START
@@ -124,6 +125,14 @@ def _load_oecd(client: Any, store: MacroStore, c: Candidate, start: date, today:
     return observations, rows
 
 
+def _load_ecb(client: Any, store: MacroStore, c: Candidate, start: date, today: date):
+    series = client.series(c.flow, c.key, start)
+    observations = [(p, v) for p, v in series.observations if v is not None]
+    meta = _gap_meta(c, "European Central Bank", f"ECB {c.flow}")
+    rows = store.record_latest(meta, observations, ecb_daily_release, today, STAGED)
+    return observations, rows
+
+
 def _load_bis(client: Any, store: MacroStore, c: Candidate, start: date, today: date):
     measure = MEASURES[c.measure]
     series = client.many(c.flow, c.key, start, measure.version)
@@ -172,7 +181,7 @@ def ingest(
     for i, c in enumerate(candidates):
         client = clients.get(c.source)
         known = c.source in ("imf", "fred", "bls", "eurostat") or (
-            c.source in ("oecd", "bis") and not c.serves
+            c.source in ("oecd", "bis", "ecb") and not c.serves
         )
         if client is None or not known:
             results.append(IngestResult(c.id, None, f"no loader for source {c.source}"))
@@ -189,6 +198,8 @@ def ingest(
                 observations, rows = _load_eurostat(client, store, c, start, today)
             elif c.source == "bis":
                 observations, rows = _load_bis(client, store, c, start, today)
+            elif c.source == "ecb":
+                observations, rows = _load_ecb(client, store, c, start, today)
             elif c.source == "oecd":
                 observations, rows = _load_oecd(client, store, c, start, today)
             else:

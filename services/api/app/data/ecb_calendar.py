@@ -28,6 +28,11 @@ def policy_rate_release(day: date) -> date:
     return day
 
 
+def daily_release(day: date) -> date:
+    """A daily ECB series (the yield curve, CISS) is published the next business day."""
+    return _weekday_on_or_after(day + timedelta(days=1))
+
+
 def hicp_release(period: date) -> date:
     return _weekday_on_or_after(_next_month(period).replace(day=20))
 

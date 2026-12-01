@@ -55,6 +55,9 @@ def survey_release(period: date) -> date:
 
 RELEASES: dict[str, Callable[[date], date]] = {
     "ei_bssi_m_r2": survey_release,
+    "namq_10_pe": quarterly_release,  # employment: about 70 days after the quarter
+    "sts_trtu_m": hicp_release,  # retail trade: about five weeks after the month
+    "sts_inpp_m": hicp_release,  # producer prices: about five weeks after the month
     "namq_10_gdp": quarterly_release,
     "ei_bpm6ca_q": quarterly_release,
     "prc_hpi_q": hpi_release,

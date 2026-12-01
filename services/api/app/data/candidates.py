@@ -737,3 +737,137 @@ SURVEY_GAP_CANDIDATES: tuple[Candidate, ...] = tuple(
 )
 CANDIDATES = (*CANDIDATES, *SURVEY_GAP_CANDIDATES)
 CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
+
+
+# Euro-area analogues of the US scorecard's indicators (probe of 30 Nov 2026, rule 34): the euro
+# area as a whole (Eurostat's `EA21`, the ECB's `U2`). The concept is the US indicator each one is
+# the analogue of; the neutral concept names that let one scoring rule serve both economies are
+# decided in the eligibility pull request (docs/assumptions-register.md). Staged only.
+_EA_BALANCE = "Balance of opinions (percentage points)"
+_EA_ESTAT = (
+    # (id suffix, concept, dataset, filters, title, units, adjustment, dimension, cycle, quarterly)
+    (
+        "EMP", "nonfarm_payrolls", "namq_10_pe",
+        {"freq": "Q", "unit": "THS_PER", "s_adj": "SCA", "na_item": "EMP_DC"},
+        "Total employment, domestic concept", "Thousand persons",
+        "Seasonally and Calendar Adjusted", "labour", "coincident", True,
+    ),
+    (
+        "RETAIL", "real_retail_sales", "sts_trtu_m",
+        {"freq": "M", "indic_bt": "VOL_SLS", "nace_r2": "G47", "s_adj": "SCA", "unit": "I21"},
+        "Retail trade, volume of sales", "Index, 2021=100",
+        "Seasonally and Calendar Adjusted", "growth", "coincident", False,
+    ),
+    (
+        "HHCONS", "real_consumer_spending", "namq_10_gdp",
+        {"freq": "Q", "unit": "CLV20_MEUR", "s_adj": "SCA", "na_item": "P31_S14"},
+        "Household final consumption, chain linked volumes (2020)",
+        "Million euro, chain linked volumes (2020)",
+        "Seasonally and Calendar Adjusted", "growth", "coincident", True,
+    ),
+    (
+        "PPI", "producer_prices", "sts_inpp_m",
+        {"freq": "M", "indic_bt": "PRC_PRR", "nace_r2": "B-E36", "s_adj": "NSA", "unit": "I21"},
+        "Producer prices in industry, domestic market", "Index, 2021=100",
+        "Not Seasonally Adjusted", "inflation", "coincident", False,
+    ),
+    (
+        "SERV", "services_prices", "prc_hicp_minr",
+        {"freq": "M", "unit": "RCH_A", "coicop18": "SERV"},
+        "HICP services: annual rate of change", "Percentage change",
+        "Not Seasonally Adjusted", "inflation", "lagging", False,
+    ),
+    (
+        "CCI", "consumer_sentiment", "ei_bssi_m_r2",
+        {"freq": "M", "indic": "BS-CSMCI-BAL", "s_adj": "SA"},
+        "Consumer confidence indicator, balance", _EA_BALANCE,
+        "Seasonally Adjusted", "sentiment", "leading", False,
+    ),
+    (
+        "ICI", "manufacturing_new_orders_survey", "ei_bssi_m_r2",
+        {"freq": "M", "indic": "BS-ICI-BAL", "s_adj": "SA"},
+        "Industrial confidence indicator, balance", _EA_BALANCE,
+        "Seasonally Adjusted", "growth", "leading", False,
+    ),
+)  # fmt: skip
+_EA_ECB = (
+    # (id suffix, concept, flow, key parts, title, units, dimension, cycle)
+    (
+        "YC_2Y", "yield_2y", "YC", ("B", "U2", "EUR", "4F", "G_N_A", "SV_C_YM", "SR_2Y"),
+        "Government bond yield curve (AAA), spot rate, 2 years", "Percent per annum",
+        "policy", "leading",
+    ),
+    (
+        "YC_10Y", "yield_curve_10y_3m", "YC",
+        ("B", "U2", "EUR", "4F", "G_N_A", "SV_C_YM", "SR_10Y"),
+        "Government bond yield curve (AAA), spot rate, 10 years (leg of the 10y-3m spread)",
+        "Percent per annum", "policy", "leading",
+    ),
+    (
+        "YC_3M", "yield_curve_10y_3m", "YC", ("B", "U2", "EUR", "4F", "G_N_A", "SV_C_YM", "SR_3M"),
+        "Government bond yield curve (AAA), spot rate, 3 months (leg of the 10y-3m spread)",
+        "Percent per annum", "policy", "leading",
+    ),
+    (
+        "CISS", "financial_stress", "CISS", ("D", "U2", "Z0Z", "4F", "EC", "SS_CIN", "IDX"),
+        "Composite indicator of systemic stress (CISS)", "Index (0 to 1)",
+        "sentiment", "leading",
+    ),
+)  # fmt: skip
+EA_ANALOGUE_CANDIDATES: tuple[Candidate, ...] = (
+    *(
+        Candidate(
+            id=f"{PREFIX}ESTAT_EA_{code}",
+            country="EA",
+            concept=concept,
+            source="eurostat",
+            producer="bloc",
+            area="EA21",
+            serves="",
+            flow=dataset,
+            key=_estat_key({**filters, "geo": "EA21"}),
+            months=3 if quarterly else 1,
+            title=f"{title}, euro area",
+            units=units,
+            adjustment=adjustment,
+            dimension=dimension,
+            cycle=cycle,
+            frequency="Quarterly" if quarterly else "Monthly",
+        )
+        for (
+            code,
+            concept,
+            dataset,
+            filters,
+            title,
+            units,
+            adjustment,
+            dimension,
+            cycle,
+            quarterly,
+        ) in _EA_ESTAT
+    ),
+    *(
+        Candidate(
+            id=f"{PREFIX}ECB_EA_{code}",
+            country="EA",
+            concept=concept,
+            source="ecb",
+            producer="original",
+            area="U2",
+            serves="",
+            flow=flow,
+            key=_k(*parts),
+            months=1,
+            title=f"{title}, euro area",
+            units=units,
+            adjustment="Not Seasonally Adjusted",
+            dimension=dimension,
+            cycle=cycle,
+            frequency="Daily",
+        )
+        for code, concept, flow, parts, title, units, dimension, cycle in _EA_ECB
+    ),
+)
+CANDIDATES = (*CANDIDATES, *EA_ANALOGUE_CANDIDATES)
+CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}

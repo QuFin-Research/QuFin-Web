@@ -685,3 +685,15 @@ was read live first: see `docs/bis-probe-2026-11-17.md`.
 | No score effect today | Open | Only the United States is scored; the alias appears in the country and comparison views and the coverage matrix. If the recipe uses the policy rate for a euro member later, it reads the same alias (rule 20) |
 | A member with a rate of its own keeps it | Per rule 16 | A country has one series per concept: a member that gains a stored policy rate must be removed from `EURO_ADOPTION` (a test fails when a euro member holds a policy rate besides its alias) |
 
+## 5o. Findings staged: euro-area analogues of the US scorecard's indicators (1 Dec 2026)
+
+| Judgement | Status | Basis |
+|---|---|---|
+| 11 euro-area series are staged | Result | From the 30 Nov 2026 probe, loaded live on 1 Dec 2026 (11 of 11) and staged, never served. Eurostat (`EA21`): total employment (quarterly), retail trade volume, household consumption (quarterly), producer prices, HICP services, consumer confidence, industrial confidence. ECB (`U2`): the AAA government bond yield at 2 years, 10 years and 3 months, and the CISS stress indicator. Coverage is unchanged (1,213 of 2,697 cells) |
+| Each is the analogue of a US indicator | Basis | Payrolls, real retail sales, real consumer spending, producer prices, services prices, consumer sentiment, the manufacturing survey, the 2-year yield, the 10y-3m curve and the financial-conditions and stress indices. The 10y-3m spread is derived from its two legs, so only the legs are stored (rule 16); the CISS stands for both US stress indices |
+| Not staged | Result | The job vacancy rate (it stops at Oct 2025, rule 3) and building permits (Eurostat holds no euro-area series for the filter used) |
+| The concept of a staged series is the US indicator's | Open | Staging uses the US concept key so the probe's finding is traceable. The neutral concepts that let one scoring rule serve both economies (an employment concept for payrolls and euro-area employment, and so on) are decided in the eligibility pull request, with the owner's review of the equivalence table. Serving a euro-area series under a US-only concept would also make that concept a cross-country one and add 85 gap cells per concept to the coverage matrix |
+| Licence (rule 7) | Open | Eurostat's reuse decision covers its data; the confidence surveys are produced by the Commission's DG ECFIN (section 5m). The ECB's terms for the yield curve and CISS are to be read and recorded before the eligibility pull request |
+| Release dates | Design choice | Daily ECB series are dated the next business day (`daily_release`), employment like the other quarterly Eurostat series, retail trade and producer prices like the HICP (errs late, rule 9) |
+| Which yield feeds the yield gap | Open | The ECB's AAA curve is staged. Germany's 2-year yield is the alternative the owner may prefer |
+
