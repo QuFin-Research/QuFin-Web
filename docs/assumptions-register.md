@@ -673,3 +673,15 @@ was read live first: see `docs/bis-probe-2026-11-17.md`.
 | Release dates | Design choice | A month is dated by the last weekday of that month, as the Commission publishes its surveys at month end (rule 9, errs late) |
 | The daily refresh loads them | Open | `ingest-staged` now holds more candidates; split the staging step from the refresh if it crowds the run |
 
+## 5n. The euro area's policy rate, read by its members (1 Dec 2026)
+
+| Judgement | Status | Basis |
+|---|---|---|
+| A euro member's policy rate is the ECB's | Owner's decision | The members' central banks set no rate of their own: the ECB Governing Council sets one for the euro area, and the deposit facility rate is the steering rate (the ECB's key interest rates page). Each member reads the rate stored for the euro area (`FM.D.U2.EUR.4F.KR.DFR.LEV`) |
+| It is an alias, not 21 stored copies | Per rule 16 | Identical series fail the duplicate check, and a series derivable exactly from a stored one is not stored. `app/data/aliases.py` names each alias (`ALIAS_POLICY_<ISO2>`); `MacroStore` lists one only when asked (`list_series(aliases=True)`) and resolves it for `as_of`, `revisions`, `get_series`, `last_period` and `lifecycle_of`. Ingestion, the release check, the duplicate check and the doctor never see an alias. The read paths ask: the macro, studio and taxonomy routes and the coverage matrix. No rule book text changed: a read-time alias is a derived series under rule 16 |
+| Start at the adoption date | Design choice | A member reads the rate from 1 January of the year it adopted the euro: 1999 (AT, BE, DE, ES, FI, FR, IE, IT, LU, NL, PT), GR 2001, SI 2007, CY and MT 2008, SK 2009, EE 2011, LV 2014, LT 2015, HR 2023, BG 2026. Reading the ECB rate for an earlier year would state a rate the country did not have |
+| Pre-adoption national rates are not stored | Open | The BIS holds a policy rate for few of these economies (`app/data/bis_ids.py`), so the history of a late joiner is short (Bulgaria 11 months) and Rule S1's observation floor keeps it out of a score until it is long enough. Loading each national central bank's old rate is a separate piece of work if the owner wants it |
+| Source, freshness and unit | Basis | An alias is as fresh and as usable as its target, with the target's unit declaration and cycle; it has no canonical code of its own (the pair is read, not stored). Coverage: 21 more cells of the policy rate, from 1,192 to 1,213 of 2,697 (44% to 45%) |
+| No score effect today | Open | Only the United States is scored; the alias appears in the country and comparison views and the coverage matrix. If the recipe uses the policy rate for a euro member later, it reads the same alias (rule 20) |
+| A member with a rate of its own keeps it | Per rule 16 | A country has one series per concept: a member that gains a stored policy rate must be removed from `EURO_ADOPTION` (a test fails when a euro member holds a policy rate besides its alias) |
+

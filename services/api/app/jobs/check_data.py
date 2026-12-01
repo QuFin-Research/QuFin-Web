@@ -7,6 +7,7 @@ from datetime import date, timedelta
 
 from sqlalchemy.orm import Session
 
+from app.data.aliases import catalog_id
 from app.data.indicator_concepts import COMPARED_AS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID, CATALOG, CatalogSeries
 from app.data.positioning_catalog import COT_CONTRACTS
@@ -68,7 +69,7 @@ def double_change_reason(meta: SeriesMeta, entry: CatalogSeries | None) -> str |
 
 def unit_review_reason(meta: SeriesMeta) -> str | None:
     """Rule 23: the unit the source states must match the reviewed declaration."""
-    declared = SERIES_UNITS.get(meta.id)
+    declared = SERIES_UNITS.get(catalog_id(meta.id))  # an alias reads its target's declaration
     if declared is None:
         return "No declared unit kind and currency (app/data/series_units.py)"
     unit = classify(meta.units, meta.country, meta.source)
@@ -81,7 +82,7 @@ def unit_review_reason(meta: SeriesMeta) -> str | None:
 
 
 def _review_reason(meta: SeriesMeta, declared_delay: int) -> str | None:
-    if reason := double_change_reason(meta, BY_ID.get(meta.id)):
+    if reason := double_change_reason(meta, BY_ID.get(catalog_id(meta.id))):
         return reason
     if reason := unit_review_reason(meta):
         return reason
@@ -102,7 +103,7 @@ def macro_status(
     today: date,
     duplicate_reason: str | None = None,
 ) -> SeriesStatus:
-    entry = BY_ID.get(meta.id)
+    entry = BY_ID.get(catalog_id(meta.id))
     delay = entry.fred_delay_days if entry else 0
     lags = [(released - period).days for period, released in first_releases.items()]
     fresh = assess(

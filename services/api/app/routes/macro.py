@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query
 
 from app.core.auth import DbSession
 from app.core.clock import Today
+from app.data.aliases import catalog_id
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID, ChangeKind
 from app.data.taxonomy import COUNTRY_BY_ISO2
@@ -43,7 +44,7 @@ def _series(meta: SeriesMeta) -> MacroSeries:
         raise HTTPException(status_code=404, detail="Series not in the catalog")
     concept = CONCEPTS[key]
     fields = {f: getattr(meta, f) for f in _META_FIELDS}
-    entry = BY_ID.get(meta.id)
+    entry = BY_ID.get(catalog_id(meta.id))
     if entry is not None:  # the catalog is the source of truth, so a re-tag needs no re-load
         fields["cycle"] = entry.cycle
     country = COUNTRY_BY_ISO2.get(meta.country)
@@ -102,20 +103,23 @@ def list_series(store: Store, today: Today) -> list[MacroSeriesSummary]:
             last_period=s.last_period,
             vintage_rows=s.vintage_rows,
             change_kind=_change_kind(s.meta.id),
-            published_as_change=bool(BY_ID.get(s.meta.id) and BY_ID[s.meta.id].published_as_change),
+            published_as_change=bool(
+                BY_ID.get(catalog_id(s.meta.id))
+                and BY_ID[catalog_id(s.meta.id)].published_as_change
+            ),
             changes=_changes(store, s.meta, None, today),
             **_status(
                 s.meta, macro_status(s.meta, s.last_period, releases.get(s.meta.id, {}), today)
             ),
         )
-        for s in store.list_series()
+        for s in store.list_series(aliases=True)
         # Only catalog series: a series removed from the catalog is never shown.
         if (s.meta.country, s.meta.id) in SERIES_CONCEPTS
     ]
 
 
 def _change_kind(series_id: str) -> ChangeKind:
-    entry = BY_ID.get(series_id)
+    entry = BY_ID.get(catalog_id(series_id))
     return entry.change if entry else "diff"
 
 
@@ -133,7 +137,7 @@ def _changes(
 
 
 def _status(meta: SeriesMeta, status: SeriesStatus) -> dict:
-    entry = BY_ID.get(meta.id)
+    entry = BY_ID.get(catalog_id(meta.id))
     return {
         "freshness": DataFreshness.model_validate(status.freshness, from_attributes=True),
         "timeliness": DataTimeliness(
