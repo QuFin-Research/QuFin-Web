@@ -37,6 +37,7 @@ from typing import Literal
 
 from sqlalchemy.orm import Session
 
+from app.data.aliases import ALIAS_BY_ID
 from app.data.country_sources import portal_label
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID
@@ -100,9 +101,9 @@ def build(session: Session, today: date | None = None) -> list[Cell]:
     store = MacroStore(session)
     releases = store.first_releases(today - LAG_WINDOW)
     stored: dict[tuple[str, str], SeriesSummary] = {}
-    for s in store.list_series():
+    for s in store.list_series(aliases=True):
         concept = SERIES_CONCEPTS.get((s.meta.country, s.meta.id))
-        if concept and s.meta.id in BY_ID:
+        if concept and (s.meta.id in BY_ID or s.meta.id in ALIAS_BY_ID):
             # One series per country and concept (rule 16); the first is shown if that ever fails.
             stored.setdefault((concept, s.meta.country), s)
     declared: dict[tuple[str, str], str] = {}

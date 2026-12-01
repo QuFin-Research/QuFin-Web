@@ -9,7 +9,7 @@ scorecards free of look-ahead from later revisions.
 
 import logging
 from collections.abc import Callable, Collection, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import (
@@ -28,6 +28,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
+from app.data.aliases import ALIAS_BY_ID, ALIASES, Alias
 from app.data.publishers import canonical_publisher
 from app.data.taxonomy import TaxonomyError, canonical_code, pillar_for, scale_of
 from app.domain.units import classify
@@ -289,9 +290,46 @@ class MacroStore:
         return written
 
     def lifecycle_of(self, series_id: str) -> str | None:
-        """live, retired or staged; None when the series is not stored."""
-        row = self.session.get(MacroSeriesRow, series_id)
+        """live, retired or staged; None when the series is not stored. An alias is as live as
+        the series it reads."""
+        alias = ALIAS_BY_ID.get(series_id)
+        row = self.session.get(MacroSeriesRow, alias.target if alias else series_id)
         return row.lifecycle if row is not None else None
+
+    def _alias_meta(self, alias: Alias, target: SeriesMeta) -> SeriesMeta:
+        """What a member's read of the target looks like: its own id and country, no canonical
+        code of its own (the pair is read, not stored), and a title that says whose rate it is."""
+        return replace(
+            target,
+            id=alias.id,
+            country=alias.country,
+            title=f"{target.title} (the euro area's rate, read by {alias.country})",
+            canonical_code=None,
+        )
+
+    def _alias_summaries(self) -> list["SeriesSummary"]:
+        """The aliases whose target is a live series, as the member would see them."""
+        live = {s.meta.id: s for s in self.list_series()}
+        out = []
+        for alias in ALIASES:
+            target = live.get(alias.target)
+            if target is None:
+                continue
+            first = (
+                max(target.first_period, alias.effective_from)
+                if target.first_period
+                else alias.effective_from
+            )
+            out.append(
+                SeriesSummary(
+                    meta=self._alias_meta(alias, target.meta),
+                    ingested_at=target.ingested_at,
+                    first_period=first,
+                    last_period=target.last_period,
+                    vintage_rows=target.vintage_rows,
+                )
+            )
+        return out
 
     def _upsert_meta(self, meta: SeriesMeta, lifecycle: str = "live") -> MacroSeriesRow:
         existing = self.session.get(MacroSeriesRow, meta.id)
@@ -330,14 +368,18 @@ class MacroStore:
 
     # --- reads -----------------------------------------------------------------------------
 
-    def list_series(self, lifecycles: Collection[str] = ("live",)) -> list[SeriesSummary]:
-        """The series being served. Retired and staged ones are listed only when asked for."""
+    def list_series(
+        self, lifecycles: Collection[str] = ("live",), aliases: bool = False
+    ) -> list[SeriesSummary]:
+        """The series being served. Retired and staged ones are listed only when asked for, and
+        so are the aliases (a read-time view of another series, never stored: app/data/aliases.py);
+        only the read paths ask for them."""
         rows = self.session.scalars(
             select(MacroSeriesRow)
             .where(MacroSeriesRow.lifecycle.in_(tuple(lifecycles)))
             .order_by(MacroSeriesRow.country, MacroSeriesRow.dimension, MacroSeriesRow.id)
         )
-        return [
+        listed = [
             SeriesSummary(
                 meta=_meta(row),
                 ingested_at=as_utc(row.ingested_at),
@@ -347,6 +389,10 @@ class MacroStore:
             )
             for row in rows
         ]
+        if aliases and "live" in lifecycles:
+            listed += self._alias_summaries()
+            listed.sort(key=lambda s: (s.meta.country, s.meta.dimension, s.meta.id))
+        return listed
 
     def analyze(self) -> None:
         """Refresh the planner's statistics after a bulk load, so it picks the right index."""
@@ -356,7 +402,8 @@ class MacroStore:
     def first_releases(
         self, since: date, series_id: str | None = None
     ) -> dict[str, dict[date, date]]:
-        """When the source first published each period since `since`, per series."""
+        """When the source first published each period since `since`, per series (an alias has
+        its target's)."""
         query = select(
             MacroObservationRow.series_id,
             MacroObservationRow.period,
@@ -369,15 +416,24 @@ class MacroStore:
             query.group_by(MacroObservationRow.series_id, MacroObservationRow.period)
         ):
             result.setdefault(sid, {})[period] = first_release
+        for alias in ALIASES:
+            if alias.target in result and (series_id is None or series_id == alias.id):
+                result[alias.id] = {
+                    p: r for p, r in result[alias.target].items() if p >= alias.effective_from
+                }
         return result
 
     def last_period(self, series_id: str) -> date | None:
-        row = self.session.get(MacroSeriesRow, series_id)
+        alias = ALIAS_BY_ID.get(series_id)
+        row = self.session.get(MacroSeriesRow, alias.target if alias else series_id)
         return row.last_period if row else None
 
     def get_series(self, series_id: str) -> SeriesMeta | None:
-        row = self.session.get(MacroSeriesRow, series_id)
-        return _meta(row) if row else None
+        alias = ALIAS_BY_ID.get(series_id)
+        row = self.session.get(MacroSeriesRow, alias.target if alias else series_id)
+        if row is None:
+            return None
+        return self._alias_meta(alias, _meta(row)) if alias else _meta(row)
 
     def as_of(
         self,
@@ -386,7 +442,12 @@ class MacroStore:
         start: date | None = None,
         end: date | None = None,
     ) -> Sequence[Vintage]:
-        """The series as it was published on `as_of` (latest values when None)."""
+        """The series as it was published on `as_of` (latest values when None). An alias reads
+        its target from its first period on."""
+        alias = ALIAS_BY_ID.get(series_id)
+        if alias is not None:
+            series_id = alias.target
+            start = max(start, alias.effective_from) if start else alias.effective_from
         query = select(MacroObservationRow).where(MacroObservationRow.series_id == series_id)
         if as_of is None:
             query = query.where(MacroObservationRow.realtime_end == OPEN_END)
@@ -404,6 +465,11 @@ class MacroStore:
 
     def revisions(self, series_id: str, period: date) -> Sequence[Vintage]:
         """Every published value of one period, first release first."""
+        alias = ALIAS_BY_ID.get(series_id)
+        if alias is not None:
+            if period < alias.effective_from:
+                return []
+            series_id = alias.target
         rows = self.session.scalars(
             select(MacroObservationRow)
             .where(

@@ -37,8 +37,18 @@ def test_display_names_are_unique_so_users_never_see_two_identical_labels():
 
 
 def test_every_concept_is_used_and_every_mapping_is_in_the_catalog():
+    from app.data.aliases import ALIASES
+    from app.data.macro_catalog import BY_ID
+
     catalog = {(e.country, e.id) for e in CATALOG}
-    assert set(SERIES_CONCEPTS) == catalog
+    # An alias is read, never stored (rule 16): it has a concept but is no catalog series, and the
+    # series it reads is one, with the same concept.
+    aliases = {(a.country, a.id) for a in ALIASES}
+    assert set(SERIES_CONCEPTS) == catalog | aliases
+    assert not aliases & catalog
+    for alias in ALIASES:
+        assert alias.target in BY_ID
+        assert SERIES_CONCEPTS[(BY_ID[alias.target].country, alias.target)] == alias.concept
     assert set(SERIES_CONCEPTS.values()) == set(CONCEPTS)
 
 

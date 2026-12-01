@@ -12,6 +12,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from app.core.auth import DbSession
 from app.core.clock import Today
+from app.data.aliases import catalog_id
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID
 from app.data.series_variants import variant_notice, variant_of
@@ -63,7 +64,7 @@ _POINT_KINDS = frozenset({"rate_percent", "ratio"})
 
 
 def _in_points(summary: SeriesSummary) -> bool:
-    entry = BY_ID.get(summary.meta.id)
+    entry = BY_ID.get(catalog_id(summary.meta.id))
     if entry is not None:
         return entry.change == "diff"
     return summary.meta.unit_kind in _POINT_KINDS
@@ -88,7 +89,8 @@ class _Native:
         self.points: list[Obs] = []
         self.last_vintage: date | None = None
         self.published_as_change = bool(
-            BY_ID.get(summary.meta.id) and BY_ID[summary.meta.id].published_as_change
+            BY_ID.get(catalog_id(summary.meta.id))
+            and BY_ID[catalog_id(summary.meta.id)].published_as_change
         )
 
     def load(self, store: MacroStore) -> None:
@@ -271,7 +273,7 @@ def catalog(session: DbSession) -> StudioCatalog:
     store = MacroStore(session)
     rows: list[StudioCatalogSeries] = []
     countries: dict[str, set[str]] = {}
-    for s in store.list_series():
+    for s in store.list_series(aliases=True):
         place = COUNTRY_BY_ISO2.get(s.meta.country)
         if place is None:
             continue
@@ -339,7 +341,7 @@ def compare(
         raise HTTPException(status_code=404, detail="Unknown country: " + ", ".join(unknown))
     store = MacroStore(session)
     by_country: dict[str, SeriesSummary] = {}
-    for s in store.list_series():
+    for s in store.list_series(aliases=True):
         place = COUNTRY_BY_ISO2.get(s.meta.country)
         if (
             place
@@ -394,7 +396,7 @@ def overlay(
             status_code=422, detail=f"Select 1 to {MAX_COUNTRIES} series, got {len(ids)}"
         )
     store = MacroStore(session)
-    found = {s.meta.id: s for s in store.list_series() if s.meta.country == place.iso2}
+    found = {s.meta.id: s for s in store.list_series(aliases=True) if s.meta.country == place.iso2}
     unknown = [i for i in ids if i not in found]
     if unknown:
         raise HTTPException(

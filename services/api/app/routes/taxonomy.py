@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from app.core.auth import DbSession
 from app.core.clock import Today
+from app.data.aliases import catalog_id
 from app.data.indicator_concepts import COMPARED_AS, CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID
 from app.data.series_variants import variant_notice, variant_of
@@ -66,7 +67,7 @@ def parse_as_of(value: str | None) -> datetime | None:
 def list_countries(session: DbSession) -> list[Country]:
     """Every country with its blocs and how many series of each pillar are stored."""
     counts: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
-    for s in MacroStore(session).list_series():
+    for s in MacroStore(session).list_series(aliases=True):
         if (s.meta.country, s.meta.id) in SERIES_CONCEPTS:
             counts[s.meta.country][s.meta.pillar or ""] += 1
     rows = {r.iso2: r for r in session.scalars(select(CountryRow))}
@@ -99,7 +100,7 @@ def list_indicators(session: DbSession) -> list[Indicator]:
     counts: dict[str, int] = defaultdict(int)
     pillars: dict[str, str] = {}
     units: dict[str, list[UnitInfo]] = defaultdict(list)
-    for s in MacroStore(session).list_series():
+    for s in MacroStore(session).list_series(aliases=True):
         key = SERIES_CONCEPTS.get((s.meta.country, s.meta.id))
         place = COUNTRY_BY_ISO2.get(s.meta.country)
         if key is None or place is None:
@@ -152,13 +153,13 @@ def compare_countries(
     rows: list[ComparisonRow] = []
     covered: set[str] = set()
     methods: set[str] = set()
-    for s in store.list_series():
+    for s in store.list_series(aliases=True):
         if SERIES_CONCEPTS.get((s.meta.country, s.meta.id)) != concept:
             continue
         place = COUNTRY_BY_ISO2.get(s.meta.country)
         if place is None:
             continue
-        entry = BY_ID.get(s.meta.id)
+        entry = BY_ID.get(catalog_id(s.meta.id))
         as_change = bool(entry and entry.published_as_change)
         vintages = store.as_of(s.meta.id, None, start=today - COMPARE_LOOKBACK)
         stored = [Point(v.period, v.value) for v in vintages if v.value is not None]
