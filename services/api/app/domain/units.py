@@ -86,6 +86,8 @@ def classify(units: str, country: str, source: str = "") -> UnitInfo:
         return UnitInfo("unknown", None, basis)
     if text.startswith("index"):
         return UnitInfo("index", None, basis)
+    if text == "pure number":  # the ECB's unit for a dimensionless indicator (CISS)
+        return UnitInfo("index", None, "index (pure number)")
     if text in {"percent", "percent per annum", "percentage change", "rate"}:
         return UnitInfo("rate_percent", None, "percent")
     if text.startswith("percent of "):

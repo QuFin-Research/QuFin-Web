@@ -267,6 +267,55 @@ def _batch_d_oecd(concept: str, series_id: str, country: str) -> BaselineDecisio
     )
 
 
+EA_ANALOGUE_DATE = date(2026, 12, 2)
+_EA_ANALOGUES = (
+    ("ESTAT_EA_EMP", "employment"),
+    ("ESTAT_EA_RETAIL", "retail_trade_volume"),
+    ("ESTAT_EA_HHCONS", "household_consumption"),
+    ("ESTAT_EA_PPI", "industrial_producer_prices"),
+    ("ESTAT_EA_SERV", "hicp_services"),
+    ("ESTAT_EA_CCI", "consumer_sentiment"),
+    ("ESTAT_EA_ICI", "business_confidence"),
+)
+
+
+def _ea_analogue(series_id: str, concept: str) -> BaselineDecision:
+    return BaselineDecision(
+        "EA",
+        concept,
+        series_id,
+        "eurostat",
+        EA_ANALOGUE_DATE,
+        "confirmed",
+        "Bloc aggregator first (rule 38): Eurostat serves the euro area wherever it publishes the "
+        "indicator. Staged, loaded over its full history and approved by the owner on 2 Dec 2026 "
+        "as the euro-area analogue of a US scorecard indicator.",
+    )
+
+
+ECB_YIELDS_DATE = date(2026, 12, 2)
+_ECB_NEW = (
+    ("YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y", "yield_2y"),
+    ("YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y", "yield_10y"),
+    ("YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M", "yield_3m"),
+    ("CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX", "systemic_stress"),
+)
+
+
+def _ecb_new(series_id: str, concept: str) -> BaselineDecision:
+    return BaselineDecision(
+        "EA",
+        concept,
+        series_id,
+        "ecb",
+        ECB_YIELDS_DATE,
+        "provisional",
+        "A new pair: the ECB is the only candidate with a current feed (probe of 30 Nov 2026), so "
+        "it serves from the start. Provisional until a release cycle is measured (rule 38). The "
+        "owner chose the ECB's AAA curve over Germany's 2-year yield on 2 Dec 2026.",
+    )
+
+
 BASELINE: tuple[BaselineDecision, ...] = (
     *(_decision(i, g) for i, g in HICP_GEO.items()),
     _US_COMMERCIAL_PROPERTY,
@@ -291,6 +340,8 @@ BASELINE: tuple[BaselineDecision, ...] = (
     _EURO_AREA_UNEMPLOYMENT,
     _EURO_AREA_GDP,
     *(_batch_d_oecd(s.concept, s.id, s.country) for s in OECD_FLOW_SERIES),
+    *(_ea_analogue(sid, concept) for sid, concept in _EA_ANALOGUES),
+    *(_ecb_new(sid, concept) for sid, concept in _ECB_NEW),
 )
 
 # Series kept although they are no longer in the catalog: the pair's history stays readable as of

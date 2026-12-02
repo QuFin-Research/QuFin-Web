@@ -109,6 +109,41 @@ CONCEPTS: dict[str, Concept] = {
         "ECI – Employment Cost Index",
         "Employer cost of wages and benefits per hour worked; a key wage-inflation gauge.",
     ),
+    "yield_10y": Concept(
+        "10-Year Government Bond Yield",
+        "Government 10-year borrowing cost; the benchmark for long-term interest rates.",
+    ),
+    "yield_3m": Concept(
+        "3-Month Government Bond Yield",
+        "Short-term government borrowing cost; it follows the policy rate closely.",
+    ),
+    "systemic_stress": Concept(
+        "Composite Indicator of Systemic Stress",
+        "The ECB's measure of strain across euro-area financial markets, from 0 (calm) to 1 "
+        "(severe).",
+    ),
+    "employment": Concept(
+        "Employment",
+        "Persons in work across the whole economy; the euro area's headline measure of jobs.",
+    ),
+    "retail_trade_volume": Concept(
+        "Retail Trade Volume",
+        "Retail sales adjusted for price changes; a monthly read on household demand.",
+    ),
+    "household_consumption": Concept(
+        "Household Consumption",
+        "What households spend on goods and services, in constant prices.",
+    ),
+    "industrial_producer_prices": Concept(
+        "Industrial Producer Prices",
+        "Prices that factories receive for the goods they sell at home; an early read on goods "
+        "inflation.",
+    ),
+    "hicp_services": Concept(
+        "HICP Services",
+        "Year-on-year change in the prices of services in the harmonised index; services "
+        "inflation moves slowly.",
+    ),
     "nonfarm_payrolls": Concept(
         "NFP – Nonfarm Payrolls",
         "Number of jobs outside farming; the headline monthly jobs figure.",
@@ -546,6 +581,10 @@ EA_SERIES_CONCEPTS: dict[str, str] = {
     "HICP.M.U2.N.000000.4D0.ANR": "consumer_prices",
     "HICP.M.U2.N.XEF000.4D0.ANR": "core_consumer_prices",
     "BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E": "money_supply",
+    "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y": "yield_2y",  # as the US 2-year yield (rule 18)
+    "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y": "yield_10y",
+    "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M": "yield_3m",
+    "CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX": "systemic_stress",
 }
 
 # OECD series in every covered country, with the same concept keys as the US (rule 18).
@@ -677,8 +716,9 @@ COMPARED_AS: dict[str, str] = {
         "already an annual rate of change"
     ),
     "consumer_sentiment": (
-        "Standardised against each series' own history: the Michigan survey (1966:Q1=100) and the "
-        "OECD indicators (long-term average = 100) have different bases"
+        "Standardised against each series' own history: the Michigan survey (1966:Q1=100), the "
+        "OECD indicators (long-term average = 100) and the European Commission's balances of "
+        "opinion (percentage points) have different bases"
     ),
     "leading_index": (
         "The same OECD amplitude-adjusted composite leading indicator (long-term average = 100): "

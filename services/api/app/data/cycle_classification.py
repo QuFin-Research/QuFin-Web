@@ -46,6 +46,22 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     "BAA10Y": ("leading", "Credit spreads widen before downturns."),
     "FEDFUNDS": ("lagging", "Central banks set rates in response to the economy."),
     "FM.D.U2.EUR.4F.KR.DFR.LEV": ("lagging", "Central banks set rates in response to the economy."),
+    "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y": (
+        "leading",
+        "The 2-year yield prices the expected policy path ahead of the data.",
+    ),
+    "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y": (
+        "leading",
+        "Long yields price growth and inflation expectations early.",
+    ),
+    "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M": (
+        "leading",
+        "The 3-month yield prices the next policy decisions.",
+    ),
+    "CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX": (
+        "leading",
+        "Financial stress builds before activity weakens.",
+    ),
     "WALCL": ("lagging", "The central bank changes its balance sheet in response to conditions."),
     "M2SL": ("leading", "Money growth tends to lead activity."),
     "BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E": ("leading", "Money growth tends to lead activity."),
