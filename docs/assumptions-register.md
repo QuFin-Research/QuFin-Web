@@ -721,3 +721,12 @@ was read live first: see `docs/bis-probe-2026-11-17.md`.
 | The ECB's CISS unit | Correction | The ECB gives the unit as "Pure number", which read as unknown; it is now read as an index, so the release check does not flag it |
 | Provisional decisions | Per rule 38 | The ECB is the only candidate with a current feed for each of the four, so each is served from the start and provisional until a release cycle is measured |
 
+## 5r. Correction to batch H: the business-confidence basis (2 Dec 2026)
+
+| Judgement | Status | Basis |
+|---|---|---|
+| Batch H flagged 23 series for review | Correction | The Commission's industrial confidence balance joined the global concept Business Confidence, whose other series are the OECD's index (long-term average = 100). A concept that mixes scales and has no declared basis fails the release check for every series in it (rule 23), so on ingestion all 22 OECD business-confidence series and the new one read as not usable. The batch declared the basis for consumer confidence and missed this one |
+| The basis is now declared | Fixed | `COMPARED_AS` names business confidence as standardised against each series' own history, as for consumer confidence. A regression test builds both surveys' series and fails without the declaration |
+| Lesson | Design choice | A series that joins an existing concept is checked against the release check before the pull request, not after loading: run `check-data` on the branch with the series loaded |
+| Result of loading batches H and I on 2 Dec 2026 | Result | 11 series loaded and 11 provisional or confirmed decisions recorded; live series 1,279; the release check passes 1,287 of 1,294 series; the seven unusable ones are the IMF's five stalled series, OECD business confidence for Australia and OECD consumer confidence for Switzerland. Coverage 1,218 of 2,784 cells (44%; 32 global indicators) |
+

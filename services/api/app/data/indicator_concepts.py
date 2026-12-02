@@ -720,6 +720,11 @@ COMPARED_AS: dict[str, str] = {
         "OECD indicators (long-term average = 100) and the European Commission's balances of "
         "opinion (percentage points) have different bases"
     ),
+    "business_confidence": (
+        "Standardised against each series' own history: the OECD indicators (long-term average = "
+        "100) and the European Commission's balances of opinion (percentage points) have different "
+        "bases"
+    ),
     "leading_index": (
         "The same OECD amplitude-adjusted composite leading indicator (long-term average = 100): "
         "FRED's unit text for the US series omits the base"

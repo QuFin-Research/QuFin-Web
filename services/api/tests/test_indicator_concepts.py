@@ -186,3 +186,27 @@ def test_every_series_of_a_concept_with_variants_names_its_definition():
     assert variant_notice("CPI", {"HICP, all items"}) is None
     notice = variant_notice("CPI", {"HICP, all items", "CPI-U, all items"})
     assert notice and "HICP" in notice and "CPI-U" in notice
+
+
+def test_a_survey_concept_that_mixes_the_oecd_index_and_the_commissions_balances_is_declared():
+    """The release check fails every series of a concept that mixes scales and has no declared
+    basis (rule 23): joining a Commission survey to an OECD one must not take the OECD's down."""
+    from app.data.gap_ids import EUROSTAT_BY_ID
+    from app.jobs.check_data import comparability_reasons
+    from app.stores.macro import SeriesMeta
+
+    def meta(series_id, units, country):
+        return SeriesMeta(
+            id=series_id, source="x", title="t", units=units, frequency="Monthly",
+            seasonal_adjustment="Seasonally Adjusted", country=country, dimension="growth",
+            last_updated=None,
+        )  # fmt: skip
+
+    metas = {
+        "OECD_BCI_DEU": meta("OECD_BCI_DEU", "Index, long-term average = 100", "DE"),
+        "OECD_CCI_DEU": meta("OECD_CCI_DEU", "Index, long-term average = 100", "DE"),
+        "UMCSENT": meta("UMCSENT", "Index 1966:Q1=100", "US"),
+        "ESTAT_EA_ICI": meta("ESTAT_EA_ICI", EUROSTAT_BY_ID["ESTAT_EA_ICI"].units, "EA"),
+        "ESTAT_EA_CCI": meta("ESTAT_EA_CCI", EUROSTAT_BY_ID["ESTAT_EA_CCI"].units, "EA"),
+    }
+    assert comparability_reasons(metas) == {}
