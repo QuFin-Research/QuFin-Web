@@ -364,34 +364,10 @@ CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
 # economies waits for a Eurostat probe. Real GDP and current account were promoted on 22 Nov 2026
 # (batch C: `BATCH_C_*` in `gap_ids.py`); OECD real GDP and current account were promoted on
 # 22 Nov 2026 (batch D, `OECD_FLOW_SERIES` in `gap_ids.py`).
+# Eurostat's 24 goods balances are served live (batch E, `ESTAT_TRADE_*`); their staged copies were
+# removed on 3 Dec 2026 (rule 16).
 _ESTAT_FLOWS = {
     "current_account_to_gdp": {"TR": "TR"},  # a quarter behind the other economies
-    "merchandise_trade_balance": {
-        "SE": "SE",
-        "DK": "DK",
-        "CZ": "CZ",
-        "HU": "HU",
-        "PL": "PL",
-        "AT": "AT",
-        "BE": "BE",
-        "BG": "BG",
-        "HR": "HR",
-        "CY": "CY",
-        "EE": "EE",
-        "FI": "FI",
-        "GR": "EL",
-        "IE": "IE",
-        "LV": "LV",
-        "LT": "LT",
-        "LU": "LU",
-        "MT": "MT",
-        "NL": "NL",
-        "PT": "PT",
-        "RO": "RO",
-        "SK": "SK",
-        "SI": "SI",
-        "ES": "ES",
-    },
 }
 _OECD_FLOWS = {
     "merchandise_trade_balance": {

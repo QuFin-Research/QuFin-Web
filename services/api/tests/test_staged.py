@@ -596,18 +596,16 @@ def test_the_trade_current_account_and_gdp_candidates_describe_themselves_and_re
     from app.domain.source_selection import bloc_aggregator_of
 
     gaps = FLOW_GAP_CANDIDATES
-    # 60 remain staged; batch E declares 24 Eurostat trade series for the eligibility PR.
-    # Turkey's current account (a quarter behind) is a candidate again
-    assert len(gaps) == 61 and len({c.id for c in gaps}) == 61
+    # 37 remain staged: Turkey's current account (a quarter behind) and the OECD balances.
+    # Eurostat's 24 goods balances are served live (batch E) and no longer candidates.
+    assert len(gaps) == 37 and len({c.id for c in gaps}) == 37
     held = {
         (country, concept) for (country, sid), concept in SERIES_CONCEPTS.items() if sid in BY_ID
     }
     for c in gaps:
         assert c.serves == "" and c.id.startswith(PREFIX) and c.id not in BY_ID
         assert c.title and c.units and c.adjustment and c.dimension and c.cycle
-        if (c.country, c.concept) in held:
-            assert c.id.startswith("CAND_ESTAT_TRADE_")
-            assert f"ESTAT_TRADE_{c.area}" in BY_ID
+        assert (c.country, c.concept) not in held or c.source == "oecd"  # rule 16
         assert c.frequency == ("Monthly" if c.months == 1 else "Quarterly")
         assert "{" not in c.key
         if c.source == "oecd" and c.concept == "trade_balance":
@@ -630,7 +628,7 @@ def test_a_quarterly_gap_candidate_is_read_by_quarter_and_dated_by_a_quarterly_r
             return SimpleNamespace(observations=[(d(2026, 4, 1), 1.0)])
 
     cand = replace(
-        next(c for c in FLOW_GAP_CANDIDATES if c.id == "CAND_ESTAT_TRADE_SE"),
+        next(c for c in FLOW_GAP_CANDIDATES if c.id == "CAND_ESTAT_CA_TR"),
         frequency="Quarterly",
     )
     client = Eurostat()
@@ -652,14 +650,6 @@ def test_oecd_goods_trade_candidate_keeps_the_usd_million_scale():
     unit = classify(candidate.units, candidate.country, candidate.source)
     assert unit.kind == "amount_currency" and unit.currency == "USD"
     assert scale_of(candidate.units) == 1_000_000
-
-
-def test_eurostat_trade_candidate_keeps_working_day_adjustment():
-    from app.data.candidates import FLOW_GAP_CANDIDATES
-    from app.data.taxonomy import adjustment_code
-
-    candidate = next(c for c in FLOW_GAP_CANDIDATES if c.id == "CAND_ESTAT_TRADE_AT")
-    assert adjustment_code(candidate.adjustment) == "SWDA"
 
 
 def test_batch_c_series_are_in_the_catalog_with_a_unit_a_cycle_a_concept_and_a_decision():
@@ -694,16 +684,13 @@ def test_batch_e_eurostat_goods_balances_are_catalogued_with_reviewed_metadata()
     from app.data.source_baseline import BASELINE
     from app.data.taxonomy import scale_of
 
-    candidates = [c for c in FLOW_GAP_CANDIDATES if c.id.startswith("CAND_ESTAT_TRADE_")]
+    assert not [c for c in FLOW_GAP_CANDIDATES if c.id.startswith("CAND_ESTAT_TRADE_")]
     series = [s for s in EUROSTAT_SERIES if s.id.startswith("ESTAT_TRADE_")]
-    assert len(candidates) == len(series) == len(BATCH_E_TRADE) == 24
-    by_geo = {s.filters["geo"]: s for s in series}
+    assert len(series) == len(BATCH_E_TRADE) == 24
     decisions = {b.series_id: b for b in BASELINE}
 
-    for candidate in candidates:
-        item = by_geo[candidate.area]
-        assert item.country == candidate.country
-        assert item.dataset == candidate.flow and item.filters["geo"] == candidate.area
+    for item in series:
+        assert item.dataset == "ei_eteu27_2020_m"
         assert item.frequency == "Monthly"
         assert item.adjustment == "Seasonally and Working Day Adjusted"
         assert item.units == "Million euro" and item.currency == "EUR"
