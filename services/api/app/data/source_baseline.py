@@ -293,6 +293,29 @@ def _ea_analogue(series_id: str, concept: str) -> BaselineDecision:
     )
 
 
+ECB_YIELDS_DATE = date(2026, 12, 2)
+_ECB_NEW = (
+    ("YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y", "yield_2y"),
+    ("YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y", "yield_10y"),
+    ("YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M", "yield_3m"),
+    ("CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX", "systemic_stress"),
+)
+
+
+def _ecb_new(series_id: str, concept: str) -> BaselineDecision:
+    return BaselineDecision(
+        "EA",
+        concept,
+        series_id,
+        "ecb",
+        ECB_YIELDS_DATE,
+        "provisional",
+        "A new pair: the ECB is the only candidate with a current feed (probe of 30 Nov 2026), so "
+        "it serves from the start. Provisional until a release cycle is measured (rule 38). The "
+        "owner chose the ECB's AAA curve over Germany's 2-year yield on 2 Dec 2026.",
+    )
+
+
 BASELINE: tuple[BaselineDecision, ...] = (
     *(_decision(i, g) for i, g in HICP_GEO.items()),
     _US_COMMERCIAL_PROPERTY,
@@ -318,6 +341,7 @@ BASELINE: tuple[BaselineDecision, ...] = (
     _EURO_AREA_GDP,
     *(_batch_d_oecd(s.concept, s.id, s.country) for s in OECD_FLOW_SERIES),
     *(_ea_analogue(sid, concept) for sid, concept in _EA_ANALOGUES),
+    *(_ecb_new(sid, concept) for sid, concept in _ECB_NEW),
 )
 
 # Series kept although they are no longer in the catalog: the pair's history stays readable as of

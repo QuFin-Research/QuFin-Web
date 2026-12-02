@@ -709,3 +709,15 @@ was read live first: see `docs/bis-probe-2026-11-17.md`.
 | Unit text of the surveys | Correction | "Balance of opinions (percentage points)" read as an unknown unit; it is now "Index, balance of opinions (percentage points)", so the release check reads it as an index |
 | Staged copies | Design choice | `prune-staged --yes` removes the seven staged copies once the series are loaded; their first-read days are lost, as accepted before |
 
+## 5q. Eligibility, batch I: the ECB's AAA yield curve and CISS (2 Dec 2026)
+
+| Judgement | Status | Basis |
+|---|---|---|
+| Four ECB series become served series | Per rule 34 | The AAA euro-area government bond yield at 2 years, 10 years and 3 months (`YC.*`) and the Composite Indicator of Systemic Stress (`CISS.*`), daily, from `app/data/macro_catalog.py` and `app/jobs/ingest_ecb.py`. Each was staged and loaded over its full history on 1 Dec 2026 (section 5o); the staged copies are pruned after loading |
+| Licence (rule 7) | Met | The ECB copyright page and the ESCB statistics reuse terms, read on 2 Dec 2026 from the text the owner supplied and from an independent read: commercial reuse is permitted; cite "Source: ECB statistics"; do not modify the statistics, and state any change; tell buyers of a paid product that the data are free on the ECB's site; third-party data are excluded and these four are the ECB's own. The Data Portal's own page could not be opened (HTTP 503), so these two documents are the terms relied on |
+| Obligations the licence creates | Open | (1) Show "Source: ECB statistics" with the series (the catalog's source name is "European Central Bank"). (2) State derived figures: z-scores, momentum and the 10y-3m spread are QuFin's own calculation, not the ECB's. (3) A paid plan must carry the notice that the information is available free of charge from the ECB's website: a product and legal task for the owner, outside the code |
+| The yield choice | Owner's decision | The ECB's AAA curve, not Germany's 2-year yield (2026 difference: mean -3.6 basis points, range -20 to +8.5). The ECB's par yield, 3.023 against 3.025 spot on 30 Nov 2026, differs from the spot rate by almost nothing at two years, so the spot curve is used |
+| The 2-year yield is the US indicator's concept | Rule 18 | Its concept is "2-Year Government Bond Yield", the same as the US one, so the euro area's series shares it. That makes the 2-year yield a cross-country indicator: 32 global indicators instead of 31 and 2,784 cells instead of 2,697 (2 held, 85 empty). The two legs and CISS are new concepts held by the euro area only |
+| The ECB's CISS unit | Correction | The ECB gives the unit as "Pure number", which read as unknown; it is now read as an index, so the release check does not flag it |
+| Provisional decisions | Per rule 38 | The ECB is the only candidate with a current feed for each of the four, so each is served from the start and provisional until a release cycle is measured |
+

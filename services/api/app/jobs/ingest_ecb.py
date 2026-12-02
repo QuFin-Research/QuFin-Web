@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.connectors.ecb import EcbClient
 from app.connectors.sdmx import SdmxError
-from app.data.ecb_calendar import hicp_release, m3_release, policy_rate_release
+from app.data.ecb_calendar import daily_release, hicp_release, m3_release, policy_rate_release
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
@@ -46,6 +46,23 @@ SERIES: dict[str, EcbSeries] = {
     ),
     "HICP.M.U2.N.000000.4D0.ANR": _HICP,
     "HICP.M.U2.N.XEF000.4D0.ANR": _HICP,
+    # The AAA euro-area government bond yield curve and the CISS (served from 2 Dec 2026): daily,
+    # published the next business day.
+    **{
+        series_id: EcbSeries(
+            "Daily",
+            "Not Seasonally Adjusted",
+            "European Central Bank",
+            "ECB euro area yield curves" if series_id.startswith("YC.") else "ECB CISS",
+            daily_release,
+        )
+        for series_id in (
+            "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y",
+            "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y",
+            "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M",
+            "CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX",
+        )
+    },
     "BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E": EcbSeries(
         "Monthly",
         "Seasonally and Working Day Adjusted",

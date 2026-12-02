@@ -751,31 +751,11 @@ def test_the_eurostat_survey_candidates_describe_themselves_and_are_for_eurostat
     assert survey_release(date(2026, 10, 1)) == date(2026, 10, 30)
 
 
-def test_the_euro_area_analogue_candidates_describe_themselves_and_are_not_served():
-    from app.data.candidates import EA_ANALOGUE_CANDIDATES
-    from app.data.eurostat_calendar import RELEASES
-
-    gaps = EA_ANALOGUE_CANDIDATES
-    # 11 until the seven Eurostat ones were served (2 Dec 2026): the ECB's four remain
-    assert len(gaps) == 4 and len({c.id for c in gaps}) == 4
-    assert {c.source for c in gaps} == {"ecb"}
-    for c in gaps:
-        assert c.country == "EA" and c.serves == "" and c.id.startswith(PREFIX)
-        assert c.id not in BY_ID and c.title and c.units and c.adjustment
-        assert c.dimension and c.cycle and c.frequency in ("Monthly", "Quarterly", "Daily")
-        assert "{" not in c.key
-        if c.source == "eurostat":
-            assert c.flow in RELEASES and "geo=EA21" in c.key
-    # the 10y-3m spread is derived from its two legs, so only the legs are candidates (rule 16)
-    legs = [c.id for c in gaps if c.concept == "yield_curve_10y_3m"]
-    assert sorted(legs) == ["CAND_ECB_EA_YC_10Y", "CAND_ECB_EA_YC_3M"]
-
-
-def test_an_ecb_candidate_is_staged_with_daily_release_dates_and_a_bad_answer_is_reported(
-    db_session,
-):
+def test_no_euro_area_analogue_is_left_staged_and_an_ecb_candidate_still_loads(db_session):
     from app.data.candidates import EA_ANALOGUE_CANDIDATES
     from app.data.ecb_calendar import daily_release
+
+    assert EA_ANALOGUE_CANDIDATES == ()  # the Eurostat seven (batch H) and the ECB four (batch I)
 
     class Ecb:
         def __init__(self):
@@ -787,15 +767,45 @@ def test_an_ecb_candidate_is_staged_with_daily_release_dates_and_a_bad_answer_is
                 observations=[(date(2026, 11, 26), 3.0), (date(2026, 11, 27), None)]
             )
 
-    cand = next(c for c in EA_ANALOGUE_CANDIDATES if c.id == "CAND_ECB_EA_YC_2Y")
+    cand = Candidate(
+        id="CAND_ECB_TEST", country="EA", concept="yield_2y", source="ecb", producer="original",
+        area="U2", serves="", flow="YC", key="B.U2", title="Yield", units="Percent per annum",
+        adjustment="Not Seasonally Adjusted", dimension="policy", cycle="leading",
+        frequency="Daily",
+    )  # fmt: skip
     client = Ecb()
     [r] = ingest({"ecb": client}, db_session, [cand], today=TODAY)
     assert r.error is None and r.rows == 1  # a day with no value is not stored
-    assert client.asked == [("YC", cand.key)]
-    meta = MacroStore(db_session).get_series("CAND_ECB_EA_YC_2Y")
-    assert meta.country == "EA" and meta.frequency == "Daily" and "candidate" in meta.title
-    assert MacroStore(db_session).lifecycle_of("CAND_ECB_EA_YC_2Y") == "staged"
+    assert client.asked == [("YC", "B.U2")]
+    meta = MacroStore(db_session).get_series("CAND_ECB_TEST")
+    assert (
+        meta.frequency == "Daily"
+        and MacroStore(db_session).lifecycle_of("CAND_ECB_TEST") == "staged"
+    )
     assert daily_release(date(2026, 11, 27)) == date(2026, 11, 30)  # Friday: the next business day
+
+
+def test_the_four_ecb_series_are_in_the_catalog_with_a_concept_a_unit_and_a_provisional_decision():
+    from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
+    from app.data.series_units import SERIES_UNITS
+    from app.data.source_baseline import BASELINE
+    from app.data.taxonomy import pillar_for
+    from app.domain.units import classify
+    from app.jobs.ingest_ecb import SERIES
+
+    ids = [i for i in BY_ID if i.startswith(("YC.", "CISS."))]
+    assert len(ids) == 4 and all(i in SERIES and SERIES[i].frequency == "Daily" for i in ids)
+    decided = {b.series_id: b for b in BASELINE}
+    for sid in ids:
+        concept = SERIES_CONCEPTS[("EA", sid)]
+        assert concept in CONCEPTS and decided[sid].status == "provisional"
+        assert decided[sid].source == "ecb" and decided[sid].concept == concept
+        assert pillar_for("EA", sid) == "MONETARY"
+    # the 2-year yield is the same indicator as the US one (rule 18); the ECB's CISS unit text reads
+    assert SERIES_CONCEPTS[("EA", "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y")] == "yield_2y"
+    assert SERIES_CONCEPTS[("US", "DGS2")] == "yield_2y"
+    assert classify("Pure number", "EA", "ecb").kind == "index"
+    assert SERIES_UNITS["CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX"] == ("index", None)
 
 
 def test_the_seven_euro_area_analogues_are_in_the_catalog_with_a_concept_a_pillar_and_a_decision():

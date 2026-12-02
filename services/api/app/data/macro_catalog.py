@@ -473,6 +473,16 @@ _DECLARED: tuple[CatalogSeries, ...] = (
     _ea("HICP.M.U2.N.000000.4D0.ANR", "inflation", published_as_change=True),  # HICP, y/y
     _ea("HICP.M.U2.N.XEF000.4D0.ANR", "inflation", published_as_change=True),  # Core HICP, y/y
     _ea("BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E", "policy"),  # M3 money supply, stock, SA
+    _ea(
+        "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y", "policy"
+    ),  # AAA government bond yield, 2 years, daily
+    _ea(
+        "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y", "policy"
+    ),  # AAA government bond yield, 10 years, daily
+    _ea(
+        "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M", "policy"
+    ),  # AAA government bond yield, 3 months, daily
+    _ea("CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX", "sentiment"),  # CISS, daily
     # --- Official reserves excluding gold (P1-21), not scored -----------------------------
     *(_reserves(series_id) for series_id in RESERVES),
     # --- BIS: policy rates, effective exchange rates, credit-to-GDP (P1-22), not scored

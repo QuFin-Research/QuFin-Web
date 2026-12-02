@@ -741,55 +741,8 @@ CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
 
 # Euro-area analogues of the US scorecard's indicators (probe of 30 Nov 2026, rule 34): the euro
 # area as a whole. The seven Eurostat ones were promoted on 2 Dec 2026 (`ESTAT_EA_*` in
-# `gap_ids.py`); the ECB's (`U2`) wait for the owner's reading of the ECB's terms (rule 7). The
-# concept is the US indicator each one is the analogue of (the scoring-key table that lets one
-# rule serve both economies is its own change). Staged only.
-_EA_ECB = (
-    # (id suffix, concept, flow, key parts, title, units, dimension, cycle)
-    (
-        "YC_2Y", "yield_2y", "YC", ("B", "U2", "EUR", "4F", "G_N_A", "SV_C_YM", "SR_2Y"),
-        "Government bond yield curve (AAA), spot rate, 2 years", "Percent per annum",
-        "policy", "leading",
-    ),
-    (
-        "YC_10Y", "yield_curve_10y_3m", "YC",
-        ("B", "U2", "EUR", "4F", "G_N_A", "SV_C_YM", "SR_10Y"),
-        "Government bond yield curve (AAA), spot rate, 10 years (leg of the 10y-3m spread)",
-        "Percent per annum", "policy", "leading",
-    ),
-    (
-        "YC_3M", "yield_curve_10y_3m", "YC", ("B", "U2", "EUR", "4F", "G_N_A", "SV_C_YM", "SR_3M"),
-        "Government bond yield curve (AAA), spot rate, 3 months (leg of the 10y-3m spread)",
-        "Percent per annum", "policy", "leading",
-    ),
-    (
-        "CISS", "financial_stress", "CISS", ("D", "U2", "Z0Z", "4F", "EC", "SS_CIN", "IDX"),
-        "Composite indicator of systemic stress (CISS)", "Index (0 to 1)",
-        "sentiment", "leading",
-    ),
-)  # fmt: skip
-EA_ANALOGUE_CANDIDATES: tuple[Candidate, ...] = (
-    *(
-        Candidate(
-            id=f"{PREFIX}ECB_EA_{code}",
-            country="EA",
-            concept=concept,
-            source="ecb",
-            producer="original",
-            area="U2",
-            serves="",
-            flow=flow,
-            key=_k(*parts),
-            months=1,
-            title=f"{title}, euro area",
-            units=units,
-            adjustment="Not Seasonally Adjusted",
-            dimension=dimension,
-            cycle=cycle,
-            frequency="Daily",
-        )
-        for code, concept, flow, parts, title, units, dimension, cycle in _EA_ECB
-    ),
-)
+# `gap_ids.py`) and the ECB's four (the AAA yield curve and CISS, `YC.*` and `CISS.*` in
+# `macro_catalog.py`) on 2 Dec 2026 once the ECB's terms were read (rule 7): none is left staged.
+EA_ANALOGUE_CANDIDATES: tuple[Candidate, ...] = ()  # all served (batches H and I)
 CANDIDATES = (*CANDIDATES, *EA_ANALOGUE_CANDIDATES)
 CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
