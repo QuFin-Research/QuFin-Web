@@ -688,29 +688,9 @@ _ESTAT_SURVEY_SPEC = {
         "sentiment",
     ),
 }  # fmt: skip
-SURVEY_GAP_CANDIDATES: tuple[Candidate, ...] = tuple(
-    Candidate(
-        id=f"{PREFIX}ESTAT_{code}_{iso2}",
-        country=iso2,
-        concept=concept,
-        source="eurostat",
-        producer="bloc",
-        area=geo,
-        serves="",
-        flow="ei_bssi_m_r2",
-        key=_estat_key({"freq": "M", "indic": indic, "s_adj": "SA", "geo": geo}),
-        months=1,
-        title=f"{title}, {iso2}",
-        units="Index, balance of opinions (percentage points)",
-        adjustment="Seasonally Adjusted",
-        dimension=dimension,
-        cycle="leading",
-        frequency="Monthly",
-    )
-    for concept, economies in _ESTAT_SURVEYS.items()
-    for code, indic, title, dimension in [_ESTAT_SURVEY_SPEC[concept]]
-    for iso2, geo in economies.items()
-)
+# The 45 Eurostat survey candidates were served on 3 Dec 2026 (batch J, `ESTAT_BCI_*` and
+# `ESTAT_CCI_*` in `gap_ids.py`); their staged copies were removed (rule 16).
+SURVEY_GAP_CANDIDATES: tuple[Candidate, ...] = ()
 CANDIDATES = (*CANDIDATES, *SURVEY_GAP_CANDIDATES)
 CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
 
