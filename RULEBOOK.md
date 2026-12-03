@@ -392,8 +392,8 @@ Rule 28 governs where it differs: a `Retry-After` longer than a step is honoured
 
 **Cross-references:**
 - Depends on: 0.2, 2, 28
-- Implementation: `app/connectors/base.py`, `app/jobs/refresh.py`
-- Tests: `tests/test_connector_framework.py`, `tests/test_admin_api.py`
+- Implementation: `app/connectors/base.py`, `app/jobs/refresh.py`, `app/stores/jobs.py`, `app/cli.py`
+- Tests: `tests/test_connector_framework.py`, `tests/test_admin_api.py`, `tests/test_refresh_backoff.py`
 
 ### Rule 36. A self-running database health and integrity engine ("QuFin Doctor")
 
@@ -805,7 +805,7 @@ blocks; this appendix is their sole home.
 | 32 | 30, 31 | — | `app/domain/harmonize.py`, `apps/web/src/features/macro/components/studio-view.tsx` | `tests/test_studio.py`, `apps/web/src/features/macro/lib/studio.test.ts` |
 | 33 | 0.1, 0.2, 16 | 16, 34, 38 | `app/data/macro_catalog.py` | — |
 | 34 | 0.1, 0.2, 1, 2, 3, 7, 10, 12, 18, 26, 28, 29, 33, 37, 38 | 26, 38 | `app/data/taxonomy.py`, `app/jobs/coverage_matrix.py`, `app/data/probes.py`, `app/jobs/discover.py` | `tests/test_taxonomy.py`, `tests/test_coverage_matrix.py`, `tests/test_discover.py` |
-| 35 | 0.2, 2, 28 | — | `app/connectors/base.py`, `app/jobs/refresh.py` | `tests/test_connector_framework.py`, `tests/test_admin_api.py` |
+| 35 | 0.2, 2, 28 | — | `app/connectors/base.py`, `app/jobs/refresh.py`, `app/stores/jobs.py`, `app/cli.py` | `tests/test_connector_framework.py`, `tests/test_admin_api.py`, `tests/test_refresh_backoff.py` |
 | 36 | 0.1, 2, 12, 16, 26, 29 | — | `app/jobs/doctor.py` | `tests/test_doctor.py` |
 | 37 | 0.1, 1, 2, 3, 7, 28, 38 | 10, 23, 24, 34, 38 | `app/data/country_sources.py` | `tests/test_country_sources.py` |
 | 38 | 0.1, 0.3, 1, 2, 3, 4, 6, 7, 9, 10, 12, 16, 18, 20, 23, 26, 28, 29, 30, 33, 34, 37, S2, S5 | 6, 9, 10, 16, 20, 23, 24, 26, 29, 34, 37, S5 | `app/domain/source_selection.py`, `app/stores/source_decisions.py`, `app/data/source_baseline.py`, `app/data/candidates.py`, `app/jobs/ingest_staged.py`, `app/stores/candidates.py`, `app/domain/measurement.py`, `app/jobs/measure_candidates.py`, `app/jobs/decide_sources.py`, `app/jobs/promote.py` | `tests/test_source_selection.py`, `tests/test_source_decisions.py`, `tests/test_staged.py`, `tests/test_measurement.py`, `tests/test_decide_sources.py` |
@@ -893,6 +893,7 @@ One-off appendix. Lists every changed reference, so a reviewer can verify the mo
 | `docs/data-pipeline.md` | Any rule letter references | Renumbered |
 | `private/scorecard-methodology.md` | `rule P`, `rule O`, `rule B`, `rule I`, `rule D` | Renumbered |
 | Any open PR / issue | Same | Rebase onto the v3.4 consolidation PR |
+| 4 Dec 2026 | 35 | Rule 35 names the files and tests that now implement its scheduler: `refresh` runs from the command line every 15 minutes, asks only for due series, and waits between asks (15 minutes for 2 hours, then hourly until 6 hours, then every 3 hours, once a day when overdue; never for a series held for review). The rule text is unchanged. | The refresh lived inside the API server and no scheduler ran it, so releases published during a day waited for a button press; polling needs a wait per series so it stays inside rule 28. | Owner (Rule 26 review pending) |
 
 ### Files to add
 

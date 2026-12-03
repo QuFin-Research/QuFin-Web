@@ -75,6 +75,27 @@ or a series is late.
 (`migrations/versions`) so the schema is reproducible. *Planned:* Postgres with TimescaleDB, and an
 object-store raw zone with versioning (backlog P1-03, P1-05).
 
+### 2b. The scheduled refresh
+
+`app/cli.py refresh` (`uv run python -m app.cli refresh`) runs the same plan as the admin panel's
+button, in its own process: a server restart or a sleeping machine does not interrupt it. A
+scheduler runs it **every 15 minutes**; it fetches only what is due, so a quiet tick costs one
+database read and starts no run (nothing is written to the panel's history).
+
+- **What is due.** A series whose next release has arrived, or that is overdue (rule 35). The
+  calendars give a date, not an hour, so the tick finds a release within 15 minutes of the day it
+  is due.
+- **Back-off (rules 28 and 35).** `refresh_attempts` records when each series was last asked. From
+  the first time it was asked for a release it is asked every 15 minutes for 2 hours, then hourly
+  until 6 hours, then every 3 hours. Once it is overdue (past its grace) it is asked once a day. A
+  series the release check calls discontinued or in need of review is never asked automatically. A
+  new period starts a new back-off. `--force`, and the panel's button, ignore the wait.
+- **One at a time.** A lock file (`services/api/.refresh.lock`, not tracked) and the running-run
+  check in `job_runs` stop two ticks from running at once. A lock older than the run budget
+  belongs to a dead process and is replaced.
+- **Budget.** The retry ladder (rule 35) may use at most 90% of `refresh_run_timeout_seconds`; the
+  release check runs last (rule 2). An overdue series is a finished run, not a failure.
+
 ## 3. Retrieval
 
 **The API** (FastAPI, `/v1`), organised by what it serves:
@@ -119,7 +140,8 @@ series as actual values or as its change over a year (rule 22).
 
 ## 4. Not built yet
 
-- Scheduling and alerting (Dagster), Postgres/TimescaleDB, the object-store raw zone.
+- Alerting and a production scheduler (the 15-minute tick is a command; the host that runs it, such as cron or a platform job, is not set up), Postgres/TimescaleDB, the object-store raw zone.
+- Release *times*: the calendars hold release dates; polling closer to the official hour needs each source's published time of day.
 - A multi-series chart endpoint that puts series on a common basis (rule 23) and converts currencies
   at a stated rate and date.
 - Per-person or per-organisation disclosure of the scorecard recipe (today one setting for all).

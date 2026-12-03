@@ -94,7 +94,8 @@ def start_refresh(
             detail=f"The last refresh started recently; try again in {wait} s",
             headers={"Retry-After": str(wait)},
         )
-    steps = refresh.plan(session, settings, today)
+    steps = refresh.plan(session, settings, today, now=now, force=True)  # the button: no back-off
+    refresh.record_attempts(session, steps, now)
     run = jobs.start(refresh.JOB, user.email, now)
     jobs.set_steps(run.id, refresh.summarize_steps(steps))
     factory = sessionmaker(session.get_bind(), expire_on_commit=False)

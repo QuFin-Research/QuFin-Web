@@ -28,9 +28,10 @@ import subprocess
 import sys
 import time
 from collections import defaultdict
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
@@ -41,7 +42,8 @@ from app.data.macro_catalog import BY_ID
 from app.jobs.check_data import LAG_WINDOW, macro_status
 from app.jobs.ingest_staged import staging_due
 from app.schemas.admin import JobStep
-from app.stores.jobs import FAILED, SUCCEEDED, JobStore
+from app.stores.db import as_utc
+from app.stores.jobs import FAILED, SUCCEEDED, AttemptStore, JobStore
 from app.stores.macro import MacroStore
 
 JOB = "refresh"
@@ -96,17 +98,59 @@ class StepResult:
 Executor = Callable[[Step, int], StepResult]
 
 
-def plan(session: Session, settings: Settings, today: date) -> list[Step]:
-    """The commands a refresh would run: only series that are due or overdue, grouped by source."""
+# Rules 28 and 35: a scheduler may tick every 15 minutes, but a series is asked of its source only
+# as often as it can plausibly have changed. From the first time it was asked for a release, it is
+# asked every 15 minutes for 2 hours (to catch the publication), then hourly until 6 hours, then
+# every 3 hours; once it is overdue (past its grace) it is asked once a day. A series the release
+# check calls discontinued or in need of review is never asked automatically.
+FAST_WINDOW, FAST_GAP = timedelta(hours=2), timedelta(minutes=15)
+MID_WINDOW, MID_GAP = timedelta(hours=6), timedelta(hours=1)
+LATE_GAP = timedelta(hours=3)
+OVERDUE_GAP = timedelta(hours=24)
+
+
+def backoff_gap(since_first_attempt: timedelta, overdue: bool) -> timedelta:
+    """The shortest wait before a series is asked again."""
+    if overdue:
+        return OVERDUE_GAP
+    if since_first_attempt < FAST_WINDOW:
+        return FAST_GAP
+    return MID_GAP if since_first_attempt < MID_WINDOW else LATE_GAP
+
+
+def plan(
+    session: Session,
+    settings: Settings,
+    today: date,
+    *,
+    now: datetime | None = None,
+    force: bool = False,
+) -> list[Step]:
+    """The commands a refresh would run: only series that are due or overdue, grouped by source,
+    and not asked too recently (the back-off above). `force` (the panel's button) ignores the
+    back-off and includes series the release check holds for review."""
+    now = now or datetime.now(UTC)
     store = MacroStore(session)
     releases = store.first_releases(today - LAG_WINDOW)
+    attempts = AttemptStore(session).all()
     due: dict[str, list[str]] = defaultdict(list)
     for s in store.list_series():
         if s.meta.id not in BY_ID:
             continue
         fresh = macro_status(s.meta, s.last_period, releases.get(s.meta.id, {}), today).freshness
-        if not fresh.usable or (fresh.next_due is not None and fresh.next_due <= today):
-            due[s.meta.source].append(s.meta.id)
+        if fresh.usable and not (fresh.next_due is not None and fresh.next_due <= today):
+            continue
+        if not force:
+            if fresh.status in ("discontinued", "review"):
+                continue
+            tried = attempts.get(s.meta.id)
+            episode = s.last_period.isoformat() if s.last_period else ""
+            if tried is not None and tried.episode == episode:
+                first, last = as_utc(tried.first_attempt_at), as_utc(tried.last_attempt_at)
+                gap = backoff_gap(now - first, fresh.status == "overdue")
+                if now - last < gap:
+                    continue
+        due[s.meta.source].append(s.meta.id)
     steps: list[Step] = []
     known = [s for s in SOURCE_COMMAND if s in due]
     for source in [*known, *sorted(set(due) - set(SOURCE_COMMAND))]:
@@ -124,6 +168,49 @@ def plan(session: Session, settings: Settings, today: date) -> list[Step]:
     if any(step.skip_reason is None for step in steps):
         steps.append(Step(CHECK_COMMAND, "release check", ()))
     return steps
+
+
+def record_attempts(session: Session, steps: Sequence[Step], now: datetime | None = None) -> None:
+    """Note that the series of the steps about to run are being asked now, so the next tick leaves
+    them alone for the back-off wait. Recorded before the run: a step that crashes still counts."""
+    store = MacroStore(session)
+    episodes: dict[str, str] = {}
+    for step in steps:
+        if step.skip_reason is not None:
+            continue
+        for series_id in step.series_ids:
+            last = store.last_period(series_id)
+            episodes[series_id] = last.isoformat() if last else ""
+    if episodes:
+        AttemptStore(session).record(episodes, now or datetime.now(UTC))
+
+
+@contextmanager
+def single_instance(path: Path, stale_after: float) -> Iterator[bool]:
+    """A lock file so two scheduler ticks never run a refresh at once. Yields False when another
+    refresh holds it. A lock older than `stale_after` seconds belongs to a process that died."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    held = False
+    try:
+        for _ in range(2):
+            try:
+                fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            except FileExistsError:
+                try:
+                    if time.time() - path.stat().st_mtime < stale_after:
+                        break
+                    path.unlink()
+                except FileNotFoundError:
+                    pass
+                continue
+            os.write(fd, str(os.getpid()).encode())
+            os.close(fd)
+            held = True
+            break
+        yield held
+    finally:
+        if held:
+            path.unlink(missing_ok=True)
 
 
 def subprocess_executor(step: Step, timeout: int) -> StepResult:

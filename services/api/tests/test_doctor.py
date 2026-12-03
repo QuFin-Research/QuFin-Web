@@ -271,3 +271,45 @@ def test_no_gap_is_reported_when_nothing_is_widely_held(db_session):
     assert doctor.unpopulated_pairs(db_session) == []
     assert "no unpopulated" in doctor.format_gaps([])
     assert found(doctor.run(db_session, TODAY), "unpopulated pairs") == []
+
+
+def test_the_refresh_command_runs_the_plan_outside_the_server_and_one_at_a_time(
+    db_session, monkeypatch, capsys
+):
+    """A scheduler starts `refresh`; it records the run like the panel's button and does not start
+    a second one while one is running."""
+    from contextlib import contextmanager
+
+    from app import cli
+    from app.jobs import refresh
+    from app.stores.jobs import JobStore
+
+    monkeypatch.setattr(cli, "upgrade_to_head", lambda _engine: None)
+    monkeypatch.setattr(cli, "get_engine", lambda: None)
+
+    @contextmanager
+    def scope():
+        yield db_session
+
+    monkeypatch.setattr(cli, "session_scope", scope)
+    monkeypatch.setattr(
+        refresh,
+        "plan",
+        lambda *_args, **_kwargs: [refresh.Step("ingest-fred", "fred", ("UNRATE",))],
+    )
+    monkeypatch.setattr(refresh, "record_attempts", lambda *_args: None)
+    ran = []
+
+    def execute(run_id, factory, steps, **_kwargs):
+        ran.append(run_id)
+        with factory() as session:
+            JobStore(session).finish(run_id, "succeeded")
+
+    monkeypatch.setattr(refresh, "execute", execute)
+    assert cli.main(["refresh"]) == 0 and len(ran) == 1
+    run = JobStore(db_session).get(ran[0])
+    assert run.status == "succeeded" and run.requested_by == "scheduler"
+    # while a run is in progress a second command starts nothing
+    JobStore(db_session).start(refresh.JOB, "admin@example.com")
+    assert cli.main(["refresh"]) == 0 and len(ran) == 1
+    assert "another refresh is running" in capsys.readouterr().out

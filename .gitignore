@@ -23,6 +23,7 @@ private/
 # Local exports and runtime lock files
 data/exports/
 *.db-journal
+.refresh.lock
 ~$*
 
 # Local working files, never tracked

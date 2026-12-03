@@ -27,6 +27,7 @@ uv run python -m app.cli build-calendar              # releases: previous, actua
 uv run python -m app.cli seed-benchmarks             # the 15 benchmark G20/GCC indicators
 uv run python -m app.cli doctor [--fix]           # database health check and safe repair
 uv run python -m app.cli prune-stale [--yes]         # remove series the catalog no longer lists
+uv run python -m app.cli refresh [--force]         # the data refresh, for a scheduler
 uv run python -m app.cli coverage-matrix --out FILE  # every country against every indicator (CSV)
 uv run python -m app.cli check-data                  # release-schedule check of every source
 uv run python -m app.cli source-decision ...         # record, confirm or stage a source (rule 38)
@@ -46,7 +47,7 @@ import sys
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.connectors.bcb import BcbClient
 from app.connectors.bis import BisClient
@@ -89,6 +90,7 @@ from app.jobs import (
     ingest_worldbank,
     measure_candidates,
     promote,
+    refresh,
     sync_taxonomy,
 )
 from app.jobs.check_data import DataCheck, check_all, check_macro, check_positioning, format_report
@@ -96,6 +98,7 @@ from app.jobs.ingest_fred import ingest, prune, stale_series
 from app.jobs.scorecard import bias_backtest, format_bias_report
 from app.stores.candidates import CandidateStore
 from app.stores.db import get_engine, session_scope
+from app.stores.jobs import JobStore
 from app.stores.macro import MacroStore
 from app.stores.migrate import upgrade_to_head
 from app.stores.raw_zone import RawZone
@@ -543,6 +546,50 @@ def _doctor(args: argparse.Namespace) -> int:
     return 0 if not report.errors else 1
 
 
+def _refresh(args: argparse.Namespace) -> int:
+    """The data refresh, run from the command line so a scheduler can start it every 15 minutes.
+    It is the same plan and run as the admin panel's button, outside the API server: a server
+    restart or a sleeping machine no longer interrupts it half way. It asks only for series that
+    are due and not asked too recently (rules 28 and 35); `--force` ignores that wait. A tick with
+    nothing to do starts no run, so the panel's history holds only real work."""
+    upgrade_to_head(get_engine())
+    settings = get_settings()
+    lock = refresh.API_DIR / ".refresh.lock"
+    with refresh.single_instance(lock, settings.refresh_run_timeout_seconds) as held:
+        if not held:
+            print("refresh: another refresh is running; nothing started")
+            return 0
+        now = datetime.now(UTC)
+        with session_scope() as session:
+            jobs = JobStore(session)
+            if jobs.running(timedelta(seconds=settings.refresh_run_timeout_seconds), now):
+                print("refresh: another refresh is running; nothing started")
+                return 0
+            steps = refresh.plan(session, settings, _today(), now=now, force=args.force)
+            if not any(step.skip_reason is None for step in steps):
+                skipped = [f"{s.source}: {s.skip_reason}" for s in steps if s.skip_reason]
+                print("refresh: nothing due" + (f" ({'; '.join(skipped)})" if skipped else ""))
+                return 0
+            refresh.record_attempts(session, steps, now)
+            run = jobs.start(refresh.JOB, "scheduler", now)
+            jobs.set_steps(run.id, refresh.summarize_steps(steps))
+            factory = sessionmaker(session.get_bind(), expire_on_commit=False)
+        print(f"refresh: {len(steps)} steps")
+        refresh.execute(
+            run.id,
+            factory,
+            steps,
+            step_timeout=settings.refresh_step_timeout_seconds,
+            budget_seconds=settings.refresh_run_timeout_seconds * 0.9,
+        )
+        with session_scope() as session:
+            done = JobStore(session).get(run.id)
+    for step in done.steps if done else []:
+        print(f"  {step.command:<18}{step.status:<10}{step.detail}")
+    print(f"refresh: {done.status if done else 'unknown'}")
+    return 0 if done and done.status == "succeeded" else 1
+
+
 def _coverage_matrix(args: argparse.Namespace) -> int:
     upgrade_to_head(get_engine())
     with session_scope() as session:
@@ -933,6 +980,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     doc.set_defaults(func=_doctor)
 
+    run_refresh = sub.add_parser(
+        "refresh", help="load what the sources have published since, for the series that are due"
+    )
+    run_refresh.add_argument(
+        "--force", action="store_true", help="ask every due series now, ignoring the back-off wait"
+    )
+    run_refresh.set_defaults(func=_refresh)
     matrix = sub.add_parser(
         "coverage-matrix", help="every country against every indicator, from the database"
     )
