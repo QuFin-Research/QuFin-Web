@@ -22,6 +22,8 @@ from app.data.gap_ids import (
     BATCH_C_GDP,
     BATCH_E_TRADE,
     BATCH_F_HPI,
+    BATCH_J_BCI,
+    BATCH_J_CCI,
     HICP_GEO,
     OECD_FLOW_SERIES,
 )
@@ -139,6 +141,7 @@ _US_COMMERCIAL_PROPERTY = BaselineDecision(
 BATCH_A_DATE = date(2026, 11, 22)
 BATCH_E_DATE = date(2026, 11, 25)
 BATCH_F_DATE = date(2026, 11, 25)
+BATCH_J_DATE = date(2026, 12, 3)
 EURO_AREA_DATE = date(2026, 11, 29)
 
 
@@ -208,6 +211,20 @@ def _batch_e_eurostat_trade(geo: str, country: str) -> BaselineDecision:
         "Bloc aggregator first (rule 38): Eurostat is the priority source for this EU pair. "
         "The owner accepted commercial reuse with attribution on 25 Nov 2026; serving remains "
         "subject to the reviewed eligibility PR.",
+    )
+
+
+def _batch_j_survey(concept: str, series_id: str, country: str) -> BaselineDecision:
+    return BaselineDecision(
+        country,
+        concept,
+        series_id,
+        "eurostat",
+        BATCH_J_DATE,
+        "confirmed",
+        "Bloc aggregator first (rule 38): Eurostat distributes the European Commission's survey "
+        "for this pair and no other source holds it. Staged, loaded over its full history and "
+        "current to November 2026 (3 Dec 2026); DG ECFIN licence CC BY 4.0 (rule 7).",
     )
 
 
@@ -337,6 +354,8 @@ BASELINE: tuple[BaselineDecision, ...] = (
     *(_batch_c_eurostat("current_account_to_gdp", f"ESTAT_CA_{g}", g) for g in BATCH_C_CA),
     *(_batch_e_eurostat_trade(geo, country) for geo, country in BATCH_E_TRADE.items()),
     *(_batch_f_eurostat_hpi(geo, country) for geo, country in BATCH_F_HPI.items()),
+    *(_batch_j_survey("business_confidence", f"ESTAT_BCI_{g}", c) for g, c in BATCH_J_BCI.items()),
+    *(_batch_j_survey("consumer_sentiment", f"ESTAT_CCI_{g}", c) for g, c in BATCH_J_CCI.items()),
     _EURO_AREA_UNEMPLOYMENT,
     _EURO_AREA_GDP,
     *(_batch_d_oecd(s.concept, s.id, s.country) for s in OECD_FLOW_SERIES),

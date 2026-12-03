@@ -916,3 +916,58 @@ SINGSTAT_COUNTRY = "SG"
 
 # Policy rates added on 13 Nov 2026 (BIS WS_CBPOL, current to October 2026): Chile and Colombia.
 NEW_POLICY_AREAS: tuple[str, ...] = ("CL", "CO")
+
+# Batch J, 3 Dec 2026: the European Commission's business and consumer surveys for the 23 other
+# economies Eurostat carries (45 series; Malta has no industrial survey). Each was staged and
+# loaded over its full history first and was current to November 2026. Distributed through
+# Eurostat (CC BY 4.0, DG ECFIN notice read 2 Dec 2026). Keys are Eurostat's `geo`; Greece is `EL`.
+_SURVEY_GEO: dict[str, str] = {
+    "AL": "AL", "AT": "AT", "BE": "BE", "BG": "BG", "CY": "CY", "EE": "EE", "ES": "ES",
+    "FI": "FI", "EL": "GR", "HR": "HR", "IE": "IE", "LT": "LT", "LU": "LU", "LV": "LV",
+    "ME": "ME", "MK": "MK", "MT": "MT", "NL": "NL", "PT": "PT", "RO": "RO", "RS": "RS",
+    "SI": "SI", "SK": "SK",
+}  # fmt: skip
+BATCH_J_BCI: dict[str, str] = {g: c for g, c in _SURVEY_GEO.items() if g != "MT"}
+BATCH_J_CCI: dict[str, str] = dict(_SURVEY_GEO)
+EUROSTAT_SERIES = (
+    *EUROSTAT_SERIES,
+    *(
+        EurostatSeries(
+            f"ESTAT_BCI_{geo}",
+            country,
+            "ei_bssi_m_r2",
+            {"freq": "M", "indic": "BS-ICI-BAL", "s_adj": "SA", "geo": geo},
+            f"Industrial confidence indicator, balance, seasonally adjusted, {geo}",
+            _EA_BALANCE,
+            "Seasonally Adjusted",
+            "business_confidence",
+            "growth",
+            "index",
+            "leading",
+            "Managers act on orders and expectations before output shows it.",
+            "diff",
+            release="European Commission Business and consumer surveys",
+        )
+        for geo, country in BATCH_J_BCI.items()
+    ),
+    *(
+        EurostatSeries(
+            f"ESTAT_CCI_{geo}",
+            country,
+            "ei_bssi_m_r2",
+            {"freq": "M", "indic": "BS-CSMCI-BAL", "s_adj": "SA", "geo": geo},
+            f"Consumer confidence indicator, balance, seasonally adjusted, {geo}",
+            _EA_BALANCE,
+            "Seasonally Adjusted",
+            "consumer_sentiment",
+            "sentiment",
+            "index",
+            "leading",
+            "Households change their plans before they change their spending.",
+            "diff",
+            release="European Commission Business and consumer surveys",
+        )
+        for geo, country in BATCH_J_CCI.items()
+    ),
+)
+EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}

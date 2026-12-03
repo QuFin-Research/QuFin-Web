@@ -716,24 +716,28 @@ def test_a_quarterly_oecd_series_is_checked_for_missing_quarters_and_dated_by_a_
         _check_complete("OECD_GDP_X", [whole[0], whole[2]], 3)
 
 
-def test_the_eurostat_survey_candidates_describe_themselves_and_are_for_eurostats_economies():
+def test_the_45_eurostat_survey_series_are_served_and_no_longer_candidates():
     from app.data.candidates import SURVEY_GAP_CANDIDATES
     from app.data.eurostat_calendar import survey_release
+    from app.data.gap_ids import BATCH_J_BCI, BATCH_J_CCI, EUROSTAT_SERIES
     from app.data.indicator_concepts import SERIES_CONCEPTS
+    from app.data.series_units import SERIES_UNITS
+    from app.data.source_baseline import BASELINE
     from app.domain.source_selection import bloc_aggregator_of
 
-    gaps = SURVEY_GAP_CANDIDATES
-    assert len(gaps) == 45 and len({c.id for c in gaps}) == 45
-    held = {
-        (country, concept) for (country, sid), concept in SERIES_CONCEPTS.items() if sid in BY_ID
-    }
-    for c in gaps:
-        assert c.serves == "" and c.id.startswith(PREFIX) and c.id not in BY_ID
-        assert c.title and c.units and c.adjustment and c.dimension and c.cycle
-        assert (c.country, c.concept) not in held
-        assert c.flow == "ei_bssi_m_r2" and "geo=" in c.key
-        assert bloc_aggregator_of(c.country) == "eurostat"
-    assert {c.concept for c in gaps} == {"business_confidence", "consumer_sentiment"}
+    assert SURVEY_GAP_CANDIDATES == ()  # served (batch J), so rule 16 leaves no staged copy
+    assert len(BATCH_J_BCI) == 22 and len(BATCH_J_CCI) == 23
+    series = [s for s in EUROSTAT_SERIES if s.id.startswith(("ESTAT_BCI_", "ESTAT_CCI_"))]
+    assert len(series) == 45
+    decisions = {b.series_id: b for b in BASELINE}
+    for s in series:
+        assert s.dataset == "ei_bssi_m_r2" and s.frequency == "Monthly" and s.id in BY_ID
+        assert s.units == "Index, balance of opinions (percentage points)"
+        assert SERIES_UNITS[s.id] == ("index", None)
+        assert SERIES_CONCEPTS[(s.country, s.id)] == s.concept
+        assert decisions[s.id].status == "confirmed" and decisions[s.id].source == "eurostat"
+        assert bloc_aggregator_of(s.country) == "eurostat"
+    assert {s.concept for s in series} == {"business_confidence", "consumer_sentiment"}
     # a month is dated by the last weekday of that month
     assert survey_release(date(2026, 10, 1)) == date(2026, 10, 30)
 

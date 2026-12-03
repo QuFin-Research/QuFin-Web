@@ -730,3 +730,13 @@ was read live first: see `docs/bis-probe-2026-11-17.md`.
 | Lesson | Design choice | A series that joins an existing concept is checked against the release check before the pull request, not after loading: run `check-data` on the branch with the series loaded |
 | Result of loading batches H and I on 2 Dec 2026 | Result | 11 series loaded and 11 provisional or confirmed decisions recorded; live series 1,279; the release check passes 1,287 of 1,294 series; the seven unusable ones are the IMF's five stalled series, OECD business confidence for Australia and OECD consumer confidence for Switzerland. Coverage 1,218 of 2,784 cells (44%; 32 global indicators) |
 
+## 5s. Eligibility, batch J: the Commission's surveys for 23 more economies (3 Dec 2026)
+
+| Judgement | Status | Basis |
+|---|---|---|
+| 45 staged series are served: industrial confidence (22) and consumer confidence (23) | Eligibility | Albania, Austria, Belgium, Bulgaria, Cyprus, Estonia, Spain, Finland, Greece, Croatia, Ireland, Lithuania, Luxembourg, Latvia, Montenegro, North Macedonia, Malta (consumer only), Netherlands, Portugal, Romania, Serbia, Slovenia, Slovakia. Each was staged, loaded over its full history and current to November 2026 |
+| Source | Rule 38 | Eurostat distributes the European Commission's survey; no other source holds these pairs, so each decision is confirmed (bloc aggregator first) |
+| Licence | Rule 7 | DG ECFIN notice, CC BY 4.0, read 2 Dec 2026 (see the licence register); attribution is kept |
+| Basis and unit | Rule 23 | Balances of opinion (percentage points), standardised against each series' own history, as declared for the concept in batch H; unit read as an index |
+| Staged copies | Rule 16 | The 45 candidates are no longer registered; their staged copies are pruned after the merge |
+| Checked before the PR | Lesson of 5r | The 45 series were loaded into a copy of the database and `check-data` passed all 45 (latest month 2026-11, release due 2026-12-31) |
