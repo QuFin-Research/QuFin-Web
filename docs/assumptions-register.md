@@ -740,3 +740,14 @@ was read live first: see `docs/bis-probe-2026-11-17.md`.
 | Basis and unit | Rule 23 | Balances of opinion (percentage points), standardised against each series' own history, as declared for the concept in batch H; unit read as an index |
 | Staged copies | Rule 16 | The 45 candidates are no longer registered; their staged copies are pruned after the merge |
 | Checked before the PR | Lesson of 5r | The 45 series were loaded into a copy of the database and `check-data` passed all 45 (latest month 2026-11, release due 2026-12-31) |
+
+## 5t. The scheduled refresh and its back-off (4 Dec 2026)
+
+| Judgement | Status | Basis |
+|---|---|---|
+| Why data went a week without a refresh | Finding | The refresh ran as a thread inside the API server and only the admin button started it. The run of 26 Nov stopped when the server stopped (the Treasury step stayed "running" until the run was marked interrupted the next morning), and no scheduler existed. The euro-area policy rate went overdue, and with it 21 member aliases, so coverage fell from 43.8% to 43% |
+| The refresh also runs from the command line | Design choice | `refresh` runs outside the server, so a restart does not interrupt it; the lock file and the running-run check keep two ticks from overlapping |
+| A 15-minute tick asks only for due series, with a wait per series | Design choice | The calendars hold dates, so a due series stays due all day until it is published. Without a record of when it was asked, a 15-minute tick would ask every time, against rule 28. From the first ask: every 15 minutes for 2 hours, hourly until 6 hours, every 3 hours after; once a day when overdue; never for discontinued or review series. A new period resets it. The button and `--force` ignore the wait |
+| A tick with nothing due writes nothing | Design choice | No run is recorded, so the panel's history shows only real work, and an overdue series stays a finished run, not a failure (rule 2) |
+| Release times of day | Open | The calendars give dates. Polling close to the official hour needs each source's published release time (for example the statistical agencies' schedules), recorded in the calendar modules. Where QuFin reads an aggregator (FRED), the aggregator's own delay applies (rule 4); an agency's own feed can be a fast lane stored as a vintage of the same series (rule 17) |
+| Third-party economic calendars | Decision | Not used as a source: their schedules and values are their own content (rules 4, 7 and 28). QuFin takes release schedules from the publishers themselves |

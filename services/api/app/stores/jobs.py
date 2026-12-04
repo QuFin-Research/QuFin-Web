@@ -31,6 +31,47 @@ class JobRunRow(Base):
     __table_args__ = (Index("ix_job_runs_started", "started_at"),)
 
 
+class RefreshAttemptRow(Base):
+    """When a series was last asked of its source, so a scheduler that ticks every 15 minutes does
+    not ask again too soon (rules 28 and 35). One row per series; `episode` is the last period the
+    series held when it was asked: a new period starts a new episode and a fresh back-off."""
+
+    __tablename__ = "refresh_attempts"
+
+    series_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    episode: Mapped[str] = mapped_column(String(10))
+    first_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class AttemptStore:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def all(self) -> dict[str, RefreshAttemptRow]:
+        return {r.series_id: r for r in self.session.scalars(select(RefreshAttemptRow)).all()}
+
+    def record(self, episodes: dict[str, str], now: datetime) -> None:
+        """Note that these series (with the episode each is in) were asked at `now`."""
+        existing = self.all()
+        for series_id, episode in episodes.items():
+            row = existing.get(series_id)
+            if row is None:
+                self.session.add(
+                    RefreshAttemptRow(
+                        series_id=series_id,
+                        episode=episode,
+                        first_attempt_at=now,
+                        last_attempt_at=now,
+                    )
+                )
+            elif row.episode != episode:
+                row.episode, row.first_attempt_at, row.last_attempt_at = episode, now, now
+            else:
+                row.last_attempt_at = now
+        self.session.commit()
+
+
 def _run(row: JobRunRow) -> JobRun:
     return JobRun(
         id=row.id,
