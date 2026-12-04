@@ -90,6 +90,20 @@ class EconomicEvent(ApiModel):
     period: date
     release_date: date
     release_time_utc: time | None = Field(description="Empty until the release time is recorded")
+    release_at: datetime | None = Field(
+        default=None, description="The moment of release in UTC; empty until the hour is recorded"
+    )
+    release_at_local: datetime | None = Field(
+        default=None,
+        description="The same moment on the clock of the requested zone (`tz`), with its offset",
+    )
+    time_zone: str = Field(default="UTC", description="The zone `release_at_local` is shown in")
+    publisher_time_zone: str | None = Field(
+        default=None, description="The publisher's own zone, e.g. America/New_York"
+    )
+    time_source: str | None = Field(
+        default=None, description="The publisher calendar the hour comes from"
+    )
     status: Literal["released", "scheduled"]
     previous_value: float | None
     consensus_estimate: float | None = Field(

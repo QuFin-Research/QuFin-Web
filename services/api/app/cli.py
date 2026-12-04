@@ -27,7 +27,7 @@ uv run python -m app.cli build-calendar              # releases: previous, actua
 uv run python -m app.cli seed-benchmarks             # the 15 benchmark G20/GCC indicators
 uv run python -m app.cli doctor [--fix]           # database health check and safe repair
 uv run python -m app.cli prune-stale [--yes]         # remove series the catalog no longer lists
-uv run python -m app.cli refresh [--force]         # the data refresh, for a scheduler
+uv run python -m app.cli refresh [--force|--watch]  # the data refresh, for a scheduler
 uv run python -m app.cli coverage-matrix --out FILE  # every country against every indicator (CSV)
 uv run python -m app.cli check-data                  # release-schedule check of every source
 uv run python -m app.cli source-decision ...         # record, confirm or stage a source (rule 38)
@@ -44,6 +44,7 @@ import contextlib
 import logging
 import os
 import sys
+import time
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -547,6 +548,24 @@ def _doctor(args: argparse.Namespace) -> int:
 
 
 def _refresh(args: argparse.Namespace) -> int:
+    """One tick, or with `--watch` ticks until stopped, sleeping to the next release moment (or
+    15 minutes) so a series is asked at the minute its publisher releases it and not before."""
+    if not args.watch:
+        return _refresh_tick(args)
+    try:
+        while True:
+            _refresh_tick(args)
+            now = datetime.now(UTC)
+            with session_scope() as session:
+                wait = refresh.seconds_to_next_tick(session, now)
+            print(f"refresh: next look in {wait:.0f} s")
+            time.sleep(wait)
+    except KeyboardInterrupt:
+        print("refresh: stopped")
+        return 0
+
+
+def _refresh_tick(args: argparse.Namespace) -> int:
     """The data refresh, run from the command line so a scheduler can start it every 15 minutes.
     It is the same plan and run as the admin panel's button, outside the API server: a server
     restart or a sleeping machine no longer interrupts it half way. It asks only for series that
@@ -584,6 +603,8 @@ def _refresh(args: argparse.Namespace) -> int:
         )
         with session_scope() as session:
             done = JobStore(session).get(run.id)
+            # What landed turns scheduled releases into released ones and schedules the next.
+            build_calendar.build(session, _today())
     for step in done.steps if done else []:
         print(f"  {step.command:<18}{step.status:<10}{step.detail}")
     print(f"refresh: {done.status if done else 'unknown'}")
@@ -985,6 +1006,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     run_refresh.add_argument(
         "--force", action="store_true", help="ask every due series now, ignoring the back-off wait"
+    )
+    run_refresh.add_argument(
+        "--watch",
+        action="store_true",
+        help="keep running, waking at each scheduled release moment (or every 15 minutes)",
     )
     run_refresh.set_defaults(func=_refresh)
     matrix = sub.add_parser(

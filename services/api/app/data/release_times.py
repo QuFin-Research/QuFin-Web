@@ -1,0 +1,73 @@
+"""The hour of day each publisher releases a series, from the publisher's own calendar (rule 9).
+
+Dates come from the derived calendars (`*_calendar.py`) and from the series' usual lag; this adds
+the hour, in the publisher's own time zone, so the moment can be stored once in UTC and shown in
+any user's zone. Only hours read from the publisher's published schedule are recorded here (rule
+12); a series without a rule keeps a date and no hour, and is asked on the back-off tiers of the
+refresh as before.
+
+- EIA Weekly Petroleum Status Report: Wednesday 10:30 ET; every exception in the schedule table
+  (https://www.eia.gov/petroleum/supply/weekly/schedule.php, read 4 Dec 2026, 13 rows to January
+  2028) is a Thursday at 12:00 ET.
+- Treasury Fiscal Data monthly datasets: 3 pm ET on the fourth business day of the next month
+  (the release calendar of api.fiscaldata.treasury.gov, checked 5 Nov 2026).
+
+The BLS publishes its calendar as an iCal file but refuses automated requests to it, so BLS
+hours are not fetched (rule 28).
+"""
+
+from dataclasses import dataclass
+from datetime import UTC, date, datetime, time
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from app.data.eia_calendar import wpsr_release_date
+from app.data.treasury_calendar import monthly_release
+
+NEW_YORK = "America/New_York"
+EIA_SOURCE = "EIA Weekly Petroleum Status Report schedule"
+TREASURY_SOURCE = "Treasury Fiscal Data release calendar"
+TREASURY_MONTHLY = frozenset({"TREAS_AVG_RATE_MARKETABLE", "TREAS_INTEREST_EXPENSE"})
+THURSDAY = 3
+
+
+@dataclass(frozen=True)
+class ReleaseTime:
+    at: datetime  # UTC
+    zone: str  # the publisher's own IANA zone
+    source: str
+
+
+def _at(day: date, hour: int, minute: int, zone: str) -> datetime:
+    return datetime.combine(day, time(hour, minute), ZoneInfo(zone)).astimezone(UTC)
+
+
+def release_day(series_id: str, source: str, period: date) -> date | None:
+    """The day a period is published, from the publisher's own rule (None: use the usual lag)."""
+    if source == "eia":
+        return wpsr_release_date(period)
+    if source == "treasury" and series_id in TREASURY_MONTHLY:
+        return monthly_release(period)
+    return None
+
+
+def release_time(series_id: str, source: str, release_date: date) -> ReleaseTime | None:
+    """The moment a release is published, or None when no hour is recorded for the series."""
+    if source == "eia":
+        hour, minute = (12, 0) if release_date.weekday() == THURSDAY else (10, 30)
+        return ReleaseTime(_at(release_date, hour, minute, NEW_YORK), NEW_YORK, EIA_SOURCE)
+    if source == "treasury" and series_id in TREASURY_MONTHLY:
+        return ReleaseTime(_at(release_date, 15, 0, NEW_YORK), NEW_YORK, TREASURY_SOURCE)
+    return None
+
+
+def valid_zone(name: str) -> bool:
+    try:
+        ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError, OSError):
+        return False
+    return True
+
+
+def to_local(moment: datetime, zone: str) -> datetime:
+    """The same moment on the clock of an IANA zone such as Europe/Berlin or America/Toronto."""
+    return moment.astimezone(ZoneInfo(zone))

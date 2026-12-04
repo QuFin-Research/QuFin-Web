@@ -82,9 +82,22 @@ button, in its own process: a server restart or a sleeping machine does not inte
 scheduler runs it **every 15 minutes**; it fetches only what is due, so a quiet tick costs one
 database read and starts no run (nothing is written to the panel's history).
 
-- **What is due.** A series whose next release has arrived, or that is overdue (rule 35). The
-  calendars give a date, not an hour, so the tick finds a release within 15 minutes of the day it
-  is due.
+- **What is due.** A series whose next release has arrived, or that is overdue (rule 35).
+- **Release moments.** Where the publisher's own schedule gives the hour
+  (`app/data/release_times.py`: the EIA weekly report, Wednesday 10:30 ET and Thursday 12:00 ET
+  after a holiday; Treasury's monthly datasets, 3 pm ET), the economic calendar
+  (`fact_economic_calendar.release_at`) holds the moment in UTC. A series with a scheduled moment
+  is not asked at all before it, then every 2 minutes for 30 minutes, then the tiers below. A
+  series with no recorded hour keeps the date-only behaviour. The BLS iCal file refuses automated
+  requests, so BLS hours are not fetched.
+- **Watching.** `refresh --watch` keeps running and sleeps until the next release moment (never
+  more than 15 minutes), so no scheduler tick is needed for releases that have a recorded hour. A
+  run that loaded data rebuilds the calendar, which turns the release into a released event and
+  schedules the next.
+- **Time zones.** Moments are stored in UTC with the publisher's zone. `GET /v1/macro/calendar`
+  takes `tz` (an IANA name such as `Europe/Berlin` or `America/Toronto`) and returns
+  `releaseAtLocal` with that zone's offset, so each user sees the release on their own clock and
+  daylight saving is handled by the zone database.
 - **Back-off (rules 28 and 35).** `refresh_attempts` records when each series was last asked. From
   the first time it was asked for a release it is asked every 15 minutes for 2 hours, then hourly
   until 6 hours, then every 3 hours. Once it is overdue (past its grace) it is asked once a day. A
@@ -141,7 +154,7 @@ series as actual values or as its change over a year (rule 22).
 ## 4. Not built yet
 
 - Alerting and a production scheduler (the 15-minute tick is a command; the host that runs it, such as cron or a platform job, is not set up), Postgres/TimescaleDB, the object-store raw zone.
-- Release *times*: the calendars hold release dates; polling closer to the official hour needs each source's published time of day.
+- Release *times* for most sources: only the EIA weekly report and Treasury's monthly datasets have a recorded hour. The BLS (iCal refuses automated requests), BIS (RSS, 10:00 GMT), ECB, ONS and Eurostat calendars are still to be read; OECD, IMF and CFTC do not publish a machine-readable calendar. FRED mirrors an agency later than the agency publishes, so a series taken from FRED is asked at the agency's moment but may appear later.
 - A multi-series chart endpoint that puts series on a common basis (rule 23) and converts currencies
   at a stated rate and date.
 - Per-person or per-organisation disclosure of the scorecard recipe (today one setting for all).

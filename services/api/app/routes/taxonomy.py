@@ -12,6 +12,7 @@ from app.core.clock import Today
 from app.data.aliases import catalog_id
 from app.data.indicator_concepts import COMPARED_AS, CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID
+from app.data.release_times import to_local, valid_zone
 from app.data.series_variants import variant_notice, variant_of
 from app.data.taxonomy import COUNTRY_BY_ISO2, COUNTRY_BY_ISO3, PILLARS, pillar_for
 from app.domain.comparability import concept_scales
@@ -29,6 +30,7 @@ from app.schemas.taxonomy import (
     PillarScores,
     PitSeries,
 )
+from app.stores.db import as_utc
 from app.stores.macro import MacroStore
 from app.stores.point_in_time import CountryNotFoundError, PointInTime, SeriesNotFoundError
 from app.stores.taxonomy import CountryRow, calendar_window
@@ -268,11 +270,19 @@ def get_calendar(
     end: Annotated[date | None, Query(alias="to", description="Last release day")] = None,
     country: Annotated[str | None, Query(pattern=r"^[A-Z]{3}$", description="ISO3")] = None,
     pillar: Annotated[str | None, Query(pattern=r"^[A-Z]{3,12}$")] = None,
+    tz: Annotated[
+        str,
+        Query(description="IANA zone for release_at_local, e.g. Europe/Berlin, America/Toronto"),
+    ] = "UTC",
 ) -> list[EconomicEvent]:
     """Releases between two days (default: last week to next two weeks), soonest first.
 
+    Times are stored in UTC; `release_at_local` shows the moment on the clock of `tz`.
+
     Consensus and surprise are empty until a licensed consensus feed supplies them.
     """
+    if not valid_zone(tz):
+        raise HTTPException(status_code=422, detail="Unknown time zone")
     first = start or today - timedelta(days=7)
     last = end or today + timedelta(days=14)
     if first > last:
@@ -290,6 +300,11 @@ def get_calendar(
             period=event.period,
             release_date=event.release_date,
             release_time_utc=event.release_time_utc,
+            release_at=as_utc(event.release_at) if event.release_at else None,
+            release_at_local=to_local(as_utc(event.release_at), tz) if event.release_at else None,
+            time_zone=tz,
+            publisher_time_zone=event.time_zone,
+            time_source=event.time_source,
             status="released" if event.status == "released" else "scheduled",
             previous_value=event.previous_value,
             consensus_estimate=event.consensus_estimate,
