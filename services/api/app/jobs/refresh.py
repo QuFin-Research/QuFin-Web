@@ -131,7 +131,8 @@ def upcoming_releases(session: Session, now: datetime) -> dict[str, datetime]:
     ).all()
     soonest: dict[str, datetime] = {}
     for series_id, at in rows:
-        soonest.setdefault(series_id, as_utc(at))
+        if at is not None:
+            soonest.setdefault(series_id, as_utc(at))
     return soonest
 
 
