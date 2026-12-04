@@ -3,9 +3,10 @@
 For every weekly, monthly, quarterly or annual series (daily rates and prices are not releases):
 one released event per period first published in the last year (release date, first print, the
 previous period's value as known on that day), and one scheduled event for the next period, dated
-by the series' usual release lag (rule 9: derived, erring late). Consensus and surprise are never
-produced here: they stay empty until a licensed feed fills them (rule 8), and a row's consensus is
-kept when this job runs again.
+by the series' usual release lag (rule 9: derived, erring late), with the hour of the release
+when the publisher's schedule gives one (`app/data/release_times.py`). Consensus and surprise are
+never produced here: they stay empty until a licensed feed fills them (rule 8), and a row's
+consensus is kept when this job runs again.
 """
 
 from collections import defaultdict
@@ -15,6 +16,7 @@ from datetime import date, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.data.release_times import release_day, release_time
 from app.domain.freshness import assess, frequency_code
 from app.domain.surprise import surprise, surprise_score
 from app.stores.macro import MacroObservationRow, MacroSeriesRow, MacroStore
@@ -134,12 +136,18 @@ def build(session: Session, today: date) -> CalendarResult:
         ].status == "released":
             continue
         last_rows = rows_by_period.get(last)
+        day = release_day(series.id, series.source, upcoming) or fresh.next_due
+        moment = release_time(series.id, series.source, day)
         _upsert(
             session,
             existing,
             series_id=series.id,
             period=upcoming,
-            release_date=fresh.next_due,
+            release_date=day,
+            release_at=moment.at if moment else None,
+            time_zone=moment.zone if moment else None,
+            time_source=moment.source if moment else None,
+            release_time_utc=moment.at.time() if moment else None,
             status="scheduled",
             previous_value=last_rows[-1].value if last_rows else None,
             actual_value=None,

@@ -9,11 +9,12 @@ and surprise stay empty until a licensed feed fills them (rule 8).
 """
 
 from collections.abc import Sequence
-from datetime import date, time
+from datetime import date, datetime, time
 
 from sqlalchemy import (
     Boolean,
     Date,
+    DateTime,
     Float,
     ForeignKey,
     Index,
@@ -57,6 +58,11 @@ class EconomicEventRow(Base):
     release_date: Mapped[date] = mapped_column(Date)
     # Time of day (UTC) once the source's release time is recorded; empty until then.
     release_time_utc: Mapped[time | None] = mapped_column(Time, nullable=True)
+    # The moment of a scheduled release, in UTC, when the publisher's hour is recorded
+    # (app/data/release_times.py); shown to users in their own time zone. Empty otherwise.
+    release_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    time_zone: Mapped[str | None] = mapped_column(String(40), nullable=True)  # the publisher's
+    time_source: Mapped[str | None] = mapped_column(String(120), nullable=True)
     status: Mapped[str] = mapped_column(String(12))  # "released" or "scheduled"
     previous_value: Mapped[float | None] = mapped_column(Float, nullable=True)
     consensus_estimate: Mapped[float | None] = mapped_column(Float, nullable=True)
@@ -68,6 +74,7 @@ class EconomicEventRow(Base):
     __table_args__ = (
         UniqueConstraint("series_id", "period", name="uq_calendar_series_period"),
         Index("ix_calendar_release_date", "release_date", "series_id"),
+        Index("ix_calendar_release_at", "release_at"),
     )
 
 

@@ -35,6 +35,7 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import Settings
@@ -45,6 +46,7 @@ from app.schemas.admin import JobStep
 from app.stores.db import as_utc
 from app.stores.jobs import FAILED, SUCCEEDED, AttemptStore, JobStore
 from app.stores.macro import MacroStore
+from app.stores.taxonomy import EconomicEventRow
 
 JOB = "refresh"
 CHECK_COMMAND = "check-data"
@@ -109,6 +111,39 @@ LATE_GAP = timedelta(hours=3)
 OVERDUE_GAP = timedelta(hours=24)
 
 
+# Rule 35: where the publisher's own calendar gives the moment of a release, nothing is asked before
+# it, then the series is asked every 2 minutes for 30 minutes; after that the tiers above apply.
+RELEASE_WINDOW, RELEASE_GAP = timedelta(minutes=30), timedelta(minutes=2)
+WATCH_TICK = timedelta(minutes=15)  # the longest `refresh --watch` sleeps
+
+
+def upcoming_releases(session: Session, now: datetime) -> dict[str, datetime]:
+    """Each series' next scheduled release moment that has not run out of its window: the
+    calendar's `release_at` (UTC), soonest first."""
+    rows = session.execute(
+        select(EconomicEventRow.series_id, EconomicEventRow.release_at)
+        .where(
+            EconomicEventRow.status == "scheduled",
+            EconomicEventRow.release_at.is_not(None),
+            EconomicEventRow.release_at > now - RELEASE_WINDOW,
+        )
+        .order_by(EconomicEventRow.release_at)
+    ).all()
+    soonest: dict[str, datetime] = {}
+    for series_id, at in rows:
+        soonest.setdefault(series_id, as_utc(at))
+    return soonest
+
+
+def seconds_to_next_tick(session: Session, now: datetime) -> float:
+    """How long `refresh --watch` may sleep: until the next release moment or the end of the
+    gap inside a release window, never longer than the watch tick, never under 5 seconds."""
+    wake = now + WATCH_TICK
+    for at in upcoming_releases(session, now).values():
+        wake = min(wake, at if at > now else now + RELEASE_GAP)
+    return max(5.0, (wake - now).total_seconds())
+
+
 def backoff_gap(since_first_attempt: timedelta, overdue: bool) -> timedelta:
     """The shortest wait before a series is asked again."""
     if overdue:
@@ -128,14 +163,24 @@ def plan(
 ) -> list[Step]:
     """The commands a refresh would run: only series that are due or overdue, grouped by source,
     and not asked too recently (the back-off above). `force` (the panel's button) ignores the
-    back-off and includes series the release check holds for review."""
+    back-off and includes series the release check holds for review. A series with a scheduled
+    release moment is left alone until it, then asked every `RELEASE_GAP` for `RELEASE_WINDOW`."""
     now = now or datetime.now(UTC)
     store = MacroStore(session)
     releases = store.first_releases(today - LAG_WINDOW)
     attempts = AttemptStore(session).all()
+    moments = {} if force else upcoming_releases(session, now)
     due: dict[str, list[str]] = defaultdict(list)
     for s in store.list_series():
         if s.meta.id not in BY_ID:
+            continue
+        moment = moments.get(s.meta.id)
+        if moment is not None:
+            if now < moment:
+                continue  # published at a known moment, not yet: no request (rule 28)
+            tried = attempts.get(s.meta.id)
+            if tried is None or now - as_utc(tried.last_attempt_at) >= RELEASE_GAP:
+                due[s.meta.source].append(s.meta.id)
             continue
         fresh = macro_status(s.meta, s.last_period, releases.get(s.meta.id, {}), today).freshness
         if fresh.usable and not (fresh.next_due is not None and fresh.next_due <= today):
