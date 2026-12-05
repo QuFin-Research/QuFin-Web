@@ -390,3 +390,15 @@ def test_series_list_now_carries_code_pillar_and_iso3(ingested, client):
     [summary] = client.get("/v1/macro/series").json()
     assert summary["canonicalCode"] == UNRATE_CODE
     assert summary["pillar"] == "LABOR" and summary["countryIso3"] == "USA"
+
+
+def test_every_oecd_flow_series_states_an_adjustment_the_canonical_code_knows():
+    # The doctor reported "Unknown seasonal adjustment 'As published by the OECD'" for the 12
+    # current-account series: the OECD states its own treatment (ADJUSTMENT code Y), so say it.
+    from app.data.gap_ids import OECD_FLOW_SERIES
+    from app.data.taxonomy import adjustment_code
+
+    for series in OECD_FLOW_SERIES:
+        adjustment_code(series.adjustment)  # raises TaxonomyError when unknown
+    ca = [s for s in OECD_FLOW_SERIES if s.id.startswith("OECD_CA_")]
+    assert ca and {s.adjustment for s in ca} == {"Seasonally and calendar adjusted"}

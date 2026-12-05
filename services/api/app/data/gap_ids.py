@@ -826,7 +826,7 @@ _OECD_FLOW_READY: tuple[OecdFlowSeries, ...] = (
             ".".join([area, "WXD", "CA", "B", "T", "Q", "PT_B1GQ", ""]),
             f"Current account balance, percent of GDP, {area}",
             "Percent of GDP",
-            "As published by the OECD",
+            "Seasonally and calendar adjusted",  # the OECD's ADJUSTMENT code Y, read 5 Dec 2026
             "current_account_to_gdp",
             "external",
             "ratio",
