@@ -28,7 +28,7 @@ from app.data.bis_ids import MEASURES
 from app.data.candidates import CANDIDATES, Candidate
 from app.data.ecb_calendar import daily_release as ecb_daily_release
 from app.data.eurostat_calendar import release_of as eurostat_release_of
-from app.data.imf_calendar import imf_release
+from app.data.imf_calendar import imf_quarterly_release, imf_release
 from app.data.macro_catalog import DEFAULT_OBSERVATION_START
 from app.data.oecd_calendar import oecd_quarterly_release, oecd_release
 from app.jobs.ingest_bis import PUBLISHER, RELEASE_RULES, RELEASES, _check_units
@@ -114,6 +114,20 @@ def _load_eurostat(client: Any, store: MacroStore, c: Candidate, start: date, to
         meta, fetched.observations, eurostat_release_of(c.flow), today, STAGED
     )
     return fetched.observations, rows
+
+
+def _load_imf(client: Any, store: MacroStore, c: Candidate, start: date, today: date):
+    """A timed rival of a served series is described like the old consumer-price candidates; a gap
+    candidate describes itself. Quarterly series are dated by the IMF's quarterly rule."""
+    fetched = client.series(c.flow, c.key, start)
+    observations = [(p, v) for p, v in fetched.observations if v is not None]
+    if c.serves:
+        meta = _imf_meta(c)
+    else:
+        meta = _gap_meta(c, "International Monetary Fund (from national sources)", f"IMF {c.flow}")
+    release = imf_quarterly_release if c.frequency == "Quarterly" else imf_release
+    rows = store.record_latest(meta, observations, release, today, STAGED)
+    return observations, rows
 
 
 def _load_oecd(client: Any, store: MacroStore, c: Candidate, start: date, today: date):
@@ -203,9 +217,7 @@ def ingest(
             elif c.source == "oecd":
                 observations, rows = _load_oecd(client, store, c, start, today)
             else:
-                fetched = client.series(c.flow, c.key, start)
-                observations = [(p, v) for p, v in fetched.observations if v is not None]
-                rows = store.record_latest(_imf_meta(c), observations, imf_release, today, STAGED)
+                observations, rows = _load_imf(client, store, c, start, today)
             new = sightings.record(c.id, [p for p, _ in observations], today, bootstrap=first_load)
         except (SdmxError, FredError, BlsError, EurostatError, KeyError) as exc:
             session.rollback()

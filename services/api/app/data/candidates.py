@@ -14,10 +14,12 @@ pairs are measured.
 """
 
 from dataclasses import dataclass
+from typing import Any
 
 from app.data.bis_ids import MEASURES
 from app.data.gap_ids import _GDP, _UNE, HICP_GEO
 from app.data.indicator_concepts import BIS_CONCEPT, SERIES_CONCEPTS
+from app.data.macro_ids import ISO3_TO_ISO2
 from app.domain.source_selection import Producer
 
 PREFIX = "CAND_"
@@ -701,4 +703,101 @@ CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
 # `macro_catalog.py`) on 2 Dec 2026 once the ECB's terms were read (rule 7): none is left staged.
 EA_ANALOGUE_CANDIDATES: tuple[Candidate, ...] = ()  # all served (batches H and I)
 CANDIDATES = (*CANDIDATES, *EA_ANALOGUE_CANDIDATES)
+CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
+
+
+# The IMF's finds of the probe of 5 Dec 2026 (rule 34), staged and never served: an economy the
+# IMF publishes and no source served. The IMF's own labels were read from its data messages
+# (rule 12): in the national accounts `PRICE_TYPE` Q is constant prices and V current prices, and
+# `MFS166` is "Monetary policy-related, Rate". The IMF's terms limit some commercial reuse
+# (`docs/licence-register.md`), so none of these is served until the IMF has answered.
+_IMF_NAME = "IMF.STA"
+_IMF_UNEMPLOYMENT = {"RUS": "M", "NZL": "Q"}  # New Zealand reports quarterly
+_IMF_REAL_GDP = ("AUS", "IND", "MEX", "ZAF", "KOR", "ARG", "IDN", "CHL")
+_IMF_POLICY_RATE = ("QAT", "ARM", "AZE", "BLR", "MDA", "GHA")
+_IMF_CPI = ("KWT",)  # latest month July 2026: staged to watch it catch up
+
+
+def _imf_candidate(area: str, measure: str, concept: str, **fields: Any) -> Candidate:
+    return Candidate(
+        id=f"{PREFIX}IMF_{measure}_{area}",
+        country=ISO3_TO_ISO2[area],
+        concept=concept,
+        source="imf",
+        producer="global",
+        area=area,
+        serves="",
+        **fields,
+    )
+
+
+IMF_GAP_CANDIDATES: tuple[Candidate, ...] = (
+    *(
+        _imf_candidate(
+            area,
+            "UNE",
+            "unemployment_rate",
+            flow="LS",
+            key=f"{area}.U.PT.{freq}",
+            months=1 if freq == "M" else 3,
+            frequency="Monthly" if freq == "M" else "Quarterly",
+            title=f"Unemployment rate, {ISO3_TO_ISO2[area]}",
+            units="Percent",
+            adjustment="As published by the IMF",
+            dimension="labour",
+            cycle="lagging",
+        )
+        for area, freq in _IMF_UNEMPLOYMENT.items()
+    ),
+    *(
+        _imf_candidate(
+            area,
+            "RGDP",
+            "real_gdp",
+            flow="QNEA",
+            key=f"{area}.B1GQ.Q.SA.XDC.Q",
+            months=3,
+            frequency="Quarterly",
+            title=f"Real GDP (constant prices, seasonally adjusted), {ISO3_TO_ISO2[area]}",
+            units="National currency, constant prices",
+            adjustment="Seasonally Adjusted",
+            dimension="growth",
+            cycle="coincident",
+        )
+        for area in _IMF_REAL_GDP
+    ),
+    *(
+        _imf_candidate(
+            area,
+            "POLICY",
+            "policy_rate",
+            flow="MFS_IR",
+            key=f"{area}.MFS166_RT_PT_A_PT.M",
+            frequency="Monthly",
+            title=f"Monetary policy-related rate, {ISO3_TO_ISO2[area]}",
+            units="Percent per annum",
+            adjustment="Not Seasonally Adjusted",
+            dimension="policy",
+            cycle="leading",
+        )
+        for area in _IMF_POLICY_RATE
+    ),
+    *(
+        _imf_candidate(
+            area,
+            "CPI",
+            "consumer_prices",
+            flow="IMF.STA,CPI,5.0.0",
+            key=f"{area}.CPI._T.YOY_PCH_PA_PT.M",
+            frequency="Monthly",
+            title=f"Consumer prices (all items, annual rate of change), {ISO3_TO_ISO2[area]}",
+            units="Percentage change",
+            adjustment="Not Seasonally Adjusted",
+            dimension="inflation",
+            cycle="lagging",
+        )
+        for area in _IMF_CPI
+    ),
+)
+CANDIDATES = (*CANDIDATES, *IMF_GAP_CANDIDATES)
 CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
