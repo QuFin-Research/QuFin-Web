@@ -123,3 +123,16 @@ def test_a_turn_shows_in_momentum_before_the_level():
     assert s.level_score > 1  # where it stands: still near the top of its range
     assert s.momentum_score < -1  # how it is moving: falling hard
     assert s.score == pytest.approx(0.5 * s.level_score + 0.5 * s.momentum_score)
+
+
+def test_a_series_published_as_a_change_is_scored_once_on_that_change():
+    # The source's change is both level and momentum (S1): no second change, no momentum term.
+    values = [float(i % 7) for i in range(120)] + [9.0]
+    points = monthly(values, date(2016, 1, 1))
+    once = score_indicator(
+        "WEI", "growth", ScoreSpec("level"), "Monthly", points, 1.0, "diff", True
+    )
+    assert once.momentum_score is None
+    assert once.score == pytest.approx(once.level_score)
+    twice = score_indicator("WEI", "growth", ScoreSpec("level"), "Monthly", points, 1.0, "diff")
+    assert twice.momentum_score is not None  # an ordinary series still has both

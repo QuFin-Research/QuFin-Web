@@ -104,3 +104,14 @@ def test_every_candidate_is_back_when_eurostat_is_ineligible_or_absent():
     ineligible = [c("imf", lag=5), c("eurostat", "bloc", lag=1, eligible=False)]
     assert choose(ineligible, bloc_aggregator="eurostat").source == "imf"
     assert choose([c("imf", lag=5), c("oecd", lag=9)], bloc_aggregator="eurostat").source == "imf"
+
+
+def test_a_candidate_for_a_pair_the_bloc_aggregator_serves_is_staged_but_not_timed():
+    from dataclasses import replace
+
+    from app.jobs.measure_candidates import _bloc_served
+    from tests.staging import DE
+
+    assert _bloc_served(DE)  # an IMF candidate for Germany, which Eurostat serves
+    assert not _bloc_served(replace(DE, source="eurostat"))
+    assert not _bloc_served(replace(DE, country="US", serves="UNRATE"))  # measured as before

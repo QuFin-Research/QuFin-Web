@@ -13,9 +13,19 @@ from datetime import UTC, date, datetime
 from sqlalchemy.orm import Session
 
 from app.data.candidates import Candidate as RegisteredCandidate
+from app.data.macro_catalog import BY_ID
+from app.domain import measurement as rules
 from app.domain.measurement import Measurement, measure, read_period
 from app.stores.candidates import CandidateStore
 from app.stores.macro import MacroStore
+
+
+def _bloc_served(c: RegisteredCandidate) -> bool:
+    """Rule 38, Bloc aggregator first: while the bloc aggregator serves the pair, any other
+    candidate is staged but not timed. A gap candidate (serves nothing) has nothing to time."""
+    served = BY_ID.get(c.serves)
+    bloc = rules.bloc_aggregator_of(c.country)
+    return bloc is not None and served is not None and served.source == bloc != c.source
 
 
 def measure_all(
@@ -27,7 +37,7 @@ def measure_all(
     """One measurement per candidate that is stored. `loaded` overrides the day a series was last
     loaded (tests); by default it is the day the series was last ingested."""
     today = today or datetime.now(UTC).date()
-    candidates = [c for c in candidates if c.serves]  # a gap candidate has nothing to time
+    candidates = [c for c in candidates if c.serves and not _bloc_served(c)]
     store, sightings = MacroStore(session), CandidateStore(session)
     staged = {s.meta.id: s for s in store.list_series(("staged",))}
     served_rows = {s.meta.id: s for s in store.list_series()}

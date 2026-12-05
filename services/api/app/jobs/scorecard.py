@@ -123,7 +123,14 @@ def indicator_statuses(
         status = macro_status(meta, last_period, releases, as_of)
         weight = 1.0 if full_weights else status.timeliness.weight
         score = score_indicator(
-            series_id, entry.dimension, spec, meta.frequency, points, weight, entry.change
+            series_id,
+            entry.dimension,
+            spec,
+            meta.frequency,
+            points,
+            weight,
+            entry.change,
+            entry.published_as_change,
         )
         result.append(
             IndicatorStatus(

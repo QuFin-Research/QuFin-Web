@@ -103,6 +103,10 @@ database read and starts no run (nothing is written to the panel's history).
   until 6 hours, then every 3 hours. Once it is overdue (past its grace) it is asked once a day. A
   series the release check calls discontinued or in need of review is never asked automatically. A
   new period starts a new back-off. `--force`, and the panel's button, ignore the wait.
+- **Refusals (rules 28 and 35).** A 403 blocks the supplier at once. A 429 is retried on the ladder
+  and blocks the supplier only if it outlasts it. A block is stored (`supplier_blocks`) and lasts
+  for every later run, including the panel's button and the `ingest-*` commands, until the owner
+  runs `uv run python -m app.cli clear-block <source>` (`blocks` lists them).
 - **One at a time.** A lock file (`services/api/.refresh.lock`, not tracked) and the running-run
   check in `job_runs` stop two ticks from running at once. A lock older than the run budget
   belongs to a dead process and is replaced.

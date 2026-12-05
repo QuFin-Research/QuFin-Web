@@ -72,6 +72,44 @@ class AttemptStore:
         self.session.commit()
 
 
+class SupplierBlockRow(Base):
+    """A supplier that refused (a 403, or a 429 that outlasted the retry ladder): an incident under
+    rule 28. No later run calls it until the owner clears the incident."""
+
+    __tablename__ = "supplier_blocks"
+
+    source: Mapped[str] = mapped_column(String(32), primary_key=True)
+    reason: Mapped[str] = mapped_column(Text)
+    blocked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class BlockStore:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+
+    def all(self) -> dict[str, SupplierBlockRow]:
+        return {r.source: r for r in self.session.scalars(select(SupplierBlockRow)).all()}
+
+    def block(self, source: str, reason: str, now: datetime | None = None) -> None:
+        row = self.session.get(SupplierBlockRow, source)
+        if row is None:  # the first refusal is kept: it is the incident
+            self.session.add(
+                SupplierBlockRow(
+                    source=source, reason=reason[:300], blocked_at=now or datetime.now(UTC)
+                )
+            )
+            self.session.commit()
+
+    def clear(self, source: str) -> bool:
+        """The owner has dealt with the cause. Returns whether the supplier was blocked."""
+        row = self.session.get(SupplierBlockRow, source)
+        if row is None:
+            return False
+        self.session.delete(row)
+        self.session.commit()
+        return True
+
+
 def _run(row: JobRunRow) -> JobRun:
     return JobRun(
         id=row.id,

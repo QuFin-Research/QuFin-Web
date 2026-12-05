@@ -15,7 +15,7 @@ from app.core.config import Settings
 from app.jobs import admin_status, refresh
 from app.main import create_app
 from app.stores.db import create_all, get_session, make_engine
-from app.stores.jobs import JobStore
+from app.stores.jobs import BlockStore, JobStore
 from app.stores.macro import MacroStore, SeriesMeta, Vintage
 from tests.conftest import PASSWORD
 
@@ -362,14 +362,41 @@ def test_a_feed_that_never_recovers_is_degraded_after_the_last_rung(factory_and_
     assert run.steps[-1].command == "check-data"  # the release check still ran, last
 
 
-def test_a_supplier_that_refuses_is_never_asked_again(factory_and_app):
+def test_a_403_is_never_asked_again_and_the_block_outlasts_the_run(factory_and_app):
     factory, app = factory_and_app
     store_series(factory)
-    refused = refresh.StepResult("failed", "fred returned 429: too many requests")
-    executor = Scripted(refused)
+    executor = Scripted(refresh.StepResult("failed", "fred returned 403: forbidden"))
     run, waits = _run(factory, app, executor)
     assert waits == [] and executor.calls == 2  # the ingest once, then only the release check
     assert run.steps[0].status == "failed"
+    with factory() as session:
+        assert set(BlockStore(session).all()) == {"fred"}  # rule 28: until the owner clears it
+        later = refresh.plan(session, app.state.settings, TODAY, force=True)
+        assert all(
+            s.skip_reason and "blocked" in s.skip_reason for s in later if s.source == "fred"
+        )
+        assert BlockStore(session).clear("fred") and not BlockStore(session).clear("fred")
+        again = refresh.plan(session, app.state.settings, TODAY)
+        assert any(s.source == "fred" and s.skip_reason is None for s in again)
+
+
+def test_a_429_is_retried_on_the_ladder_and_blocks_the_supplier_only_if_it_outlasts_it(
+    factory_and_app,
+):
+    factory, app = factory_and_app
+    store_series(factory)
+    busy = refresh.StepResult("failed", "fred returned 429: too many requests")
+    run, waits = _run(factory, app, Scripted(busy))
+    assert len(waits) == len(refresh.RETRY_LADDER)  # every rung was tried
+    assert run.steps[0].status == "degraded"
+    with factory() as session:
+        assert set(BlockStore(session).all()) == {"fred"}
+        BlockStore(session).clear("fred")
+    recovers = Scripted(busy, refresh.StepResult("ok", "1 of 1 series loaded"))
+    run, waits = _run(factory, app, recovers)
+    assert len(waits) == 1 and run.steps[0].status == "ok"
+    with factory() as session:
+        assert BlockStore(session).all() == {}
 
 
 def test_the_ladder_stops_when_the_run_has_no_time_left(factory_and_app):
@@ -385,7 +412,10 @@ def test_classifying_a_failure():
     assert refresh.transient(result("failed", "timed out after 1800 s"))
     assert refresh.transient(result("failed", "imf returned 504: gateway timeout"))
     assert not refresh.transient(result("failed", "imf returned 403: forbidden"))
-    assert refresh.refused(result("failed", "bis refused an earlier request; not asking again"))
+    assert refresh.refused(result("failed", "bis returned 403: forbidden"))
+    assert not refresh.refused(result("failed", "bis returned 429: too many requests"))
+    assert refresh.transient(result("failed", "bis returned 429: too many requests"))
+    assert refresh.throttled(result("failed", "bis returned 429: too many requests"))
     assert not refresh.transient(result("failed", "no such series"))
     assert not refresh.transient(result("ok", "returned 503"))
 

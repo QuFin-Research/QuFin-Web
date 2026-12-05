@@ -4,6 +4,7 @@ as often as it can have changed, and two ticks never run a refresh at once."""
 # Fixtures and helpers imported from test_admin_api are used by name.
 # ruff: noqa: F811
 
+import contextlib
 from datetime import UTC, date, datetime, timedelta
 
 from app.jobs import refresh
@@ -152,3 +153,25 @@ def test_a_tick_with_nothing_due_starts_no_run(db_session, monkeypatch, capsys):
     from app.stores.jobs import JobRunRow
 
     assert db_session.scalar(select(func.count()).select_from(JobRunRow)) == 0
+
+
+def test_a_blocked_supplier_stops_its_ingest_command_and_the_owner_can_clear_it(
+    db_session, monkeypatch, capsys
+):
+    from app import cli
+    from app.stores.jobs import BlockStore
+
+    BlockStore(db_session).block("fred", "fred returned 403: forbidden")
+
+    @contextlib.contextmanager
+    def scope():
+        yield db_session
+
+    monkeypatch.setattr(cli, "session_scope", scope)
+    monkeypatch.setattr(cli, "upgrade_to_head", lambda *_: None)
+    monkeypatch.setattr(cli, "get_engine", lambda: None)
+    assert cli.main(["ingest-fred", "UNRATE"]) == 2  # rule 28: not called until cleared
+    assert "blocked after a refusal" in capsys.readouterr().err
+    assert cli.main(["blocks"]) == 0 and "fred: fred returned 403" in capsys.readouterr().out
+    assert cli.main(["clear-block", "fred"]) == 0
+    assert cli.main(["clear-block", "fred"]) == 1  # nothing left to clear
