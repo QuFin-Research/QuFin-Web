@@ -15,3 +15,14 @@ def imf_release(period: date) -> date:
     while day.weekday() > 4:
         day -= timedelta(days=1)
     return day
+
+
+def imf_quarterly_release(period: date) -> date:
+    """A quarter (dated at its first month) from the IMF's national accounts and labour tables: the
+    last weekday of the third month after the quarter ends. The IMF serves no release dates and
+    each economy reports on its own timetable, so this errs late (rule 9)."""
+    months = period.month + 5
+    day = date(period.year + months // 12, months % 12 + 1, 1) - timedelta(days=1)
+    while day.weekday() > 4:
+        day -= timedelta(days=1)
+    return day
