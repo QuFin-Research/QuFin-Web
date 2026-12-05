@@ -251,3 +251,15 @@ def test_the_euro_area_analogue_probes_name_the_us_concept_they_stand_for():
     assert len(ea) == 13 and all(p.source in ("eurostat", "ecb") for p in ea)
     assert {"yield_2y", "financial_stress", "nonfarm_payrolls"} <= {p.concept for p in ea}
     assert [p.concept for p in ea if p.concept not in CONCEPTS] == []
+
+
+def test_a_blocked_supplier_is_not_probed(db_session, monkeypatch):
+    from app.stores.jobs import BlockStore
+
+    monkeypatch.setattr(discover, "parse_all", lambda *a: fake_series({"JPN": TODAY}))
+    clients = {"oecd": FakeOecd({}), "eurostat": FakeEurostat(), "bis": FakeBis(), "ecb": FakeEcb()}
+    BlockStore(db_session).block("bis", "bis returned 403: forbidden")
+    found = discover.sweep(clients, db_session, None, TODAY)
+    assert found and "bis" not in {f.source for f in found}  # rule 28: until the owner clears it
+    BlockStore(db_session).clear("bis")
+    assert "bis" in {f.source for f in discover.sweep(clients, db_session, None, TODAY)}
