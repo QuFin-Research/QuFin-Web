@@ -158,11 +158,15 @@ def score_indicator(
     observations: Sequence[tuple[date, float | None]],
     timeliness_weight: float,
     change: ChangeKind = "pct",
+    published_as_change: bool = False,
 ) -> IndicatorScore:
+    """A series the source publishes as a change is scored once, on the z-score of the published
+    change: no second change is taken and the momentum term is absent, so the rescaled average
+    equals that one z-score (S1, `published_as_change`)."""
     monthly = to_monthly(observations, frequency)
     transformed = transform(monthly, spec.transform)
     level = history_score(transformed, frequency) if transformed else None
-    moving = momentum(monthly, frequency, change)
+    moving = [] if published_as_change else momentum(monthly, frequency, change)
     pace = history_score(moving, frequency) if moving else None
     level = None if level is None else level * spec.polarity
     pace = None if pace is None else pace * spec.polarity

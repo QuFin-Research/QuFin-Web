@@ -99,7 +99,7 @@ from app.jobs.ingest_fred import ingest, prune, stale_series
 from app.jobs.scorecard import bias_backtest, format_bias_report
 from app.stores.candidates import CandidateStore
 from app.stores.db import get_engine, session_scope
-from app.stores.jobs import JobStore
+from app.stores.jobs import BlockStore, JobStore
 from app.stores.macro import MacroStore
 from app.stores.migrate import upgrade_to_head
 from app.stores.raw_zone import RawZone
@@ -218,13 +218,43 @@ def _ingest_imf(args: argparse.Namespace) -> int:
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
 
 
+def _blocked_sources() -> dict[str, str]:
+    """Suppliers that refused and have not been cleared by the owner (rule 28): source -> reason."""
+    with session_scope() as session:
+        return {source: row.reason for source, row in BlockStore(session).all().items()}
+
+
+def _clear_block(args: argparse.Namespace) -> int:
+    """The owner has dealt with the cause of a supplier's refusal: calls to it may resume."""
+    upgrade_to_head(get_engine())
+    with session_scope() as session:
+        if not BlockStore(session).clear(args.source):
+            print(f"{args.source} is not blocked")
+            return 1
+    print(f"{args.source} cleared: the next refresh may ask it again")
+    return 0
+
+
+def _blocks(_args: argparse.Namespace) -> int:
+    upgrade_to_head(get_engine())
+    blocked = _blocked_sources()
+    for source, reason in sorted(blocked.items()):
+        print(f"{source}: {reason}")
+    if not blocked:
+        print("no supplier is blocked")
+    return 0
+
+
 def _ingest_staged(args: argparse.Namespace) -> int:
     """Load the candidate sources without serving them (rule 38). Reported, never a failed run."""
     upgrade_to_head(get_engine())
+    blocked = _blocked_sources()
     chosen = [
         c
         for c in CANDIDATES
-        if args.source in (None, c.source) and (not args.only or c.id in args.only)
+        if args.source in (None, c.source)
+        and (not args.only or c.id in args.only)
+        and c.source not in blocked  # rule 28: a blocked supplier is not called
     ]
     if not chosen:
         print("no candidates: nothing is staged (rule 38, Bloc aggregator first)")
@@ -1085,7 +1115,27 @@ def main(argv: list[str] | None = None) -> int:
     )
     bias.set_defaults(func=_scorecard_bias)
 
+    sub.add_parser("blocks", help="suppliers blocked after a refusal (rule 28)").set_defaults(
+        func=_blocks
+    )
+    clear = sub.add_parser("clear-block", help="the owner clears a supplier's block (rule 28)")
+    clear.add_argument("source", help="the supplier's source name, e.g. fred")
+    clear.set_defaults(func=_clear_block)
+
     args = parser.parse_args(argv)
+    ingest_source = {command: source for source, command in refresh.SOURCE_COMMAND.items()}.get(
+        args.command
+    )
+    if ingest_source is not None:  # rule 28: a blocked supplier is not called until cleared
+        upgrade_to_head(get_engine())
+        reason = _blocked_sources().get(ingest_source)
+        if reason is not None:
+            print(
+                f"{ingest_source} is blocked after a refusal ({reason}); "
+                f"run `clear-block {ingest_source}` once the cause is fixed",
+                file=sys.stderr,
+            )
+            return 2
     if getattr(args, "func", None) is _scorecard_bias and args.end is None:
         args.end = _today() - timedelta(days=125)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")

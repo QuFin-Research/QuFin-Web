@@ -8,11 +8,13 @@ series come from it, then the agencies and aggregators. Each command is the same
 command a person would run, in its own process, so a crash or a slow source cannot take the API
 down, and each ends with the release check as always (rule 2).
 
-A step that fails for a transient reason (a timeout, a network error, a 5xx) is retried on the
-capped ladder of rule 35, after the other sources have had their turn: about 15 s, 60 s, 5 min,
-15 min and 1 h later, each wait varied by up to 20% so retries do not arrive in step. A step still
-failing after the last rung is marked degraded. A supplier that refuses (403, 429) is never
-retried or asked again in the run (rule 28). The release check runs last.
+A step that fails for a transient reason (a 429, a timeout, a network error, a 5xx) is retried on
+the capped ladder of rule 35, after the other sources have had their turn: about 15 s, 60 s, 5
+min, 15 min and 1 h later, each wait varied by up to 20% so retries do not arrive in step. A step
+still failing after the last rung is marked degraded. A supplier that refuses with a 403 is never
+asked again; a 429 that outlasts the ladder blocks the supplier too. A blocked supplier stays
+blocked, for every later run, until the owner clears it (rules 28 and 35). The release check runs
+last.
 
 A run is recorded in `job_runs` step by step, so the panel can show progress and what failed.
 
@@ -44,7 +46,7 @@ from app.jobs.check_data import LAG_WINDOW, macro_status
 from app.jobs.ingest_staged import staging_due
 from app.schemas.admin import JobStep
 from app.stores.db import as_utc
-from app.stores.jobs import FAILED, SUCCEEDED, AttemptStore, JobStore
+from app.stores.jobs import FAILED, SUCCEEDED, AttemptStore, BlockStore, JobStore
 from app.stores.macro import MacroStore
 from app.stores.taxonomy import EconomicEventRow
 
@@ -79,8 +81,9 @@ StepOutcome = Literal["ok", "overdue", "failed", "degraded"]
 # Rule 35: the waits before each retry of a failing feed, in seconds, and the random variation.
 RETRY_LADDER = (15, 60, 300, 900, 3600)
 RETRY_JITTER = 0.2
-_REFUSED = re.compile(r"returned (403|429)|refused an earlier request")
-_TRANSIENT = re.compile(r"timed out|returned (408|5\d\d)|request failed|kept failing")
+_REFUSED = re.compile(r"returned 403")  # a 429 is retried on the ladder first (rule 35)
+_TOO_MANY = re.compile(r"returned 429")
+_TRANSIENT = re.compile(r"timed out|returned (408|429|5\d\d)|request failed|kept failing")
 
 
 @dataclass(frozen=True)
@@ -171,6 +174,7 @@ def plan(
     releases = store.first_releases(today - LAG_WINDOW)
     attempts = AttemptStore(session).all()
     moments = {} if force else upcoming_releases(session, now)
+    blocked = BlockStore(session).all()  # rule 28: not even the button calls a blocked supplier
     due: dict[str, list[str]] = defaultdict(list)
     for s in store.list_series():
         if s.meta.id not in BY_ID:
@@ -203,7 +207,11 @@ def plan(
         ids = sorted(due[source])
         command = SOURCE_COMMAND.get(source)
         skip = None
-        if command is None:
+        if source in blocked:
+            skip = (
+                f"blocked after a refusal ({blocked[source].reason[:80]}); the owner must clear it"
+            )
+        elif command is None:
             skip = f"no ingest command for {source}"
         elif source in KEY_SETTING and getattr(settings, KEY_SETTING[source]) is None:
             skip = f"no {source.upper()} API key configured"
@@ -308,8 +316,13 @@ def summarize_steps(steps: Sequence[Step]) -> list[JobStep]:
 
 
 def refused(result: StepResult) -> bool:
-    """The supplier said no (403 or 429): asking again risks a ban (rule 28)."""
+    """The supplier said no at once (403): asking again risks a ban (rule 28)."""
     return result.status == "failed" and bool(_REFUSED.search(result.detail))
+
+
+def throttled(result: StepResult) -> bool:
+    """A 429: retried on the ladder; if it outlasts the ladder the supplier is blocked."""
+    return result.status == "failed" and bool(_TOO_MANY.search(result.detail))
 
 
 def transient(result: StepResult) -> bool:
@@ -360,7 +373,12 @@ def execute(
             checks = [i for i, s in enumerate(steps) if s.command == CHECK_COMMAND]
             failed = 0
             retry: list[int] = []
-            blocked: set[str] = set()  # sources that refused: not asked again this run
+            blocked: set[str] = set(BlockStore(session).all())  # rule 28: until the owner clears it
+
+            def block(source: str, reason: str) -> None:
+                blocked.add(source)
+                BlockStore(session).block(source, reason)
+
             for i in ingest:
                 step = steps[i]
                 if step.skip_reason:
@@ -371,11 +389,12 @@ def execute(
                     continue
                 result = attempt(i)
                 if refused(result):
-                    blocked.add(step.source)
+                    block(step.source, result.detail)
                 if transient(result):
                     retry.append(i)
                 else:
                     failed += result.status == "failed"
+            ladder_used = False
             for rung in range(len(RETRY_LADDER)):
                 if not retry:
                     break
@@ -388,10 +407,27 @@ def execute(
                 for i in retry:
                     put(i, "running", f"retry {rung + 1} of {len(RETRY_LADDER)} in {wait:.0f} s")
                 sleep(wait)
-                retry = [i for i in retry if transient(attempt(i))]
+                ladder_used = rung == len(RETRY_LADDER) - 1
+                again: list[int] = []
+                for i in retry:
+                    if steps[i].source in blocked:
+                        put(i, "failed", "the supplier refused; not asking again (rule 28)")
+                        failed += 1
+                        continue
+                    result = attempt(i)
+                    if refused(result):
+                        block(steps[i].source, result.detail)
+                    if transient(result):
+                        again.append(i)
+                    else:
+                        failed += result.status == "failed"
+                retry = again
             for i in retry:  # still failing after the last rung, or out of time
-                put(i, "degraded", f"still failing after the retries; {progress[i].detail}")
+                detail = progress[i].detail
+                put(i, "degraded", f"still failing after the retries; {detail}")
                 failed += 1
+                if ladder_used and _TOO_MANY.search(detail):  # a 429 that outlasted the ladder
+                    block(steps[i].source, detail)
             for i in checks:
                 if not steps[i].skip_reason:
                     failed += attempt(i).status == "failed"

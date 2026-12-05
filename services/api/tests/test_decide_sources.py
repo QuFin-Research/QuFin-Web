@@ -27,6 +27,8 @@ EUROSTAT_READ = date(2026, 11, 18)
 @pytest.fixture(autouse=True)
 def _registered(monkeypatch):
     register(monkeypatch, DE)
+    # these tests are about deciding from measures; Bloc aggregator first has its own tests
+    monkeypatch.setattr("app.domain.measurement.bloc_aggregator_of", lambda country: None)
 
 
 def staged_pair(session, *, decision=True, staged_on=date(2026, 11, 5)):
