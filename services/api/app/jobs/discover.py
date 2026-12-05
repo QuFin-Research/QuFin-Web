@@ -27,6 +27,7 @@ from app.data.probes import PROBES, Probe
 from app.data.taxonomy import COUNTRIES, COUNTRY_BY_ISO3
 from app.domain.source_selection import bloc_aggregator_of
 from app.jobs import coverage_matrix
+from app.stores.jobs import BlockStore
 
 PUBLISHED, ABSENT, PENDING, FAILED = "published", "absent", "pending", "failed"
 HELD_STATUSES = ("HAVE", "OVERDUE")
@@ -198,11 +199,14 @@ def sweep(
     today = today or datetime.now(UTC).date()
     wanted = set(concepts) if concepts else None
     held = held_pairs(session, today)
+    blocked = set(BlockStore(session).all())  # rule 28: a supplier that refused is not probed
     deadline = time.monotonic() + budget
     findings: list[Finding] = []
     for probe in probes:
         client = clients.get(probe.source)
-        if client is None or (wanted and probe.concept not in wanted):
+        if client is None or probe.source in blocked:
+            continue
+        if wanted and probe.concept not in wanted:
             continue
         if probe.source == "oecd":
             findings += probe_oecd(client, probe, held, today)
