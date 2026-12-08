@@ -80,14 +80,18 @@ class CensusClient(HttpSource):
         category: str,
         seasonally_adjusted: bool,
         start: date | None = None,
+        quarterly: bool = False,
     ) -> CensusData:
         """One selection of one dataset (national, as published), oldest first."""
         for part in (dataset, data_type, category):
             if not _NAME.fullmatch(part):
                 raise CensusError("not a Census dataset or code")
-        first = (start or date(1992, 1, 1)).strftime("%Y-%m")
+        begin = start or date(1992, 1, 1)
+        first = (
+            f"{begin.year}-Q{(begin.month - 1) // 3 + 1}" if quarterly else begin.strftime("%Y-%m")
+        )
         params = {
-            "get": "cell_value,error_data",
+            "get": "cell_value,error_data,time_slot_id",  # time_slot_id: required by most datasets
             "data_type_code": data_type,
             "category_code": category,
             "seasonally_adj": "yes" if seasonally_adjusted else "no",

@@ -65,6 +65,19 @@ def test_a_series_is_sorted_and_drops_standard_errors_and_unavailable_values():
     assert data.observations == [(date(1992, 1, 1), 159177.0), (date(2026, 9, 1), 746637.0)]
     assert seen[0]["data_type_code"] == "SM" and seen[0]["seasonally_adj"] == "yes"
     assert seen[0]["time"] == "from 1992-01" and seen[0]["for"] == "us:*"
+    assert "time_slot_id" in seen[0]["get"]  # without it most datasets answer 400
+
+
+def test_a_quarterly_series_asks_from_a_quarter_not_a_month():
+    seen = []
+
+    def handler(request):
+        seen.append(request.url.params)
+        return httpx.Response(200, json=table(["7.6", "no", "2026-Q3", "RVR", "RATE", "1"]))
+
+    data = client_for(handler).series("hv", "RVR", "RATE", False, date(1992, 1, 1), quarterly=True)
+    assert seen[0]["time"] == "from 1992-Q1"
+    assert data.observations == [(date(2026, 7, 1), 7.6)]
 
 
 @pytest.mark.parametrize(

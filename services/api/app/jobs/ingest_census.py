@@ -40,6 +40,7 @@ def ingest(
                 spec.category,
                 spec.seasonally_adjusted,
                 start_for(series_id, start),
+                quarterly=spec.frequency == "Quarterly",
             )
             meta = SeriesMeta(
                 id=series_id,
