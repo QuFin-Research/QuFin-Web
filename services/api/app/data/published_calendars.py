@@ -27,16 +27,21 @@ EXTRA_KEYS: dict[str, tuple[str, str]] = {
 # dates join the ones FRED gives for the same release and reach past FRED's few scheduled days.
 # Only entries at 08:30 New York count: the file also lists the same title at 09:00 and 10:00
 # (companion tables), which are not the monthly release.
-BEA_TITLES: dict[str, tuple[str, str]] = {
-    "Gross Domestic Product": ("fred", "Gross Domestic Product"),
-    "Personal Income and Outlays": ("fred", "Personal Income and Outlays"),
+BEA_TITLES: dict[str, tuple[tuple[str, str], ...]] = {
+    "Gross Domestic Product": (("fred", "Gross Domestic Product"),),
+    "Personal Income and Outlays": (("fred", "Personal Income and Outlays"),),
     "U.S. International Trade in Goods and Services": (
-        "fred",
-        "U.S. International Trade in Goods and Services",
+        ("fred", "U.S. International Trade in Goods and Services"),
     ),
-    "U.S. International Transactions": ("fred", "U.S. International Transactions"),
+    "U.S. International Transactions": (
+        ("fred", "U.S. International Transactions"),
+        ("bea", "U.S. International Transactions and Investment Position"),
+    ),
+    "U.S. International Investment Position": (
+        ("bea", "U.S. International Transactions and Investment Position"),
+    ),
     "U.S. International Transactions and Investment Position": (
-        "fred",
-        "U.S. International Transactions",
+        ("fred", "U.S. International Transactions"),
+        ("bea", "U.S. International Transactions and Investment Position"),
     ),
 }

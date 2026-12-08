@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     # BLS (Bureau of Labor Statistics). Free key: https://data.bls.gov/registrationEngine/
     bls_api_key: SecretStr | None = None
     eia_api_key: SecretStr | None = None
+    # BEA (Bureau of Economic Analysis). Free key: https://apps.bea.gov/API/signup/
+    bea_api_key: SecretStr | None = None
     eia_base_url: str = "https://api.eia.gov/v2"
     fred_base_url: str = "https://api.stlouisfed.org/fred"
     # Raw zone: every fetched payload kept as received. Unset disables it (tests).
@@ -54,7 +56,7 @@ class Settings(BaseSettings):
     auth_rate_limit: int = Field(default=10, ge=1)
     auth_rate_window_seconds: int = Field(default=900, ge=1)
 
-    @field_validator("fred_api_key", "bls_api_key", "eia_api_key", mode="before")
+    @field_validator("fred_api_key", "bls_api_key", "eia_api_key", "bea_api_key", mode="before")
     @classmethod
     def blank_key_is_unset(cls, value: object) -> object:
         return None if isinstance(value, str) and not value.strip() else value

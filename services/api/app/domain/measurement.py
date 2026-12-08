@@ -25,7 +25,7 @@ from app.domain.source_selection import Candidate, Producer, bloc_aggregator_of,
 # Rule 38: "over at least one release cycle".
 MIN_RELEASES = 1
 
-ORIGINAL_PRODUCERS = frozenset({"bls", "eia", "treasury", "ons", "bcb", "singstat", "cftc"})
+ORIGINAL_PRODUCERS = frozenset({"bea", "bls", "eia", "treasury", "ons", "bcb", "singstat", "cftc"})
 
 Winner = Literal["served", "candidate", "level"]
 

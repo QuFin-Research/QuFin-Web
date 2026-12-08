@@ -71,11 +71,17 @@ SOURCE_COMMAND: dict[str, str] = {
     "bcb": "ingest-bcb",
     "singstat": "ingest-singstat",
     "bls": "ingest-bls",
+    "bea": "ingest-bea",
     "eia": "ingest-eia",
     "treasury": "ingest-treasury",
 }
 # Sources that need a free API key, and the setting that holds it.
-KEY_SETTING = {"fred": "fred_api_key", "bls": "bls_api_key", "eia": "eia_api_key"}
+KEY_SETTING = {
+    "fred": "fred_api_key",
+    "bls": "bls_api_key",
+    "eia": "eia_api_key",
+    "bea": "bea_api_key",
+}
 
 StepOutcome = Literal["ok", "overdue", "failed", "degraded"]
 

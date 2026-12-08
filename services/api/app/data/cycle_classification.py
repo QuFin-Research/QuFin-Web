@@ -10,6 +10,7 @@ A series without a cycle fails to load (macro_catalog.py), so a new series canno
 
 from typing import Literal
 
+from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_SERIES, MEASURES
 from app.data.gap_ids import (
     BCB_SERIES,
@@ -117,6 +118,7 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     # --- Coverage gaps (Sprints 1-4) ---------------------------------------------------------
     **{a.id: (a.cycle, a.cycle_reason) for a in FRED_ADDITIONS},
     **{s.id: (s.cycle, s.cycle_reason) for s in ONS_SERIES},
+    **{s.id: (s.cycle, s.cycle_reason) for s in BEA_SERIES},
     **{e.id: (e.cycle, e.cycle_reason) for e in EUROSTAT_SERIES},
     **{o.id: (o.cycle, o.cycle_reason) for o in OECD_FLOW_SERIES},
     **{w.id: (w.indicator.cycle, w.indicator.cycle_reason) for w in WB_SERIES},

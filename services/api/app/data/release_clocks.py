@@ -106,6 +106,7 @@ CLOCKS: dict[tuple[str, str], Clock] = {
     ("fred", "Job Openings and Labor Turnover Survey"): _bls(10, 0),
     ("fred", "Gross Domestic Product"): _BEA_0830,
     ("fred", "Personal Income and Outlays"): _BEA_0830,
+    ("bea", "U.S. International Transactions and Investment Position"): _BEA_0830,
     ("fred", "New Residential Construction"): _CENSUS_0830,
     ("fred", "New Residential Sales"): _CENSUS_1000,
     ("fred", "Manufacturer's Shipments, Inventories, and Orders (M3) Survey"): _CENSUS_1000,
