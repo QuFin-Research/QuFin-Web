@@ -100,11 +100,12 @@ def _bea_dates(
         result.failed.append(f"bea release dates: {exc}")
         return
     days: dict[tuple[str, str], set[date]] = {}
-    for title, key in BEA_TITLES.items():
+    for title, keys in BEA_TITLES.items():
         for at in moments.get(title, []):
             local = at.astimezone(ZoneInfo("America/New_York"))
             if (local.hour, local.minute) == (8, 30):
-                days.setdefault(key, set()).add(local.date())
+                for key in keys:
+                    days.setdefault(key, set()).add(local.date())
     for key, found in days.items():
         held = set(store.dates(*key))
         result.stored[key] = store.replace(*key, sorted(held | found), since, now)

@@ -15,6 +15,7 @@ economies can be compared side by side. Rules (RULEBOOK.md, rules 16-19):
 from dataclasses import dataclass
 
 from app.data.aliases import ALIASES
+from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES
 from app.data.gap_ids import (
     BCB_COUNTRY,
@@ -410,6 +411,57 @@ CONCEPTS: dict[str, Concept] = {
         "Current Account Balance",
         "Trade plus income flows with the rest of the world; deficits need foreign funding.",
     ),
+    "goods_balance": Concept(
+        "Balance on Goods",
+        "Exports minus imports of goods; a deficit means buying more goods abroad than selling.",
+    ),
+    "services_balance": Concept(
+        "Balance on Services",
+        "Exports minus imports of services such as travel, transport and finance.",
+    ),
+    "primary_income_balance": Concept(
+        "Balance on Primary Income",
+        "Investment income and wages earned abroad minus what is paid out; "
+        "shows what foreign assets and debts cost.",
+    ),
+    "secondary_income_balance": Concept(
+        "Balance on Secondary Income",
+        "Gifts, aid and remittances received minus those sent abroad.",
+    ),
+    "capital_account_balance": Concept(
+        "Balance on Capital Account",
+        "Capital transfers and sales of non-produced assets with the world; "
+        "small beside the current account.",
+    ),
+    "goods_exports": Concept(
+        "Exports of Goods",
+        "Goods sold abroad in the quarter; it tracks foreign demand.",
+    ),
+    "goods_imports": Concept(
+        "Imports of Goods",
+        "Goods bought from abroad in the quarter; it tracks domestic demand.",
+    ),
+    "services_exports": Concept(
+        "Exports of Services",
+        "Services sold abroad in the quarter: travel, transport, finance and licences.",
+    ),
+    "services_imports": Concept(
+        "Imports of Services",
+        "Services bought from abroad in the quarter: travel, transport, finance and licences.",
+    ),
+    "net_international_investment_position": Concept(
+        "Net International Investment Position",
+        "What residents own abroad minus what foreigners own at home; negative means a net debtor.",
+    ),
+    "external_assets": Concept(
+        "External Assets",
+        "Everything residents own abroad at quarter end: investments, "
+        "securities, loans and reserves.",
+    ),
+    "external_liabilities": Concept(
+        "External Liabilities",
+        "Everything foreigners own at home at quarter end: investments, securities and loans.",
+    ),
     "budget_balance": Concept(
         "Government Budget Balance",
         "Government revenue minus spending each month; negative is a deficit.",
@@ -694,6 +746,7 @@ SERIES_CONCEPTS |= {
 # Coverage gaps (Sprints 1-4): FRED series of other economies and the UK's ONS series.
 SERIES_CONCEPTS |= {(a.country, a.id): a.concept for a in FRED_ADDITIONS}
 SERIES_CONCEPTS |= {("GB", s.id): s.concept for s in ONS_SERIES}
+SERIES_CONCEPTS |= {("US", s.id): s.concept for s in BEA_SERIES}
 SERIES_CONCEPTS |= {(e.country, e.id): e.concept for e in EUROSTAT_SERIES}
 SERIES_CONCEPTS |= {(o.country, o.id): o.concept for o in OECD_FLOW_SERIES}
 SERIES_CONCEPTS |= {(a.country, a.id): a.concept for a in ALIASES}  # read-time, never stored
