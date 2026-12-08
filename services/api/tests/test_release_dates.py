@@ -8,6 +8,7 @@ from datetime import UTC, date, datetime
 
 import httpx
 
+from app.connectors.bea import BeaCalendarClient
 from app.connectors.eurostat import EurostatCalendarClient, parse_ical_days
 from app.connectors.fred import FredClient
 from app.jobs import build_calendar, fetch_release_dates
@@ -146,3 +147,53 @@ def test_the_calendar_uses_the_suppliers_date_and_falls_back_to_the_estimate(db_
     assert row.release_date == date(2026, 11, 6)  # the first date after the last release (3 Oct)
     assert as_utc(row.release_at) == datetime(2026, 11, 6, 13, 30, tzinfo=UTC)  # 08:30 New York
     assert "date derived" not in (row.time_source or "")
+
+
+def bea_transport(payload):
+    return httpx.MockTransport(lambda request: httpx.Response(200, json=payload))
+
+
+BEA_FILE = {
+    "Gross Domestic Product": {
+        "release_dates": [
+            "2027-01-28T13:30:00+00:00",
+            "2027-01-28T13:30:00+00:00",  # repeated in the file
+            "2027-07-29T12:30:00+00:00",  # 08:30 New York in summer
+        ]
+    },
+    "Personal Income and Outlays": {
+        "release_dates": ["2027-01-29T13:30:00+00:00", "2027-01-22T15:00:00+00:00"]
+    },
+    "Space Economy Statellite Account": {"release_dates": ["2027-03-31T14:00:00+00:00"]},
+    "file_last_updated": "2026-10-22T12:48:27.656675",
+}
+
+
+def test_bea_dates_join_the_ones_held_for_the_release_and_only_08_30_new_york_counts(db_session):
+    store = ReleaseDateStore(db_session)
+    store.replace("fred", "Gross Domestic Product", [date(2026, 12, 23)], date(2026, 11, 1))
+    bea = BeaCalendarClient(transport=bea_transport(BEA_FILE), sleep=lambda _s: None)
+    result = fetch_release_dates.fetch(db_session, TODAY, None, None, bea)
+    assert store.dates("fred", "Gross Domestic Product") == [
+        date(2026, 12, 23),
+        date(2027, 1, 28),
+        date(2027, 7, 29),
+    ]
+    # the 10:00 New York companion entry is not the monthly release
+    assert store.dates("fred", "Personal Income and Outlays") == [date(2027, 1, 29)]
+    assert ("fred", "Gross Domestic Product") in result.stored
+    assert not result.failed
+
+
+def test_a_blocked_bea_is_not_asked_and_a_bad_file_is_reported(db_session):
+    bea = BeaCalendarClient(transport=bea_transport(["not", "a", "dict"]), sleep=lambda _s: None)
+    result = fetch_release_dates.fetch(db_session, TODAY, None, None, bea)
+    assert result.failed and not result.stored
+    BlockStore(db_session).block("bea", "returned 403", datetime(2026, 11, 12, tzinfo=UTC))
+    asked = []
+    counting = BeaCalendarClient(
+        transport=httpx.MockTransport(lambda r: asked.append(r) or httpx.Response(200, json={})),
+        sleep=lambda _s: None,
+    )
+    fetch_release_dates.fetch(db_session, TODAY, None, None, counting)
+    assert asked == []
