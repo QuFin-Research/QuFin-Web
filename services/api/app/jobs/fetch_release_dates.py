@@ -19,8 +19,10 @@ from sqlalchemy.orm import Session
 
 from app.connectors.base import SourceError
 from app.connectors.bea import BeaCalendarClient
+from app.connectors.census import CensusCalendarClient
 from app.connectors.eurostat import EurostatCalendarClient
 from app.connectors.fred import FredClient
+from app.data.census_ids import CENSUS_RELEASES
 from app.data.published_calendars import BEA_TITLES, EUROSTAT_TITLES, EXTRA_KEYS
 from app.stores.jobs import BlockStore
 from app.stores.macro import MacroSeriesRow
@@ -55,6 +57,7 @@ def fetch(
     eurostat: EurostatCalendarClient | None = None,
     bea: BeaCalendarClient | None = None,
     now: datetime | None = None,
+    census: CensusCalendarClient | None = None,
 ) -> FetchResult:
     store = ReleaseDateStore(session)
     blocked = BlockStore(session).all()
@@ -70,6 +73,8 @@ def fetch(
             result.stored[("fred", name)] = store.replace("fred", name, dates, since, now)
     if bea is not None and "bea" not in blocked:
         _bea_dates(store, bea, since, now, result)
+    if census is not None and "census" not in blocked:
+        _census_dates(store, census, since, now, result)
     if eurostat is not None and "eurostat" not in blocked:
         try:
             calendar = eurostat.release_calendar()
@@ -109,3 +114,24 @@ def _bea_dates(
     for key, found in days.items():
         held = set(store.dates(*key))
         result.stored[key] = store.replace(*key, sorted(held | found), since, now)
+
+
+def _census_dates(
+    store: ReleaseDateStore,
+    census: CensusCalendarClient,
+    since: date,
+    now: datetime | None,
+    result: FetchResult,
+) -> None:
+    """The Census Bureau's own release schedule, for the releases our series are filed under."""
+    try:
+        calendar = census.release_calendar()
+    except SourceError as exc:
+        result.failed.append(f"census calendar: {exc}")
+        return
+    days: dict[str, set[date]] = {}
+    for title, day in calendar:
+        if title in CENSUS_RELEASES:
+            days.setdefault(title, set()).add(day)
+    for title, found in days.items():
+        result.stored[("census", title)] = store.replace("census", title, sorted(found), since, now)

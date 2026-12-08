@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from app.data.aliases import ALIASES
 from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES
+from app.data.census_ids import CENSUS_SERIES
 from app.data.gap_ids import (
     BCB_COUNTRY,
     BCB_SERIES,
@@ -462,6 +463,94 @@ CONCEPTS: dict[str, Concept] = {
         "External Liabilities",
         "Everything foreigners own at home at quarter end: investments, securities and loans.",
     ),
+    "retail_food_services_sales": Concept(
+        "Retail and Food Services Sales",
+        "Retail and restaurant sales in current dollars, advance estimate; the consumer's pulse.",
+    ),
+    "retail_sales_ex_autos": Concept(
+        "Retail Sales Excluding Autos",
+        "Retail and restaurant sales without car and parts dealers, which swing with credit.",
+    ),
+    "auto_dealer_sales": Concept(
+        "Motor Vehicle and Parts Dealer Sales",
+        "Sales at car and parts dealers, the largest and most rate-sensitive retail group.",
+    ),
+    "durable_goods_orders": Concept(
+        "Durable Goods Orders (Advance)",
+        "New orders for long-lasting factory goods, first estimate; a lead on production.",
+    ),
+    "durable_goods_orders_ex_transport": Concept(
+        "Durable Goods Orders Excluding Transportation",
+        "Durable orders without aircraft and vehicles, which are lumpy; first estimate.",
+    ),
+    "factory_orders": Concept(
+        "Manufacturers' New Orders",
+        "New orders received by US factories in the full report; they lead production.",
+    ),
+    "factory_shipments": Concept(
+        "Manufacturers' Shipments",
+        "Value of goods US factories shipped; it tracks factory output in dollars.",
+    ),
+    "factory_unfilled_orders": Concept(
+        "Manufacturers' Unfilled Orders",
+        "Orders factories have taken but not yet delivered; a backlog that lags demand.",
+    ),
+    "factory_inventories": Concept(
+        "Manufacturers' Inventories",
+        "Goods US factories hold in stock; they build when demand disappoints.",
+    ),
+    "business_sales": Concept(
+        "Business Sales (Manufacturing and Trade)",
+        "Total sales of manufacturers, wholesalers and retailers combined.",
+    ),
+    "wholesale_sales": Concept(
+        "Wholesale Sales",
+        "Sales of merchant wholesalers, the middle of the supply chain.",
+    ),
+    "wholesale_inventories": Concept(
+        "Wholesale Inventories",
+        "Goods held by wholesalers; a rise without sales signals weak demand.",
+    ),
+    "private_construction_spending": Concept(
+        "Private Construction Spending",
+        "Value of private building work put in place each month.",
+    ),
+    "public_construction_spending": Concept(
+        "Public Construction Spending",
+        "Value of state, local and federal building work put in place each month.",
+    ),
+    "residential_construction_spending": Concept(
+        "Residential Construction Spending",
+        "Value of homebuilding and renovation put in place; it reacts early to mortgage rates.",
+    ),
+    "nonresidential_construction_spending": Concept(
+        "Nonresidential Construction Spending",
+        "Value of offices, factories and other non-housing building put in place.",
+    ),
+    "new_home_months_supply": Concept(
+        "New Home Months' Supply",
+        "Months it would take to sell the new homes for sale at the current sales pace.",
+    ),
+    "new_home_median_price": Concept(
+        "New Home Median Sales Price",
+        "Middle price of new houses sold in the month, in dollars.",
+    ),
+    "new_homes_for_sale": Concept(
+        "New Homes for Sale",
+        "New houses on the market at month end, in thousands; builders' unsold stock.",
+    ),
+    "rental_vacancy_rate": Concept(
+        "Rental Vacancy Rate",
+        "Share of rental homes that are empty and for rent; high means soft rents.",
+    ),
+    "homeowner_vacancy_rate": Concept(
+        "Homeowner Vacancy Rate",
+        "Share of owner homes that are empty and for sale; high means a weak housing market.",
+    ),
+    "homeownership_rate": Concept(
+        "Homeownership Rate",
+        "Share of households that own their home.",
+    ),
     "budget_balance": Concept(
         "Government Budget Balance",
         "Government revenue minus spending each month; negative is a deficit.",
@@ -747,6 +836,7 @@ SERIES_CONCEPTS |= {
 SERIES_CONCEPTS |= {(a.country, a.id): a.concept for a in FRED_ADDITIONS}
 SERIES_CONCEPTS |= {("GB", s.id): s.concept for s in ONS_SERIES}
 SERIES_CONCEPTS |= {("US", s.id): s.concept for s in BEA_SERIES}
+SERIES_CONCEPTS |= {("US", s.id): s.concept for s in CENSUS_SERIES}
 SERIES_CONCEPTS |= {(e.country, e.id): e.concept for e in EUROSTAT_SERIES}
 SERIES_CONCEPTS |= {(o.country, o.id): o.concept for o in OECD_FLOW_SERIES}
 SERIES_CONCEPTS |= {(a.country, a.id): a.concept for a in ALIASES}  # read-time, never stored
