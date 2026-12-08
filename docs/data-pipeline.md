@@ -113,6 +113,25 @@ database read and starts no run (nothing is written to the panel's history).
 - **Budget.** The retry ladder (rule 35) may use at most 90% of `refresh_run_timeout_seconds`; the
   release check runs last (rule 2). An overdue series is a finished run, not a failure.
 
+### 2c. Release clocks and the calendar by release
+
+A publisher releases a report at the same local clock time on every date it schedules, so
+`app/data/release_clocks.py` keeps one clock per release (source and the release name the source
+gives the series: the BLS job openings report is 10:00 New York, its other reports 08:30). The
+clock and a day give a UTC moment through `zoneinfo`, so daylight saving follows each publisher's
+own zone and a user sees the moment on their own clock (`tz`). A release with no verified clock has
+no hour. `GET /v1/macro/calendar/releases` returns the calendar by release: one row for a bloc
+release (several countries together) or for the indicators of one report, with the events inside.
+
+The day comes from the supplier where it publishes one: `fetch-release-dates` reads FRED's release
+dates (taken from the agencies' own calendars) and Eurostat's euro indicators calendar into
+`published_release_dates`, and `build-calendar` takes the first date after a series' last release.
+Where none is stored, the day is estimated from the usual lag and the time source says so.
+
+A user sees the calendar on their own days: `tz` moves each moment to their clock, `localDate` is the
+day there (a 08:30 Tokyo release is the evening of the day before in Toronto), and `from` and `to`
+filter by those days. An event with no recorded hour keeps the publisher's date.
+
 ## 3. Retrieval
 
 **The API** (FastAPI, `/v1`), organised by what it serves:

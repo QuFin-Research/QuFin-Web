@@ -1,0 +1,81 @@
+"""Fetch the release dates a data supplier publishes (rule 9), so the calendar shows the
+supplier's day and not an estimate.
+
+- FRED: for every release its series belong to, the days the release came out and the days it is
+  scheduled for (FRED takes these from the agencies' own calendars, which the BLS and others do
+  not let QuFin read directly, rule 28).
+- Eurostat: its own euro indicators calendar (iCal).
+
+A supplier that refuses is left alone (rule 28) and a failure for one release never stops the
+others; the calendar keeps the estimate for anything not fetched.
+"""
+
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.connectors.base import SourceError
+from app.connectors.eurostat import EurostatCalendarClient
+from app.connectors.fred import FredClient
+from app.data.published_calendars import EUROSTAT_TITLES, EXTRA_KEYS
+from app.stores.jobs import BlockStore
+from app.stores.macro import MacroSeriesRow
+from app.stores.release_dates import ReleaseDateStore
+
+LOOK_BACK_DAYS = 45  # enough history to date the latest release of a monthly series
+
+
+@dataclass
+class FetchResult:
+    stored: dict[tuple[str, str], int] = field(default_factory=dict)
+    failed: list[str] = field(default_factory=list)
+
+
+def fred_releases(session: Session) -> dict[str, str]:
+    """One series per release name FRED files our series under: {release name: series id}."""
+    found: dict[str, str] = {}
+    for row in session.scalars(
+        select(MacroSeriesRow)
+        .where(MacroSeriesRow.source == "fred", MacroSeriesRow.lifecycle != "staged")
+        .order_by(MacroSeriesRow.id)
+    ):
+        if row.release_name:
+            found.setdefault(row.release_name, row.id)
+    return found
+
+
+def fetch(
+    session: Session,
+    today: date,
+    fred: FredClient | None = None,
+    eurostat: EurostatCalendarClient | None = None,
+    now: datetime | None = None,
+) -> FetchResult:
+    store = ReleaseDateStore(session)
+    blocked = BlockStore(session).all()
+    since = today - timedelta(days=LOOK_BACK_DAYS)
+    result = FetchResult()
+    if fred is not None and "fred" not in blocked:
+        for name, series_id in fred_releases(session).items():
+            try:
+                dates = fred.release_dates(fred.release_id(series_id), since)
+            except SourceError as exc:
+                result.failed.append(f"fred {name}: {exc}")
+                continue
+            result.stored[("fred", name)] = store.replace("fred", name, dates, since, now)
+    if eurostat is not None and "eurostat" not in blocked:
+        try:
+            calendar = eurostat.release_calendar()
+        except SourceError as exc:
+            result.failed.append(f"eurostat calendar: {exc}")
+            calendar = []
+        by_key: dict[tuple[str, str], list[date]] = {}
+        for title, day in calendar:
+            for key in (EUROSTAT_TITLES.get(title), EXTRA_KEYS.get(title)):
+                if key:
+                    by_key.setdefault(key, []).append(day)
+        for (source, name), days in by_key.items():
+            result.stored[(source, name)] = store.replace(source, name, days, since, now)
+    return result

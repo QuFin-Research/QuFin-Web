@@ -20,6 +20,7 @@ from app.domain.comparison import BASES, Point, on_basis, points_ago
 from app.domain.units import UnitInfo, classify
 from app.jobs.check_data import LAG_WINDOW, macro_status
 from app.schemas.taxonomy import (
+    CalendarRelease,
     Comparison,
     ComparisonPoint,
     ComparisonRow,
@@ -31,7 +32,7 @@ from app.schemas.taxonomy import (
     PitSeries,
 )
 from app.stores.db import as_utc
-from app.stores.macro import MacroStore
+from app.stores.macro import MacroSeriesRow, MacroStore
 from app.stores.point_in_time import CountryNotFoundError, PointInTime, SeriesNotFoundError
 from app.stores.taxonomy import CountryRow, calendar_window
 
@@ -277,7 +278,10 @@ def get_calendar(
 ) -> list[EconomicEvent]:
     """Releases between two days (default: last week to next two weeks), soonest first.
 
-    Times are stored in UTC; `release_at_local` shows the moment on the clock of `tz`.
+    Times are stored in UTC; `release_at_local` shows the moment on the clock of `tz`. The days
+    `from` and `to` and each event's `local_date` are days on the user's calendar (`tz`): a
+    release at 08:30 in Tokyo is on the previous evening, and the previous day, in Toronto. An
+    event with no recorded hour keeps the publisher's date.
 
     Consensus and surprise are empty until a licensed consensus feed supplies them.
     """
@@ -290,27 +294,118 @@ def get_calendar(
     place = COUNTRY_BY_ISO3.get(country) if country else None
     if country and place is None:
         raise HTTPException(status_code=404, detail="Unknown country")
+    # A moment's day on the user's calendar can differ from the publisher's by a day either way.
     rows = calendar_window(
-        session, first, last, pillar=pillar, iso2=place.iso2 if place else None, limit=MAX_EVENTS
+        session,
+        first - timedelta(days=1),
+        last + timedelta(days=1),
+        pillar=pillar,
+        iso2=place.iso2 if place else None,
+        limit=MAX_EVENTS * 3,
     )
-    return [
-        EconomicEvent(
-            canonical_code=series.canonical_code or "",
-            series_id=series.id,
-            period=event.period,
-            release_date=event.release_date,
-            release_time_utc=event.release_time_utc,
-            release_at=as_utc(event.release_at) if event.release_at else None,
-            release_at_local=to_local(as_utc(event.release_at), tz) if event.release_at else None,
-            time_zone=tz,
-            publisher_time_zone=event.time_zone,
-            time_source=event.time_source,
-            status="released" if event.status == "released" else "scheduled",
-            previous_value=event.previous_value,
-            consensus_estimate=event.consensus_estimate,
-            consensus_source=event.consensus_source,
-            actual_value=event.actual_value,
-            surprise_score=event.surprise_score,
-        )
+    kept = [
+        (_local_day(event, tz), event, series)
         for event, series in rows
+        if first <= _local_day(event, tz) <= last
     ]
+    kept.sort(key=lambda r: (r[0], _moment(r[1]), r[2].id))  # untimed events lead their day
+    return [_event_out(event, series, tz) for _, event, series in kept[:MAX_EVENTS]]
+
+
+def _moment(event) -> datetime:
+    return as_utc(event.release_at) if event.release_at else datetime.min.replace(tzinfo=UTC)
+
+
+def _local_day(event, tz: str) -> date:
+    """The event's day on the clock of `tz`; the publisher's date when no hour is recorded."""
+    if event.release_at is None:
+        return event.release_date
+    return to_local(as_utc(event.release_at), tz).date()
+
+
+def _event_out(event, series, tz: str) -> EconomicEvent:
+    return EconomicEvent(
+        canonical_code=series.canonical_code or "",
+        series_id=series.id,
+        period=event.period,
+        release_date=event.release_date,
+        local_date=_local_day(event, tz),
+        release_time_utc=event.release_time_utc,
+        release_at=as_utc(event.release_at) if event.release_at else None,
+        release_at_local=to_local(as_utc(event.release_at), tz) if event.release_at else None,
+        time_zone=tz,
+        publisher_time_zone=event.time_zone,
+        time_source=event.time_source,
+        status="released" if event.status == "released" else "scheduled",
+        previous_value=event.previous_value,
+        consensus_estimate=event.consensus_estimate,
+        consensus_source=event.consensus_source,
+        actual_value=event.actual_value,
+        surprise_score=event.surprise_score,
+    )
+
+
+@router.get("/calendar/releases", response_model=list[CalendarRelease])
+def get_calendar_releases(
+    session: DbSession,
+    today: Today,
+    start: Annotated[date | None, Query(alias="from", description="First release day")] = None,
+    end: Annotated[date | None, Query(alias="to", description="Last release day")] = None,
+    country: Annotated[str | None, Query(pattern=r"^[A-Z]{3}$", description="ISO3")] = None,
+    pillar: Annotated[str | None, Query(pattern=r"^[A-Z]{3,12}$")] = None,
+    tz: Annotated[str, Query(description="IANA zone for release_at_local")] = "UTC",
+) -> list[CalendarRelease]:
+    """The calendar by release, soonest first.
+
+    Events a publisher issued together (same publisher, same report, same moment) are one row:
+    a `bloc` release when it covers several countries (Eurostat publishes every member at once),
+    otherwise a `release` holding the indicators of one report (the employment report's payrolls
+    and unemployment rate). The events are inside, so a client can show the row or expand it.
+    """
+    events = get_calendar(session, today, start, end, country, pillar, tz)
+    series_by_id = {
+        s.id: s
+        for s in session.scalars(
+            select(MacroSeriesRow).where(MacroSeriesRow.id.in_({e.series_id for e in events}))
+        )
+    }
+    groups: dict[tuple, list[EconomicEvent]] = defaultdict(list)
+    for e in events:
+        s = series_by_id[e.series_id]
+        groups[(s.publisher, s.release_name, e.release_date, e.release_at)].append(e)
+    out = []
+    for (publisher, name, day, at), items in groups.items():
+        iso3 = sorted(
+            {
+                place.iso3
+                for e in items
+                if (place := COUNTRY_BY_ISO2.get(series_by_id[e.series_id].country or ""))
+            }
+        )
+        first = items[0]
+        out.append(
+            CalendarRelease(
+                kind="bloc" if len(iso3) > 1 else "release",
+                publisher=publisher,
+                release_name=name,
+                release_date=day,
+                local_date=first.local_date,
+                release_at=at,
+                release_at_local=first.release_at_local,
+                time_zone=tz,
+                publisher_time_zone=first.publisher_time_zone,
+                time_source=first.time_source,
+                status="released" if all(e.status == "released" for e in items) else "scheduled",
+                countries=iso3,
+                indicators=len(items),
+                events=items,
+            )
+        )
+    return sorted(
+        out,
+        key=lambda r: (
+            r.local_date,
+            r.release_at or datetime.min.replace(tzinfo=UTC),
+            r.release_name or "",
+        ),
+    )

@@ -127,6 +127,36 @@ class FredClient(HttpSource):
             id=int(rel["id"]), name=rel.get("name", ""), sources=tuple(s["name"] for s in sources)
         )
 
+    def release_id(self, series_id: str) -> int:
+        """The id of the release a series is published in (one request)."""
+        releases = self._get("/series/release", {"series_id": series_id}).get("releases") or []
+        if not releases:
+            raise FredError(f"FRED has no release for {series_id}")
+        return int(releases[0]["id"])
+
+    def release_dates(self, release_id: int, since: date) -> list[date]:
+        """The days a release came out or is scheduled to, from `since`, oldest first. FRED
+        takes the future dates from the agencies' own calendars and lists them only as far as
+        the agency has published them."""
+        result: list[date] = []
+        while True:
+            body = self._get(
+                "/release/dates",
+                {
+                    "release_id": release_id,
+                    "realtime_start": since.isoformat(),
+                    "realtime_end": ALL_VINTAGES_END,
+                    "include_release_dates_with_no_data": "true",
+                    "sort_order": "asc",
+                    "limit": VINTAGE_DATES_LIMIT,
+                    "offset": len(result),
+                },
+            )
+            page = body.get("release_dates") or []
+            result.extend(date.fromisoformat(d["date"]) for d in page)
+            if not page or len(result) >= int(body.get("count", 0)):
+                return result
+
     def vintage_dates(self, series_id: str) -> list[date]:
         """Every date on which ALFRED recorded a new release of the series, oldest first."""
         result: list[date] = []

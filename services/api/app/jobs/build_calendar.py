@@ -3,10 +3,11 @@
 For every weekly, monthly, quarterly or annual series (daily rates and prices are not releases):
 one released event per period first published in the last year (release date, first print, the
 previous period's value as known on that day), and one scheduled event for the next period, dated
-by the series' usual release lag (rule 9: derived, erring late), with the hour of the release
-when the publisher's schedule gives one (`app/data/release_times.py`). Consensus and surprise are
-never produced here: they stay empty until a licensed feed fills them (rule 8), and a row's
-consensus is kept when this job runs again.
+by the day the supplier's own calendar gives (`fetch_release_dates`) or, where none has been
+fetched, the series' usual release lag (rule 9: derived, erring late), with the hour of the
+release when the publisher's schedule gives one (`app/data/release_times.py`). Consensus and
+surprise are never produced here: they stay empty until a licensed feed fills them (rule 8),
+and a row's consensus is kept when this job runs again.
 """
 
 from collections import defaultdict
@@ -20,6 +21,7 @@ from app.data.release_times import release_day, release_time
 from app.domain.freshness import assess, frequency_code
 from app.domain.surprise import surprise, surprise_score
 from app.stores.macro import MacroObservationRow, MacroSeriesRow, MacroStore
+from app.stores.release_dates import ReleaseDateStore
 from app.stores.taxonomy import EconomicEventRow
 
 WINDOW_DAYS = 365
@@ -66,8 +68,14 @@ def _upsert(
     return row
 
 
+def published_after(dates: list[date] | None, after: date) -> date | None:
+    """The first day the supplier's own calendar gives that is later than `after`."""
+    return next((d for d in dates or [] if d > after), None)
+
+
 def build(session: Session, today: date) -> CalendarResult:
     store = MacroStore(session)
+    supplier_dates = ReleaseDateStore(session).all()
     since = today - timedelta(days=WINDOW_DAYS)
     lag_releases = store.first_releases(today - timedelta(days=366 * 2))
     existing = {(e.series_id, e.period): e for e in session.scalars(select(EconomicEventRow))}
@@ -136,8 +144,16 @@ def build(session: Session, today: date) -> CalendarResult:
         ].status == "released":
             continue
         last_rows = rows_by_period.get(last)
-        day = release_day(series.id, series.source, upcoming) or fresh.next_due
-        moment = release_time(series.id, series.source, day)
+        published_day = release_day(series.id, series.source, upcoming)
+        if published_day is None:  # the supplier's own calendar, when it has been fetched
+            last_release = lag_releases.get(series.id, {}).get(last, last)
+            published_day = published_after(
+                supplier_dates.get((series.source, series.release_name or "")), last_release
+            )
+        day = published_day or fresh.next_due
+        moment = release_time(
+            series.id, series.source, day, series.release_name, date_published=bool(published_day)
+        )
         _upsert(
             session,
             existing,

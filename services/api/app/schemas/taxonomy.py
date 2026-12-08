@@ -88,7 +88,10 @@ class EconomicEvent(ApiModel):
     canonical_code: str
     series_id: str
     period: date
-    release_date: date
+    release_date: date = Field(description="The day on the publisher's own calendar")
+    local_date: date = Field(
+        description="The day on the user's calendar (`tz`); the publisher's if no hour is known"
+    )
     release_time_utc: time | None = Field(description="Empty until the release time is recorded")
     release_at: datetime | None = Field(
         default=None, description="The moment of release in UTC; empty until the hour is recorded"
@@ -114,6 +117,35 @@ class EconomicEvent(ApiModel):
     surprise_score: float | None = Field(
         description="Standardised actual minus consensus; empty without consensus and history"
     )
+
+
+class CalendarRelease(ApiModel):
+    """One release as a calendar row: a bloc release when the publisher issues several countries
+    at once, otherwise the indicators of one report that came out together."""
+
+    data: DataOrigin = Field(default="live", description=ORIGIN_DESCRIPTION)
+    kind: Literal["bloc", "release"] = Field(
+        description="`bloc`: several countries published together; `release`: one country's report"
+    )
+    publisher: str | None
+    release_name: str | None
+    release_date: date = Field(description="The day on the publisher's own calendar")
+    local_date: date = Field(description="The day on the user's calendar (`tz`)")
+    release_at: datetime | None = Field(
+        default=None, description="The moment of release in UTC; empty until the hour is recorded"
+    )
+    release_at_local: datetime | None = Field(
+        default=None, description="The same moment on the clock of the requested zone (`tz`)"
+    )
+    time_zone: str = Field(default="UTC", description="The zone `release_at_local` is shown in")
+    publisher_time_zone: str | None = None
+    time_source: str | None = None
+    status: Literal["released", "scheduled"] = Field(
+        description="`released` once every indicator in it has come out"
+    )
+    countries: list[str] = Field(description="ISO3 codes, sorted")
+    indicators: int = Field(description="How many events the release holds")
+    events: list[EconomicEvent]
 
 
 class ComparisonPoint(ApiModel):
