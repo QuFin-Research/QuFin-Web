@@ -19,6 +19,7 @@ uv run python -m app.cli ingest-eurostat             # Eurostat: industrial prod
 uv run python -m app.cli ingest-worldbank           # World Bank annual indicators (new economies)
 uv run python -m app.cli ingest-bcb                  # Brazil: unemployment, goods trade balance
 uv run python -m app.cli ingest-singstat             # Singapore: unemployment
+uv run python -m app.cli ingest-census               # US Census: retail, orders, housing
 uv run python -m app.cli ingest-bea                  # US international accounts (BEA)
 uv run python -m app.cli ingest-ons                  # UK ONS: unemployment, real GDP, core CPI
 uv run python -m app.cli ingest-bis                  # BIS policy rates, exchange rates, credit
@@ -55,6 +56,7 @@ from app.connectors.bcb import BcbClient
 from app.connectors.bea import BeaCalendarClient, BeaClient
 from app.connectors.bis import BisClient
 from app.connectors.bls import BlsClient
+from app.connectors.census import CensusCalendarClient, CensusClient
 from app.connectors.cftc import CftcClient
 from app.connectors.ecb import EcbClient
 from app.connectors.eia import EiaClient
@@ -82,6 +84,7 @@ from app.jobs import (
     ingest_bea,
     ingest_bis,
     ingest_bls,
+    ingest_census,
     ingest_cftc,
     ingest_ecb,
     ingest_eia,
@@ -190,6 +193,30 @@ def _ingest_bea(args: argparse.Namespace) -> int:
     for r in results:
         status = f"{r.rows} new or revised quarters" if r.error is None else f"FAILED: {r.error}"
         print(f"{r.series_id:<22} {status}")
+    _finish_report(checks)
+    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _ingest_census(args: argparse.Namespace) -> int:
+    settings = get_settings()
+    if settings.census_api_key is None:
+        print(
+            "QUFIN_CENSUS_API_KEY is not set. Get a free key at "
+            "https://api.census.gov/data/key_signup.html",
+            file=sys.stderr,
+        )
+        return 2
+    upgrade_to_head(get_engine())
+    series_ids = args.series or [s.id for s in CATALOG if s.source == "census"]
+    with (
+        CensusClient(settings.census_api_key.get_secret_value(), raw=_raw_zone()) as client,
+        session_scope() as session,
+    ):
+        results = ingest_census.ingest(client, session, series_ids, args.start)
+        checks = _release_check(session)
+    for r in results:
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
+        print(f"{r.series_id:<34} {status}")
     _finish_report(checks)
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
 
@@ -851,9 +878,10 @@ def _fetch_release_dates(_args: argparse.Namespace) -> int:
     with (
         EurostatCalendarClient() as eurostat,
         BeaCalendarClient() as bea,
+        CensusCalendarClient() as census,
         session_scope() as session,
     ):
-        result = fetch_release_dates.fetch(session, _today(), fred, eurostat, bea)
+        result = fetch_release_dates.fetch(session, _today(), fred, eurostat, bea, census=census)
     if fred is not None:
         fred.close()
     for (source, name), count in sorted(result.stored.items()):
@@ -1033,6 +1061,18 @@ def main(argv: list[str] | None = None) -> int:
         help="first period to load (default: 1990)",
     )
     bea.set_defaults(func=_ingest_bea)
+
+    census = sub.add_parser(
+        "ingest-census", help="ingest Census Bureau economic indicators (retail, orders, housing)"
+    )
+    census.add_argument("series", nargs="*", help="series ids (default: every Census series)")
+    census.add_argument(
+        "--start",
+        type=date.fromisoformat,
+        default=DEFAULT_OBSERVATION_START,
+        help="first period to load (default: 1992)",
+    )
+    census.set_defaults(func=_ingest_census)
 
     ons = sub.add_parser("ingest-ons", help="ingest UK ONS series (unemployment, GDP, core CPI)")
     ons.add_argument("series", nargs="*", help="series ids (default: every ONS series)")

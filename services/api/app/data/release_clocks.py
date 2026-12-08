@@ -62,6 +62,17 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time
 from zoneinfo import ZoneInfo
 
+from app.data.census_ids import (
+    CONSTRUCTION,
+    DURABLE,
+    M3,
+    MTIS,
+    NEW_SALES,
+    RETAIL,
+    VACANCIES,
+    WHOLESALE,
+)
+
 NEW_YORK = "America/New_York"
 FRANKFURT = "Europe/Berlin"  # CET/CEST; the IANA database has no Frankfurt key
 LUXEMBOURG = "Europe/Luxembourg"  # the zone Eurostat's release calendar is kept in
@@ -107,6 +118,14 @@ CLOCKS: dict[tuple[str, str], Clock] = {
     ("fred", "Gross Domestic Product"): _BEA_0830,
     ("fred", "Personal Income and Outlays"): _BEA_0830,
     ("bea", "U.S. International Transactions and Investment Position"): _BEA_0830,
+    ("census", RETAIL): _CENSUS_0830,
+    ("census", DURABLE): _CENSUS_0830,
+    ("census", M3): _CENSUS_1000,
+    ("census", MTIS): _CENSUS_1000,
+    ("census", WHOLESALE): _CENSUS_1000,
+    ("census", CONSTRUCTION): _CENSUS_1000,
+    ("census", NEW_SALES): _CENSUS_1000,
+    ("census", VACANCIES): _CENSUS_1000,
     ("fred", "New Residential Construction"): _CENSUS_0830,
     ("fred", "New Residential Sales"): _CENSUS_1000,
     ("fred", "Manufacturer's Shipments, Inventories, and Orders (M3) Survey"): _CENSUS_1000,

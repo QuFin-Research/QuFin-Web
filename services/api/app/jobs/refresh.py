@@ -72,6 +72,7 @@ SOURCE_COMMAND: dict[str, str] = {
     "singstat": "ingest-singstat",
     "bls": "ingest-bls",
     "bea": "ingest-bea",
+    "census": "ingest-census",
     "eia": "ingest-eia",
     "treasury": "ingest-treasury",
 }
@@ -81,6 +82,7 @@ KEY_SETTING = {
     "bls": "bls_api_key",
     "eia": "eia_api_key",
     "bea": "bea_api_key",
+    "census": "census_api_key",
 }
 
 StepOutcome = Literal["ok", "overdue", "failed", "degraded"]
