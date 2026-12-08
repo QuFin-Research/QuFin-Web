@@ -21,3 +21,22 @@ EUROSTAT_TITLES: dict[str, tuple[str, str]] = {
 EXTRA_KEYS: dict[str, tuple[str, str]] = {
     "Inflation (HICP)": ("ecb", "HICP (flash estimate, then final)"),
 }
+
+# BEA's own release-date file (https://apps.bea.gov/API/signup/release_dates.json, read 9 Dec 2026)
+# names releases by title. Each title below is the release FRED files our series under, so the
+# dates join the ones FRED gives for the same release and reach past FRED's few scheduled days.
+# Only entries at 08:30 New York count: the file also lists the same title at 09:00 and 10:00
+# (companion tables), which are not the monthly release.
+BEA_TITLES: dict[str, tuple[str, str]] = {
+    "Gross Domestic Product": ("fred", "Gross Domestic Product"),
+    "Personal Income and Outlays": ("fred", "Personal Income and Outlays"),
+    "U.S. International Trade in Goods and Services": (
+        "fred",
+        "U.S. International Trade in Goods and Services",
+    ),
+    "U.S. International Transactions": ("fred", "U.S. International Transactions"),
+    "U.S. International Transactions and Investment Position": (
+        "fred",
+        "U.S. International Transactions",
+    ),
+}

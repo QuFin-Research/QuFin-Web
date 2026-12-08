@@ -51,6 +51,7 @@ from pathlib import Path
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.connectors.bcb import BcbClient
+from app.connectors.bea import BeaCalendarClient
 from app.connectors.bis import BisClient
 from app.connectors.bls import BlsClient
 from app.connectors.cftc import CftcClient
@@ -822,8 +823,12 @@ def _fetch_release_dates(_args: argparse.Namespace) -> int:
     )
     if fred is None:
         print("QUFIN_FRED_API_KEY is not set: FRED release dates are not fetched", file=sys.stderr)
-    with EurostatCalendarClient() as eurostat, session_scope() as session:
-        result = fetch_release_dates.fetch(session, _today(), fred, eurostat)
+    with (
+        EurostatCalendarClient() as eurostat,
+        BeaCalendarClient() as bea,
+        session_scope() as session,
+    ):
+        result = fetch_release_dates.fetch(session, _today(), fred, eurostat, bea)
     if fred is not None:
         fred.close()
     for (source, name), count in sorted(result.stored.items()):

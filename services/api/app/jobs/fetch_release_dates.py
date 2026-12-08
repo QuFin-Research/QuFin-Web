@@ -12,14 +12,16 @@ others; the calendar keeps the estimate for anything not fetched.
 
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.connectors.base import SourceError
+from app.connectors.bea import BeaCalendarClient
 from app.connectors.eurostat import EurostatCalendarClient
 from app.connectors.fred import FredClient
-from app.data.published_calendars import EUROSTAT_TITLES, EXTRA_KEYS
+from app.data.published_calendars import BEA_TITLES, EUROSTAT_TITLES, EXTRA_KEYS
 from app.stores.jobs import BlockStore
 from app.stores.macro import MacroSeriesRow
 from app.stores.release_dates import ReleaseDateStore
@@ -51,6 +53,7 @@ def fetch(
     today: date,
     fred: FredClient | None = None,
     eurostat: EurostatCalendarClient | None = None,
+    bea: BeaCalendarClient | None = None,
     now: datetime | None = None,
 ) -> FetchResult:
     store = ReleaseDateStore(session)
@@ -65,6 +68,8 @@ def fetch(
                 result.failed.append(f"fred {name}: {exc}")
                 continue
             result.stored[("fred", name)] = store.replace("fred", name, dates, since, now)
+    if bea is not None and "bea" not in blocked:
+        _bea_dates(store, bea, since, now, result)
     if eurostat is not None and "eurostat" not in blocked:
         try:
             calendar = eurostat.release_calendar()
@@ -79,3 +84,27 @@ def fetch(
         for (source, name), days in by_key.items():
             result.stored[(source, name)] = store.replace(source, name, days, since, now)
     return result
+
+
+def _bea_dates(
+    store: ReleaseDateStore,
+    bea: BeaCalendarClient,
+    since: date,
+    now: datetime | None,
+    result: FetchResult,
+) -> None:
+    """BEA's own schedule, joined with the dates already held for the same release."""
+    try:
+        moments = bea.release_moments()
+    except SourceError as exc:
+        result.failed.append(f"bea release dates: {exc}")
+        return
+    days: dict[tuple[str, str], set[date]] = {}
+    for title, key in BEA_TITLES.items():
+        for at in moments.get(title, []):
+            local = at.astimezone(ZoneInfo("America/New_York"))
+            if (local.hour, local.minute) == (8, 30):
+                days.setdefault(key, set()).add(local.date())
+    for key, found in days.items():
+        held = set(store.dates(*key))
+        result.stored[key] = store.replace(*key, sorted(held | found), since, now)
