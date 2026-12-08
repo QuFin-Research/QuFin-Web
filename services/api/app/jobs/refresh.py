@@ -41,9 +41,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import Settings
+from app.data.candidates import CANDIDATE_BY_ID
 from app.data.macro_catalog import BY_ID
 from app.jobs.check_data import LAG_WINDOW, macro_status
-from app.jobs.ingest_staged import staging_due
+from app.jobs.ingest_staged import STAGED, staging_due
 from app.schemas.admin import JobStep
 from app.stores.db import as_utc
 from app.stores.jobs import FAILED, SUCCEEDED, AttemptStore, BlockStore, JobStore
@@ -219,9 +220,37 @@ def plan(
             steps.append(Step(command or "-", source, tuple(ids[i : i + CHUNK]), skip))
     if staging_due(session, today):
         steps.append(Step(STAGING_COMMAND, "staging", ()))
+    elif not force:
+        raced = staged_at_release(session, store, moments, attempts, blocked, now)
+        if raced:
+            steps.append(Step(STAGING_COMMAND, "staging", tuple(raced)))
     if any(step.skip_reason is None for step in steps):
         steps.append(Step(CHECK_COMMAND, "release check", ()))
     return steps
+
+
+def staged_at_release(
+    session: Session,
+    store: MacroStore,
+    moments: dict[str, datetime],
+    attempts: dict,
+    blocked: dict,
+    now: datetime,
+) -> list[str]:
+    """Staged candidates to load now: a candidate competes with the series it is timed against
+    (`serves`), so it is asked at that series' release moment, every `RELEASE_GAP` for
+    `RELEASE_WINDOW`, like the series itself. Without this the pair's staged side is read once a
+    day and the publisher-versus-FRED comparison is unfair. Blocked suppliers are left alone."""
+    due: list[str] = []
+    for s in store.list_series((STAGED,)):
+        cand = CANDIDATE_BY_ID.get(s.meta.id)
+        moment = moments.get(cand.serves) if cand and cand.serves else None
+        if cand is None or moment is None or now < moment or cand.source in blocked:
+            continue
+        tried = attempts.get(cand.id)
+        if tried is None or now - as_utc(tried.last_attempt_at) >= RELEASE_GAP:
+            due.append(cand.id)
+    return sorted(due)
 
 
 def record_attempts(session: Session, steps: Sequence[Step], now: datetime | None = None) -> None:
@@ -270,7 +299,10 @@ def single_instance(path: Path, stale_after: float) -> Iterator[bool]:
 def subprocess_executor(step: Step, timeout: int) -> StepResult:
     """Run one ingest command. Exit 1 with a release report is a finished run that found series
     still overdue (the source has not published); anything else non-zero is a failure."""
-    cmd = [sys.executable, "-m", "app.cli", step.command, *step.series_ids]
+    ids = step.series_ids
+    if step.command == STAGING_COMMAND:  # candidate ids are options, not positional arguments
+        ids = tuple(arg for i in ids for arg in ("--only", i))
+    cmd = [sys.executable, "-m", "app.cli", step.command, *ids]
     ingest = step.command not in (CHECK_COMMAND, STAGING_COMMAND)
     env = {**os.environ, DEFER_ENV: "1"} if ingest else dict(os.environ)
     try:

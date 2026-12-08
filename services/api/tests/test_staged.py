@@ -831,3 +831,42 @@ def test_the_seven_euro_area_analogues_are_in_the_catalog_with_a_concept_a_pilla
     from app.data.candidates import CANDIDATE_BY_ID
 
     assert not [i for i in ids if f"CAND_{i.removeprefix('ESTAT_')}" in CANDIDATE_BY_ID]
+
+
+def test_a_staged_candidate_is_asked_at_its_pairs_release_moment_every_two_minutes(
+    db_session, monkeypatch
+):
+    from app.stores.jobs import AttemptStore
+    from tests.staging import register
+
+    register(monkeypatch, DE)
+    ingest({"imf": FakeImf(months(30))}, db_session, [DE], today=TODAY)
+    store, at = MacroStore(db_session), datetime(2026, 11, 20, 10, 0, tzinfo=UTC)
+    moments = {DE.serves: at}
+
+    def asked(now, blocked=()):
+        attempts = AttemptStore(db_session).all()
+        return refresh.staged_at_release(
+            db_session, store, moments, attempts, dict.fromkeys(blocked), now
+        )
+
+    assert asked(at - timedelta(seconds=1)) == []  # not before the moment (rule 28)
+    assert asked(at) == [DE.id]
+    AttemptStore(db_session).record({DE.id: ""}, at)
+    assert asked(at + timedelta(seconds=90)) == []
+    assert asked(at + timedelta(minutes=2)) == [DE.id]
+    assert asked(at + timedelta(minutes=2), blocked=["imf"]) == []  # a blocked supplier
+    assert refresh.staged_at_release(db_session, store, {}, {}, {}, at) == []  # no moment
+
+
+def test_the_staging_step_hands_candidate_ids_to_the_command_as_only_options(monkeypatch):
+    seen = {}
+
+    def fake_run(cmd, **_kw):
+        seen["cmd"] = cmd
+        return _Done(0, "staged: 1 of 1")
+
+    monkeypatch.setattr(refresh.subprocess, "run", fake_run)
+    step = refresh.Step(refresh.STAGING_COMMAND, "staging", (DE.id,))
+    refresh.subprocess_executor(step, 60)
+    assert seen["cmd"][-3:] == ["ingest-staged", "--only", DE.id]
