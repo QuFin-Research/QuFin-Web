@@ -21,6 +21,7 @@ from datetime import UTC, date, datetime, time
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from app.data.eia_calendar import wpsr_release_date
+from app.data.release_clocks import clock_for
 from app.data.treasury_calendar import monthly_release
 
 NEW_YORK = "America/New_York"
@@ -50,14 +51,30 @@ def release_day(series_id: str, source: str, period: date) -> date | None:
     return None
 
 
-def release_time(series_id: str, source: str, release_date: date) -> ReleaseTime | None:
-    """The moment a release is published, or None when no hour is recorded for the series."""
+def release_time(
+    series_id: str,
+    source: str,
+    release_date: date,
+    release_name: str | None = None,
+    date_published: bool = True,
+) -> ReleaseTime | None:
+    """The moment a release is published, or None when no hour is recorded for the series.
+
+    `release_name` is the release the source files the series under (`release_clocks`).
+    `date_published` is False when the day is derived from the usual lag rather than taken from
+    the publisher's schedule: the hour is the publisher's, the day is an estimate, and the label
+    says so (rule 9).
+    """
     if source == "eia":
         hour, minute = (12, 0) if release_date.weekday() == THURSDAY else (10, 30)
         return ReleaseTime(_at(release_date, hour, minute, NEW_YORK), NEW_YORK, EIA_SOURCE)
     if source == "treasury" and series_id in TREASURY_MONTHLY:
         return ReleaseTime(_at(release_date, 15, 0, NEW_YORK), NEW_YORK, TREASURY_SOURCE)
-    return None
+    clock = clock_for(source, release_name)
+    if clock is None:
+        return None
+    label = clock.label if date_published else f"{clock.label}; date derived from the usual lag"
+    return ReleaseTime(clock.at(release_date), clock.zone, label)
 
 
 def valid_zone(name: str) -> bool:

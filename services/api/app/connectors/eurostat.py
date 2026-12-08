@@ -99,3 +99,40 @@ def parse(body: dict) -> EurostatSeries:
     if not observations:
         raise EurostatError("Eurostat returned no observations")
     return EurostatSeries(str(body.get("label", "")), sorted(observations))
+
+
+class EurostatCalendarClient(HttpSource):
+    """Eurostat's own release calendar for the euro indicators, an iCal feed it publishes for
+    machine reading. It gives the day of each release (all-day events, no hour)."""
+
+    source = "eurostat"
+    min_interval = 2.0
+    error = EurostatError
+
+    def __init__(self, base_url: str = "https://ec.europa.eu", **kwargs: Any) -> None:
+        super().__init__(base_url, **kwargs)
+
+    def release_calendar(self) -> list[tuple[str, date]]:
+        """(title, day) of every euro indicator release in the calendar."""
+        text = self.get(
+            "/eurostat/o/calendars/eventsIcal", {"theme": 2, "category": 2}, "release-calendar"
+        ).content.decode("utf-8", errors="replace")
+        return parse_ical_days(text)
+
+
+def parse_ical_days(text: str) -> list[tuple[str, date]]:
+    """(summary, day) of each all-day event of an iCal document."""
+    unfolded = text.replace("\r\n", "\n").replace("\n ", "")
+    events = []
+    for block in unfolded.split("BEGIN:VEVENT")[1:]:
+        summary = start = None
+        for line in block.split("\n"):
+            if line.startswith("SUMMARY:"):
+                summary = line[len("SUMMARY:") :].replace(r"\,", ",").strip()
+            elif line.startswith("DTSTART") and ":" in line:
+                value = line.split(":", 1)[1].strip()[:8]
+                if len(value) == 8 and value.isdigit():
+                    start = date(int(value[:4]), int(value[4:6]), int(value[6:8]))
+        if summary and start:
+            events.append((summary, start))
+    return events

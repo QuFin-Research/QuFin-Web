@@ -56,7 +56,7 @@ from app.connectors.bls import BlsClient
 from app.connectors.cftc import CftcClient
 from app.connectors.ecb import EcbClient
 from app.connectors.eia import EiaClient
-from app.connectors.eurostat import EurostatClient
+from app.connectors.eurostat import EurostatCalendarClient, EurostatClient
 from app.connectors.fred import FredClient
 from app.connectors.imf import ImfClient
 from app.connectors.oecd import OecdClient
@@ -76,6 +76,7 @@ from app.jobs import (
     coverage_matrix,
     decide_sources,
     doctor,
+    fetch_release_dates,
     ingest_bis,
     ingest_bls,
     ingest_cftc,
@@ -103,6 +104,7 @@ from app.stores.jobs import BlockStore, JobStore
 from app.stores.macro import MacroStore
 from app.stores.migrate import upgrade_to_head
 from app.stores.raw_zone import RawZone
+from app.stores.release_dates import ReleaseDateStore
 from app.stores.source_decisions import CONFIRMED, PROVISIONAL, SourceStore
 
 
@@ -633,6 +635,8 @@ def _refresh_tick(args: argparse.Namespace) -> int:
         )
         with session_scope() as session:
             done = JobStore(session).get(run.id)
+        _fetch_release_dates_if_due()
+        with session_scope() as session:
             # What landed turns scheduled releases into released ones and schedules the next.
             build_calendar.build(session, _today())
     for step in done.steps if done else []:
@@ -800,6 +804,45 @@ def _sync_taxonomy(_args: argparse.Namespace) -> int:
     if result.uncoded:
         print(f"NO CODE for {len(result.uncoded)} series: {', '.join(result.uncoded)}")
     return 1 if result.uncoded else 0
+
+
+RELEASE_DATES_EVERY = timedelta(hours=24)
+
+
+def _fetch_release_dates(_args: argparse.Namespace) -> int:
+    """Read the release dates the suppliers publish: FRED's release dates (taken from the
+    agencies' calendars) and Eurostat's euro indicators calendar. The next calendar build uses
+    them in place of dates estimated from the usual lag."""
+    upgrade_to_head(get_engine())
+    settings = get_settings()
+    fred = (
+        FredClient(settings.fred_api_key.get_secret_value(), settings.fred_base_url)
+        if settings.fred_api_key is not None
+        else None
+    )
+    if fred is None:
+        print("QUFIN_FRED_API_KEY is not set: FRED release dates are not fetched", file=sys.stderr)
+    with EurostatCalendarClient() as eurostat, session_scope() as session:
+        result = fetch_release_dates.fetch(session, _today(), fred, eurostat)
+    if fred is not None:
+        fred.close()
+    for (source, name), count in sorted(result.stored.items()):
+        print(f"{source:9} {name[:60]:60} {count} dates")
+    for line in result.failed:
+        print(f"failed: {line}", file=sys.stderr)
+    return 1 if result.failed and not result.stored else 0
+
+
+def _fetch_release_dates_if_due() -> None:
+    """Once a day, as part of the refresh. A failure never stops the refresh: the calendar keeps
+    the dates it has."""
+    try:
+        with session_scope() as session:
+            last = ReleaseDateStore(session).last_fetched()
+        if last is None or datetime.now(UTC) - last >= RELEASE_DATES_EVERY:
+            _fetch_release_dates(argparse.Namespace())
+    except Exception as exc:
+        print(f"release dates: not fetched ({type(exc).__name__})", file=sys.stderr)
 
 
 def _build_calendar(_args: argparse.Namespace) -> int:
@@ -1095,6 +1138,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser(
         "sync-taxonomy", help="set every series' canonical code and pillar; refresh countries"
     ).set_defaults(func=_sync_taxonomy)
+    sub.add_parser(
+        "fetch-release-dates", help="read the release dates FRED and Eurostat publish"
+    ).set_defaults(func=_fetch_release_dates)
     sub.add_parser(
         "build-calendar", help="build the economic calendar from the point-in-time store"
     ).set_defaults(func=_build_calendar)
