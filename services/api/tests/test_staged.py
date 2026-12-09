@@ -663,8 +663,9 @@ def test_batch_c_series_are_in_the_catalog_with_a_unit_a_cycle_a_concept_and_a_d
         for s in EUROSTAT_SERIES
         if s.id.startswith(("ESTAT_GDP_", "ESTAT_CA_")) and s.id != "ESTAT_GDP_EA21"
     ]
-    assert len(new) == 18 and len(OECD_FLOW_SERIES) == 16
-    for s in [*new, *OECD_FLOW_SERIES]:
+    flows = [s for s in OECD_FLOW_SERIES if not s.id.startswith("OECD_BOP_")]
+    assert len(new) == 18 and len(flows) == 16
+    for s in [*new, *flows]:
         assert s.frequency == "Quarterly" and s.id in BY_ID
         assert SERIES_CONCEPTS[(s.country, s.id)] == s.concept
         kind, currency = SERIES_UNITS[s.id]
@@ -672,7 +673,7 @@ def test_batch_c_series_are_in_the_catalog_with_a_unit_a_cycle_a_concept_and_a_d
     decided = {b.series_id: b for b in BASELINE}
     for s in new:
         assert decided[s.id].status == "confirmed" and decided[s.id].source == "eurostat"
-    for s in OECD_FLOW_SERIES:
+    for s in flows:
         assert decided[s.id].status == "provisional" and decided[s.id].source == "oecd"
 
 

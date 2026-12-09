@@ -40,6 +40,8 @@ class FredAddition:
 
 _GDP_REASON = "Output is the cycle itself: real GDP moves with it."
 _TRADE_REASON = "Trade balances adjust after the cycle has turned."
+_BALANCE_REASON = "Trade and income balances adjust after the cycle has turned."
+_FLOW_REASON = "Exports and imports move with demand at home and abroad as the cycle does."
 
 FRED_ADDITIONS: tuple[FredAddition, ...] = (
     *(
@@ -842,7 +844,59 @@ _OECD_FLOW_READY: tuple[OecdFlowSeries, ...] = (
 # Served from 22 Nov 2026 (batch D): the OECD's terms of 1 July 2024 allow any use of its data,
 # commercial included, with credit, unless the dataset's metadata names third-party owners; the
 # two datasets name none (docs/assumptions-register.md, section 5h).
-OECD_FLOW_SERIES: tuple[OecdFlowSeries, ...] = _OECD_FLOW_READY
+# Balance of payments beyond Europe (batch E, 9 Dec 2026): the OECD's quarterly balance-of-payments
+# flow, US dollars at exchange rates, not seasonally adjusted, for the 19 economies of the
+# taxonomy that Eurostat's tables do not cover and the OECD publishes (Costa Rica is not in the
+# taxonomy). Probed live: current to the second or third quarter of 2026. Colombia and Mexico
+# publish no capital account.
+_BOP_OECD_GEO: dict[str, str] = {
+    "ARG": "AR", "AUS": "AU", "BRA": "BR", "CAN": "CA", "CHL": "CL", "CHN": "CN", "COL": "CO",
+    "GBR": "GB", "IDN": "ID", "IND": "IN", "ISR": "IL", "JPN": "JP", "KOR": "KR", "MEX": "MX",
+    "NZL": "NZ", "RUS": "RU", "SAU": "SA", "TUR": "TR", "ZAF": "ZA",
+}  # fmt: skip
+_BOP_OECD_NO_KA = {"COL", "MEX"}
+# (id part, measure, accounting entry, title, concept, cycle, reason, change)
+_BOP_OECD_ITEMS: tuple[tuple[str, str, str, str, str, str, str, str], ...] = (
+    ("SBAL", "S", "B", "Balance on services", "services_balance", "lagging",
+     _BALANCE_REASON, "diff"),
+    ("IN1BAL", "IN1", "B", "Balance on primary income", "primary_income_balance", "lagging",
+     _BALANCE_REASON, "diff"),
+    ("IN2BAL", "IN2", "B", "Balance on secondary income", "secondary_income_balance",
+     "lagging", _BALANCE_REASON, "diff"),
+    ("KABAL", "KA", "B", "Balance on capital account", "capital_account_balance", "lagging",
+     _BALANCE_REASON, "diff"),
+    ("GCRE", "G", "C", "Exports of goods", "goods_exports", "coincident", _FLOW_REASON, "pct"),
+    ("GDEB", "G", "D", "Imports of goods", "goods_imports", "coincident", _FLOW_REASON, "pct"),
+    ("SCRE", "S", "C", "Exports of services", "services_exports", "coincident",
+     _FLOW_REASON, "pct"),
+    ("SDEB", "S", "D", "Imports of services", "services_imports", "coincident",
+     _FLOW_REASON, "pct"),
+)  # fmt: skip
+OECD_FLOW_SERIES: tuple[OecdFlowSeries, ...] = (
+    *_OECD_FLOW_READY,
+    *(
+        OecdFlowSeries(
+            f"OECD_BOP_{part}_{area}",
+            iso2,
+            _BOP_FLOW,
+            ".".join([area, "WXD", measure, entry, "T", "Q", "USD_EXC", "N"]),
+            f"{title}, US dollars at exchange rates, {area}",
+            "Millions of US dollars, exchange-rate converted",
+            "Not Seasonally Adjusted",
+            concept,
+            "external",
+            "amount_currency",
+            "USD",
+            cycle,  # type: ignore[arg-type]
+            reason,
+            change,  # type: ignore[arg-type]
+            "OECD Balance of payments",
+        )
+        for part, measure, entry, title, concept, cycle, reason, change in _BOP_OECD_ITEMS
+        for area, iso2 in _BOP_OECD_GEO.items()
+        if not (measure == "KA" and area in _BOP_OECD_NO_KA)
+    ),
+)
 OECD_FLOW_BY_ID = {s.id: s for s in OECD_FLOW_SERIES}
 
 
@@ -988,8 +1042,6 @@ _BOP_PINS = {
     "sectpart": "S1",
     "partner": "WRL_REST",
 }
-_BALANCE_REASON = "Trade and income balances adjust after the cycle has turned."
-_FLOW_REASON = "Exports and imports move with demand at home and abroad as the cycle does."
 _POSITION_REASON = "What a country owes abroad builds up slowly and follows the cycle."
 # (id part, dataset, item, flow, title, concept, cycle, reason, change)
 _BOP_ITEMS: tuple[tuple[str, str, str, str, str, str, str, str, str], ...] = (

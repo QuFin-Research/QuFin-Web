@@ -63,6 +63,7 @@ from app.connectors.eia import EiaClient
 from app.connectors.eurostat import EurostatCalendarClient, EurostatClient
 from app.connectors.fred import FredClient
 from app.connectors.imf import ImfClient
+from app.connectors.ledger import RequestLedger
 from app.connectors.oecd import OecdClient
 from app.connectors.ons import OnsClient
 from app.connectors.singstat import SingStatClient
@@ -250,14 +251,17 @@ def _ingest_treasury(args: argparse.Namespace) -> int:
 def _ingest_oecd(args: argparse.Namespace) -> int:
     upgrade_to_head(get_engine())
     series_ids = args.series or [s.id for s in CATALOG if s.source == "oecd"]
-    with OecdClient(raw=_raw_zone()) as client, session_scope() as session:
+    with OecdClient(raw=_raw_zone(), ledger=_ledger()) as client, session_scope() as session:
         results = ingest_oecd.ingest(client, session, series_ids, args.start)
         checks = _release_check(session)
     for r in results:
         status = f"{r.rows} new or revised months" if r.error is None else f"FAILED: {r.error}"
+        if r.error and r.error.startswith("deferred:"):
+            status = r.error.upper()[:9] + r.error[9:]
         print(f"{r.series_id:<20} {status}")
     _finish_report(checks)
-    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+    failed = [r for r in results if r.error and not r.error.startswith("deferred:")]
+    return 0 if not failed and _all_usable(checks) else 1
 
 
 def _ingest_imf(args: argparse.Namespace) -> int:
@@ -334,7 +338,7 @@ def _ingest_staged(args: argparse.Namespace) -> int:
         if "eurostat" in needed:
             clients["eurostat"] = stack.enter_context(EurostatClient(raw=_raw_zone()))
         if "oecd" in needed:
-            clients["oecd"] = stack.enter_context(OecdClient(raw=_raw_zone()))
+            clients["oecd"] = stack.enter_context(OecdClient(raw=_raw_zone(), ledger=_ledger()))
         if "bis" in needed:
             clients["bis"] = stack.enter_context(BisClient(raw=_raw_zone()))
         if "ecb" in needed:
@@ -720,7 +724,7 @@ def _discover(args: argparse.Namespace) -> int:
 
     upgrade_to_head(get_engine())
     with (
-        OecdClient(raw=_raw_zone()) as oecd,
+        OecdClient(raw=_raw_zone(), ledger=_ledger()) as oecd,
         EurostatClient(raw=_raw_zone()) as eurostat,
         BisClient(raw=_raw_zone()) as bis,
         EcbClient(raw=_raw_zone()) as ecb,
@@ -928,6 +932,11 @@ def _seed_benchmarks(_args: argparse.Namespace) -> int:
             value = store.as_of(series_id, None, start=last)[-1].value
             print(f"{meta.canonical_code:<48} {last}  {value}  {meta.units}")
     return 1 if missing else 0
+
+
+def _ledger() -> RequestLedger | None:
+    path = get_settings().request_ledger_path
+    return RequestLedger(path) if path else None
 
 
 def _raw_zone() -> RawZone | None:

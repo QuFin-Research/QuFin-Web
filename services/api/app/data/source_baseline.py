@@ -358,7 +358,12 @@ BASELINE: tuple[BaselineDecision, ...] = (
     *(_batch_j_survey("consumer_sentiment", f"ESTAT_CCI_{g}", c) for g, c in BATCH_J_CCI.items()),
     _EURO_AREA_UNEMPLOYMENT,
     _EURO_AREA_GDP,
-    *(_batch_d_oecd(s.concept, s.id, s.country) for s in OECD_FLOW_SERIES),
+    # The balance-of-payments series (OECD_BOP_) are new pairs with no earlier source to compare.
+    *(
+        _batch_d_oecd(s.concept, s.id, s.country)
+        for s in OECD_FLOW_SERIES
+        if not s.id.startswith("OECD_BOP_")
+    ),
     *(_ea_analogue(sid, concept) for sid, concept in _EA_ANALOGUES),
     *(_ecb_new(sid, concept) for sid, concept in _ECB_NEW),
 )
