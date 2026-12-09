@@ -46,7 +46,7 @@ def _iip(code: str, concept: str) -> BeaSeries:
 
 
 BEA_SERIES: tuple[BeaSeries, ...] = (
-    _ita("BalGds", "goods_balance", "lagging", _BALANCE, "diff"),
+    _ita("BalGds", "merchandise_trade_balance", "lagging", _BALANCE, "diff"),
     _ita("BalServ", "services_balance", "lagging", _BALANCE, "diff"),
     _ita("BalPrimInc", "primary_income_balance", "lagging", _BALANCE, "diff"),
     _ita("BalSecInc", "secondary_income_balance", "lagging", _BALANCE, "diff"),
