@@ -971,3 +971,77 @@ EUROSTAT_SERIES = (
     ),
 )
 EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
+
+# Balance of payments and international investment position for the EU, EFTA and candidate
+# economies (HICP_GEO, so Bosnia and Moldova stay out, and without Turkey, whose latest quarter
+# was a quarter behind) from Eurostat's quarterly tables, so the items BEA publishes for the US
+# have the same concept in each country. Probed live on 9 Dec 2026: every selection was current to
+# the second quarter of 2026 for these economies; Malta has no capital account after 2023.
+# `bop_c6_q` carries the current and capital accounts (credits CRE, debits DEB and balances BAL,
+# total economy, with the rest of the world, millions of euro, not seasonally adjusted);
+# `bop_iip6_q` carries the investment position at the end of the quarter (assets A_LE, liabilities
+# L_LE, net N_LE). Goods balances are not repeated: the monthly goods trade balance is stored.
+_BOP_PINS = {
+    "freq": "Q",
+    "currency": "MIO_EUR",
+    "sector10": "S1",
+    "sectpart": "S1",
+    "partner": "WRL_REST",
+}
+_BALANCE_REASON = "Trade and income balances adjust after the cycle has turned."
+_FLOW_REASON = "Exports and imports move with demand at home and abroad as the cycle does."
+_POSITION_REASON = "What a country owes abroad builds up slowly and follows the cycle."
+# (id part, dataset, item, flow, title, concept, cycle, reason, change)
+_BOP_ITEMS: tuple[tuple[str, str, str, str, str, str, str, str, str], ...] = (
+    ("SBAL", "bop_c6_q", "S", "BAL", "Balance on services", "services_balance",
+     "lagging", _BALANCE_REASON, "diff"),
+    ("IN1BAL", "bop_c6_q", "IN1", "BAL", "Balance on primary income", "primary_income_balance",
+     "lagging", _BALANCE_REASON, "diff"),
+    ("IN2BAL", "bop_c6_q", "IN2", "BAL", "Balance on secondary income",
+     "secondary_income_balance", "lagging", _BALANCE_REASON, "diff"),
+    ("KABAL", "bop_c6_q", "KA", "BAL", "Balance on capital account", "capital_account_balance",
+     "lagging", _BALANCE_REASON, "diff"),
+    ("GCRE", "bop_c6_q", "G", "CRE", "Exports of goods", "goods_exports", "coincident",
+     _FLOW_REASON, "pct"),
+    ("GDEB", "bop_c6_q", "G", "DEB", "Imports of goods", "goods_imports", "coincident",
+     _FLOW_REASON, "pct"),
+    ("SCRE", "bop_c6_q", "S", "CRE", "Exports of services", "services_exports", "coincident",
+     _FLOW_REASON, "pct"),
+    ("SDEB", "bop_c6_q", "S", "DEB", "Imports of services", "services_imports", "coincident",
+     _FLOW_REASON, "pct"),
+    ("IIPN", "bop_iip6_q", "FA", "N_LE", "Net international investment position",
+     "net_international_investment_position", "lagging", _POSITION_REASON, "diff"),
+    ("IIPA", "bop_iip6_q", "FA", "A_LE", "External assets", "external_assets", "lagging",
+     _POSITION_REASON, "diff"),
+    ("IIPL", "bop_iip6_q", "FA", "L_LE", "External liabilities", "external_liabilities",
+     "lagging", _POSITION_REASON, "diff"),
+)  # fmt: skip
+_BOP_SKIP = {("KABAL", "MT")}
+BOP_GEO: dict[str, str] = {iso2: geo for iso2, geo in HICP_GEO.items() if iso2 != "TR"}
+EUROSTAT_SERIES = (
+    *EUROSTAT_SERIES,
+    *(
+        EurostatSeries(
+            f"ESTAT_BOP_{part}_{geo}",
+            iso2,
+            dataset,
+            {**_BOP_PINS, "bop_item": item, "stk_flow": flow, "geo": geo},
+            f"{title}, quarterly, {geo}",
+            "Million euro",
+            "Not Seasonally Adjusted",
+            concept,
+            "external",
+            "amount_currency",
+            cycle,  # type: ignore[arg-type]
+            reason,
+            change,  # type: ignore[arg-type]
+            release="Eurostat Balance of payments",
+            frequency="Quarterly",
+            currency="EUR",
+        )
+        for part, dataset, item, flow, title, concept, cycle, reason, change in _BOP_ITEMS
+        for iso2, geo in BOP_GEO.items()
+        if (part, iso2) not in _BOP_SKIP
+    ),
+)
+EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}

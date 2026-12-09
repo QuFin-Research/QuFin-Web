@@ -412,10 +412,6 @@ CONCEPTS: dict[str, Concept] = {
         "Current Account Balance",
         "Trade plus income flows with the rest of the world; deficits need foreign funding.",
     ),
-    "goods_balance": Concept(
-        "Balance on Goods",
-        "Exports minus imports of goods; a deficit means buying more goods abroad than selling.",
-    ),
     "services_balance": Concept(
         "Balance on Services",
         "Exports minus imports of services such as travel, transport and finance.",
@@ -874,8 +870,8 @@ COMPARED_AS: dict[str, str] = {
     ),
     "merchandise_trade_balance": (
         "Standardised against each series' own history: Eurostat values are in euros, the UK "
-        "series is in pounds, and OECD/BCB values are in US dollars (OECD figures converted at "
-        "exchange rates)"
+        "series is in pounds, the US (BEA, balance-of-payments basis) and OECD/BCB values are in "
+        "US dollars (OECD figures converted at exchange rates)"
     ),
     "industrial_production": (
         "Year-on-year change: the US index is 2017=100, Eurostat's is 2021=100"
@@ -898,5 +894,49 @@ COMPARED_AS: dict[str, str] = {
     ),
     "money_supply": (
         "Year-on-year change: the US amount is in dollars and the euro area's in euro"
+    ),
+    "services_balance": (
+        "Standardised against each series' own history: the US (BEA) amount is in dollars and "
+        "the Eurostat economies' in euro"
+    ),
+    "primary_income_balance": (
+        "Standardised against each series' own history: the US (BEA) amount is in dollars and "
+        "the Eurostat economies' in euro"
+    ),
+    "secondary_income_balance": (
+        "Standardised against each series' own history: the US (BEA) amount is in dollars and "
+        "the Eurostat economies' in euro"
+    ),
+    "capital_account_balance": (
+        "Standardised against each series' own history: the US (BEA) amount is in dollars and "
+        "the Eurostat economies' in euro"
+    ),
+    "goods_exports": (
+        "Standardised against each series' own history: the US (BEA) amount is in dollars and "
+        "the Eurostat economies' in euro"
+    ),
+    "goods_imports": (
+        "Standardised against each series' own history: the US (BEA) amount is in dollars and "
+        "the Eurostat economies' in euro"
+    ),
+    "services_exports": (
+        "Standardised against each series' own history: the US (BEA) amount is in dollars and "
+        "the Eurostat economies' in euro"
+    ),
+    "services_imports": (
+        "Standardised against each series' own history: the US (BEA) amount is in dollars and "
+        "the Eurostat economies' in euro"
+    ),
+    "net_international_investment_position": (
+        "Standardised against each series' own history: the US (BEA) amount is in dollars and "
+        "the Eurostat economies' in euro"
+    ),
+    "external_assets": (
+        "Standardised against each series' own history: the US (BEA) amount is in dollars and "
+        "the Eurostat economies' in euro"
+    ),
+    "external_liabilities": (
+        "Standardised against each series' own history: the US (BEA) amount is in dollars and "
+        "the Eurostat economies' in euro"
     ),
 }
