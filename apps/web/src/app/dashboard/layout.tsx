@@ -3,6 +3,7 @@ import { SampleDataBanner } from '@/components/sample-data';
 import AppSidebar from '@/components/layout/app-sidebar';
 import Header from '@/components/layout/header';
 import { InfoSidebar } from '@/components/layout/info-sidebar';
+import { SourceNotices } from '@/components/layout/source-notices';
 import { InfobarProvider } from '@/components/ui/infobar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { AdminStatusBanner } from '@/features/admin/components/admin-status-banner';
@@ -42,6 +43,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               {children}
               <InfoSidebar side='right' />
             </InfobarProvider>
+            <SourceNotices />
           </SidebarInset>
         </SidebarProvider>
       </KBar>
