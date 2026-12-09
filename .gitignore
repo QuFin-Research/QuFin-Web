@@ -30,3 +30,7 @@ data/exports/
 Downloads of Data/
 QuFin_*.xlsx
 coverage_matrix*.csv
+
+# Request ledger (rule 28): when each supplier was last asked
+services/api/request_ledger.json
+request_ledger.json

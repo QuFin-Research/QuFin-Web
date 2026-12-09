@@ -13,6 +13,7 @@ endpoints to call and how to parse them. The base gives every source the same be
 """
 
 import json
+import os
 import ssl
 import time
 from collections.abc import Callable
@@ -23,6 +24,7 @@ from typing import Any
 import httpx
 import truststore
 
+from app.connectors.ledger import RequestLedger
 from app.stores.raw_zone import RawZone
 
 RETRY_STATUSES = {429, 500, 502, 503, 504}
@@ -30,6 +32,9 @@ RETRY_STATUSES = {429, 500, 502, 503, 504}
 REFUSED_STATUSES = {403, 429}
 USER_AGENT = "QuFin-data-client/1.0 (+https://github.com/QuFin-Research/QuFin-Web)"
 MAX_RETRY_WAIT = 120.0
+# Set by the scheduled refresh: a request made to catch a release is time-critical and may use the
+# whole budget, including the share reserved for it (`HttpSource.batch_reserve`).
+URGENT_ENV = "QUFIN_URGENT"
 
 
 def retry_delay(retry_after: str | None, attempt: int) -> float:
@@ -57,6 +62,13 @@ class SourceError(Exception):
 class HttpSource:
     source = "source"  # raw-zone folder and error prefix; set by each connector
     min_interval = 0.0  # seconds between requests, set per connector from its supplier's limits
+    # (requests, seconds): the most requests allowed in any window, for a supplier that caps them
+    # per hour. The data is then taken in batches: once the budget is spent the connector stops
+    # with a deferred error and a later run takes the rest (rule 28).
+    batch: tuple[int, float] | None = None
+    # Part of that budget kept back for time-critical requests (a release being polled for), so a
+    # bulk load can never use up the requests a release needs. Bulk work gets `size - reserve`.
+    batch_reserve = 0
     error: type[SourceError] = SourceError
 
     def __init__(
@@ -70,6 +82,7 @@ class HttpSource:
         timeout: float = 30.0,
         headers: dict[str, str] | None = None,
         min_interval: float | None = None,
+        ledger: RequestLedger | None = None,
     ) -> None:
         self._client = httpx.Client(
             base_url=base_url.rstrip("/"),
@@ -84,6 +97,8 @@ class HttpSource:
         self._min_interval = self.min_interval if min_interval is None else min_interval
         self._last_request: float | None = None
         self._refused = False
+        self._ledger = ledger
+        self._urgent = bool(os.environ.get(URGENT_ENV))
 
     def close(self) -> None:
         self._client.close()
@@ -102,6 +117,20 @@ class HttpSource:
         """Keep the minimum gap between requests; never ask again once the supplier has refused."""
         if self._refused:
             raise self.error(f"{self.source} refused an earlier request; not asking again this run")
+        if self.batch is not None and self._ledger is not None:
+            size, window = self.batch
+            allowed = size if self._urgent else size - self.batch_reserve
+            if self._ledger.used(self.source, window) >= allowed:
+                resume = datetime.fromtimestamp(
+                    self._ledger.resume_at(self.source, allowed, window), UTC
+                )
+                exc = self.error(
+                    f"{self.source} request budget ({allowed} per {int(window // 60)} minutes) "
+                    f"is spent; the rest waits for a later run, after {resume:%H:%M} UTC"
+                )
+                exc.deferred = True  # type: ignore[attr-defined]
+                raise exc
+            self._ledger.record(self.source, window)
         if self._min_interval and self._last_request is not None:
             wait = self._min_interval - (time.monotonic() - self._last_request)
             if wait > 0:

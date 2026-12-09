@@ -40,6 +40,7 @@ from typing import Literal
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.connectors.base import URGENT_ENV
 from app.core.config import Settings
 from app.data.candidates import CANDIDATE_BY_ID
 from app.data.macro_catalog import BY_ID
@@ -312,7 +313,8 @@ def subprocess_executor(step: Step, timeout: int) -> StepResult:
         ids = tuple(arg for i in ids for arg in ("--only", i))
     cmd = [sys.executable, "-m", "app.cli", step.command, *ids]
     ingest = step.command not in (CHECK_COMMAND, STAGING_COMMAND)
-    env = {**os.environ, DEFER_ENV: "1"} if ingest else dict(os.environ)
+    # A scheduled step catches releases: time-critical, so it may use a source's reserved requests.
+    env = {**os.environ, DEFER_ENV: "1", URGENT_ENV: "1"} if ingest else dict(os.environ)
     try:
         done = subprocess.run(  # noqa: S603 - fixed argv, ids come from the catalog
             cmd, capture_output=True, text=True, timeout=timeout, cwd=API_DIR, env=env, check=False
@@ -326,8 +328,11 @@ def subprocess_executor(step: Step, timeout: int) -> StepResult:
         return StepResult("ok" if done.returncode == 0 else "overdue", summary[:300])
     if ingest:
         failed = [ln for ln in lines if "FAILED" in ln]
-        loaded = len(step.series_ids) - len(failed)
+        deferred = [ln for ln in lines if "DEFERRED" in ln]  # the supplier's budget (rule 35)
+        loaded = len(step.series_ids) - len(failed) - len(deferred)
         detail = f"{loaded} of {len(step.series_ids)} series loaded"
+        if deferred:
+            detail += f"; {len(deferred)} left for the next run (request budget spent)"
         if done.returncode == 0:
             return StepResult("ok", detail)
         detail += f"; {failed[0][:150]}" if failed else ""

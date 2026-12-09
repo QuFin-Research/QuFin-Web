@@ -94,6 +94,14 @@ def ingest(
             )
         except SdmxError as exc:
             session.rollback()
+            if getattr(exc, "deferred", False):  # the hourly budget is spent: stop, resume later
+                log.warning("OECD ingest stopped: %s", exc)
+                results.extend(
+                    IngestResult(sid, None, f"deferred: {exc}")
+                    for sid in (s for s in wanted if s in known)
+                    if sid not in {r.series_id for r in results}
+                )
+                break
             log.warning("OECD ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))
             continue

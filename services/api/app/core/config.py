@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     fred_base_url: str = "https://api.stlouisfed.org/fred"
     # Raw zone: every fetched payload kept as received. Unset disables it (tests).
     raw_dir: Path | None = None
+    # When each supplier was last asked, kept between runs for suppliers that cap requests per
+    # hour (rule 28). Unset disables the budget (tests).
+    request_ledger_path: Path | None = Path("request_ledger.json")
 
     # Sign-in sessions: an opaque token in an httpOnly cookie, stored server-side as a hash.
     session_cookie_name: str = "qufin_session"

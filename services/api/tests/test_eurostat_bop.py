@@ -6,15 +6,15 @@ from app.data.gap_ids import BOP_GEO, EUROSTAT_SERIES
 from app.data.indicator_concepts import CONCEPTS
 from app.data.macro_catalog import BY_ID
 
-BOP = [s for s in EUROSTAT_SERIES if s.id.startswith("ESTAT_BOP_")]
+BOP = [s for s in EUROSTAT_SERIES if s.id.startswith(("ESTAT_BOP_", "ESTAT_BOPM_"))]
 
 
-def test_each_us_balance_of_payments_concept_has_a_eurostat_series_for_every_economy():
+def test_each_us_balance_of_payments_concept_has_one_eurostat_series_for_every_economy():
     us = {s.concept for s in BEA_SERIES} - {"merchandise_trade_balance"}  # goods: monthly series
     assert {s.concept for s in BOP} == us
     for concept in us:
-        countries = {s.country for s in BOP if s.concept == concept}
-        assert len(countries) >= 34  # 35 economies, 34 for the capital account (Malta has none)
+        countries = [s.country for s in BOP if s.concept == concept]
+        assert len(countries) == len(set(countries)) == 35  # one series per economy, never two
 
 
 def test_the_economies_are_the_licensed_ones_without_a_late_quarter():
@@ -22,16 +22,33 @@ def test_the_economies_are_the_licensed_ones_without_a_late_quarter():
     assert not {"BA", "MD", "TR", "UA"} & countries  # not licensed, or a quarter behind
     assert {"DE", "FR", "GR", "CH", "NO", "XK"} <= countries
     assert BOP_GEO["GR"] == "EL"  # Greece is "EL" at Eurostat
-    capital = {s.country for s in BOP if s.concept == "capital_account_balance"}
-    assert "MT" not in capital and "DE" in capital
 
 
-def test_every_selection_is_one_series_in_euro_and_is_dated_by_the_quarterly_rule():
+def test_the_monthly_table_is_used_wherever_it_is_fresher_and_the_quarterly_elsewhere():
+    monthly = [s for s in BOP if s.frequency == "Monthly"]
+    assert all(s.dataset == "bop_c6_m" and s.filters["freq"] == "M" for s in monthly)
+    assert all(s.id.startswith("ESTAT_BOPM_") for s in monthly)
+    by = {(s.concept, s.country): s for s in BOP}
+    assert by[("services_balance", "DE")].frequency == "Monthly"
+    assert by[("services_balance", "ES")].frequency == "Quarterly"  # Spain: income and capital only
+    assert by[("primary_income_balance", "ES")].frequency == "Monthly"
+    for iso2 in ("HR", "ME", "MK", "IE", "NL", "CH", "NO", "IS", "CY", "XK"):  # no fresher month
+        assert by[("services_balance", iso2)].dataset == "bop_c6_q"
+    # The investment position has no monthly table.
+    assert all(
+        s.frequency == "Quarterly"
+        for s in BOP
+        if "investment" in s.concept or "external_" in s.concept
+    )
+    assert by[("capital_account_balance", "MT")].frequency == "Monthly"  # none quarterly after 2023
+
+
+def test_every_selection_is_one_series_in_euro_and_is_dated_by_a_release_rule():
     ids = [s.id for s in BOP]
-    assert len(ids) == len(set(ids)) == 384
+    assert len(ids) == len(set(ids)) == 385
     for s in BOP:
-        assert s.frequency == "Quarterly" and s.currency == "EUR"
-        assert s.filters["partner"] == "WRL_REST" and s.filters["currency"] == "MIO_EUR"
+        assert s.currency == "EUR" and s.filters["partner"] == "WRL_REST"
+        assert s.filters["currency"] == "MIO_EUR"
         assert s.filters["sector10"] == "S1" and s.filters["sectpart"] == "S1"
         assert s.concept in CONCEPTS and s.release == "Eurostat Balance of payments"
         assert s.dataset in RELEASES

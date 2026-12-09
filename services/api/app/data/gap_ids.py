@@ -40,6 +40,8 @@ class FredAddition:
 
 _GDP_REASON = "Output is the cycle itself: real GDP moves with it."
 _TRADE_REASON = "Trade balances adjust after the cycle has turned."
+_BALANCE_REASON = "Trade and income balances adjust after the cycle has turned."
+_FLOW_REASON = "Exports and imports move with demand at home and abroad as the cycle does."
 
 FRED_ADDITIONS: tuple[FredAddition, ...] = (
     *(
@@ -842,7 +844,62 @@ _OECD_FLOW_READY: tuple[OecdFlowSeries, ...] = (
 # Served from 22 Nov 2026 (batch D): the OECD's terms of 1 July 2024 allow any use of its data,
 # commercial included, with credit, unless the dataset's metadata names third-party owners; the
 # two datasets name none (docs/assumptions-register.md, section 5h).
-OECD_FLOW_SERIES: tuple[OecdFlowSeries, ...] = _OECD_FLOW_READY
+# Balance of payments beyond Europe (batch E, 9 Dec 2026): the OECD's quarterly balance-of-payments
+# flow, US dollars at exchange rates, not seasonally adjusted, for the 19 economies of the
+# taxonomy that Eurostat's tables do not cover and the OECD publishes (Costa Rica is not in the
+# taxonomy). Probed live: current to the second or third quarter of 2026. Colombia and Mexico
+# publish no capital account.
+_BOP_OECD_GEO: dict[str, str] = {
+    "ARG": "AR", "AUS": "AU", "BRA": "BR", "CAN": "CA", "CHL": "CL", "CHN": "CN", "COL": "CO",
+    "GBR": "GB", "IDN": "ID", "IND": "IN", "ISR": "IL", "JPN": "JP", "KOR": "KR", "MEX": "MX",
+    "NZL": "NZ", "RUS": "RU", "SAU": "SA", "TUR": "TR", "ZAF": "ZA",
+}  # fmt: skip
+_BOP_OECD_NO_KA = {"COL", "MEX"}
+# Turkey's income and capital-account series stop in 2026 Q1 (overdue on 9 Dec 2026): not served.
+_BOP_OECD_STALE = {("IN1", "TUR"), ("IN2", "TUR"), ("KA", "TUR")}
+# (id part, measure, accounting entry, title, concept, cycle, reason, change)
+_BOP_OECD_ITEMS: tuple[tuple[str, str, str, str, str, str, str, str], ...] = (
+    ("SBAL", "S", "B", "Balance on services", "services_balance", "lagging",
+     _BALANCE_REASON, "diff"),
+    ("IN1BAL", "IN1", "B", "Balance on primary income", "primary_income_balance", "lagging",
+     _BALANCE_REASON, "diff"),
+    ("IN2BAL", "IN2", "B", "Balance on secondary income", "secondary_income_balance",
+     "lagging", _BALANCE_REASON, "diff"),
+    ("KABAL", "KA", "B", "Balance on capital account", "capital_account_balance", "lagging",
+     _BALANCE_REASON, "diff"),
+    ("GCRE", "G", "C", "Exports of goods", "goods_exports", "coincident", _FLOW_REASON, "pct"),
+    ("GDEB", "G", "D", "Imports of goods", "goods_imports", "coincident", _FLOW_REASON, "pct"),
+    ("SCRE", "S", "C", "Exports of services", "services_exports", "coincident",
+     _FLOW_REASON, "pct"),
+    ("SDEB", "S", "D", "Imports of services", "services_imports", "coincident",
+     _FLOW_REASON, "pct"),
+)  # fmt: skip
+OECD_FLOW_SERIES: tuple[OecdFlowSeries, ...] = (
+    *_OECD_FLOW_READY,
+    *(
+        OecdFlowSeries(
+            f"OECD_BOP_{part}_{area}",
+            iso2,
+            _BOP_FLOW,
+            ".".join([area, "WXD", measure, entry, "T", "Q", "USD_EXC", "N"]),
+            f"{title}, US dollars at exchange rates, {area}",
+            "Millions of US dollars, exchange-rate converted",
+            "Not Seasonally Adjusted",
+            concept,
+            "external",
+            "amount_currency",
+            "USD",
+            cycle,  # type: ignore[arg-type]
+            reason,
+            change,  # type: ignore[arg-type]
+            "OECD Balance of payments",
+        )
+        for part, measure, entry, title, concept, cycle, reason, change in _BOP_OECD_ITEMS
+        for area, iso2 in _BOP_OECD_GEO.items()
+        if not (measure == "KA" and area in _BOP_OECD_NO_KA)
+        if (measure, area) not in _BOP_OECD_STALE or entry != "B"
+    ),
+)
 OECD_FLOW_BY_ID = {s.id: s for s in OECD_FLOW_SERIES}
 
 
@@ -976,7 +1033,8 @@ EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
 # economies (HICP_GEO, so Bosnia and Moldova stay out, and without Turkey, whose latest quarter
 # was a quarter behind) from Eurostat's quarterly tables, so the items BEA publishes for the US
 # have the same concept in each country. Probed live on 9 Dec 2026: every selection was current to
-# the second quarter of 2026 for these economies; Malta has no capital account after 2023.
+# the second quarter of 2026 for these economies; Malta has no quarterly capital account after
+# 2023 (its monthly one is current).
 # `bop_c6_q` carries the current and capital accounts (credits CRE, debits DEB and balances BAL,
 # total economy, with the rest of the world, millions of euro, not seasonally adjusted);
 # `bop_iip6_q` carries the investment position at the end of the quarter (assets A_LE, liabilities
@@ -988,8 +1046,6 @@ _BOP_PINS = {
     "sectpart": "S1",
     "partner": "WRL_REST",
 }
-_BALANCE_REASON = "Trade and income balances adjust after the cycle has turned."
-_FLOW_REASON = "Exports and imports move with demand at home and abroad as the cycle does."
 _POSITION_REASON = "What a country owes abroad builds up slowly and follows the cycle."
 # (id part, dataset, item, flow, title, concept, cycle, reason, change)
 _BOP_ITEMS: tuple[tuple[str, str, str, str, str, str, str, str, str], ...] = (
@@ -1016,32 +1072,62 @@ _BOP_ITEMS: tuple[tuple[str, str, str, str, str, str, str, str, str], ...] = (
     ("IIPL", "bop_iip6_q", "FA", "L_LE", "External liabilities", "external_liabilities",
      "lagging", _POSITION_REASON, "diff"),
 )  # fmt: skip
-_BOP_SKIP = {("KABAL", "MT")}
 BOP_GEO: dict[str, str] = {iso2: geo for iso2, geo in HICP_GEO.items() if iso2 != "TR"}
+# Fresher is better (9 Dec 2026): Eurostat's monthly balance of payments (`bop_c6_m`) is a quarter
+# ahead of the quarterly table (September 2026 against June), so each economy and item is served
+# monthly where the monthly table holds a month later than the quarterly table's latest quarter,
+# and quarterly everywhere else. Croatia, Montenegro and North Macedonia publish monthly figures
+# only to June, no fresher than their quarters, so they stay quarterly. Probed live: monthly to
+# August or September 2026 for these 24 economies (Spain only for the income and capital
+# accounts). Greece is "EL" at Eurostat.
+_BOP_MONTHLY = {
+    "AL", "AT", "BE", "BG", "CZ", "DE", "DK", "EE", "FI", "FR", "GR", "HU", "IT", "LT", "LU",
+    "LV", "MT", "PL", "PT", "RO", "RS", "SE", "SI", "SK",
+}  # fmt: skip
+_BOP_MONTHLY_EXTRA = {"IN1BAL": {"ES"}, "IN2BAL": {"ES"}, "KABAL": {"ES"}}
+
+
+def _bop_monthly(part: str, iso2: str) -> bool:
+    return part in {p[0] for p in _BOP_ITEMS if p[1] == "bop_c6_q"} and (
+        iso2 in _BOP_MONTHLY or iso2 in _BOP_MONTHLY_EXTRA.get(part, set())
+    )
+
+
+def _bop_series(part, dataset, item, flow, title, concept, cycle, reason, change, iso2, geo):
+    monthly = _bop_monthly(part, iso2)
+    return EurostatSeries(
+        f"ESTAT_BOPM_{part}_{geo}" if monthly else f"ESTAT_BOP_{part}_{geo}",
+        iso2,
+        "bop_c6_m" if monthly else dataset,
+        {
+            **_BOP_PINS,
+            "freq": "M" if monthly else "Q",
+            "bop_item": item,
+            "stk_flow": flow,
+            "geo": geo,
+        },
+        f"{title}, {'monthly' if monthly else 'quarterly'}, {geo}",
+        "Million euro",
+        "Not Seasonally Adjusted",
+        concept,
+        "external",
+        "amount_currency",
+        cycle,
+        reason,
+        change,
+        release="Eurostat Balance of payments",
+        frequency="Monthly" if monthly else "Quarterly",
+        currency="EUR",
+    )
+
+
 EUROSTAT_SERIES = (
     *EUROSTAT_SERIES,
     *(
-        EurostatSeries(
-            f"ESTAT_BOP_{part}_{geo}",
-            iso2,
-            dataset,
-            {**_BOP_PINS, "bop_item": item, "stk_flow": flow, "geo": geo},
-            f"{title}, quarterly, {geo}",
-            "Million euro",
-            "Not Seasonally Adjusted",
-            concept,
-            "external",
-            "amount_currency",
-            cycle,  # type: ignore[arg-type]
-            reason,
-            change,  # type: ignore[arg-type]
-            release="Eurostat Balance of payments",
-            frequency="Quarterly",
-            currency="EUR",
-        )
-        for part, dataset, item, flow, title, concept, cycle, reason, change in _BOP_ITEMS
+        _bop_series(*item, iso2, geo)
+        for item in _BOP_ITEMS
         for iso2, geo in BOP_GEO.items()
-        if (part, iso2) not in _BOP_SKIP
+        if not (item[0] == "KABAL" and iso2 == "MT" and not _bop_monthly(item[0], iso2))
     ),
 )
 EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
