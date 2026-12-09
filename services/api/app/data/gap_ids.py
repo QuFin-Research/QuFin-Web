@@ -1045,3 +1045,33 @@ EUROSTAT_SERIES = (
     ),
 )
 EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
+
+# Retail trade volume (`sts_trtu_m`, seasonally and calendar adjusted, 2021 = 100) for the
+# economies HICP_GEO lists, extending the euro area's series. Probed live on 9 Dec 2026: every
+# economy was current to September or October 2026.
+_NO_RETAIL = {"IS", "XK"}  # Eurostat holds no retail series for Iceland or Kosovo
+_RETAIL = {"freq": "M", "indic_bt": "VOL_SLS", "nace_r2": "G47", "s_adj": "SCA", "unit": "I21"}
+EUROSTAT_SERIES = (
+    *EUROSTAT_SERIES,
+    *(
+        EurostatSeries(
+            f"ESTAT_RETAIL_{geo}",
+            iso2,
+            "sts_trtu_m",
+            {**_RETAIL, "geo": geo},
+            f"Retail trade, volume of sales, seasonally and calendar adjusted, {geo}",
+            "Index, 2021=100",
+            "Seasonally and Calendar Adjusted",
+            "retail_trade_volume",
+            "growth",
+            "index",
+            "coincident",
+            "Households spend as the cycle runs, so retail volumes move with it.",
+            "pct",
+            release="Eurostat Short-term business statistics: retail trade",
+        )
+        for iso2, geo in HICP_GEO.items()
+        if iso2 not in _NO_RETAIL
+    ),
+)
+EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
