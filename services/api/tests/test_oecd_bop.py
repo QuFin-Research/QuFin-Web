@@ -21,12 +21,12 @@ def test_the_economies_are_those_eurostat_does_not_cover():
     assert len(countries) == 19 and not countries & eurostat
     assert "US" not in countries
     capital = {s.country for s in BOP if s.concept == "capital_account_balance"}
-    assert capital == countries - {"CO", "MX"}
+    assert capital == countries - {"CO", "MX", "TR"}
 
 
 def test_each_key_is_fully_specified_in_us_dollars_and_cataloged():
     ids = [s.id for s in BOP]
-    assert len(ids) == len(set(ids)) == 150
+    assert len(ids) == len(set(ids)) == 147
     for s in BOP:
         parts = s.key.split(".")
         assert len(parts) == 8 and parts[1] == "WXD" and parts[6:] == ["USD_EXC", "N"]

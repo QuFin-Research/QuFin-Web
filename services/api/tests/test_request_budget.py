@@ -113,3 +113,24 @@ def test_a_release_being_polled_may_use_the_requests_kept_in_reserve(tmp_path, m
     with pytest.raises(SourceError):
         urgent.get("/a", {})
     assert calls == [False, False, True, True]
+
+
+def test_the_refresh_reports_deferred_series_as_left_for_the_next_run(monkeypatch):
+    import subprocess
+
+    from app.jobs import refresh
+
+    out = (
+        "OECD_BOP_SBAL_CAN    5 new or revised months\n"
+        "OECD_BOP_SBAL_JPN    DEFERRED: oecd request budget (25 per 60 minutes) is spent\n"
+        "OECD_BOP_SBAL_KOR    DEFERRED: oecd request budget (25 per 60 minutes) is spent\n"
+    )
+    monkeypatch.setattr(
+        subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, out, "")
+    )
+    step = refresh.Step(
+        "ingest-oecd", "oecd", ("OECD_BOP_SBAL_CAN", "OECD_BOP_SBAL_JPN", "OECD_BOP_SBAL_KOR")
+    )
+    result = refresh.subprocess_executor(step, 60)
+    assert result.status == "ok"  # a deferral is not a failure
+    assert "1 of 3 series loaded" in result.detail and "2 left for the next run" in result.detail

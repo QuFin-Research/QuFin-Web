@@ -328,8 +328,11 @@ def subprocess_executor(step: Step, timeout: int) -> StepResult:
         return StepResult("ok" if done.returncode == 0 else "overdue", summary[:300])
     if ingest:
         failed = [ln for ln in lines if "FAILED" in ln]
-        loaded = len(step.series_ids) - len(failed)
+        deferred = [ln for ln in lines if "DEFERRED" in ln]  # the supplier's budget (rule 35)
+        loaded = len(step.series_ids) - len(failed) - len(deferred)
         detail = f"{loaded} of {len(step.series_ids)} series loaded"
+        if deferred:
+            detail += f"; {len(deferred)} left for the next run (request budget spent)"
         if done.returncode == 0:
             return StepResult("ok", detail)
         detail += f"; {failed[0][:150]}" if failed else ""

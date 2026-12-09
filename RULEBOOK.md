@@ -380,7 +380,7 @@ Source selection (rules 29–38) governs **how a source is chosen**; all other r
 
 ### Rule 35. Release-calendar precision and a resilient retry policy
 
-**Purpose:** Maximize data freshness without ever turning retries into a way round a supplier's limit.
+**Purpose:** Maximize data freshness without ever turning retries into a way round a supplier's limit. This rule is the error handling of data ingestion: what is retried, what is deferred and what stops a supplier.
 
 **Force:** Mandatory.
 
@@ -388,12 +388,14 @@ Source selection (rules 29–38) governs **how a source is chosen**; all other r
 - *Within a request:* up to 3 retries after 2, 4 and 8 seconds (exponential, `2^n`), or after the supplier's `Retry-After` where it gives one, up to 120 seconds (`app/connectors/base.py`).
 - *Across attempts (a capped ladder):* a feed that still fails for a transient reason (a 429 that survived the within-request layer, a timeout, a network error, a 5xx) is tried again after the other sources have had their turn, about 15 seconds, 60 seconds, 5 minutes, 15 minutes and 1 hour later, each wait varied at random by up to 20% so retries do not arrive in step; after the last step the feed is marked degraded. The ladder may use at most 90% of `INGEST_RUN_TIME_BUDGET_SECONDS` (Part 0, §0.2), so that the release check (rule 2), which runs last, still fits.
 
+- *Before a request (a request budget):* a supplier that caps requests, or has answered 429 to QuFin, is asked within a declared budget counted across runs (rule 28; the OECD today), with part of it kept in reserve so the scheduled refresh's release polls are never queued behind a backfill. A request over the budget is not sent: the step ends with the remaining series **deferred**, which is neither a failure nor a refusal. It is not retried on the ladder, not marked degraded and not blocked, and the run's report says how many series were left for the next run. The next scheduled run, once the window has room, takes them.
+
 Rule 28 governs where it differs: a `Retry-After` longer than a step is honoured, and a 403 at once, or a 429 that outlasts the ladder, stops requests to that supplier for the run **and blocks it until the Rule 28 incident is cleared**, so neither layer can become a way round a limit.
 
 **Cross-references:**
 - Depends on: 0.2, 2, 28
-- Implementation: `app/connectors/base.py`, `app/jobs/refresh.py`, `app/stores/jobs.py`, `app/cli.py`, `app/data/release_times.py`, `app/jobs/build_calendar.py`, `app/stores/taxonomy.py`, `app/routes/taxonomy.py`
-- Tests: `tests/test_connector_framework.py`, `tests/test_admin_api.py`, `tests/test_refresh_backoff.py`, `tests/test_release_times.py`
+- Implementation: `app/connectors/base.py`, `app/connectors/ledger.py`, `app/jobs/refresh.py`, `app/stores/jobs.py`, `app/cli.py`, `app/data/release_times.py`, `app/jobs/build_calendar.py`, `app/stores/taxonomy.py`, `app/routes/taxonomy.py`
+- Tests: `tests/test_connector_framework.py`, `tests/test_admin_api.py`, `tests/test_refresh_backoff.py`, `tests/test_request_budget.py`, `tests/test_release_times.py`
 
 ### Rule 36. A self-running database health and integrity engine ("QuFin Doctor")
 
@@ -808,7 +810,7 @@ blocks; this appendix is their sole home.
 | 32 | 30, 31 | — | `app/domain/harmonize.py`, `apps/web/src/features/macro/components/studio-view.tsx` | `tests/test_studio.py`, `apps/web/src/features/macro/lib/studio.test.ts` |
 | 33 | 0.1, 0.2, 16 | 16, 34, 38 | `app/data/macro_catalog.py` | — |
 | 34 | 0.1, 0.2, 1, 2, 3, 7, 10, 12, 18, 26, 28, 29, 33, 37, 38 | 26, 37, 38 | `app/data/taxonomy.py`, `app/jobs/coverage_matrix.py`, `app/data/probes.py`, `app/jobs/discover.py` | `tests/test_taxonomy.py`, `tests/test_coverage_matrix.py`, `tests/test_discover.py` |
-| 35 | 0.2, 2, 28 | 28 | `app/connectors/base.py`, `app/jobs/refresh.py`, `app/stores/jobs.py`, `app/cli.py`, `app/data/release_times.py`, `app/jobs/build_calendar.py`, `app/stores/taxonomy.py`, `app/routes/taxonomy.py` | `tests/test_connector_framework.py`, `tests/test_admin_api.py`, `tests/test_refresh_backoff.py`, `tests/test_release_times.py` |
+| 35 | 0.2, 2, 28 | 28 | `app/connectors/base.py`, `app/connectors/ledger.py`, `app/jobs/refresh.py`, `app/stores/jobs.py`, `app/cli.py`, `app/data/release_times.py`, `app/jobs/build_calendar.py`, `app/stores/taxonomy.py`, `app/routes/taxonomy.py` | `tests/test_connector_framework.py`, `tests/test_admin_api.py`, `tests/test_refresh_backoff.py`, `tests/test_request_budget.py`, `tests/test_release_times.py` |
 | 36 | 0.1, 2, 12, 16, 26, 29 | — | `app/jobs/doctor.py` | `tests/test_doctor.py` |
 | 37 | 0.1, 1, 2, 3, 7, 28, 34, 38 | 10, 23, 24, 34, 38 | `app/data/country_sources.py` | `tests/test_country_sources.py` |
 | 38 | 0.1, 0.3, 1, 2, 3, 4, 6, 7, 9, 10, 12, 16, 18, 20, 23, 26, 28, 29, 30, 33, 34, 37, S2, S5 | 6, 9, 10, 16, 20, 23, 24, 26, 29, 34, 37, S5 | `app/domain/source_selection.py`, `app/stores/source_decisions.py`, `app/data/source_baseline.py`, `app/data/candidates.py`, `app/jobs/ingest_staged.py`, `app/stores/candidates.py`, `app/domain/measurement.py`, `app/jobs/measure_candidates.py`, `app/jobs/decide_sources.py`, `app/jobs/promote.py` | `tests/test_source_selection.py`, `tests/test_source_decisions.py`, `tests/test_staged.py`, `tests/test_measurement.py`, `tests/test_decide_sources.py` |

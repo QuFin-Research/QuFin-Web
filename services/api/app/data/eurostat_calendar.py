@@ -62,6 +62,7 @@ RELEASES: dict[str, Callable[[date], date]] = {
     "ei_bpm6ca_q": quarterly_release,
     "bop_c6_q": quarterly_release,  # balance of payments: about 85 days after the quarter
     "bop_iip6_q": quarterly_release,
+    "bop_c6_m": production_release,  # monthly balance of payments: about 50 days after the month
     "prc_hpi_q": hpi_release,
     "ei_eteu27_2020_m": production_release,  # trade is out about six weeks after the month
     "sts_inpr_m": production_release,
