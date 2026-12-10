@@ -57,7 +57,7 @@ def test_the_uk_and_euro_area_clocks_follow_their_own_daylight_saving():
 
 
 def test_an_unrecorded_release_has_no_hour_rather_than_a_guess():
-    assert clock_for("ons", "ONS GDP quarterly national accounts") is None  # seen, not confirmed
+    assert clock_for("ons", "ONS Retail sales") is None  # not one of our releases
     assert clock_for("fred", "Surveys of Consumers") is None  # Michigan publishes dates only
     assert clock_for("fred", None) is None
     assert release_time("PAYEMS", "fred", date(2026, 12, 4), "Not a real release") is None
