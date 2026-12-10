@@ -19,11 +19,19 @@ from sqlalchemy.orm import Session
 
 from app.connectors.base import SourceError
 from app.connectors.bea import BeaCalendarClient
+from app.connectors.bis import BisCalendarClient
 from app.connectors.census import CensusCalendarClient
 from app.connectors.eurostat import EurostatCalendarClient
 from app.connectors.fred import FredClient
+from app.connectors.ons import OnsCalendarClient
 from app.data.census_ids import CENSUS_RELEASES
-from app.data.published_calendars import BEA_TITLES, EUROSTAT_TITLES, EXTRA_KEYS
+from app.data.published_calendars import (
+    BEA_TITLES,
+    BIS_TITLES,
+    EUROSTAT_TITLES,
+    EXTRA_KEYS,
+    ONS_TITLES,
+)
 from app.stores.jobs import BlockStore
 from app.stores.macro import MacroSeriesRow
 from app.stores.release_dates import ReleaseDateStore
@@ -58,6 +66,8 @@ def fetch(
     bea: BeaCalendarClient | None = None,
     now: datetime | None = None,
     census: CensusCalendarClient | None = None,
+    ons: OnsCalendarClient | None = None,
+    bis: BisCalendarClient | None = None,
 ) -> FetchResult:
     store = ReleaseDateStore(session)
     blocked = BlockStore(session).all()
@@ -75,6 +85,10 @@ def fetch(
         _bea_dates(store, bea, since, now, result)
     if census is not None and "census" not in blocked:
         _census_dates(store, census, since, now, result)
+    if ons is not None and "ons" not in blocked:
+        _ons_dates(store, ons, since, now, result)
+    if bis is not None and "bis" not in blocked:
+        _bis_dates(store, bis, since, now, result)
     if eurostat is not None and "eurostat" not in blocked:
         try:
             calendar = eurostat.release_calendar()
@@ -135,3 +149,50 @@ def _census_dates(
             days.setdefault(title, set()).add(day)
     for title, found in days.items():
         result.stored[("census", title)] = store.replace("census", title, sorted(found), since, now)
+
+
+def _ons_dates(
+    store: ReleaseDateStore,
+    ons: OnsCalendarClient,
+    since: date,
+    now: datetime | None,
+    result: FetchResult,
+) -> None:
+    """The ONS's own calendar: Confirmed events only, dated by the London day of the release."""
+    try:
+        events = ons.release_events()
+    except SourceError as exc:
+        result.failed.append(f"ons calendar: {exc}")
+        return
+    days: dict[str, set[date]] = {}
+    for title, at, status in events:
+        if status != "Confirmed" or "time series" in title.lower():
+            continue
+        for prefix, name in ONS_TITLES:
+            if title.lower().startswith(prefix.lower()):
+                days.setdefault(name, set()).add(at.astimezone(ZoneInfo("Europe/London")).date())
+    for name, found in days.items():
+        result.stored[("ons", name)] = store.replace("ons", name, sorted(found), since, now)
+
+
+def _bis_dates(
+    store: ReleaseDateStore,
+    bis: BisCalendarClient,
+    since: date,
+    now: datetime | None,
+    result: FetchResult,
+) -> None:
+    """The BIS's own calendar: each publication's day (GMT), revisions left out."""
+    try:
+        items = bis.release_moments()
+    except SourceError as exc:
+        result.failed.append(f"bis calendar: {exc}")
+        return
+    days: dict[str, set[date]] = {}
+    for title, at in items:
+        statistic, _, kind = title.partition(" / ")
+        name = BIS_TITLES.get(statistic.rsplit(", ", 1)[0])
+        if name and "revision" not in kind.lower():
+            days.setdefault(name, set()).add(at.date())
+    for name, found in days.items():
+        result.stored[("bis", name)] = store.replace("bis", name, sorted(found), since, now)

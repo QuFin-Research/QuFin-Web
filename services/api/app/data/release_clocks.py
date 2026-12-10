@@ -72,6 +72,7 @@ from app.data.census_ids import (
     VACANCIES,
     WHOLESALE,
 )
+from app.data.published_calendars import BIS_TITLES
 
 NEW_YORK = "America/New_York"
 FRANKFURT = "Europe/Berlin"  # CET/CEST; the IANA database has no Frankfurt key
@@ -146,6 +147,9 @@ CLOCKS: dict[tuple[str, str], Clock] = {
     ("fred", "Empire State Manufacturing Survey"): Clock(
         NEW_YORK, 8, 30, "Federal Reserve Bank of New York"
     ),
+    ("ons", "ONS GDP quarterly national accounts"): Clock(LONDON, 7, 0, "ONS"),
+    # The BIS calendar gives every publication at 10:00 GMT, "no later than" that moment.
+    **{("bis", name): Clock("UTC", 10, 0, "BIS") for name in BIS_TITLES.values()},
     ("ons", "ONS Consumer price inflation"): Clock(LONDON, 7, 0, "ONS"),
     ("ons", "ONS Labour market overview"): Clock(LONDON, 7, 0, "ONS"),
     ("ons", "ONS UK trade"): Clock(LONDON, 7, 0, "ONS"),

@@ -45,3 +45,32 @@ BEA_TITLES: dict[str, tuple[tuple[str, str], ...]] = {
         ("bea", "U.S. International Transactions and Investment Position"),
     ),
 }
+
+# The ONS release calendar (https://www.ons.gov.uk/calendar/releasecalendar, an iCalendar file read
+# 10 Dec 2026) names releases by title; the "time series" companions and the other releases are
+# not ours. Only an event whose status is Confirmed counts: a Provisional date can still move and
+# a Postponed one has none (rule 9). (title prefix, our release name), matched without case.
+ONS_TITLES: tuple[tuple[str, str], ...] = (
+    ("Consumer price inflation, UK:", "ONS Consumer price inflation"),
+    ("UK Labour Market:", "ONS Labour market overview"),
+    ("UK trade:", "ONS UK trade"),
+    ("GDP quarterly national accounts, UK:", "ONS GDP quarterly national accounts"),
+)
+
+# The BIS release calendar (https://data.bis.org/feed.xml, read 10 Dec 2026) titles each item
+# "<statistic>, <period> / <kind>". Revisions are not the release; the BIS says data come out no
+# later than the stated moment, so each day is never early (rule 9).
+BIS_TITLES: dict[str, str] = {
+    "Central bank policy rates": "BIS Central bank policy rates",
+    "Effective exchange rates": "BIS Effective exchange rates",
+    "Residential property prices": "BIS Residential property prices",
+    "Commercial property prices": "BIS Commercial property prices",
+    "Consumer prices": "BIS Consumer prices",
+    "Central bank total assets": "BIS Central bank total assets",
+    "Credit to the non-financial sector": "BIS Total credit",
+    "Credit-to-GDP gaps": "BIS Credit-to-GDP gaps",
+    "Debt securities statistics": "BIS Debt securities statistics",
+    "Debt service ratios": "BIS Debt service ratios",
+    "Global liquidity": "BIS Global liquidity indicators",
+    "International debt securities": "BIS International debt securities",
+}

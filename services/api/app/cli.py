@@ -54,7 +54,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.connectors.bcb import BcbClient
 from app.connectors.bea import BeaCalendarClient, BeaClient
-from app.connectors.bis import BisClient
+from app.connectors.bis import BisCalendarClient, BisClient
 from app.connectors.bls import BlsClient
 from app.connectors.census import CensusCalendarClient, CensusClient
 from app.connectors.cftc import CftcClient
@@ -65,7 +65,7 @@ from app.connectors.fred import FredClient
 from app.connectors.imf import ImfClient
 from app.connectors.ledger import RequestLedger
 from app.connectors.oecd import OecdClient
-from app.connectors.ons import OnsClient
+from app.connectors.ons import OnsCalendarClient, OnsClient
 from app.connectors.singstat import SingStatClient
 from app.connectors.treasury import TreasuryClient
 from app.connectors.worldbank import WorldBankClient
@@ -883,9 +883,13 @@ def _fetch_release_dates(_args: argparse.Namespace) -> int:
         EurostatCalendarClient() as eurostat,
         BeaCalendarClient() as bea,
         CensusCalendarClient() as census,
+        OnsCalendarClient() as ons,
+        BisCalendarClient() as bis,
         session_scope() as session,
     ):
-        result = fetch_release_dates.fetch(session, _today(), fred, eurostat, bea, census=census)
+        result = fetch_release_dates.fetch(
+            session, _today(), fred, eurostat, bea, census=census, ons=ons, bis=bis
+        )
     if fred is not None:
         fred.close()
     for (source, name), count in sorted(result.stored.items()):
