@@ -798,6 +798,8 @@ BATCH_C_OECD_GDP: dict[str, tuple[str, str]] = {  # area -> (ISO2, currency)
 BATCH_C_OECD_CA: dict[str, str] = {
     "USA": "US", "EA": "EA", "GBR": "GB", "JPN": "JP", "CHN": "CN", "IND": "IN", "BRA": "BR",
     "ZAF": "ZA", "ARG": "AR", "IDN": "ID", "SAU": "SA", "CHL": "CL",
+    # Added 12 Dec 2026: the probe found these three current to 2026 Q1 and held by no source.
+    "CAN": "CA", "AUS": "AU", "COL": "CO",
 }  # fmt: skip
 _OECD_FLOW_READY: tuple[OecdFlowSeries, ...] = (
     *(
