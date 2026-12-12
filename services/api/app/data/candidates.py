@@ -801,3 +801,65 @@ IMF_GAP_CANDIDATES: tuple[Candidate, ...] = (
 )
 CANDIDATES = (*CANDIDATES, *IMF_GAP_CANDIDATES)
 CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
+
+# Eurostat's quarterly labour cost index, the nearest equivalent of the US Employment Cost Index
+# (probe of 12 Dec 2026). Total hourly labour cost (compensation plus taxes minus subsidies),
+# industry, construction and services, seasonally and calendar adjusted, index 2020=100: current
+# to 2026 Q2 for these 29 economies. The euro area waits on its own candidate. Staged only: the
+# definitions differ in one respect (the Eurostat total includes taxes less subsidies, the US
+# index does not) and a reviewed pull request must verify eligibility (rules 12, 26 and 34).
+_ESTAT_LCI = [
+    "AT",
+    "BG",
+    "CY",
+    "CZ",
+    "DE",
+    "DK",
+    "EE",
+    "ES",
+    "FI",
+    "FR",
+    "GR",
+    "HR",
+    "HU",
+    "IE",
+    "IS",
+    "IT",
+    "LT",
+    "LU",
+    "LV",
+    "MT",
+    "NL",
+    "NO",
+    "PL",
+    "PT",
+    "RO",
+    "RS",
+    "SE",
+    "SI",
+    "SK",
+]
+_LCI_KEY = {"freq": "Q", "s_adj": "SCA", "unit": "I20", "nace_r2": "B-S", "lcstruct": "D1_D4_MD5"}
+LABOUR_COST_CANDIDATES: tuple[Candidate, ...] = tuple(
+    Candidate(
+        id=f"{PREFIX}ESTAT_LCI_{iso2}",
+        country=iso2,
+        concept="employment_cost_index",
+        source="eurostat",
+        producer="bloc",
+        area=HICP_GEO[iso2],
+        serves="",
+        flow="lc_lci_r2_q",
+        key=_estat_key({**_LCI_KEY, "geo": HICP_GEO[iso2]}),
+        months=3,
+        frequency="Quarterly",
+        title=f"Labour cost index, total hourly labour cost, whole economy, {iso2}",
+        units="Index, 2020=100",
+        adjustment="Seasonally and calendar adjusted",
+        dimension="labour",
+        cycle="lagging",
+    )
+    for iso2 in _ESTAT_LCI
+)
+CANDIDATES = (*CANDIDATES, *LABOUR_COST_CANDIDATES)
+CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
