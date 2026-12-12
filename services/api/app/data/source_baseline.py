@@ -333,6 +333,10 @@ def _ecb_new(series_id: str, concept: str) -> BaselineDecision:
     )
 
 
+_NEW_PAIR_FLOWS = frozenset(
+    {"OECD_CA_CAN", "OECD_CA_AUS", "OECD_CA_COL"}
+)  # 12 Dec 2026: held by no source
+
 BASELINE: tuple[BaselineDecision, ...] = (
     *(_decision(i, g) for i, g in HICP_GEO.items()),
     _US_COMMERCIAL_PROPERTY,
@@ -362,7 +366,7 @@ BASELINE: tuple[BaselineDecision, ...] = (
     *(
         _batch_d_oecd(s.concept, s.id, s.country)
         for s in OECD_FLOW_SERIES
-        if not s.id.startswith("OECD_BOP_")
+        if not s.id.startswith("OECD_BOP_") and s.id not in _NEW_PAIR_FLOWS
     ),
     *(_ea_analogue(sid, concept) for sid, concept in _EA_ANALOGUES),
     *(_ecb_new(sid, concept) for sid, concept in _ECB_NEW),

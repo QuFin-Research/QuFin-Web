@@ -664,7 +664,7 @@ def test_batch_c_series_are_in_the_catalog_with_a_unit_a_cycle_a_concept_and_a_d
         if s.id.startswith(("ESTAT_GDP_", "ESTAT_CA_")) and s.id != "ESTAT_GDP_EA21"
     ]
     flows = [s for s in OECD_FLOW_SERIES if not s.id.startswith("OECD_BOP_")]
-    assert len(new) == 18 and len(flows) == 16
+    assert len(new) == 18 and len(flows) == 19
     for s in [*new, *flows]:
         assert s.frequency == "Quarterly" and s.id in BY_ID
         assert SERIES_CONCEPTS[(s.country, s.id)] == s.concept
@@ -674,6 +674,9 @@ def test_batch_c_series_are_in_the_catalog_with_a_unit_a_cycle_a_concept_and_a_d
     for s in new:
         assert decided[s.id].status == "confirmed" and decided[s.id].source == "eurostat"
     for s in flows:
+        if s.id in {"OECD_CA_CAN", "OECD_CA_AUS", "OECD_CA_COL"}:
+            assert s.id not in decided  # new pairs (12 Dec 2026): no earlier source to compare
+            continue
         assert decided[s.id].status == "provisional" and decided[s.id].source == "oecd"
 
 
