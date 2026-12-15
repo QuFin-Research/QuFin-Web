@@ -29,6 +29,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
+from app.data.bis_ids import PUBLISHED_FOR
 from app.data.country_sources import COUNTRY_SOURCES, portal_label
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID
@@ -93,6 +94,8 @@ def unpopulated_pairs(session: Session) -> list[Gap]:
         for concept in wide:
             if place.iso2 in held[concept]:
                 continue
+            if place.iso2 not in PUBLISHED_FOR.get(concept, {place.iso2}):
+                continue  # its producer publishes the indicator for other economies only
             entry = COUNTRY_SOURCES.get(place.iso3)
             gaps.append(
                 Gap(

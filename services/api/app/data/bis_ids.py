@@ -1004,6 +1004,17 @@ BATCH_A: dict[str, tuple[str, ...]] = {
 # the US. Eligibility: the BIS licence is cleared (rule 7), the API is the one already used
 # (rule 28), the measures' definitions and units were verified for the economies they serve
 # (rules 10, 12) and their release rules are the measures' own.
+# The BIS publishes US-dollar credit to non-bank borrowers (WS_GLI) for these twelve borrowing
+# economies only (checked 16 Dec 2026: the dataset has no UK or Japanese series). Every other
+# economy is not applicable for the concept, so it is not counted as a gap.
+GLIUSD_PUBLISHED = frozenset(
+    {"AR", "BR", "CL", "CN", "ID", "IN", "MX", "MY", "RU", "SA", "TR", "ZA"}
+)
+
+# A global indicator that only some economies can have, because its producer publishes it for them
+# alone: the others are not applicable rather than gaps.
+PUBLISHED_FOR: dict[str, frozenset[str]] = {"usd_credit_to_non_banks": GLIUSD_PUBLISHED}
+
 BATCH_US: dict[str, tuple[str, ...]] = {
     code: ("US",)
     for code in (

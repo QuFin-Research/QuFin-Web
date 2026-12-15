@@ -23,7 +23,8 @@ Each cell has one status:
 - `OVERDUE`: stored, but its next release is late (or it needs review): not usable (rule 3).
 - `NOT_LOADED`: in the catalog for the country, not stored yet.
 - `GAP`: the indicator is global and the country has no series.
-- `NOT_APPLICABLE`: the indicator is not global and the country is not its owner.
+- `NOT_APPLICABLE`: the indicator is not global and the country is not its owner, or its producer
+  publishes it for other economies only (`PUBLISHED_FOR`).
 
 Coverage is `HAVE` over every cell of a global indicator (rule 34), not over the whole grid.
 """
@@ -38,6 +39,7 @@ from typing import Literal
 from sqlalchemy.orm import Session
 
 from app.data.aliases import ALIAS_BY_ID
+from app.data.bis_ids import PUBLISHED_FOR
 from app.data.country_sources import portal_label
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID
@@ -138,7 +140,9 @@ def build(session: Session, today: date | None = None) -> list[Cell]:
             else:
                 # Only a global indicator can be missing: a country-specific one is held by its
                 # owner (declared, so handled above) and cannot exist for the others.
-                status = "GAP" if scope == "global" else "NOT_APPLICABLE"
+                published = PUBLISHED_FOR.get(concept)
+                open_to = published is None or place.iso2 in published
+                status = "GAP" if scope == "global" and open_to else "NOT_APPLICABLE"
             pillar = pillar_for(place.iso2, series_id) if series_id else None
             cells.append(
                 Cell(
