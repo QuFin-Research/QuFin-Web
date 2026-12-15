@@ -539,7 +539,9 @@ def test_the_second_sweeps_gap_candidates_describe_themselves_and_leave_eurostat
     from app.domain.source_selection import bloc_aggregator_of
 
     gaps = _bis_oecd_gaps()
-    assert len(gaps) == 37 and len({c.id for c in gaps}) == 37
+    assert (
+        len(gaps) == 24 and len({c.id for c in gaps}) == 24
+    )  # 37 until the US BIS pairs were promoted
     for c in gaps:
         assert c.serves == "" and c.id.startswith(PREFIX) and c.id not in BY_ID and c.measure
         assert c.title and c.units and c.adjustment and c.dimension and c.cycle and "{" not in c.key

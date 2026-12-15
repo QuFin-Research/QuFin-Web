@@ -998,8 +998,22 @@ BATCH_A: dict[str, tuple[str, ...]] = {
         "CO",
     ),
 }
+# The United States on thirteen measures (14 Dec 2026). They were staged on 21 Nov 2026 and loaded
+# over their full history; no catalog series serves these pairs (the coverage matrix showed each as
+# a gap), so the BIS is the only candidate. Each key was checked equal to the measure's key for
+# the US. Eligibility: the BIS licence is cleared (rule 7), the API is the one already used
+# (rule 28), the measures' definitions and units were verified for the economies they serve
+# (rules 10, 12) and their release rules are the measures' own.
+BATCH_US: dict[str, tuple[str, ...]] = {
+    code: ("US",)
+    for code in (
+        "NEER", "REER", "CREDIT", "CREDGAP", "TCHH", "TCGOV", "DSRP", "DSRH", "DSRN", "IDS",
+        "DSSGOV", "DSSNFC", "DSSFIN",
+    )
+}  # fmt: skip
 MEASURES = {
-    code: replace(m, areas=(*m.areas, *BATCH_A.get(code, ()))) for code, m in MEASURES.items()
+    code: replace(m, areas=(*m.areas, *BATCH_A.get(code, ()), *BATCH_US.get(code, ())))
+    for code, m in MEASURES.items()
 }
 
 # QuFin id -> (measure code, BIS area).

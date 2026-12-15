@@ -8,7 +8,14 @@ import pytest
 from app.connectors.bis import BisClient
 from app.connectors.sdmx import SdmxError, SdmxSeries
 from app.data.bis_calendar import cbta_release, cpi_release, monthly_release, quarterly_release
-from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES, KNOWN_GAPS, MEASURES, NEW_CODES
+from app.data.bis_ids import (
+    BATCH_US,
+    BIS_COUNTRIES,
+    BIS_SERIES,
+    KNOWN_GAPS,
+    MEASURES,
+    NEW_CODES,
+)
 from app.data.indicator_concepts import SERIES_CONCEPTS, concept_for
 from app.data.macro_catalog import BY_ID
 from app.data.series_units import SERIES_UNITS
@@ -160,7 +167,7 @@ def test_every_bis_series_is_in_the_catalog_with_a_unit_a_cycle_and_a_name():
     # 17 Nov 2026 (each economy checked live for a current, complete series).
     # 539 until the 98 economies of batch A (22 Nov 2026) were added; 540 before Malta and Serbia
     # moved to Eurostat, then US property.
-    assert len(BIS_SERIES) == 637
+    assert len(BIS_SERIES) == 650  # 637 and the 13 US measures of 14 Dec 2026
     for series_id, (code, _area) in BIS_SERIES.items():
         entry = BY_ID[series_id]
         assert entry.source == "bis"
@@ -176,7 +183,9 @@ def test_economies_left_out_stay_out():
     ids = set(BIS_SERIES)
     # The US is carried by FRED with vintages, except property prices, where the BIS was a
     # quarter ahead of FRED on 13 and 19 Nov 2026 (rule 38): residential and commercial.
-    assert not {i for i in ids if i.endswith("_US") and not i.startswith(("BIS_SPP_", "BIS_CPP_"))}
+    # and the 13 measures promoted on 14 Dec 2026, which no catalog series served (BATCH_US).
+    us_ok = ("BIS_SPP_", "BIS_CPP_", *(f"BIS_{code}_US" for code in BATCH_US))
+    assert not {i for i in ids if i.endswith("_US") and not i.startswith(us_ok)}
     assert not {i for i in ids if i.endswith("_RU")}
     assert "BIS_CBPOL_DE" not in ids and "BIS_CBPOL_FR" not in ids  # the ECB rate, rule 16
     assert "BIS_CBPOL_KW" in ids and "BIS_CBPOL_QA" not in ids
@@ -585,7 +594,8 @@ def test_every_new_measure_area_is_in_the_taxonomy_and_never_russia_or_the_us():
         for area in MEASURES[code].areas:
             assert COUNTRY_BY_ISO2["EA" if area == "XM" else area], (code, area)
             assert area != "RU"
-            assert area != "US" or code == "CPP", (code, area)  # the BIS was earlier (rule 38)
+            # the BIS was earlier (rule 38), or no catalog series served the pair (BATCH_US)
+            assert area != "US" or code == "CPP" or code in BATCH_US, (code, area)
 
 
 def test_declared_units_are_what_the_unit_classifier_reads_from_the_units_text():
