@@ -58,6 +58,7 @@ from app.connectors.bea import BeaCalendarClient, BeaClient
 from app.connectors.bis import BisCalendarClient, BisClient
 from app.connectors.bls import BlsClient
 from app.connectors.boe import BoeClient
+from app.connectors.boe_yields import BoeYieldClient
 from app.connectors.census import CensusCalendarClient, CensusClient
 from app.connectors.cftc import CftcClient
 from app.connectors.ecb import EcbClient
@@ -478,8 +479,12 @@ def _ingest_ons(args: argparse.Namespace) -> int:
 def _ingest_boe(args: argparse.Namespace) -> int:
     upgrade_to_head(get_engine())
     series_ids = args.series or [s.id for s in CATALOG if s.source == "boe"]
-    with BoeClient(raw=_raw_zone()) as client, session_scope() as session:
-        results = ingest_boe.ingest(client, session, series_ids, args.start)
+    with (
+        BoeClient(raw=_raw_zone()) as client,
+        BoeYieldClient(raw=_raw_zone()) as yields,
+        session_scope() as session,
+    ):
+        results = ingest_boe.ingest(client, session, series_ids, args.start, yields=yields)
         checks = _release_check(session)
     for r in results:
         status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"

@@ -142,11 +142,17 @@ class HttpSource:
             self._refused = True
         return self.error(f"{self.source} returned {res.status_code}: {self.describe_error(res)}")
 
-    def get(self, path: str, params: dict[str, Any], raw_name: str | None = None) -> httpx.Response:
+    def get(
+        self,
+        path: str,
+        params: dict[str, Any],
+        raw_name: str | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> httpx.Response:
         for attempt in range(self._max_retries + 1):
             self._before_request()
             try:
-                res = self._client.get(path, params=params)
+                res = self._client.get(path, params=params, headers=headers)
             except httpx.HTTPError as exc:
                 if attempt == self._max_retries:
                     raise self.error(
@@ -157,7 +163,7 @@ class HttpSource:
             if res.status_code in RETRY_STATUSES and attempt < self._max_retries:
                 self._sleep(retry_delay(res.headers.get("retry-after"), attempt))
                 continue
-            if res.status_code != 200:
+            if res.status_code != (206 if headers and "Range" in headers else 200):
                 raise self._fail(res)
             if self._raw is not None and raw_name:
                 self._raw.save(self.source, raw_name, res.content)

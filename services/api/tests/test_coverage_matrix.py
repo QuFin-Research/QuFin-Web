@@ -133,3 +133,11 @@ def test_the_coverage_matrix_command_is_registered():
     with pytest.raises(SystemExit) as stop:
         main(["coverage-matrix", "--help"])
     assert stop.value.code == 0
+
+
+def test_usd_credit_is_a_gap_only_where_the_bis_publishes_it(db_session):
+    cells = coverage_matrix.build(db_session, TODAY)
+    for iso3 in ("GBR", "JPN", "DEU", "USA"):  # the BIS dataset has no series for these
+        assert cell(cells, "usd_credit_to_non_banks", iso3).status == "NOT_APPLICABLE"
+    assert cell(cells, "usd_credit_to_non_banks", "RUS").status == "GAP"  # published, not loaded
+    assert cell(cells, "usd_credit_to_non_banks", "BRA").status == "NOT_LOADED"
