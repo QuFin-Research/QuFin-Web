@@ -161,6 +161,7 @@ CLOCKS: dict[tuple[str, str], Clock] = {
     ),
     ("eurostat", "Eurostat Balance of payments"): _EUROSTAT_1100,
     ("eurostat", "Eurostat Residential House Price Index"): _EUROSTAT_1100,
+    ("ecb", "Eurosystem international reserves"): Clock(FRANKFURT, 10, 0, "European Central Bank"),
     ("ecb", "ECB euro area balance of payments"): Clock(FRANKFURT, 10, 0, "European Central Bank"),
     ("ecb", "HICP (flash estimate, then final)"): _EUROSTAT_1100,
     ("eurostat", "Eurostat HICP"): _EUROSTAT_1100,

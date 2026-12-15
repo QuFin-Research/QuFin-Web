@@ -39,7 +39,7 @@ from typing import Literal
 from sqlalchemy.orm import Session
 
 from app.data.aliases import ALIAS_BY_ID
-from app.data.bis_ids import PUBLISHED_FOR
+from app.data.bis_ids import NOT_PUBLISHED_FOR, PUBLISHED_FOR
 from app.data.country_sources import portal_label
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID
@@ -141,7 +141,9 @@ def build(session: Session, today: date | None = None) -> list[Cell]:
                 # Only a global indicator can be missing: a country-specific one is held by its
                 # owner (declared, so handled above) and cannot exist for the others.
                 published = PUBLISHED_FOR.get(concept)
-                open_to = published is None or place.iso2 in published
+                open_to = (published is None or place.iso2 in published) and (
+                    place.iso2 not in NOT_PUBLISHED_FOR.get(concept, frozenset())
+                )
                 status = "GAP" if scope == "global" and open_to else "NOT_APPLICABLE"
             pillar = pillar_for(place.iso2, series_id) if series_id else None
             cells.append(

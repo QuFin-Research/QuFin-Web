@@ -167,7 +167,7 @@ def test_every_bis_series_is_in_the_catalog_with_a_unit_a_cycle_and_a_name():
     # 17 Nov 2026 (each economy checked live for a current, complete series).
     # 539 until the 98 economies of batch A (22 Nov 2026) were added; 540 before Malta and Serbia
     # moved to Eurostat, then US property.
-    assert len(BIS_SERIES) == 650  # 637 and the 13 US measures of 14 Dec 2026
+    assert len(BIS_SERIES) == 654  # 637 and the 13 US measures of 14 Dec 2026
     for series_id, (code, _area) in BIS_SERIES.items():
         entry = BY_ID[series_id]
         assert entry.source == "bis"
@@ -592,7 +592,7 @@ def test_every_measure_has_a_verified_flow_and_a_known_area_dimension():
 def test_every_new_measure_area_is_in_the_taxonomy_and_never_russia_or_the_us():
     for code in NEW_CODES:
         for area in MEASURES[code].areas:
-            assert COUNTRY_BY_ISO2["EA" if area == "XM" else area], (code, area)
+            assert COUNTRY_BY_ISO2["EA" if area in ("XM", "U2", "4U") else area], (code, area)
             assert area != "RU"
             # the BIS was earlier (rule 38), or no catalog series served the pair (BATCH_US)
             assert area != "US" or code == "CPP" or code in BATCH_US, (code, area)
