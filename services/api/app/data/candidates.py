@@ -369,7 +369,6 @@ _OECD_FLOWS = {
         "CO": "COL",
     },
     "trade_balance": {
-        "GB": "GBR",
         "JP": "JPN",
         "CA": "CAN",
         "AU": "AUS",

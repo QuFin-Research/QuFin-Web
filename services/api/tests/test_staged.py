@@ -600,7 +600,7 @@ def test_the_trade_current_account_and_gdp_candidates_describe_themselves_and_re
     gaps = FLOW_GAP_CANDIDATES
     # 37 remain staged: Turkey's current account (a quarter behind) and the OECD balances.
     # Eurostat's 24 goods balances are served live (batch E) and no longer candidates.
-    assert len(gaps) == 37 and len({c.id for c in gaps}) == 37
+    assert len(gaps) == 36 and len({c.id for c in gaps}) == 36  # 37 before the UK moved to ONS_IKBJ
     held = {
         (country, concept) for (country, sid), concept in SERIES_CONCEPTS.items() if sid in BY_ID
     }

@@ -219,6 +219,27 @@ ONS_SERIES = (
         "pct",
     ),
 )
+ONS_SERIES = (
+    *ONS_SERIES,
+    # 16 Dec 2026: the ONS publishes the monthly total (goods and services) balance, current to
+    # October 2026; the staged OECD copy was quarterly and a quarter behind (rule 38).
+    OnsSeries(
+        "ONS_IKBJ",
+        "IKBJ",
+        "economy/nationalaccounts/balanceofpayments/timeseries/ikbj/mret",
+        "Monthly",
+        "Total trade in goods and services: worldwide balance, balance of payments basis, "
+        "current prices, SA",
+        "Millions of Pounds",
+        "trade_balance",
+        "external",
+        "amount_currency",
+        "GBP",
+        "lagging",
+        _TRADE_REASON,
+        "diff",
+    ),
+)
 ONS_BY_ID = {s.id: s for s in ONS_SERIES}
 ONS_COUNTRY = "GB"
 
