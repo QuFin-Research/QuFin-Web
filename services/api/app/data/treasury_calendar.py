@@ -30,6 +30,15 @@ def debt_to_penny_release(record_date: date) -> date:
     return next_business_day(record_date)
 
 
+def reserves_release(week_ending: date) -> date:
+    """The weekly reserve position is posted the Wednesday after the week (the pages of 27 Nov and
+    4 Dec 2026 were last modified on 2 and 9 Dec): that Wednesday, or the next business day."""
+    day = week_ending + timedelta(days=5)
+    while not _business_day(day):
+        day += timedelta(days=1)
+    return day
+
+
 def monthly_release(period: date) -> date:
     """The fourth business day of the month after `period` (any day of the reported month)."""
     first = date(period.year + period.month // 12, period.month % 12 + 1, 1)

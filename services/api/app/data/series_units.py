@@ -79,6 +79,7 @@ SERIES_UNITS: dict[str, tuple[str, str | None]] = {
     "TREAS_DEBT_TOTAL": ("amount_currency", "USD"),  # Dollars
     "TREAS_AVG_RATE_MARKETABLE": ("rate_percent", None),  # Percent
     "TREAS_INTEREST_EXPENSE": ("amount_currency", "USD"),  # Dollars
+    "TREAS_RESERVES_XGOLD": ("amount_currency", "USD"),  # Millions of Dollars
     "WCESTUS1": ("other", None),  # Thousand Barrels
     "W_EPC0_SAX_YCUOK_MBBL": ("other", None),  # Thousand Barrels
     "WCSSTUS1": ("other", None),  # Thousand Barrels
