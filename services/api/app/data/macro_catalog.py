@@ -453,6 +453,7 @@ _DECLARED: tuple[CatalogSeries, ...] = (
     _treasury("TREAS_DEBT_TOTAL"),  # Debt to the Penny: total public debt, daily
     _treasury("TREAS_AVG_RATE_MARKETABLE"),  # Average rate on marketable debt, monthly
     _treasury("TREAS_INTEREST_EXPENSE"),  # Interest expense on the public debt, monthly
+    _treasury("TREAS_RESERVES_XGOLD"),  # Official reserve assets except gold, weekly
     # --- Employment Cost Index (P1-12): FRED carries it SA with vintages, so it is the single
     # source (old rules 17 and H, not re-measured under rule 38); the BLS copy CIS1010000000000I
     # was removed as a duplicate. ---

@@ -96,6 +96,10 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     "TREAS_DEBT_TOTAL": ("lagging", _FISCAL),
     "TREAS_AVG_RATE_MARKETABLE": ("lagging", _FISCAL),
     "TREAS_INTEREST_EXPENSE": ("lagging", _FISCAL),
+    "TREAS_RESERVES_XGOLD": (
+        "coincident",
+        "Reserves move with current balance-of-payments flows and official intervention.",
+    ),
     # --- Energy (EIA weekly petroleum) ----------------------------------------------------------
     "WCESTUS1": ("lagging", _INVENTORY),
     "W_EPC0_SAX_YCUOK_MBBL": ("lagging", _INVENTORY),

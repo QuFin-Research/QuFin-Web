@@ -687,6 +687,7 @@ US_SERIES_CONCEPTS: dict[str, str] = {
     "TREAS_DEBT_TOTAL": "government_debt_outstanding",
     "TREAS_AVG_RATE_MARKETABLE": "government_debt_average_rate",
     "TREAS_INTEREST_EXPENSE": "government_interest_expense",
+    "TREAS_RESERVES_XGOLD": "fx_reserves",
     "WCESTUS1": "crude_oil_inventories",
     "W_EPC0_SAX_YCUOK_MBBL": "cushing_crude_stocks",
     "WCSSTUS1": "strategic_petroleum_reserve",
@@ -788,6 +789,9 @@ SOURCE_REASONS: dict[str, str] = {
     # Mandatory lagging fiscal gauges of a currency (old rule 17); FRED carries debt only quarterly.
     "TREAS_DEBT_TOTAL": "Daily Debt to the Penny is not on FRED, which has quarterly debt only "
     "(checked 5 Nov 2026)",
+    "TREAS_RESERVES_XGOLD": "Treasury is the original producer of the weekly reserve position "
+    "(the IMF and FRED copies are monthly and later); the US was a gap in the reserves concept "
+    "(rule 38)",
     "TREAS_AVG_RATE_MARKETABLE": "Treasury average interest rates are not on FRED "
     "(checked 5 Nov 2026)",
     "TREAS_INTEREST_EXPENSE": "Monthly interest expense on the public debt is not on FRED, "

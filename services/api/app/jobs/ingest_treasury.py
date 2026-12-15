@@ -3,13 +3,13 @@
 import logging
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
 from app.connectors.treasury import TreasuryClient, TreasuryError
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START
-from app.data.treasury_calendar import debt_to_penny_release, monthly_release
+from app.data.treasury_calendar import debt_to_penny_release, monthly_release, reserves_release
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -26,6 +26,7 @@ class TreasurySeries:
     release_name: str
     fetch: Callable[[TreasuryClient, date], list[tuple[date, float]]]
     release_of: Callable[[date], date]
+    resume: bool = False  # one request per period: reload only the recent weeks once stored
 
 
 SERIES: dict[str, TreasurySeries] = {
@@ -44,6 +45,15 @@ SERIES: dict[str, TreasurySeries] = {
         "Average Interest Rates on U.S. Treasury Securities",
         lambda client, start: client.average_interest_rate("Total Marketable", start),
         monthly_release,
+    ),
+    "TREAS_RESERVES_XGOLD": TreasurySeries(
+        "U.S. Official Reserve Assets Excluding Gold",
+        "Millions of U.S. Dollars",
+        "Weekly, Ending Friday",
+        "U.S. International Reserve Position",
+        lambda client, start: client.reserves_excluding_gold(start),
+        reserves_release,
+        resume=True,
     ),
     "TREAS_INTEREST_EXPENSE": TreasurySeries(
         "Interest Expense on the Public Debt Outstanding (Monthly Total)",
@@ -72,8 +82,11 @@ def ingest(
         if entry is None or entry.source != "treasury" or spec is None:
             results.append(IngestResult(series_id, None, "not a Treasury series in the catalog"))
             continue
+        first = start
+        if spec.resume and (last := store.last_period(series_id)) is not None:
+            first = max(start, last - timedelta(days=28))  # a month back catches a late revision
         try:
-            observations = spec.fetch(client, start)
+            observations = spec.fetch(client, first)
         except TreasuryError as exc:
             session.rollback()
             log.warning("Treasury ingest of %s failed: %s", series_id, exc)

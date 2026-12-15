@@ -3,9 +3,10 @@
 FRED's copies of the IMF series where FRED carries them live with vintages (old rule 17, not
 re-measured under rule 38); the IMF
 API for the rest. Checked 7 Nov 2026. Left out: China (last June 2026 on FRED and the IMF:
-behind schedule), Hong Kong (last February 2024), the US (its own reserves do not gauge the
-dollar) and the euro area (members report separately; the ECB's euro area reserves are a later
-addition). Kept apart from the catalog so the cycle classification can use it too.
+behind schedule), Hong Kong (last February 2024), the euro area (members report separately; the
+ECB's euro area reserves are a later addition) and the US from these two sources: its own reserves
+do not gauge the dollar, and the Treasury's weekly position (`TREAS_RESERVES_XGOLD`, the original
+producer) serves it. Kept apart from the catalog so the cycle classification can use it too.
 """
 
 # FRED series id -> country.
