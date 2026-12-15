@@ -2,13 +2,13 @@
 
 import logging
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 
 from sqlalchemy.orm import Session
 
 from app.connectors.ecb import EcbClient
-from app.connectors.sdmx import SdmxError
+from app.connectors.sdmx import SdmxError, SdmxSeries
 from app.data.ecb_bop_ids import ECB_BOP
 from app.data.ecb_calendar import (
     bop_release,
@@ -17,7 +17,9 @@ from app.data.ecb_calendar import (
     hicp_release,
     m3_release,
     policy_rate_release,
+    reserves_release,
 )
+from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
@@ -83,6 +85,14 @@ SERIES: dict[str, EcbSeries] = {
         )
         for s in ECB_BOP
     },
+    ECB_RESERVES_XGOLD.id: EcbSeries(
+        "Monthly",
+        "Not Seasonally Adjusted",
+        "European Central Bank",
+        "Eurosystem international reserves",
+        reserves_release,
+        units="Millions of US Dollars",
+    ),
     "BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E": EcbSeries(
         "Monthly",
         "Seasonally and Working Day Adjusted",
@@ -96,6 +106,19 @@ SERIES: dict[str, EcbSeries] = {
 def _units(attributes: dict[str, str]) -> str:
     unit, mult = attributes.get("UNIT", ""), attributes.get("UNIT_MULT", "")
     return f"{mult} of {unit}" if mult and mult != "Units" else unit
+
+
+def _reserves_xgold(client: EcbClient, start: date) -> SdmxSeries:
+    """Total reserve assets less gold, for the months both are published."""
+    d = ECB_RESERVES_XGOLD
+    total = client.series("RAS", d.total_key, start)
+    gold = {p: v for p, v in client.series("RAS", d.minus_key, start).observations if v is not None}
+    rows: list[tuple[date, float | None]] = [
+        (period, value - gold[period])
+        for period, value in total.observations
+        if value is not None and period in gold
+    ]
+    return replace(total, title=d.title, observations=rows)
 
 
 def ingest(
@@ -116,7 +139,10 @@ def ingest(
             continue
         flow, key = series_id.split(".", 1)
         try:
-            fetched = client.series(flow, key, start)
+            if series_id == ECB_RESERVES_XGOLD.id:
+                fetched = _reserves_xgold(client, start)
+            else:
+                fetched = client.series(flow, key, start)
         except SdmxError as exc:
             session.rollback()
             log.warning("ECB ingest of %s failed: %s", series_id, exc)

@@ -28,6 +28,13 @@ def policy_rate_release(day: date) -> date:
     return day
 
 
+def reserves_release(period: date) -> date:
+    """The Eurosystem publishes a month's reserves in the first week or so of the next month
+    (the November position on 7 December); dated the 10th of the next month or the next
+    business day, erring late."""
+    return _weekday_on_or_after(_next_month(period).replace(day=10))
+
+
 def bop_release(period: date) -> date:
     """Euro area balance of payments: a month is published about seven weeks later (September on
     19 November, October on 18 December); dated the 20th of the second month after, or the next

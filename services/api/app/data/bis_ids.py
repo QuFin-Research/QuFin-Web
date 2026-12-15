@@ -78,7 +78,8 @@ from app.data.gap_ids import EURO_MEMBERS, KUWAIT_POLICY, NEW_POLICY_AREAS, SPP_
 Frequency = Literal["Monthly", "Quarterly"]
 
 # BIS area code -> QuFin country code. XM is the BIS code for the euro area.
-BIS_COUNTRY: dict[str, str] = {"XM": "EA"}
+# U2 (national-accounts debt securities) and 4U (international debt securities) are the same area.
+BIS_COUNTRY: dict[str, str] = {"XM": "EA", "U2": "EA", "4U": "EA"}
 
 _POLICY_AREAS = (
     "GB",
@@ -417,6 +418,7 @@ _IDS_AREAS = (
     "UZ",
     "VE",
     "ZA",
+    "4U",
 )
 
 _DSSGOV_AREAS = (
@@ -462,6 +464,7 @@ _DSSGOV_AREAS = (
     "SK",
     "TR",
     "ZA",
+    "U2",
 )
 
 _DSSNFC_AREAS = (
@@ -503,6 +506,7 @@ _DSSNFC_AREAS = (
     "SK",
     "TR",
     "ZA",
+    "U2",
 )
 
 _DSSFIN_AREAS = (
@@ -547,6 +551,7 @@ _DSSFIN_AREAS = (
     "SK",
     "TR",
     "ZA",
+    "U2",
 )
 
 # Malta and Serbia moved to Eurostat's HICP on 19 Nov 2026 (rule 38, gap_ids.py).
@@ -1014,6 +1019,13 @@ GLIUSD_PUBLISHED = frozenset(
 # A global indicator that only some economies can have, because its producer publishes it for them
 # alone: the others are not applicable rather than gaps.
 PUBLISHED_FOR: dict[str, frozenset[str]] = {"usd_credit_to_non_banks": GLIUSD_PUBLISHED}
+
+# The BIS publishes the debt service ratios by country, with no euro area aggregate (checked
+# 16 Dec 2026), and no other producer compiles one: not applicable for the euro area.
+NOT_PUBLISHED_FOR: dict[str, frozenset[str]] = {
+    c: frozenset({"EA"})
+    for c in ("debt_service_ratio", "household_debt_service_ratio", "corporate_debt_service_ratio")
+}
 
 BATCH_US: dict[str, tuple[str, ...]] = {
     code: ("US",)
