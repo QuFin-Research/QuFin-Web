@@ -33,6 +33,7 @@ from app.data.gap_ids import (
 )
 from app.data.macro_catalog import BY_ID, OECD_SERIES
 from app.data.macro_ids import IMF_CPI, OECD_MACRO
+from app.data.mof_ids import MOF_SERIES
 from app.data.reserves_ids import RESERVES
 from app.data.worldbank_ids import WB_SERIES
 
@@ -862,6 +863,7 @@ SERIES_CONCEPTS |= {(a.country, a.id): a.concept for a in FRED_ADDITIONS}
 SERIES_CONCEPTS |= {("GB", s.id): s.concept for s in ONS_SERIES}
 SERIES_CONCEPTS |= {("GB", s.id): s.concept for s in BOE_SERIES}
 SERIES_CONCEPTS |= {("EA", s.id): s.concept for s in ECB_BOP}
+SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MOF_SERIES}
 SERIES_CONCEPTS[("EA", ECB_RESERVES_XGOLD.id)] = ECB_RESERVES_XGOLD.concept
 SERIES_CONCEPTS |= {("US", s.id): s.concept for s in BEA_SERIES}
 SERIES_CONCEPTS |= {("US", s.id): s.concept for s in CENSUS_SERIES}

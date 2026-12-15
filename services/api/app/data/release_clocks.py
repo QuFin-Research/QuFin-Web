@@ -78,6 +78,7 @@ NEW_YORK = "America/New_York"
 FRANKFURT = "Europe/Berlin"  # CET/CEST; the IANA database has no Frankfurt key
 LUXEMBOURG = "Europe/Luxembourg"  # the zone Eurostat's release calendar is kept in
 LONDON = "Europe/London"
+TOKYO = "Asia/Tokyo"
 
 
 @dataclass(frozen=True)
@@ -148,6 +149,7 @@ CLOCKS: dict[tuple[str, str], Clock] = {
         NEW_YORK, 8, 30, "Federal Reserve Bank of New York"
     ),
     ("ons", "ONS GDP quarterly national accounts"): Clock(LONDON, 7, 0, "ONS"),
+    ("mof", "MoF JGB interest rates"): Clock(TOKYO, 17, 0, "Ministry of Finance"),
     ("boe", "Bank of England Money and Credit"): Clock(LONDON, 9, 30, "Bank of England"),
     ("boe", "Bank of England yield curves"): Clock(LONDON, 12, 0, "Bank of England"),
     # The BIS calendar gives every publication at 10:00 GMT, "no later than" that moment.
