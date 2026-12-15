@@ -357,7 +357,7 @@ def _gaps():
 
 def test_the_gap_candidates_are_the_probes_findings_and_describe_themselves():
     gaps = _gaps()
-    assert len(gaps) == 18 and len({c.id for c in gaps}) == 18
+    assert len(gaps) == 17 and len({c.id for c in gaps}) == 17  # 18 before the UK moved to ONS_K222
     by = {}
     for c in gaps:
         by.setdefault((c.concept, c.source), []).append(c)
@@ -366,7 +366,7 @@ def test_the_gap_candidates_are_the_probes_findings_and_describe_themselves():
     assert {k: len(v) for k, v in by.items()} == {
         ("industrial_production", "eurostat"): 1,  # Belgium: a month behind the rest
         ("core_consumer_prices", "oecd"): 1,
-        ("industrial_production", "oecd"): 6,
+        ("industrial_production", "oecd"): 5,  # 6 before the UK moved to ONS_K222
         ("money_supply", "oecd"): 10,
     }
     belgium = next(c for c in gaps if c.id == "CAND_ESTAT_IP_BE")
@@ -600,7 +600,7 @@ def test_the_trade_current_account_and_gdp_candidates_describe_themselves_and_re
     gaps = FLOW_GAP_CANDIDATES
     # 37 remain staged: Turkey's current account (a quarter behind) and the OECD balances.
     # Eurostat's 24 goods balances are served live (batch E) and no longer candidates.
-    assert len(gaps) == 37 and len({c.id for c in gaps}) == 37
+    assert len(gaps) == 36 and len({c.id for c in gaps}) == 36  # 37 before the UK moved to ONS_IKBJ
     held = {
         (country, concept) for (country, sid), concept in SERIES_CONCEPTS.items() if sid in BY_ID
     }

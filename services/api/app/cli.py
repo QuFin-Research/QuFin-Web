@@ -662,7 +662,7 @@ def _refresh_tick(args: argparse.Namespace) -> int:
     nothing to do starts no run, so the panel's history holds only real work."""
     upgrade_to_head(get_engine())
     settings = get_settings()
-    lock = refresh.API_DIR / ".refresh.lock"
+    lock = refresh.LOCK_FILE
     with refresh.single_instance(lock, settings.refresh_run_timeout_seconds) as held:
         if not held:
             print("refresh: another refresh is running; nothing started")

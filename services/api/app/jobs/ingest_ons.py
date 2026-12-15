@@ -25,6 +25,9 @@ RELEASES = {
     "ABMI": "ONS GDP quarterly national accounts",
     "DKO8": "ONS Consumer price inflation",
     "BOKI": "ONS UK trade",
+    "IKBJ": "ONS UK trade",
+    "K222": "ONS Index of Production",
+    "J5EK": "ONS Retail sales",
 }
 PAUSE_SECONDS = 2.0
 
