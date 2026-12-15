@@ -148,6 +148,7 @@ CLOCKS: dict[tuple[str, str], Clock] = {
         NEW_YORK, 8, 30, "Federal Reserve Bank of New York"
     ),
     ("ons", "ONS GDP quarterly national accounts"): Clock(LONDON, 7, 0, "ONS"),
+    ("boe", "Bank of England Money and Credit"): Clock(LONDON, 9, 30, "Bank of England"),
     # The BIS calendar gives every publication at 10:00 GMT, "no later than" that moment.
     **{("bis", name): Clock("UTC", 10, 0, "BIS") for name in BIS_TITLES.values()},
     ("ons", "ONS Consumer price inflation"): Clock(LONDON, 7, 0, "ONS"),
