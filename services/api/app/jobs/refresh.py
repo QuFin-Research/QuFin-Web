@@ -57,6 +57,7 @@ CHECK_COMMAND = "check-data"
 STAGING_COMMAND = "ingest-staged"
 DEFER_ENV = "QUFIN_DEFER_RELEASE_CHECK"
 API_DIR = Path(__file__).resolve().parents[2]
+LOCK_FILE = API_DIR / ".refresh.lock"  # one refresh at a time; tests point it elsewhere
 CHUNK = 100  # series ids per command: a command line has a length limit
 
 # Source -> the CLI command that ingests it, in the order they run.

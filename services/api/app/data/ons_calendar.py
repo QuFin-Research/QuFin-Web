@@ -52,6 +52,10 @@ RELEASES: dict[str, dict[str, Callable[[date], date]]] = {
         "MGSX": labour_market_release,
         "DKO8": inflation_release,
         "BOKI": trade_release,
+        # Production comes with monthly GDP, six weeks after the month (October on 11 Dec);
+        # retail sales about three and a half weeks after (November due on 18 Dec).
+        "K222": trade_release,
+        "J5EK": inflation_release,
     },
     "Quarterly": {"ABMI": national_accounts_release},
 }

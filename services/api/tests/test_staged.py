@@ -357,7 +357,7 @@ def _gaps():
 
 def test_the_gap_candidates_are_the_probes_findings_and_describe_themselves():
     gaps = _gaps()
-    assert len(gaps) == 18 and len({c.id for c in gaps}) == 18
+    assert len(gaps) == 17 and len({c.id for c in gaps}) == 17  # 18 before the UK moved to ONS_K222
     by = {}
     for c in gaps:
         by.setdefault((c.concept, c.source), []).append(c)
@@ -366,7 +366,7 @@ def test_the_gap_candidates_are_the_probes_findings_and_describe_themselves():
     assert {k: len(v) for k, v in by.items()} == {
         ("industrial_production", "eurostat"): 1,  # Belgium: a month behind the rest
         ("core_consumer_prices", "oecd"): 1,
-        ("industrial_production", "oecd"): 6,
+        ("industrial_production", "oecd"): 5,  # 6 before the UK moved to ONS_K222
         ("money_supply", "oecd"): 10,
     }
     belgium = next(c for c in gaps if c.id == "CAND_ESTAT_IP_BE")

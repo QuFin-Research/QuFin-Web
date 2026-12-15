@@ -183,6 +183,42 @@ ONS_SERIES = (
         "diff",
     ),
 )
+ONS_SERIES = (
+    *ONS_SERIES,
+    # Added 15 Dec 2026: the ONS is the original producer and was current to October 2026 on
+    # 15 Dec (history from 1948 and 1996); the OECD copy of production stopped at August 2026
+    # (rule 38). Both are the ONS's monthly seasonally adjusted volume indices.
+    OnsSeries(
+        "ONS_K222",
+        "K222",
+        "economy/economicoutputandproductivity/output/timeseries/k222/diop",
+        "Monthly",
+        "Index of Production: production industries (B-E), chained volume, seasonally adjusted",
+        "Index, base year = 100",
+        "industrial_production",
+        "growth",
+        "index",
+        None,
+        "coincident",
+        "Factory, mine and utility output is part of the cycle itself.",
+        "pct",
+    ),
+    OnsSeries(
+        "ONS_J5EK",
+        "J5EK",
+        "businessindustryandtrade/retailindustry/timeseries/j5ek/drsi",
+        "Monthly",
+        "Retail sales volume: all retailers including automotive fuel, seasonally adjusted",
+        "Index, base year = 100",
+        "retail_trade_volume",
+        "growth",
+        "index",
+        None,
+        "coincident",
+        "Household spending moves with the cycle.",
+        "pct",
+    ),
+)
 ONS_BY_ID = {s.id: s for s in ONS_SERIES}
 ONS_COUNTRY = "GB"
 

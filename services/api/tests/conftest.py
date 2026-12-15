@@ -11,6 +11,14 @@ from app.stores.db import create_all, get_session, make_engine
 PASSWORD = "correct horse battery staple"
 
 
+@pytest.fixture(autouse=True)
+def _own_refresh_lock(tmp_path, monkeypatch):
+    """A scheduled `refresh --watch` holds the real lock file; tests must not wait on it."""
+    from app.jobs import refresh
+
+    monkeypatch.setattr(refresh, "LOCK_FILE", tmp_path / ".refresh.lock")
+
+
 @pytest.fixture
 def app():
     """App with a fresh in-memory database per test."""
