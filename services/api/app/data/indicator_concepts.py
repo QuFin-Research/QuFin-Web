@@ -764,6 +764,27 @@ SOURCE_REASONS: dict[str, str] = {
     "BIS_CPP_US": "The BIS index (CoStar repeat sales) held 2026 Q2 on 19 Nov 2026; FRED's "
     "COMREPUSQ159N (the IMF's financial soundness indicator, annual change) stopped at "
     "2026 Q1 and reached FRED in batches, the latest on 1 Oct 2026 (rule 38)",
+    # The thirteen BIS measures promoted for the US on 14 Dec 2026: no catalog series served these
+    # pairs (the coverage matrix showed each as a gap), so the BIS is the only candidate (rule 38).
+    **{
+        f"BIS_{code}_US": "No catalog series serves this pair and the BIS is its only registered "
+        "candidate (coverage matrix, 14 Dec 2026); rule 38 measures it against any later candidate"
+        for code in (
+            "NEER",
+            "REER",
+            "CREDIT",
+            "CREDGAP",
+            "TCHH",
+            "TCGOV",
+            "DSRP",
+            "DSRH",
+            "DSRN",
+            "IDS",
+            "DSSGOV",
+            "DSSNFC",
+            "DSSFIN",
+        )
+    },
     # Mandatory lagging fiscal gauges of a currency (old rule 17); FRED carries debt only quarterly.
     "TREAS_DEBT_TOTAL": "Daily Debt to the Penny is not on FRED, which has quarterly debt only "
     "(checked 5 Nov 2026)",

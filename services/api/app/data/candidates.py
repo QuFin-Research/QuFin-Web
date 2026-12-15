@@ -240,37 +240,16 @@ CANDIDATES = (*CANDIDATES, *GAP_CANDIDATES)
 # and consumer confidence, unemployment): that is Eurostat's to serve (rule 38).
 _BIS_GAP = {
     "CBPOL": ("RU",),
-    "NEER": (
-        "US",
-        "RU",
-    ),
-    "REER": (
-        "US",
-        "RU",
-    ),
-    "CREDIT": (
-        "US",
-        "RU",
-    ),
-    "CREDGAP": (
-        "US",
-        "RU",
-    ),
+    "NEER": ("RU",),
+    "REER": ("RU",),
+    "CREDIT": ("RU",),
+    "CREDGAP": ("RU",),
     "SPP": (
         "RU",
         "CL",
     ),
-    "TCHH": (
-        "US",
-        "RU",
-    ),
-    "TCGOV": ("US",),
-    "DSRP": (
-        "US",
-        "RU",
-    ),
-    "DSRH": ("US",),
-    "DSRN": ("US",),
+    "TCHH": ("RU",),
+    "DSRP": ("RU",),
     "GLIUSD": ("RU",),
     "CBTA": (
         "KR",
@@ -279,7 +258,6 @@ _BIS_GAP = {
         "IL",
     ),
     "IDS": (
-        "US",
         "RU",
         "KW",
         "OM",
@@ -289,13 +267,10 @@ _BIS_GAP = {
         "NG",
         "CG",
     ),
-    "DSSGOV": ("US",),
     "DSSNFC": (
-        "US",
         "LV",
         "LT",
     ),
-    "DSSFIN": ("US",),
 }
 _OECD_SURVEY_GAP: dict[str, dict[str, str]] = {}
 _OECD_SURVEY = {  # concept -> (OECD measure, title, dimension)

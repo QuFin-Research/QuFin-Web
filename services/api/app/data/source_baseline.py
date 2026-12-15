@@ -14,7 +14,7 @@ indicator), which the new series takes.
 from dataclasses import dataclass
 from datetime import date
 
-from app.data.bis_ids import BATCH_A, BIS_COUNTRY
+from app.data.bis_ids import BATCH_A, BATCH_US, BIS_COUNTRY
 from app.data.gap_ids import (
     BATCH_B_CORE,
     BATCH_B_IP,
@@ -139,6 +139,7 @@ _US_COMMERCIAL_PROPERTY = BaselineDecision(
 )
 
 BATCH_A_DATE = date(2026, 11, 22)
+BATCH_US_DATE = date(2026, 12, 14)
 BATCH_E_DATE = date(2026, 11, 25)
 BATCH_F_DATE = date(2026, 11, 25)
 BATCH_J_DATE = date(2026, 12, 3)
@@ -156,6 +157,20 @@ def _batch_a(code: str, area: str) -> BaselineDecision:
         "A new pair: the BIS is the only candidate with a current feed (probe of 21 Nov 2026; "
         "latest period 2026-01 to 2026-10), so it serves from the start. Provisional until a "
         "release cycle is measured (rule 38).",
+    )
+
+
+def _batch_us(code: str, area: str) -> BaselineDecision:
+    return BaselineDecision(
+        BIS_COUNTRY.get(area, area),
+        BIS_CONCEPT[code],
+        f"BIS_{code}_{area}",
+        "bis",
+        BATCH_US_DATE,
+        "provisional",
+        "A new pair: no catalog series serves it and the BIS is the only registered candidate "
+        "(staged 21 Nov 2026, full history loaded; coverage matrix of 14 Dec 2026). Provisional "
+        "until a release cycle is measured (rule 38).",
     )
 
 
@@ -341,6 +356,7 @@ BASELINE: tuple[BaselineDecision, ...] = (
     *(_decision(i, g) for i, g in HICP_GEO.items()),
     _US_COMMERCIAL_PROPERTY,
     *(_batch_a(code, area) for code, areas in BATCH_A.items() for area in areas),
+    *(_batch_us(code, area) for code, areas in BATCH_US.items() for area in areas),
     *(
         _batch_b_eurostat("core_consumer_prices", f"ESTAT_CORE_{g}", i, "2026-10")
         for g, i in BATCH_B_CORE.items()
