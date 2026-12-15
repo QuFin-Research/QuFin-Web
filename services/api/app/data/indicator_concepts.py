@@ -19,6 +19,7 @@ from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES
 from app.data.boe_ids import BOE_SERIES
 from app.data.census_ids import CENSUS_SERIES
+from app.data.ecb_bop_ids import ECB_BOP
 from app.data.gap_ids import (
     BCB_COUNTRY,
     BCB_SERIES,
@@ -434,19 +435,19 @@ CONCEPTS: dict[str, Concept] = {
     ),
     "goods_exports": Concept(
         "Exports of Goods",
-        "Goods sold abroad in the quarter; it tracks foreign demand.",
+        "Goods sold abroad in the period; it tracks foreign demand.",
     ),
     "goods_imports": Concept(
         "Imports of Goods",
-        "Goods bought from abroad in the quarter; it tracks domestic demand.",
+        "Goods bought from abroad in the period; it tracks domestic demand.",
     ),
     "services_exports": Concept(
         "Exports of Services",
-        "Services sold abroad in the quarter: travel, transport, finance and licences.",
+        "Services sold abroad in the period: travel, transport, finance and licences.",
     ),
     "services_imports": Concept(
         "Imports of Services",
-        "Services bought from abroad in the quarter: travel, transport, finance and licences.",
+        "Services bought from abroad in the period: travel, transport, finance and licences.",
     ),
     "net_international_investment_position": Concept(
         "Net International Investment Position",
@@ -859,6 +860,7 @@ SERIES_CONCEPTS |= {
 SERIES_CONCEPTS |= {(a.country, a.id): a.concept for a in FRED_ADDITIONS}
 SERIES_CONCEPTS |= {("GB", s.id): s.concept for s in ONS_SERIES}
 SERIES_CONCEPTS |= {("GB", s.id): s.concept for s in BOE_SERIES}
+SERIES_CONCEPTS |= {("EA", s.id): s.concept for s in ECB_BOP}
 SERIES_CONCEPTS |= {("US", s.id): s.concept for s in BEA_SERIES}
 SERIES_CONCEPTS |= {("US", s.id): s.concept for s in CENSUS_SERIES}
 SERIES_CONCEPTS |= {(e.country, e.id): e.concept for e in EUROSTAT_SERIES}

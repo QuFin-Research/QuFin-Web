@@ -9,7 +9,15 @@ from sqlalchemy.orm import Session
 
 from app.connectors.ecb import EcbClient
 from app.connectors.sdmx import SdmxError
-from app.data.ecb_calendar import daily_release, hicp_release, m3_release, policy_rate_release
+from app.data.ecb_bop_ids import ECB_BOP
+from app.data.ecb_calendar import (
+    bop_release,
+    bop_stock_release,
+    daily_release,
+    hicp_release,
+    m3_release,
+    policy_rate_release,
+)
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
@@ -25,6 +33,7 @@ class EcbSeries:
     source_name: str
     release_name: str
     release_of: Callable[[date], date]
+    units: str = ""  # when the dataset has no UNIT attribute (BPS: the key's EUR and UNIT_MULT)
 
 
 _HICP = EcbSeries(
@@ -62,6 +71,17 @@ SERIES: dict[str, EcbSeries] = {
             "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M",
             "CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX",
         )
+    },
+    **{
+        s.id: EcbSeries(
+            s.frequency,
+            s.adjustment,
+            "European Central Bank",
+            "ECB euro area balance of payments",
+            bop_release if s.frequency == "Monthly" else bop_stock_release,
+            units="Millions of Euro",
+        )
+        for s in ECB_BOP
     },
     "BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E": EcbSeries(
         "Monthly",
@@ -106,7 +126,7 @@ def ingest(
             id=series_id,
             source="ecb",
             title=fetched.title,
-            units=_units(fetched.attributes),
+            units=spec.units or _units(fetched.attributes),
             frequency=spec.frequency,
             seasonal_adjustment=spec.seasonal_adjustment,
             country=entry.country,

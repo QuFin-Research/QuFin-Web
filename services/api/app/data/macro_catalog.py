@@ -18,6 +18,7 @@ from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES, MEASURES, NEW_CODES
 from app.data.boe_ids import BOE_COUNTRY, BOE_SERIES
 from app.data.census_ids import CENSUS_COUNTRY, CENSUS_HISTORY_START, CENSUS_SERIES
 from app.data.cycle_classification import QUFIN_CYCLE
+from app.data.ecb_bop_ids import ECB_BOP
 from app.data.gap_ids import (
     BCB_COUNTRY,
     BCB_SERIES,
@@ -490,6 +491,7 @@ _DECLARED: tuple[CatalogSeries, ...] = (
         "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M", "policy"
     ),  # AAA government bond yield, 3 months, daily
     _ea("CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX", "sentiment"),  # CISS, daily
+    *(CatalogSeries(s.id, "ecb", "EA", "external", s.cycle, change=s.change) for s in ECB_BOP),
     # --- Official reserves excluding gold (P1-21), not scored -----------------------------
     *(_reserves(series_id) for series_id in RESERVES),
     # --- BIS: policy rates, effective exchange rates, credit-to-GDP (P1-22), not scored
