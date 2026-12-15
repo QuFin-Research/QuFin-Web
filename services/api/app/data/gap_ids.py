@@ -115,6 +115,7 @@ class OnsSeries:
     cycle_reason: str
     change: Literal["pct", "diff"]
     published_as_change: bool = False
+    seasonal_adjustment: str = "Seasonally Adjusted"  # stocks are published unadjusted
 
 
 ONS_SERIES: tuple[OnsSeries, ...] = (
@@ -238,6 +239,62 @@ ONS_SERIES = (
         "lagging",
         _TRADE_REASON,
         "diff",
+    ),
+)
+_IIP_REASON = "What a country owes abroad builds up slowly and follows the cycle."
+_IIP_PATH = "economy/nationalaccounts/balanceofpayments/timeseries/{}/ukea"
+ONS_SERIES = (
+    *ONS_SERIES,
+    # 16 Dec 2026: the UK's international investment position, quarterly from 1977 (liabilities
+    # from 1972) to 2026 Q2, next release 22 Dec 2026 (read from the ONS pages). Assets less
+    # liabilities equals the net position: 15,265,296 - 15,462,066 = -196,770 (2026 Q2).
+    OnsSeries(
+        "ONS_HBQC",
+        "HBQC",
+        _IIP_PATH.format("hbqc"),
+        "Quarterly",
+        "International investment position: net, not seasonally adjusted",
+        "Millions of Pounds",
+        "net_international_investment_position",
+        "external",
+        "amount_currency",
+        "GBP",
+        "lagging",
+        _IIP_REASON,
+        "diff",
+        seasonal_adjustment="Not Seasonally Adjusted",
+    ),
+    OnsSeries(
+        "ONS_HBQA",
+        "HBQA",
+        _IIP_PATH.format("hbqa"),
+        "Quarterly",
+        "International investment position: total assets, not seasonally adjusted",
+        "Millions of Pounds",
+        "external_assets",
+        "external",
+        "amount_currency",
+        "GBP",
+        "lagging",
+        _IIP_REASON,
+        "pct",
+        seasonal_adjustment="Not Seasonally Adjusted",
+    ),
+    OnsSeries(
+        "ONS_HBQB",
+        "HBQB",
+        _IIP_PATH.format("hbqb"),
+        "Quarterly",
+        "International investment position: total liabilities, not seasonally adjusted",
+        "Millions of Pounds",
+        "external_liabilities",
+        "external",
+        "amount_currency",
+        "GBP",
+        "lagging",
+        _IIP_REASON,
+        "pct",
+        seasonal_adjustment="Not Seasonally Adjusted",
     ),
 )
 ONS_BY_ID = {s.id: s for s in ONS_SERIES}

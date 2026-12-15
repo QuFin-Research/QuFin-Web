@@ -2,8 +2,11 @@
 
 `GET /boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&SeriesCodes=<code>&Datefrom=<dd/Mon/yyyy>
 &Dateto=now&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N` returns `DATE,<CODE>` and one row per period with
-dates as "31 Jan 2026" (verified 21 Nov 2026 for LPMVWYR, M4 outstanding). A monthly series is
-dated by the first of its month. Terms not read (rule 7). One series every two seconds (rule 28).
+dates as "31 Jan 2026" (verified 21 Nov 2026 for the format; the series code used then, LPMVWYR,
+is notes and coin, not M4: M4 is LPMAUYN, checked 16 Dec 2026). A monthly series is dated by the
+first of its month. Terms read 16 Dec 2026 (www.bankofengland.co.uk/legal): reproduction of data
+in the Database is subject to the UK Open Government Licence. One series every two seconds
+(rule 28); no request limit is stated.
 """
 
 import csv

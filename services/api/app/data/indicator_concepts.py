@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from app.data.aliases import ALIASES
 from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES
+from app.data.boe_ids import BOE_SERIES
 from app.data.census_ids import CENSUS_SERIES
 from app.data.gap_ids import (
     BCB_COUNTRY,
@@ -303,7 +304,8 @@ CONCEPTS: dict[str, Concept] = {
     ),
     "money_supply": Concept(
         "Broad Money Supply (M2, M3)",
-        "Cash, deposits and savings (M2 in the US, M3 in the euro area); growth fuels spending.",
+        "Cash, deposits and savings (M2 in the US, M3 in the euro area, M4 in the UK); growth "
+        "fuels spending.",
     ),
     "business_loans": Concept(
         "C&I Loans – Commercial and Industrial Loans",
@@ -856,6 +858,7 @@ SERIES_CONCEPTS |= {
 # Coverage gaps (Sprints 1-4): FRED series of other economies and the UK's ONS series.
 SERIES_CONCEPTS |= {(a.country, a.id): a.concept for a in FRED_ADDITIONS}
 SERIES_CONCEPTS |= {("GB", s.id): s.concept for s in ONS_SERIES}
+SERIES_CONCEPTS |= {("GB", s.id): s.concept for s in BOE_SERIES}
 SERIES_CONCEPTS |= {("US", s.id): s.concept for s in BEA_SERIES}
 SERIES_CONCEPTS |= {("US", s.id): s.concept for s in CENSUS_SERIES}
 SERIES_CONCEPTS |= {(e.country, e.id): e.concept for e in EUROSTAT_SERIES}

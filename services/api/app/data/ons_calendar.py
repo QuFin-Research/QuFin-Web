@@ -58,7 +58,14 @@ RELEASES: dict[str, dict[str, Callable[[date], date]]] = {
         "K222": trade_release,
         "J5EK": inflation_release,
     },
-    "Quarterly": {"ABMI": national_accounts_release},
+    # The investment position follows the quarter by about twelve weeks (Q2 in late September,
+    # Q3 due 22 December): the same late date as the quarterly accounts.
+    "Quarterly": {
+        "ABMI": national_accounts_release,
+        "HBQC": national_accounts_release,
+        "HBQA": national_accounts_release,
+        "HBQB": national_accounts_release,
+    },
 }
 
 

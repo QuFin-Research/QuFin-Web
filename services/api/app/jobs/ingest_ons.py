@@ -26,6 +26,9 @@ RELEASES = {
     "DKO8": "ONS Consumer price inflation",
     "BOKI": "ONS UK trade",
     "IKBJ": "ONS UK trade",
+    "HBQC": "ONS UK economic accounts",
+    "HBQA": "ONS UK economic accounts",
+    "HBQB": "ONS UK economic accounts",
     "K222": "ONS Index of Production",
     "J5EK": "ONS Retail sales",
 }
@@ -60,7 +63,7 @@ def ingest(
                 title=spec.title,
                 units=spec.units,
                 frequency=spec.frequency,
-                seasonal_adjustment="Seasonally Adjusted",
+                seasonal_adjustment=spec.seasonal_adjustment,
                 country=entry.country,
                 dimension=entry.dimension,
                 last_updated=None,

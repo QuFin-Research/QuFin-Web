@@ -15,6 +15,7 @@ from typing import Literal
 
 from app.data.bea_ids import BEA_COUNTRY, BEA_HISTORY_START, BEA_SERIES
 from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES, MEASURES, NEW_CODES
+from app.data.boe_ids import BOE_COUNTRY, BOE_SERIES
 from app.data.census_ids import CENSUS_COUNTRY, CENSUS_HISTORY_START, CENSUS_SERIES
 from app.data.cycle_classification import QUFIN_CYCLE
 from app.data.gap_ids import (
@@ -68,6 +69,7 @@ class CatalogSeries:
         "bis",
         "bea",
         "bls",
+        "boe",
         "census",
         "eia",
         "ecb",
@@ -534,6 +536,18 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=BEA_HISTORY_START,
         )
         for b in BEA_SERIES
+    ),
+    *(
+        CatalogSeries(
+            s.id,
+            "boe",
+            BOE_COUNTRY,
+            s.dimension,
+            s.cycle,
+            change=s.change,
+            history_start=HISTORY_START,
+        )
+        for s in BOE_SERIES
     ),
     *(
         CatalogSeries(
