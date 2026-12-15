@@ -28,6 +28,23 @@ def policy_rate_release(day: date) -> date:
     return day
 
 
+def bop_release(period: date) -> date:
+    """Euro area balance of payments: a month is published about seven weeks later (September on
+    19 November, October on 18 December); dated the 20th of the second month after, or the next
+    business day. A quarter's position follows in the same way from its last month."""
+    month = _next_month(_next_month(period))
+    return _weekday_on_or_after(month.replace(day=20))
+
+
+def bop_stock_release(period: date) -> date:
+    """The international investment position of a quarter (dated by its first month) comes with
+    the balance of payments of the quarter's last month: the 22nd, three months after it."""
+    month = date(period.year, period.month + 2, 1)  # the quarter's last month
+    for _ in range(3):
+        month = _next_month(month)
+    return _weekday_on_or_after(month.replace(day=22))
+
+
 def daily_release(day: date) -> date:
     """A daily ECB series (the yield curve, CISS) is published the next business day."""
     return _weekday_on_or_after(day + timedelta(days=1))
