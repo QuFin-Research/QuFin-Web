@@ -195,10 +195,6 @@ CONCEPTS: dict[str, Concept] = {
         "Industrial Production",
         "Output of factories, mines and utilities.",
     ),
-    "real_retail_sales": Concept(
-        "Real Retail Sales",
-        "Shop and restaurant sales after inflation.",
-    ),
     "real_consumer_spending": Concept(
         "PCE – Real Personal Consumption Expenditures",
         "Household spending after inflation; the largest part of the economy.",
@@ -644,7 +640,7 @@ US_SERIES_CONCEPTS: dict[str, str] = {
     "GDPC1": "real_gdp",
     "WEI": "weekly_economic_index",
     "INDPRO": "industrial_production",
-    "RRSFS": "real_retail_sales",
+    "RRSFS": "retail_trade_volume",
     "PCEC96": "real_consumer_spending",
     "PI": "personal_income",
     "W875RX1": "real_income_excl_transfers",
@@ -924,7 +920,8 @@ COMPARED_AS: dict[str, str] = {
     ),
     "retail_trade_volume": (
         "Year-on-year change: each country's volume index has its own base year (Eurostat "
-        "2021=100, the ONS and the OECD's Japan series their own)"
+        "2021=100, the ONS and the OECD's Japan series their own); the US series is retail and "
+        "food services sales deflated by the CPI, in millions of 1982-84 dollars"
     ),
     "trade_balance": (
         "Standardised against each series' own history: the US (Census and BEA) balance is in "
