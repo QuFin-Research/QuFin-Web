@@ -44,6 +44,8 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     # --- Prices -----------------------------------------------------------------------------
     "PCEPILFE": ("lagging", _INFLATION),
     "PPIFIS": ("coincident", "Producer prices move with industrial activity and input costs."),
+    "CE16OV": ("coincident", "Employment moves with output as firms hire and shed workers."),
+    "PPIIDC": ("coincident", "Factory prices follow input costs and demand as the cycle runs."),
     "GASREGW": ("coincident", "Retail fuel prices move with crude oil and current demand."),
     "HICP.M.U2.N.000000.4D0.ANR": ("lagging", _INFLATION),
     "HICP.M.U2.N.XEF000.4D0.ANR": ("lagging", _INFLATION),

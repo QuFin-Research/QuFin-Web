@@ -71,8 +71,6 @@ CONCEPT_PILLAR: dict[str, str] = {
     "manufacturing_new_orders_survey": "SURVEYS",
     "real_consumer_spending": "CONSUMPTION",
     "retail_trade_volume": "CONSUMPTION",
-    "systemic_stress": "MONETARY",
-    "household_consumption": "CONSUMPTION",
     "real_retail_sales": "CONSUMPTION",
     "personal_income": "CONSUMPTION",
     "real_income_excl_transfers": "CONSUMPTION",

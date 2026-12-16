@@ -423,6 +423,7 @@ _DECLARED: tuple[CatalogSeries, ...] = (
     _us("PCEC96", "growth", "coincident"),  # Real personal consumption expenditures
     _us("PI", "growth", "coincident"),  # Personal income, nominal (not scored)
     _us("PAYEMS", "labour", "coincident"),  # Nonfarm payrolls
+    _us("CE16OV", "labour", "coincident"),  # Civilian employment, persons (household survey)
     # --- Lagging: turn after the economy -------------------------------------------------
     _us("UEMPMEAN", "labour", "lagging"),  # Average weeks unemployed
     _us("UNRATE", "labour", "lagging"),  # Unemployment rate
@@ -438,6 +439,7 @@ _DECLARED: tuple[CatalogSeries, ...] = (
     _us("GASREGW", "inflation"),  # Retail gasoline price, weekly (EIA)
     _us("PCEPILFE", "inflation"),  # Core PCE price index
     _us("PPIFIS", "inflation"),  # Producer prices, final demand
+    _us("PPIIDC", "inflation"),  # Producer prices, industrial commodities (domestic industry)
     _us("CP", "growth"),  # Corporate profits after tax, quarterly (nominal, not scored)
     _us("T10YIE", "inflation", market=True, source=_H15),  # 10-year breakeven inflation
     _us("FEDFUNDS", "policy"),  # Effective fed funds rate

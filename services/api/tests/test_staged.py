@@ -821,8 +821,8 @@ def test_the_seven_euro_area_analogues_are_in_the_catalog_with_a_concept_a_pilla
     decided = {b.series_id: b for b in BASELINE}
     expected_pillar = {
         "employment": "LABOR", "retail_trade_volume": "CONSUMPTION",
-        "household_consumption": "CONSUMPTION", "industrial_producer_prices": "INFLATION",
-        "hicp_services": "INFLATION", "consumer_sentiment": "SURVEYS",
+        "real_consumer_spending": "CONSUMPTION", "industrial_producer_prices": "INFLATION",
+        "services_prices": "INFLATION", "consumer_sentiment": "SURVEYS",
         "business_confidence": "SURVEYS",
     }  # fmt: skip
     for sid in ids:

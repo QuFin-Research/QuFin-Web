@@ -57,6 +57,7 @@ SERIES_UNITS: dict[str, tuple[str, str | None]] = {
     "PCEC96": ("amount_currency", "USD"),  # Billions of Chained 2017 Dollars
     "PI": ("amount_currency", "USD"),  # Billions of Dollars
     "PAYEMS": ("count", None),  # Thousands of Persons
+    "CE16OV": ("count", None),  # Thousands of Persons
     "UEMPMEAN": ("other", None),  # Weeks
     "UNRATE": ("rate_percent", None),  # Percent
     "CCSA": ("count", None),  # Number
@@ -70,6 +71,7 @@ SERIES_UNITS: dict[str, tuple[str, str | None]] = {
     "GASREGW": ("price_per_unit", "USD"),  # Dollars per Gallon
     "PCEPILFE": ("index", None),  # Index 2017=100
     "PPIFIS": ("index", None),  # Index Nov 2009=100
+    "PPIIDC": ("index", None),  # Index 1982=100
     "CP": ("amount_currency", "USD"),  # Billions of Dollars
     "T10YIE": ("rate_percent", None),  # Percent
     "FEDFUNDS": ("rate_percent", None),  # Percent
