@@ -141,3 +141,20 @@ def test_usd_credit_is_a_gap_only_where_the_bis_publishes_it(db_session):
         assert cell(cells, "usd_credit_to_non_banks", iso3).status == "NOT_APPLICABLE"
     assert cell(cells, "usd_credit_to_non_banks", "RUS").status == "GAP"  # published, not loaded
     assert cell(cells, "usd_credit_to_non_banks", "BRA").status == "NOT_LOADED"
+
+
+def test_universal_ideas_held_by_one_country_are_gaps_for_the_others(db_session):
+    scopes = coverage_matrix.concept_scopes()
+    for concept in coverage_matrix.UNIVERSAL_IDEAS:
+        assert scopes[concept][0] == "global", concept
+    cells = {(c.concept_key, c.iso3): c for c in coverage_matrix.build(db_session)}
+    assert cells[("housing_starts", "JPN")].status == "GAP"
+    # a regional Fed survey is the US's own, so nobody else misses it
+    assert cells[("empire_state_manufacturing", "JPN")].status == "NOT_APPLICABLE"
+
+
+def test_a_pair_the_project_derives_instead_of_storing_is_not_a_gap(db_session):
+    assert ("yield_10y", "US") in coverage_matrix.DERIVED_FROM
+    cells = {(c.concept_key, c.iso3): c for c in coverage_matrix.build(db_session)}
+    # nothing is stored in the test database, so the component is missing: a gap, never a crash
+    assert cells[("yield_10y", "USA")].status == "GAP"

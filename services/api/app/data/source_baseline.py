@@ -303,9 +303,9 @@ EA_ANALOGUE_DATE = date(2026, 12, 2)
 _EA_ANALOGUES = (
     ("ESTAT_EA_EMP", "employment"),
     ("ESTAT_EA_RETAIL", "retail_trade_volume"),
-    ("ESTAT_EA_HHCONS", "household_consumption"),
+    ("ESTAT_EA_HHCONS", "real_consumer_spending"),
     ("ESTAT_EA_PPI", "industrial_producer_prices"),
-    ("ESTAT_EA_SERV", "hicp_services"),
+    ("ESTAT_EA_SERV", "services_prices"),
     ("ESTAT_EA_CCI", "consumer_sentiment"),
     ("ESTAT_EA_ICI", "business_confidence"),
 )
@@ -330,7 +330,7 @@ _ECB_NEW = (
     ("YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y", "yield_2y"),
     ("YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y", "yield_10y"),
     ("YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M", "yield_3m"),
-    ("CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX", "systemic_stress"),
+    ("CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX", "financial_stress"),
 )
 
 

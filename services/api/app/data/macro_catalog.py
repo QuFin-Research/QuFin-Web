@@ -20,6 +20,7 @@ from app.data.census_ids import CENSUS_COUNTRY, CENSUS_HISTORY_START, CENSUS_SER
 from app.data.cycle_classification import QUFIN_CYCLE
 from app.data.ecb_bop_ids import ECB_BOP
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
+from app.data.estat_ids import ESTAT_COUNTRY, ESTAT_SERIES
 from app.data.gap_ids import (
     BCB_COUNTRY,
     BCB_SERIES,
@@ -36,6 +37,7 @@ from app.data.gap_ids import (
     SINGSTAT_SERIES,
 )
 from app.data.macro_ids import IMF_CPI, MACRO_COUNTRY, OECD_MACRO
+from app.data.mlit_ids import MLIT_COUNTRY, MLIT_SERIES
 from app.data.mof_ids import MOF_COUNTRY, MOF_SERIES
 from app.data.reserves_ids import FRED_RESERVES, RESERVES
 from app.data.worldbank_ids import WB_SERIES
@@ -80,6 +82,8 @@ class CatalogSeries:
         "fred",
         "imf",
         "mof",
+        "estat",
+        "mlit",
         "oecd",
         "ons",
         "treasury",
@@ -419,6 +423,7 @@ _DECLARED: tuple[CatalogSeries, ...] = (
     _us("PCEC96", "growth", "coincident"),  # Real personal consumption expenditures
     _us("PI", "growth", "coincident"),  # Personal income, nominal (not scored)
     _us("PAYEMS", "labour", "coincident"),  # Nonfarm payrolls
+    _us("CE16OV", "labour", "coincident"),  # Civilian employment, persons (household survey)
     # --- Lagging: turn after the economy -------------------------------------------------
     _us("UEMPMEAN", "labour", "lagging"),  # Average weeks unemployed
     _us("UNRATE", "labour", "lagging"),  # Unemployment rate
@@ -434,6 +439,7 @@ _DECLARED: tuple[CatalogSeries, ...] = (
     _us("GASREGW", "inflation"),  # Retail gasoline price, weekly (EIA)
     _us("PCEPILFE", "inflation"),  # Core PCE price index
     _us("PPIFIS", "inflation"),  # Producer prices, final demand
+    _us("PPIIDC", "inflation"),  # Producer prices, industrial commodities (domestic industry)
     _us("CP", "growth"),  # Corporate profits after tax, quarterly (nominal, not scored)
     _us("T10YIE", "inflation", market=True, source=_H15),  # 10-year breakeven inflation
     _us("FEDFUNDS", "policy"),  # Effective fed funds rate
@@ -507,6 +513,30 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for s in MOF_SERIES
+    ),
+    *(
+        CatalogSeries(
+            s.id,
+            "estat",
+            ESTAT_COUNTRY,
+            s.dimension,
+            s.cycle,
+            change=s.change,
+            history_start=HISTORY_START,
+        )
+        for s in ESTAT_SERIES
+    ),
+    *(
+        CatalogSeries(
+            s.id,
+            "mlit",
+            MLIT_COUNTRY,
+            "housing",
+            s.cycle,
+            change="pct",
+            history_start=HISTORY_START,
+        )
+        for s in MLIT_SERIES
     ),
     # --- Official reserves excluding gold (P1-21), not scored -----------------------------
     *(_reserves(series_id) for series_id in RESERVES),

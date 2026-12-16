@@ -26,7 +26,21 @@ from app.domain.source_selection import Candidate, Producer, bloc_aggregator_of,
 MIN_RELEASES = 1
 
 ORIGINAL_PRODUCERS = frozenset(
-    {"bea", "bls", "boe", "census", "eia", "treasury", "ons", "bcb", "singstat", "cftc", "mof"}
+    {
+        "bea",
+        "bls",
+        "boe",
+        "census",
+        "eia",
+        "treasury",
+        "ons",
+        "bcb",
+        "singstat",
+        "cftc",
+        "mof",
+        "estat",
+        "mlit",
+    }
 )
 
 Winner = Literal["served", "candidate", "level"]

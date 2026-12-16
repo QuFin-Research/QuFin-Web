@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.connectors.mof import MofClient, MofError
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
-from app.data.mof_ids import MOF_BY_ID, next_business_day
+from app.data.mof_ids import MOF_BY_ID, bop_release, iip_release, next_business_day
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -33,14 +33,21 @@ def ingest(
             results.append(IngestResult(series_id, None, "not a Ministry of Finance series"))
             continue
         try:
-            observations = client.jgb_yield(spec.column, start_for(series_id, start))
+            first = start_for(series_id, start)
+            if spec.kind == "iip":
+                observations = client.iip(spec.column, first)
+            elif spec.kind == "bop":
+                observations = client.bop_monthly(int(spec.column), first)
+            else:
+                observations = client.jgb_yield(spec.column, first)
+            release = {"iip": iip_release, "bop": bop_release}.get(spec.kind, next_business_day)
             meta = SeriesMeta(
                 id=series_id,
                 source="mof",
                 title=spec.title,
                 units=spec.units,
                 frequency=spec.frequency,
-                seasonal_adjustment="Not Seasonally Adjusted",
+                seasonal_adjustment=spec.adjustment,
                 country=entry.country,
                 dimension=entry.dimension,
                 last_updated=None,
@@ -48,7 +55,7 @@ def ingest(
                 source_name=PUBLISHER,
                 release_name=spec.release_name,
             )
-            rows = store.record_latest(meta, observations, next_business_day, today)
+            rows = store.record_latest(meta, observations, release, today)
         except MofError as exc:
             session.rollback()
             log.warning("Ministry of Finance ingest of %s failed: %s", series_id, exc)

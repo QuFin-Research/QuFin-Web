@@ -215,7 +215,7 @@ _EA_ANALOGUES = (
         geos=_EA,
     ),
     Probe(
-        "real_retail_sales",
+        "retail_trade_volume",
         "eurostat",
         "Retail trade, volume of sales, seasonally and calendar adjusted, 2021=100",
         dataset="sts_trtu_m",

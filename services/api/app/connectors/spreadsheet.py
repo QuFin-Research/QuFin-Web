@@ -33,6 +33,12 @@ def sniff(data: bytes) -> str:
     if data[:4] == b"PK\x03\x04":
         return "xlsx" if b"xl/workbook.xml" in data[:65536] or _is_workbook(data) else "zip"
     head = data[:4096]
+    if (
+        head.lstrip(b"\xef\xbb\xbf \r\n\t")[:15]
+        .lower()
+        .startswith((b"<!doctype", b"<html", b"<?xml"))
+    ):
+        raise TableError("A web page or XML, not a table (an error page?)")
     if b"\x00" in head:
         raise TableError("Not a recognised table format")
     return "csv"

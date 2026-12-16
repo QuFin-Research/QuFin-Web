@@ -50,6 +50,45 @@ from app.stores.macro import MacroStore, SeriesSummary
 Scope = Literal["global", "country_specific", "commodity", "market"]
 Status = Literal["HAVE", "OVERDUE", "NOT_LOADED", "GAP", "NOT_APPLICABLE"]
 
+# Indicators only one country holds are that country's own (a market, a commodity or "country
+# specific"), so no other country is shown as missing them. These ones are ideas every national
+# statistics office or treasury publishes in some form, so a country without them has a gap even
+# when only one country holds the series so far (16 Dec 2026, owner's review of the US-only list).
+UNIVERSAL_IDEAS = frozenset(
+    {
+        "auto_dealer_sales",
+        "budget_balance",
+        "building_permits",
+        "business_loans",
+        "consumer_credit",
+        "corporate_profits",
+        "current_account",
+        "employment_cost_index",
+        "factory_orders",
+        "government_debt_outstanding",
+        "government_debt_to_gdp",
+        "government_interest_expense",
+        "housing_starts",
+        "job_openings",
+        "new_home_sales",
+        "personal_income",
+        "producer_prices",
+        "real_income_excl_transfers",
+        "retail_food_services_sales",
+        "unemployment_duration",
+        "unit_labour_costs",
+        "wholesale_sales",
+        "yield_10y",
+        "yield_3m",
+    }
+)
+# Series the project deliberately does not store because they are exactly derivable from stored ones
+# (rule 16, `REDUNDANT` in indicator_concepts.py): the pair is held, through the component whose
+# concept is named here.
+DERIVED_FROM: dict[tuple[str, str], tuple[str, str]] = {
+    ("yield_10y", "US"): ("real_yield_10y", "DGS10 = DFII10 + T10YIE"),
+    ("yield_3m", "US"): ("real_yield_10y", "DGS3MO = DGS10 - T10Y3M"),
+}
 GLOBAL_MIN_COUNTRIES = 2  # an indicator two countries share is a cross-country one
 STATUSES: tuple[Status, ...] = ("HAVE", "OVERDUE", "NOT_LOADED", "GAP", "NOT_APPLICABLE")
 
@@ -86,7 +125,7 @@ def concept_scopes() -> dict[str, tuple[Scope, str | None]]:
         dimensions[concept].add(entry.dimension)
     scopes: dict[str, tuple[Scope, str | None]] = {}
     for concept, held in countries.items():
-        if len(held) >= GLOBAL_MIN_COUNTRIES:
+        if len(held) >= GLOBAL_MIN_COUNTRIES or concept in UNIVERSAL_IDEAS:
             scopes[concept] = ("global", None)
         elif dimensions[concept] == {"energy"}:
             scopes[concept] = ("commodity", next(iter(held)))
@@ -124,10 +163,16 @@ def build(session: Session, today: date | None = None) -> list[Cell]:
         for place in COUNTRIES:
             key = (concept, place.iso2)
             series = stored.get(key)
+            derived = ""
+            if series is None and key in DERIVED_FROM:
+                component, derived = DERIVED_FROM[key]
+                series = stored.get((component, place.iso2))
             series_id = source = frequency = first = last = ""
             if series is not None:
                 meta = series.meta
                 series_id, source, frequency = meta.id, meta.source, meta.frequency
+                if derived:
+                    series_id = f"derived: {derived}"
                 first = series.first_period.isoformat() if series.first_period else ""
                 last = series.last_period.isoformat() if series.last_period else ""
                 fresh = macro_status(

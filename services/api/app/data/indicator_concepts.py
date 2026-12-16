@@ -21,6 +21,7 @@ from app.data.boe_ids import BOE_SERIES
 from app.data.census_ids import CENSUS_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
+from app.data.estat_ids import ESTAT_SERIES
 from app.data.gap_ids import (
     BCB_COUNTRY,
     BCB_SERIES,
@@ -33,6 +34,7 @@ from app.data.gap_ids import (
 )
 from app.data.macro_catalog import BY_ID, OECD_SERIES
 from app.data.macro_ids import IMF_CPI, OECD_MACRO
+from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
 from app.data.reserves_ids import RESERVES
 from app.data.worldbank_ids import WB_SERIES
@@ -123,11 +125,6 @@ CONCEPTS: dict[str, Concept] = {
         "3-Month Government Bond Yield",
         "Short-term government borrowing cost; it follows the policy rate closely.",
     ),
-    "systemic_stress": Concept(
-        "Composite Indicator of Systemic Stress",
-        "The ECB's measure of strain across euro-area financial markets, from 0 (calm) to 1 "
-        "(severe).",
-    ),
     "employment": Concept(
         "Employment",
         "Persons in work across the whole economy; the euro area's headline measure of jobs.",
@@ -136,19 +133,10 @@ CONCEPTS: dict[str, Concept] = {
         "Retail Trade Volume",
         "Retail sales adjusted for price changes; a monthly read on household demand.",
     ),
-    "household_consumption": Concept(
-        "Household Consumption",
-        "What households spend on goods and services, in constant prices.",
-    ),
     "industrial_producer_prices": Concept(
         "Industrial Producer Prices",
         "Prices that factories receive for the goods they sell at home; an early read on goods "
         "inflation.",
-    ),
-    "hicp_services": Concept(
-        "HICP Services",
-        "Year-on-year change in the prices of services in the harmonised index; services "
-        "inflation moves slowly.",
     ),
     "nonfarm_payrolls": Concept(
         "NFP – Nonfarm Payrolls",
@@ -206,10 +194,6 @@ CONCEPTS: dict[str, Concept] = {
     "industrial_production": Concept(
         "Industrial Production",
         "Output of factories, mines and utilities.",
-    ),
-    "real_retail_sales": Concept(
-        "Real Retail Sales",
-        "Shop and restaurant sales after inflation.",
     ),
     "real_consumer_spending": Concept(
         "PCE – Real Personal Consumption Expenditures",
@@ -656,7 +640,7 @@ US_SERIES_CONCEPTS: dict[str, str] = {
     "GDPC1": "real_gdp",
     "WEI": "weekly_economic_index",
     "INDPRO": "industrial_production",
-    "RRSFS": "real_retail_sales",
+    "RRSFS": "retail_trade_volume",
     "PCEC96": "real_consumer_spending",
     "PI": "personal_income",
     "W875RX1": "real_income_excl_transfers",
@@ -667,6 +651,8 @@ US_SERIES_CONCEPTS: dict[str, str] = {
     "CUSR0000SAS": "services_prices",
     "PCEPILFE": "core_pce_prices",
     "PPIFIS": "producer_prices",
+    "PPIIDC": "industrial_producer_prices",
+    "CE16OV": "employment",
     "ULCMFG": "unit_labour_costs",
     "T10YIE": "inflation_expectations_10y",
     "GASREGW": "gasoline_price",
@@ -727,7 +713,7 @@ EA_SERIES_CONCEPTS: dict[str, str] = {
     "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y": "yield_2y",  # as the US 2-year yield (rule 18)
     "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y": "yield_10y",
     "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M": "yield_3m",
-    "CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX": "systemic_stress",
+    "CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX": "financial_stress",
 }
 
 # OECD series in every covered country, with the same concept keys as the US (rule 18).
@@ -864,6 +850,8 @@ SERIES_CONCEPTS |= {("GB", s.id): s.concept for s in ONS_SERIES}
 SERIES_CONCEPTS |= {("GB", s.id): s.concept for s in BOE_SERIES}
 SERIES_CONCEPTS |= {("EA", s.id): s.concept for s in ECB_BOP}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MOF_SERIES}
+SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in ESTAT_SERIES}
+SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MLIT_SERIES}
 SERIES_CONCEPTS[("EA", ECB_RESERVES_XGOLD.id)] = ECB_RESERVES_XGOLD.concept
 SERIES_CONCEPTS |= {("US", s.id): s.concept for s in BEA_SERIES}
 SERIES_CONCEPTS |= {("US", s.id): s.concept for s in CENSUS_SERIES}
@@ -906,6 +894,44 @@ COMPARED_AS: dict[str, str] = {
         "Standardised against each series' own history: Eurostat values are in euros, the UK "
         "series is in pounds, the US (BEA, balance-of-payments basis) and OECD/BCB values are in "
         "US dollars (OECD figures converted at exchange rates)"
+    ),
+    "employment": (
+        "Year-on-year change: the US series is the household survey's count of employed civilians "
+        "(thousands), the euro area's the national accounts' employed persons (thousands, domestic "
+        "concept); the two are not the same count"
+    ),
+    "services_prices": (
+        "Year-on-year change: the US series is an index level (1982-84=100), the euro area's is "
+        "already an annual rate of change"
+    ),
+    "financial_stress": (
+        "Standardised against each series' own history: the St. Louis Fed index is centred on zero "
+        "(above zero is more stress than usual), the ECB's composite runs from 0 (calm) to 1 "
+        "(severe)"
+    ),
+    "real_consumer_spending": (
+        "Year-on-year growth: the US amount is in chained 2017 dollars, the euro area's in euro "
+        "chained to 2020, and the US series is monthly while the euro area's is quarterly"
+    ),
+    "industrial_producer_prices": (
+        "Year-on-year change: the euro area index is 2021=100 (Eurostat, industry excluding "
+        "construction, domestic market), the US index 1982=100 (BLS industrial commodities); "
+        "neither is seasonally adjusted"
+    ),
+    "retail_trade_volume": (
+        "Year-on-year change: each country's volume index has its own base year (Eurostat "
+        "2021=100, the ONS and the OECD's Japan series their own); the US series is retail and "
+        "food services sales deflated by the CPI, in millions of 1982-84 dollars"
+    ),
+    "trade_balance": (
+        "Standardised against each series' own history: the US (Census and BEA) balance is in "
+        "dollars, the euro area's in euro, Japan's in 100 million yen and the OECD figures in US "
+        "dollars at exchange rates"
+    ),
+    "fx_reserves": (
+        "Standardised against each series' own history: every series is an amount in US dollars "
+        "(the sources only word the unit differently); the euro area's and the US Treasury's "
+        "exclude gold, as the IMF's and FRED's do"
     ),
     "industrial_production": (
         "Year-on-year change: the US index is 2017=100, Eurostat's is 2021=100"

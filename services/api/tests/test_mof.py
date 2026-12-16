@@ -70,3 +70,59 @@ def test_ingest_stores_the_two_year_yield_released_the_next_business_day(db_sess
     assert BY_ID["MOF_JGB_2Y"].source == "mof" and BY_ID["MOF_JGB_2Y"].change == "diff"
     assert MOF_BY_ID["MOF_JGB_2Y"].concept == "yield_2y"
     assert next_business_day(date(2026, 12, 4)) == date(2026, 12, 7)  # Friday to Monday
+
+
+from app.connectors.mof import parse_iip  # noqa: E402
+from app.data.mof_ids import iip_release  # noqa: E402
+
+IIP_ROWS = [
+    [None, None, None, None, None, "Net position"],  # a header row: no year, no month
+    [None, "2015/", "3", "month", None, "331886.25"],
+    [None, None, "6", None, None, "330000.5"],
+    [None, "2016/", "3", None, None, "340000"],
+    ["note", None, None, None, None, None],
+]
+
+
+def test_the_investment_position_rows_carry_the_year_from_the_march_row():
+    assert parse_iip(IIP_ROWS) == [
+        (date(2015, 1, 1), 331886.25),
+        (date(2015, 4, 1), 330000.5),
+        (date(2016, 1, 1), 340000.0),
+    ]
+    with pytest.raises(MofError):
+        parse_iip([["nothing"]])
+
+
+def test_the_position_is_dated_the_10th_three_months_after_the_quarter():
+    assert iip_release(date(2026, 7, 1)) == date(2026, 12, 10)  # September 2026
+    assert iip_release(date(2026, 10, 1)) == date(2027, 3, 10)  # December 2026
+    assert iip_release(date(2026, 1, 1)) == date(2026, 6, 10)  # March 2026
+
+
+from app.connectors.mof import parse_bop_monthly  # noqa: E402
+from app.data.mof_ids import bop_release  # noqa: E402
+
+BOP = (
+    "Title,,,,,\n"
+    ',1月,1996,Jan,"5,370","2,191"\n'
+    ',2月,,Feb,"6,407","-2,963"\n'
+    ',1月,1997,Jan,"6,947",-\n'
+    ',9月(P),,Sep(P),"18,177","-12,526"\n'
+    "(note),,,,,\n"
+)
+
+
+def test_the_monthly_balance_table_carries_the_year_and_reads_preliminary_months():
+    assert parse_bop_monthly(BOP, 5) == [
+        (date(1996, 1, 1), 2191.0),
+        (date(1996, 2, 1), -2963.0),
+        (date(1997, 9, 1), -12526.0),  # the year of the last January row carries on
+    ]
+    with pytest.raises(MofError):
+        parse_bop_monthly("nothing", 5)
+
+
+def test_a_months_balance_of_payments_is_dated_the_12th_two_months_later():
+    assert bop_release(date(2026, 9, 1)) == date(2026, 11, 12)
+    assert bop_release(date(2026, 11, 1)) == date(2027, 1, 12)

@@ -14,6 +14,7 @@ from app.data.boe_ids import BOE_SERIES
 from app.data.census_ids import CENSUS_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
+from app.data.estat_ids import ESTAT_SERIES
 from app.data.gap_ids import (
     BCB_SERIES,
     EUROSTAT_SERIES,
@@ -22,6 +23,7 @@ from app.data.gap_ids import (
     ONS_SERIES,
 )
 from app.data.macro_ids import IMF_CPI, OECD_MACRO
+from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
 from app.data.reserves_ids import FRED_RESERVES, IMF_RESERVES
 from app.data.worldbank_ids import WB_SERIES
@@ -55,6 +57,7 @@ SERIES_UNITS: dict[str, tuple[str, str | None]] = {
     "PCEC96": ("amount_currency", "USD"),  # Billions of Chained 2017 Dollars
     "PI": ("amount_currency", "USD"),  # Billions of Dollars
     "PAYEMS": ("count", None),  # Thousands of Persons
+    "CE16OV": ("count", None),  # Thousands of Persons
     "UEMPMEAN": ("other", None),  # Weeks
     "UNRATE": ("rate_percent", None),  # Percent
     "CCSA": ("count", None),  # Number
@@ -68,6 +71,7 @@ SERIES_UNITS: dict[str, tuple[str, str | None]] = {
     "GASREGW": ("price_per_unit", "USD"),  # Dollars per Gallon
     "PCEPILFE": ("index", None),  # Index 2017=100
     "PPIFIS": ("index", None),  # Index Nov 2009=100
+    "PPIIDC": ("index", None),  # Index 1982=100
     "CP": ("amount_currency", "USD"),  # Billions of Dollars
     "T10YIE": ("rate_percent", None),  # Percent
     "FEDFUNDS": ("rate_percent", None),  # Percent
@@ -308,7 +312,9 @@ SERIES_UNITS |= {a.id: (a.unit_kind, a.currency) for a in FRED_ADDITIONS}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in ONS_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in BOE_SERIES}
 SERIES_UNITS |= {s.id: ("amount_currency", "EUR") for s in ECB_BOP}
-SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in MOF_SERIES}
+SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in MOF_SERIES}
+SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in ESTAT_SERIES}
+SERIES_UNITS |= {s.id: ("index", None) for s in MLIT_SERIES}
 SERIES_UNITS[ECB_RESERVES_XGOLD.id] = ("amount_currency", "USD")
 SERIES_UNITS |= {s.id: ("amount_currency", "USD") for s in BEA_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in CENSUS_SERIES}  # Millions of Dollars

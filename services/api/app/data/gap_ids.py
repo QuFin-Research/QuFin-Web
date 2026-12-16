@@ -797,7 +797,7 @@ EUROSTAT_SERIES = (
         "Household final consumption, chain linked volumes (2020), euro area",
         "Million euro, chain linked volumes (2020)",
         "Seasonally and Calendar Adjusted",
-        "household_consumption",
+        "real_consumer_spending",
         "growth",
         "amount_currency",
         "coincident",
@@ -834,7 +834,7 @@ EUROSTAT_SERIES = (
         "HICP services: annual rate of change, euro area",
         "Percentage change",
         "Not Seasonally Adjusted",
-        "hicp_services",
+        "services_prices",
         "inflation",
         "rate_percent",
         "lagging",
@@ -955,6 +955,47 @@ _OECD_FLOW_READY: tuple[OecdFlowSeries, ...] = (
             "OECD Balance of payments",
         )
         for area, iso2 in BATCH_C_OECD_CA.items()
+    ),
+    # Batch F, 16 Dec 2026: Japan's industrial production and retail trade volume from the OECD's
+    # short-term statistics (`DF_INDSERV`), which republishes the Ministry of Economy, Trade and
+    # Industry's indices (METI blocks automated downloads, so the producer cannot be read direct).
+    # Both are seasonally adjusted indices, 2015=100, monthly from 1955 to 2026-10 and 2026-09 on
+    # 16 Dec 2026. The dataset's metadata names no third-party owner (docs/assumptions-register.md).
+    OecdFlowSeries(
+        "OECD_IP_JPN",
+        "JP",
+        "OECD.SDD.STES,DSD_STES@DF_INDSERV,",
+        "JPN.M.PRVM.IX.BTE.Y._Z._Z.N",
+        "Production volume, industry excluding construction, seasonally adjusted, JPN",
+        "Index, 2015=100",
+        "Seasonally Adjusted",
+        "industrial_production",
+        "growth",
+        "index",
+        None,
+        "coincident",
+        "Output is the cycle itself: production moves with it.",
+        "pct",
+        "OECD Short-term statistics: production and sales",
+        "Monthly",
+    ),
+    OecdFlowSeries(
+        "OECD_RETAIL_JPN",
+        "JP",
+        "OECD.SDD.STES,DSD_STES@DF_INDSERV,",
+        "JPN.M.TOVM.IX.G47.Y._Z._Z.N",
+        "Retail trade, volume of turnover, seasonally adjusted, JPN",
+        "Index, 2015=100",
+        "Seasonally Adjusted",
+        "retail_trade_volume",
+        "growth",
+        "index",
+        None,
+        "coincident",
+        "Households spend as the cycle runs, so retail volumes move with it.",
+        "pct",
+        "OECD Short-term statistics: production and sales",
+        "Monthly",
     ),
 )
 # Served from 22 Nov 2026 (batch D): the OECD's terms of 1 July 2024 allow any use of its data,
