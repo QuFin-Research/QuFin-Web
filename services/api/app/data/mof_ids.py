@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import date, timedelta
-from typing import Literal
+from typing import Literal, cast
 
 MOF_COUNTRY = "JP"
 
@@ -11,16 +11,19 @@ MOF_COUNTRY = "JP"
 class MofSeries:
     id: str
     column: str  # the maturity column of the JGB interest-rate table
-    frequency: Literal["Daily"]
+    frequency: Literal["Daily", "Monthly", "Quarterly"]
     title: str
     units: str
     concept: str
-    dimension: Literal["policy"]
+    dimension: Literal["policy", "external"]
     unit_kind: str
     cycle: Literal["leading", "coincident", "lagging"]
     cycle_reason: str
     change: Literal["pct", "diff"]
     release_name: str
+    kind: Literal["jgb", "iip", "bop"] = "jgb"
+    currency: str | None = None
+    adjustment: str = "Not Seasonally Adjusted"
 
 
 MOF_SERIES: tuple[MofSeries, ...] = (
@@ -38,8 +41,77 @@ MOF_SERIES: tuple[MofSeries, ...] = (
         "diff",
         "MoF JGB interest rates",
     ),
+    # The quarterly estimate of Japan's international investment position (billions of yen,
+    # unadjusted stocks), end of March 2015 to end of September 2026 on 16 Dec 2026. The
+    # Ministry's file starts at the 2014 switch to BPM6; older quarters are only at the Bank of
+    # Japan. Assets less liabilities equals the net position in every quarter.
+    *(
+        MofSeries(
+            f"MOF_IIP_{code}",
+            sheet,
+            "Quarterly",
+            f"International investment position of Japan, {label}, quarterly estimate",
+            "Billions of Yen",
+            concept,
+            "external",
+            "amount_currency",
+            "lagging",
+            "What a country owes abroad builds up slowly and follows the cycle.",
+            cast(Literal["pct", "diff"], change),
+            "MoF international investment position",
+            kind="iip",
+            currency="JPY",
+        )
+        for code, sheet, label, concept, change in (
+            ("NET", "Net", "net", "net_international_investment_position", "diff"),
+            ("ASSETS", "Assets", "total assets", "external_assets", "pct"),
+            ("LIAB", "Liabilities", "total liabilities", "external_liabilities", "pct"),
+        )
+    ),
+    # Balance of payments, seasonally adjusted, monthly from January 1996 (100 million yen): the
+    # Ministry's table 6s-a-2; the goods and services balance is CSV column 5 (column F).
+    MofSeries(
+        "MOF_BOP_TRADE_SA",
+        "5",
+        "Monthly",
+        "Balance of payments of Japan: goods and services balance, seasonally adjusted",
+        "100 Millions of Yen",
+        "trade_balance",
+        "external",
+        "amount_currency",
+        "lagging",
+        "A balance: it crosses zero, so its change is in points of its own unit.",
+        "diff",
+        "MoF balance of payments",
+        kind="bop",
+        currency="JPY",
+        adjustment="Seasonally Adjusted",
+    ),
 )
 MOF_BY_ID = {s.id: s for s in MOF_SERIES}
+
+
+def bop_release(period: date) -> date:
+    """A month's balance of payments (preliminary) comes about five weeks later (September on 9
+    November, November on 12 January): dated the 12th of the second month after, or the next
+    business day, erring late."""
+    month = period.month + 2
+    day = date(period.year + (month - 1) // 12, (month - 1) % 12 + 1, 12)
+    while day.weekday() > 4:
+        day += timedelta(days=1)
+    return day
+
+
+def iip_release(period: date) -> date:
+    """The quarterly estimate comes with the external debt statistics about eight weeks after the
+    quarter (September on 8 December): dated the 10th of the third month after the quarter's last
+    month (a quarter is dated by its first month), or the next business day."""
+    month = period.month + 5  # quarter-end month is period.month + 2; release three months on
+    year = period.year + (month - 1) // 12
+    day = date(year, (month - 1) % 12 + 1, 10)
+    while day.weekday() > 4:
+        day += timedelta(days=1)
+    return day
 
 
 def next_business_day(day: date) -> date:

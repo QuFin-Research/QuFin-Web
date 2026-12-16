@@ -168,3 +168,8 @@ def test_unsafe_names_and_oversize_members_are_refused():
 def test_a_zip_inside_a_zip_opens_one_level():
     outer = zip_of({"in.zip": zip_of({"t.csv": b"a,b\n"})})
     assert Archive(outer).nested("in.zip").names() == ["t.csv"]
+
+
+def test_an_html_error_page_is_refused_not_read_as_csv():
+    with pytest.raises(TableError):
+        open_table(b"<!DOCTYPE html>\n<html><body>404 Not Found</body></html>")
