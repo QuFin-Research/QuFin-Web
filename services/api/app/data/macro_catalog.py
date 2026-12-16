@@ -36,6 +36,7 @@ from app.data.gap_ids import (
     SINGSTAT_SERIES,
 )
 from app.data.macro_ids import IMF_CPI, MACRO_COUNTRY, OECD_MACRO
+from app.data.mof_ids import MOF_COUNTRY, MOF_SERIES
 from app.data.reserves_ids import FRED_RESERVES, RESERVES
 from app.data.worldbank_ids import WB_SERIES
 
@@ -78,6 +79,7 @@ class CatalogSeries:
         "eurostat",
         "fred",
         "imf",
+        "mof",
         "oecd",
         "ons",
         "treasury",
@@ -494,6 +496,18 @@ _DECLARED: tuple[CatalogSeries, ...] = (
     _ea("CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX", "sentiment"),  # CISS, daily
     *(CatalogSeries(s.id, "ecb", "EA", "external", s.cycle, change=s.change) for s in ECB_BOP),
     CatalogSeries(ECB_RESERVES_XGOLD.id, "ecb", "EA", "external", "coincident"),
+    *(
+        CatalogSeries(
+            s.id,
+            "mof",
+            MOF_COUNTRY,
+            s.dimension,
+            s.cycle,
+            change=s.change,
+            history_start=HISTORY_START,
+        )
+        for s in MOF_SERIES
+    ),
     # --- Official reserves excluding gold (P1-21), not scored -----------------------------
     *(_reserves(series_id) for series_id in RESERVES),
     # --- BIS: policy rates, effective exchange rates, credit-to-GDP (P1-22), not scored

@@ -23,6 +23,7 @@ uv run python -m app.cli ingest-census               # US Census: retail, orders
 uv run python -m app.cli ingest-bea                  # US international accounts (BEA)
 uv run python -m app.cli ingest-ons                  # UK ONS: unemployment, real GDP, core CPI
 uv run python -m app.cli ingest-boe                  # Bank of England Database: UK M4 money
+uv run python -m app.cli ingest-mof                  # Japan Ministry of Finance: JGB yields
 uv run python -m app.cli ingest-bis                  # BIS policy rates, exchange rates, credit
 uv run python -m app.cli ingest-treasury             # Treasury debt, rates, interest
 uv run python -m app.cli sync-taxonomy               # canonical codes, pillars and countries
@@ -67,6 +68,7 @@ from app.connectors.eurostat import EurostatCalendarClient, EurostatClient
 from app.connectors.fred import FredClient
 from app.connectors.imf import ImfClient
 from app.connectors.ledger import RequestLedger
+from app.connectors.mof import MofClient
 from app.connectors.oecd import OecdClient
 from app.connectors.ons import OnsCalendarClient, OnsClient
 from app.connectors.singstat import SingStatClient
@@ -95,6 +97,7 @@ from app.jobs import (
     ingest_eia,
     ingest_eurostat,
     ingest_imf,
+    ingest_mof,
     ingest_national,
     ingest_oecd,
     ingest_ons,
@@ -468,6 +471,19 @@ def _ingest_ons(args: argparse.Namespace) -> int:
     series_ids = args.series or [s.id for s in CATALOG if s.source == "ons"]
     with OnsClient(raw=_raw_zone()) as client, session_scope() as session:
         results = ingest_ons.ingest(client, session, series_ids, args.start)
+        checks = _release_check(session)
+    for r in results:
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
+        print(f"{r.series_id:<16} {status}")
+    _finish_report(checks)
+    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _ingest_mof(args: argparse.Namespace) -> int:
+    upgrade_to_head(get_engine())
+    series_ids = args.series or [s.id for s in CATALOG if s.source == "mof"]
+    with MofClient(raw=_raw_zone()) as client, session_scope() as session:
+        results = ingest_mof.ingest(client, session, series_ids, args.start)
         checks = _release_check(session)
     for r in results:
         status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
@@ -1127,6 +1143,16 @@ def main(argv: list[str] | None = None) -> int:
         help="first period to load (default: each series' own history, 1990 for new series)",
     )
     boe.set_defaults(func=_ingest_boe)
+
+    mof = sub.add_parser("ingest-mof", help="ingest Japan Ministry of Finance series (JGB yields)")
+    mof.add_argument("series", nargs="*", help="series ids (default: every Ministry series)")
+    mof.add_argument(
+        "--start",
+        type=date.fromisoformat,
+        default=DEFAULT_OBSERVATION_START,
+        help="first period to load (default: each series' own history, 1990 for new series)",
+    )
+    mof.set_defaults(func=_ingest_mof)
 
     bis = sub.add_parser(
         "ingest-bis", help="ingest BIS policy rates, effective exchange rates and credit-to-GDP"
