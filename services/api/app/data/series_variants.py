@@ -29,6 +29,7 @@ VARIANT_CONCEPTS = frozenset({"consumer_prices", "core_consumer_prices"})
 _KNOWN: dict[str, str] = {
     "CPIAUCSL": "CPI-U, all items",  # BLS, all urban consumers
     "CPILFESL": "CPI-U, excluding food and energy",
+    "ESTAT_CPI_CORE_JP": "CPI, all items less fresh food and energy",  # Statistics Bureau
     "HICP.M.U2.N.000000.4D0.ANR": "HICP, all items",  # ECB, euro area
     "HICP.M.U2.N.XEF000.4D0.ANR": "HICP, excluding energy, food, alcohol and tobacco",
     "ESTAT_CORE_DE": "HICP, excluding energy, food, alcohol and tobacco",

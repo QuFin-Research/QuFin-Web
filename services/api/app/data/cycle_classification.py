@@ -16,6 +16,7 @@ from app.data.boe_ids import BOE_SERIES
 from app.data.census_ids import CENSUS_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
+from app.data.estat_ids import ESTAT_SERIES
 from app.data.gap_ids import (
     BCB_SERIES,
     EUROSTAT_SERIES,
@@ -130,6 +131,7 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     **{s.id: (s.cycle, s.cycle_reason) for s in BOE_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in ECB_BOP},
     **{s.id: (s.cycle, s.cycle_reason) for s in MOF_SERIES},
+    **{s.id: (s.cycle, s.cycle_reason) for s in ESTAT_SERIES},
     ECB_RESERVES_XGOLD.id: (
         "coincident",
         "Reserves move with current balance-of-payments flows and central bank intervention.",

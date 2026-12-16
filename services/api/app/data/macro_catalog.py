@@ -20,6 +20,7 @@ from app.data.census_ids import CENSUS_COUNTRY, CENSUS_HISTORY_START, CENSUS_SER
 from app.data.cycle_classification import QUFIN_CYCLE
 from app.data.ecb_bop_ids import ECB_BOP
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
+from app.data.estat_ids import ESTAT_COUNTRY, ESTAT_SERIES
 from app.data.gap_ids import (
     BCB_COUNTRY,
     BCB_SERIES,
@@ -80,6 +81,7 @@ class CatalogSeries:
         "fred",
         "imf",
         "mof",
+        "estat",
         "oecd",
         "ons",
         "treasury",
@@ -507,6 +509,18 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for s in MOF_SERIES
+    ),
+    *(
+        CatalogSeries(
+            s.id,
+            "estat",
+            ESTAT_COUNTRY,
+            s.dimension,
+            s.cycle,
+            change=s.change,
+            history_start=HISTORY_START,
+        )
+        for s in ESTAT_SERIES
     ),
     # --- Official reserves excluding gold (P1-21), not scored -----------------------------
     *(_reserves(series_id) for series_id in RESERVES),

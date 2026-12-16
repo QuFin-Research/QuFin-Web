@@ -14,6 +14,7 @@ from app.data.boe_ids import BOE_SERIES
 from app.data.census_ids import CENSUS_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
+from app.data.estat_ids import ESTAT_SERIES
 from app.data.gap_ids import (
     BCB_SERIES,
     EUROSTAT_SERIES,
@@ -309,6 +310,7 @@ SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in ONS_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in BOE_SERIES}
 SERIES_UNITS |= {s.id: ("amount_currency", "EUR") for s in ECB_BOP}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in MOF_SERIES}
+SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in ESTAT_SERIES}
 SERIES_UNITS[ECB_RESERVES_XGOLD.id] = ("amount_currency", "USD")
 SERIES_UNITS |= {s.id: ("amount_currency", "USD") for s in BEA_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in CENSUS_SERIES}  # Millions of Dollars

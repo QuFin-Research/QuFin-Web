@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     eia_api_key: SecretStr | None = None
     # BEA (Bureau of Economic Analysis). Free key: https://apps.bea.gov/API/signup/
     bea_api_key: SecretStr | None = None
+    # e-Stat (Japan). Free application ID: https://www.e-stat.go.jp/en/mypage/view/api
+    japan_e_stat_api_key: SecretStr | None = None
     # Census Bureau. Free key: https://api.census.gov/data/key_signup.html
     census_api_key: SecretStr | None = None
     eia_base_url: str = "https://api.eia.gov/v2"
@@ -62,7 +64,13 @@ class Settings(BaseSettings):
     auth_rate_window_seconds: int = Field(default=900, ge=1)
 
     @field_validator(
-        "fred_api_key", "bls_api_key", "eia_api_key", "bea_api_key", "census_api_key", mode="before"
+        "fred_api_key",
+        "bls_api_key",
+        "eia_api_key",
+        "bea_api_key",
+        "census_api_key",
+        "japan_e_stat_api_key",
+        mode="before",
     )
     @classmethod
     def blank_key_is_unset(cls, value: object) -> object:
