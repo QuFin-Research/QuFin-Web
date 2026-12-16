@@ -34,6 +34,7 @@ from app.data.gap_ids import (
 )
 from app.data.macro_catalog import BY_ID, OECD_SERIES
 from app.data.macro_ids import IMF_CPI, OECD_MACRO
+from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
 from app.data.reserves_ids import RESERVES
 from app.data.worldbank_ids import WB_SERIES
@@ -866,6 +867,7 @@ SERIES_CONCEPTS |= {("GB", s.id): s.concept for s in BOE_SERIES}
 SERIES_CONCEPTS |= {("EA", s.id): s.concept for s in ECB_BOP}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MOF_SERIES}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in ESTAT_SERIES}
+SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MLIT_SERIES}
 SERIES_CONCEPTS[("EA", ECB_RESERVES_XGOLD.id)] = ECB_RESERVES_XGOLD.concept
 SERIES_CONCEPTS |= {("US", s.id): s.concept for s in BEA_SERIES}
 SERIES_CONCEPTS |= {("US", s.id): s.concept for s in CENSUS_SERIES}
@@ -908,6 +910,20 @@ COMPARED_AS: dict[str, str] = {
         "Standardised against each series' own history: Eurostat values are in euros, the UK "
         "series is in pounds, the US (BEA, balance-of-payments basis) and OECD/BCB values are in "
         "US dollars (OECD figures converted at exchange rates)"
+    ),
+    "retail_trade_volume": (
+        "Year-on-year change: each country's volume index has its own base year (Eurostat "
+        "2021=100, the ONS and the OECD's Japan series their own)"
+    ),
+    "trade_balance": (
+        "Standardised against each series' own history: the US (Census and BEA) balance is in "
+        "dollars, the euro area's in euro, Japan's in 100 million yen and the OECD figures in US "
+        "dollars at exchange rates"
+    ),
+    "fx_reserves": (
+        "Standardised against each series' own history: every series is an amount in US dollars "
+        "(the sources only word the unit differently); the euro area's and the US Treasury's "
+        "exclude gold, as the IMF's and FRED's do"
     ),
     "industrial_production": (
         "Year-on-year change: the US index is 2017=100, Eurostat's is 2021=100"

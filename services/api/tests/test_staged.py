@@ -665,7 +665,11 @@ def test_batch_c_series_are_in_the_catalog_with_a_unit_a_cycle_a_concept_and_a_d
         for s in EUROSTAT_SERIES
         if s.id.startswith(("ESTAT_GDP_", "ESTAT_CA_")) and s.id != "ESTAT_GDP_EA21"
     ]
-    flows = [s for s in OECD_FLOW_SERIES if not s.id.startswith("OECD_BOP_")]
+    flows = [
+        s
+        for s in OECD_FLOW_SERIES
+        if not s.id.startswith("OECD_BOP_") and s.frequency == "Quarterly"
+    ]
     assert len(new) == 18 and len(flows) == 19
     for s in [*new, *flows]:
         assert s.frequency == "Quarterly" and s.id in BY_ID

@@ -33,7 +33,7 @@ ESTAT_SERIES: tuple[EstatSeries, ...] = (
         "0004052037",
         (("cdTab", "3"), ("cdCat01", "0178"), ("cdArea", "00000")),
         "Consumer price index, all Japan: all items less fresh food and energy, annual change",
-        "Percent change over the year",
+        "Percentage change",
         "core_consumer_prices",
         "inflation",
         "rate_percent",

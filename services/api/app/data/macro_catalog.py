@@ -37,6 +37,7 @@ from app.data.gap_ids import (
     SINGSTAT_SERIES,
 )
 from app.data.macro_ids import IMF_CPI, MACRO_COUNTRY, OECD_MACRO
+from app.data.mlit_ids import MLIT_COUNTRY, MLIT_SERIES
 from app.data.mof_ids import MOF_COUNTRY, MOF_SERIES
 from app.data.reserves_ids import FRED_RESERVES, RESERVES
 from app.data.worldbank_ids import WB_SERIES
@@ -82,6 +83,7 @@ class CatalogSeries:
         "imf",
         "mof",
         "estat",
+        "mlit",
         "oecd",
         "ons",
         "treasury",
@@ -521,6 +523,18 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for s in ESTAT_SERIES
+    ),
+    *(
+        CatalogSeries(
+            s.id,
+            "mlit",
+            MLIT_COUNTRY,
+            "housing",
+            s.cycle,
+            change="pct",
+            history_start=HISTORY_START,
+        )
+        for s in MLIT_SERIES
     ),
     # --- Official reserves excluding gold (P1-21), not scored -----------------------------
     *(_reserves(series_id) for series_id in RESERVES),

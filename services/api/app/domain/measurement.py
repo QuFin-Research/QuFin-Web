@@ -39,6 +39,7 @@ ORIGINAL_PRODUCERS = frozenset(
         "cftc",
         "mof",
         "estat",
+        "mlit",
     }
 )
 

@@ -67,3 +67,15 @@ def test_ingest_stores_the_core_rate_dated_the_next_month(db_session):
     assert BY_ID["ESTAT_CPI_CORE_JP"].source == "estat"
     assert ingest_estat.cpi_release(date(2026, 10, 1)) == date(2026, 11, 24)
     assert ingest_estat.cpi_release(date(2026, 11, 1)) == date(2026, 12, 24)
+
+
+def test_the_japan_oecd_series_are_monthly_indices_of_the_two_gap_concepts():
+    from app.data.gap_ids import OECD_FLOW_BY_ID
+
+    for sid, concept in (
+        ("OECD_IP_JPN", "industrial_production"),
+        ("OECD_RETAIL_JPN", "retail_trade_volume"),
+    ):
+        spec = OECD_FLOW_BY_ID[sid]
+        assert spec.country == "JP" and spec.frequency == "Monthly" and spec.concept == concept
+        assert spec.key.startswith("JPN.M.") and BY_ID[sid].source == "oecd"

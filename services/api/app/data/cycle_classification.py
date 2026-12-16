@@ -25,6 +25,7 @@ from app.data.gap_ids import (
     ONS_SERIES,
 )
 from app.data.macro_ids import IMF_CPI, OECD_MACRO
+from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
 from app.data.reserves_ids import RESERVES
 from app.data.worldbank_ids import WB_SERIES
@@ -132,6 +133,7 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     **{s.id: (s.cycle, s.cycle_reason) for s in ECB_BOP},
     **{s.id: (s.cycle, s.cycle_reason) for s in MOF_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in ESTAT_SERIES},
+    **{s.id: (s.cycle, s.cycle_reason) for s in MLIT_SERIES},
     ECB_RESERVES_XGOLD.id: (
         "coincident",
         "Reserves move with current balance-of-payments flows and central bank intervention.",
