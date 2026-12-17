@@ -17,8 +17,8 @@ listed is DIRECT, so every entry below is a decision with a reason.
 from dataclasses import dataclass
 from typing import Literal
 
-MatchQuality = Literal["DIRECT", "CLOSE_PROXY", "WEAK_PROXY"]
-MATCH_ORDER: tuple[MatchQuality, ...] = ("DIRECT", "CLOSE_PROXY", "WEAK_PROXY")
+MatchQuality = Literal["DIRECT", "CLOSE_PROXY", "WEAK_PROXY", "GAP"]
+MATCH_ORDER: tuple[MatchQuality, ...] = ("DIRECT", "CLOSE_PROXY", "WEAK_PROXY", "GAP")
 
 
 @dataclass(frozen=True)
@@ -33,6 +33,18 @@ DIRECT_MATCH = Match("DIRECT", "")
 def _close(note: str) -> Match:
     return Match("CLOSE_PROXY", note)
 
+
+def _weak(note: str) -> Match:
+    return Match("WEAK_PROXY", note)
+
+
+# The shared indicator each weak proxy stands in for. The gap stays a GAP in the matrix (rule 37);
+# its note names the proxy so the pair is not mistaken for a missing one.
+PROXY_FOR: dict[str, tuple[str, str]] = {
+    "STATCAN_NEW_HOUSING_PRICES": ("CA", "new_home_sales"),
+    "STATCAN_COMMERCIAL_CONSTRUCTION_PRICES": ("CA", "commercial_property_prices"),
+    "STATCAN_RAW_MATERIALS_PRICES": ("CA", "producer_prices"),
+}
 
 MATCHES: dict[str, Match] = {
     # Canada (Statistics Canada, Bank of Canada), against the US or euro-area series
@@ -56,6 +68,15 @@ MATCHES: dict[str, Match] = {
     "STATCAN_AUTO_SALES": _close("New vehicles only and not seasonally adjusted."),
     "STATCAN_JOB_VACANCIES": _close("Job Vacancy and Wage Survey; the US series is JOLTS."),
     "STATCAN_IPPI": _close("Industrial product prices; scope differs from Eurostat's and BLS's."),
+    # Weak proxies: a different measure for an indicator Canada has no series for
+    "STATCAN_NEW_HOUSING_PRICES": _weak("New home prices, not sales; proxy for new_home_sales."),
+    "STATCAN_COMMERCIAL_CONSTRUCTION_PRICES": _weak(
+        "Construction costs of commercial buildings, not property values; proxy for "
+        "commercial_property_prices."
+    ),
+    "STATCAN_RAW_MATERIALS_PRICES": _weak(
+        "Input prices paid by producers, not the prices they receive; proxy for producer_prices."
+    ),
     # United States and euro area series merged under one concept on 16 Dec 2026
     "ESTAT_EA_HHCONS": _close("Quarterly, in euro; the US series is monthly real PCE."),
     "ESTAT_EA_SERV": _close("HICP services; the US series is CPI services."),

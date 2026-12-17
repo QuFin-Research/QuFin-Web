@@ -43,7 +43,7 @@ from app.data.bis_ids import NOT_PUBLISHED_FOR, PUBLISHED_FOR
 from app.data.country_sources import portal_label
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID
-from app.data.match_quality import DIRECT_MATCH, match_of
+from app.data.match_quality import DIRECT_MATCH, PROXY_FOR, Match, match_of
 from app.data.taxonomy import COUNTRIES, pillar_for
 from app.jobs.check_data import LAG_WINDOW, macro_status
 from app.stores.macro import MacroStore, SeriesSummary
@@ -90,6 +90,7 @@ DERIVED_FROM: dict[tuple[str, str], tuple[str, str]] = {
     ("yield_10y", "US"): ("real_yield_10y", "DGS10 = DFII10 + T10YIE"),
     ("yield_3m", "US"): ("real_yield_10y", "DGS3MO = DGS10 - T10Y3M"),
 }
+PROXIED = {pair: series_id for series_id, pair in PROXY_FOR.items()}
 GLOBAL_MIN_COUNTRIES = 2  # an indicator two countries share is a cross-country one
 STATUSES: tuple[Status, ...] = ("HAVE", "OVERDUE", "NOT_LOADED", "GAP", "NOT_APPLICABLE")
 
@@ -195,6 +196,8 @@ def build(session: Session, today: date | None = None) -> list[Cell]:
                 status = "GAP" if scope == "global" and open_to else "NOT_APPLICABLE"
             pillar = pillar_for(place.iso2, series_id) if series_id else None
             match = match_of(series_id) if status in ("HAVE", "OVERDUE", "NOT_LOADED") else None
+            if status == "GAP" and (place.iso2, concept) in PROXIED:
+                match = Match("GAP", "Weak proxy held: " + PROXIED[(place.iso2, concept)])
             if match and derived:
                 match = DIRECT_MATCH  # an exact identity of stored series (rule 16)
             cells.append(

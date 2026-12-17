@@ -379,6 +379,18 @@ CONCEPTS: dict[str, Concept] = {
         "Financial-Sector Bonds Outstanding",
         "Debt securities issued by banks and other financial firms, outstanding, in US dollars.",
     ),
+    "ca_new_housing_prices": Concept(
+        "Canada: New Housing Price Index",
+        "What builders charge for new homes, house and land; a weak proxy for new home sales.",
+    ),
+    "ca_commercial_construction_prices": Concept(
+        "Canada: Commercial Construction Prices",
+        "What contractors charge to build commercial buildings; a weak proxy for property prices.",
+    ),
+    "ca_raw_materials_prices": Concept(
+        "Canada: Raw Materials Price Index",
+        "What producers pay for raw materials; a weak proxy for producer prices.",
+    ),
     "commercial_property_prices": Concept(
         "Commercial Property Prices",
         "Price index of offices, shops or all commercial property; coverage varies by country.",
