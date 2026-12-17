@@ -26,6 +26,7 @@ from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
 from app.data.reserves_ids import FRED_RESERVES, IMF_RESERVES
+from app.data.statcan_ids import STATCAN_SERIES
 from app.data.worldbank_ids import WB_SERIES
 
 # Series id -> (unit kind, ISO currency or None for dimensionless).
@@ -317,6 +318,7 @@ SERIES_UNITS |= {s.id: ("amount_currency", "EUR") for s in ECB_BOP}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in MOF_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in ESTAT_SERIES}
 SERIES_UNITS |= {s.id: ("index", None) for s in MLIT_SERIES}
+SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in STATCAN_SERIES}
 SERIES_UNITS[ECB_RESERVES_XGOLD.id] = ("amount_currency", "USD")
 SERIES_UNITS |= {s.id: ("amount_currency", "USD") for s in BEA_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in CENSUS_SERIES}  # Millions of Dollars

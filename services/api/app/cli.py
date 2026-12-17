@@ -25,6 +25,7 @@ uv run python -m app.cli ingest-ons                  # UK ONS: unemployment, rea
 uv run python -m app.cli ingest-boe                  # Bank of England Database: UK M4 money
 uv run python -m app.cli ingest-estat                # Japan e-Stat: consumer prices
 uv run python -m app.cli ingest-mlit                # Japan MLIT: property price indices
+uv run python -m app.cli ingest-statcan             # Canada Statistics Canada series
 uv run python -m app.cli ingest-mof                  # Japan Ministry of Finance: JGB yields
 uv run python -m app.cli ingest-bis                  # BIS policy rates, exchange rates, credit
 uv run python -m app.cli ingest-treasury             # Treasury debt, rates, interest
@@ -76,6 +77,7 @@ from app.connectors.mof import MofClient
 from app.connectors.oecd import OecdClient
 from app.connectors.ons import OnsCalendarClient, OnsClient
 from app.connectors.singstat import SingStatClient
+from app.connectors.statcan import StatcanClient
 from app.connectors.treasury import TreasuryClient
 from app.connectors.worldbank import WorldBankClient
 from app.core.config import get_settings
@@ -108,6 +110,7 @@ from app.jobs import (
     ingest_oecd,
     ingest_ons,
     ingest_staged,
+    ingest_statcan,
     ingest_treasury,
     ingest_worldbank,
     measure_candidates,
@@ -505,6 +508,19 @@ def _ingest_estat(args: argparse.Namespace) -> int:
     for r in results:
         status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
         print(f"{r.series_id:<18} {status}")
+    _finish_report(checks)
+    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _ingest_statcan(args: argparse.Namespace) -> int:
+    upgrade_to_head(get_engine())
+    series_ids = args.series or [s.id for s in CATALOG if s.source == "statcan"]
+    with StatcanClient(raw=_raw_zone()) as client, session_scope() as session:
+        results = ingest_statcan.ingest(client, session, series_ids, args.start)
+        checks = _release_check(session)
+    for r in results:
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
+        print(f"{r.series_id:<28} {status}")
     _finish_report(checks)
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
 
@@ -1210,6 +1226,13 @@ def main(argv: list[str] | None = None) -> int:
         "--start", type=date.fromisoformat, default=DEFAULT_OBSERVATION_START, help="first period"
     )
     mlit.set_defaults(func=_ingest_mlit)
+
+    statcan = sub.add_parser("ingest-statcan", help="ingest Canada series from Statistics Canada")
+    statcan.add_argument("series", nargs="*", help="series ids (default: every one)")
+    statcan.add_argument(
+        "--start", type=date.fromisoformat, default=DEFAULT_OBSERVATION_START, help="first period"
+    )
+    statcan.set_defaults(func=_ingest_statcan)
 
     bis = sub.add_parser(
         "ingest-bis", help="ingest BIS policy rates, effective exchange rates and credit-to-GDP"

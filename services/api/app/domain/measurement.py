@@ -40,6 +40,7 @@ ORIGINAL_PRODUCERS = frozenset(
         "mof",
         "estat",
         "mlit",
+        "statcan",
     }
 )
 

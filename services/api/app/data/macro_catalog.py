@@ -40,6 +40,7 @@ from app.data.macro_ids import IMF_CPI, MACRO_COUNTRY, OECD_MACRO
 from app.data.mlit_ids import MLIT_COUNTRY, MLIT_SERIES
 from app.data.mof_ids import MOF_COUNTRY, MOF_SERIES
 from app.data.reserves_ids import FRED_RESERVES, RESERVES
+from app.data.statcan_ids import STATCAN_COUNTRY, STATCAN_SERIES
 from app.data.worldbank_ids import WB_SERIES
 
 # The five scored pillars, plus external and fiscal (stored and shown; scored once the
@@ -84,6 +85,7 @@ class CatalogSeries:
         "mof",
         "estat",
         "mlit",
+        "statcan",
         "oecd",
         "ons",
         "treasury",
@@ -537,6 +539,18 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for s in MLIT_SERIES
+    ),
+    *(
+        CatalogSeries(
+            s.id,
+            "statcan",
+            STATCAN_COUNTRY,
+            s.dimension,
+            s.cycle,
+            change=s.change,
+            history_start=HISTORY_START,
+        )
+        for s in STATCAN_SERIES
     ),
     # --- Official reserves excluding gold (P1-21), not scored -----------------------------
     *(_reserves(series_id) for series_id in RESERVES),

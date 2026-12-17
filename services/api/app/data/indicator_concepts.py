@@ -37,6 +37,7 @@ from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
 from app.data.reserves_ids import RESERVES
+from app.data.statcan_ids import STATCAN_SERIES
 from app.data.worldbank_ids import WB_SERIES
 
 # Globally recognised indicator acronyms and the full names they stand for. An indicator is known
@@ -852,6 +853,7 @@ SERIES_CONCEPTS |= {("EA", s.id): s.concept for s in ECB_BOP}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MOF_SERIES}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in ESTAT_SERIES}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MLIT_SERIES}
+SERIES_CONCEPTS |= {("CA", s.id): s.concept for s in STATCAN_SERIES}
 SERIES_CONCEPTS[("EA", ECB_RESERVES_XGOLD.id)] = ECB_RESERVES_XGOLD.concept
 SERIES_CONCEPTS |= {("US", s.id): s.concept for s in BEA_SERIES}
 SERIES_CONCEPTS |= {("US", s.id): s.concept for s in CENSUS_SERIES}
@@ -868,6 +870,30 @@ SERIES_CONCEPTS |= {(SINGSTAT_COUNTRY, s.id): s.concept for s in SINGSTAT_SERIES
 # it differently; ranking or pooling the stored values would compare unlike numbers (rule 23).
 # `check-data` fails for a concept that mixes scales and is not declared here.
 COMPARED_AS: dict[str, str] = {
+    "unit_labour_costs": (
+        "Year-on-year change: each country's index has its own base year and sector (the US "
+        "series is manufacturing, Canada's the business sector)"
+    ),
+    "current_account": (
+        "Percent of GDP or year-on-year change: the US series is in US dollars, Canada's in "
+        "Canadian dollars (balances, not growth rates)"
+    ),
+    "corporate_profits": (
+        "Year-on-year change: the US series is in US dollars, Canada's in Canadian dollars; the "
+        "profit definitions differ (US after tax with adjustments, Canada before tax)"
+    ),
+    "budget_balance": (
+        "Percent of GDP or a rolling 12-month sum: the US series is in US dollars (all of the "
+        "federal government), Canada's in Canadian dollars (central government)"
+    ),
+    "wholesale_sales": (
+        "Year-on-year change: the US series is in US dollars, Canada's in Canadian dollars, each "
+        "with its own coverage of the wholesale industry"
+    ),
+    "job_openings": (
+        "Year-on-year change or the vacancy rate: the US count is JOLTS openings, Canada's the "
+        "Job Vacancy and Wage Survey count of vacancies"
+    ),
     "consumer_prices": (
         "Year-on-year change: the US series is an index level (1982-84=100), the euro area's is "
         "already an annual rate of change"
