@@ -889,7 +889,7 @@ class OecdFlowSeries:
     units: str
     adjustment: str
     concept: str
-    dimension: Literal["growth", "external"]
+    dimension: Literal["growth", "external", "policy", "markets"]
     unit_kind: str
     currency: str | None
     cycle: Literal["leading", "coincident", "lagging"]
@@ -995,6 +995,45 @@ _OECD_FLOW_READY: tuple[OecdFlowSeries, ...] = (
         "Households spend as the cycle runs, so retail volumes move with it.",
         "pct",
         "OECD Short-term statistics: production and sales",
+        "Monthly",
+    ),
+    # China, 17 Dec 2026: broad money and the 10-year government bond yield from the OECD's
+    # short-term statistics (`DF_MONAGG`, `DF_FINMARK`), which republish the People's Bank of China
+    # and ChinaBond data; the dataflows carry the same NonProductionDataflow flag as Japan's.
+    OecdFlowSeries(
+        "OECD_M3_CHN",
+        "CN",
+        "OECD.SDD.STES,DSD_STES@DF_MONAGG,",
+        "CHN.M.MABM.XDC._Z.N._Z._Z.N",
+        "Broad money (M2), national currency, end of period, CHN",
+        "Millions of national currency units",
+        "Not Seasonally Adjusted",
+        "money_supply",
+        "policy",
+        "amount_currency",
+        "CNY",
+        "leading",
+        "Money growth feeds spending and prices with a lag.",
+        "pct",
+        "OECD Short-term statistics: monetary aggregates",
+        "Monthly",
+    ),
+    OecdFlowSeries(
+        "OECD_IRLT_CHN",
+        "CN",
+        "OECD.SDD.STES,DSD_STES@DF_FINMARK,",
+        "CHN.M.IRLT.PA._Z._Z._Z._Z.N",
+        "Long-term interest rate, 10-year government bond yield, CHN",
+        "Percent per annum",
+        "Not Seasonally Adjusted",
+        "yield_10y",
+        "markets",
+        "rate_percent",
+        None,
+        "leading",
+        "Bond yields price expected growth and policy before they show in the data.",
+        "diff",
+        "OECD Short-term statistics: financial market indicators",
         "Monthly",
     ),
 )

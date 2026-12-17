@@ -257,8 +257,8 @@ _OECD_ISO2 = {
 # 2026-10). Brazil, Colombia, India, Indonesia, Israel and South Africa had no survey series.
 _OECD_BATCH_B = {
     "LI": ("CHN",),
-    "BCICP": ("BRA", "ZAF", "IDN", "ISR", "COL"),
-    "CCICP": ("IND", "ZAF", "IDN", "ISR"),
+    "BCICP": ("BRA", "ZAF", "IDN", "ISR", "COL", "CHN"),  # China: 17 Dec 2026
+    "CCICP": ("IND", "ZAF", "IDN", "ISR", "CHN"),
 }
 _OECD_LIVE = {
     "LI": ("GBR", "JPN", "CAN", "AUS", "MEX", "TUR", "KOR", "DEU", "FRA", "ITA"),

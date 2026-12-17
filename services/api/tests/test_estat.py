@@ -79,3 +79,15 @@ def test_the_japan_oecd_series_are_monthly_indices_of_the_two_gap_concepts():
         spec = OECD_FLOW_BY_ID[sid]
         assert spec.country == "JP" and spec.frequency == "Monthly" and spec.concept == concept
         assert spec.key.startswith("JPN.M.") and BY_ID[sid].source == "oecd"
+
+
+def test_china_oecd_series_are_declared_with_full_keys_and_the_right_concepts():
+    from app.data.gap_ids import OECD_FLOW_BY_ID
+    from app.data.indicator_concepts import SERIES_CONCEPTS
+
+    money, bond = OECD_FLOW_BY_ID["OECD_M3_CHN"], OECD_FLOW_BY_ID["OECD_IRLT_CHN"]
+    assert money.key == "CHN.M.MABM.XDC._Z.N._Z._Z.N" and bond.key == "CHN.M.IRLT.PA._Z._Z._Z._Z.N"
+    assert SERIES_CONCEPTS[("CN", "OECD_M3_CHN")] == "money_supply"
+    assert SERIES_CONCEPTS[("CN", "OECD_IRLT_CHN")] == "yield_10y"
+    assert SERIES_CONCEPTS[("CN", "OECD_BCI_CHN")] == "business_confidence"
+    assert SERIES_CONCEPTS[("CN", "OECD_CCI_CHN")] == "consumer_sentiment"
