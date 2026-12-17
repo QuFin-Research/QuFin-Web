@@ -10,6 +10,7 @@ is loaded; `unknown` fails the tests until a person decides.
 
 from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_SERIES
+from app.data.boc_ids import BOC_SERIES
 from app.data.boe_ids import BOE_SERIES
 from app.data.census_ids import CENSUS_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
@@ -319,6 +320,7 @@ SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in MOF_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in ESTAT_SERIES}
 SERIES_UNITS |= {s.id: ("index", None) for s in MLIT_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in STATCAN_SERIES}
+SERIES_UNITS |= {s.id: ("rate_percent", None) for s in BOC_SERIES}
 SERIES_UNITS[ECB_RESERVES_XGOLD.id] = ("amount_currency", "USD")
 SERIES_UNITS |= {s.id: ("amount_currency", "USD") for s in BEA_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in CENSUS_SERIES}  # Millions of Dollars

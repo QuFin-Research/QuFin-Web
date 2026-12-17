@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from app.data.aliases import ALIASES
 from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES
+from app.data.boc_ids import BOC_SERIES
 from app.data.boe_ids import BOE_SERIES
 from app.data.census_ids import CENSUS_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
@@ -854,6 +855,7 @@ SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MOF_SERIES}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in ESTAT_SERIES}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MLIT_SERIES}
 SERIES_CONCEPTS |= {("CA", s.id): s.concept for s in STATCAN_SERIES}
+SERIES_CONCEPTS |= {("CA", s.id): s.concept for s in BOC_SERIES}
 SERIES_CONCEPTS[("EA", ECB_RESERVES_XGOLD.id)] = ECB_RESERVES_XGOLD.concept
 SERIES_CONCEPTS |= {("US", s.id): s.concept for s in BEA_SERIES}
 SERIES_CONCEPTS |= {("US", s.id): s.concept for s in CENSUS_SERIES}

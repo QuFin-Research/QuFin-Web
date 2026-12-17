@@ -15,6 +15,7 @@ from typing import Literal
 
 from app.data.bea_ids import BEA_COUNTRY, BEA_HISTORY_START, BEA_SERIES
 from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES, MEASURES, NEW_CODES
+from app.data.boc_ids import BOC_COUNTRY, BOC_SERIES
 from app.data.boe_ids import BOE_COUNTRY, BOE_SERIES
 from app.data.census_ids import CENSUS_COUNTRY, CENSUS_HISTORY_START, CENSUS_SERIES
 from app.data.cycle_classification import QUFIN_CYCLE
@@ -86,6 +87,7 @@ class CatalogSeries:
         "estat",
         "mlit",
         "statcan",
+        "boc",
         "oecd",
         "ons",
         "treasury",
@@ -551,6 +553,18 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for s in STATCAN_SERIES
+    ),
+    *(
+        CatalogSeries(
+            s.id,
+            "boc",
+            BOC_COUNTRY,
+            "markets",
+            s.cycle,
+            change="diff",
+            history_start=HISTORY_START,
+        )
+        for s in BOC_SERIES
     ),
     # --- Official reserves excluding gold (P1-21), not scored -----------------------------
     *(_reserves(series_id) for series_id in RESERVES),

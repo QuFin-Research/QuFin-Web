@@ -71,6 +71,7 @@ SOURCE_COMMAND: dict[str, str] = {
     "estat": "ingest-estat",
     "mlit": "ingest-mlit",
     "statcan": "ingest-statcan",
+    "boc": "ingest-boc",
     "bis": "ingest-bis",
     "oecd": "ingest-oecd",
     "imf": "ingest-imf",
