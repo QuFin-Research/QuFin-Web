@@ -1,0 +1,84 @@
+"""How closely a country's series matches the shared indicator it sits under (rule 39).
+
+Every series is collected for its own country's history whatever its definition (rule 37, and the
+owner's decision of 17 Dec 2026: collect broadly, compare on what is available and common). The
+match tells the comparison studio and the gap sheet how far it can be set beside other countries':
+
+DIRECT       the same measure under the same definition, officially published.
+CLOSE_PROXY  the same idea with a different scope, coverage, unit basis or survey; usable across
+             countries only when the user opts in, with the difference shown.
+WEAK_PROXY   a different measure that stands in for the idea (a price index for a sales count):
+             scored against the country's own history, never drawn against other countries.
+
+A pair with no acceptable series is a GAP in the coverage matrix, not an entry here. A series not
+listed is DIRECT, so every entry below is a decision with a reason.
+"""
+
+from dataclasses import dataclass
+from typing import Literal
+
+MatchQuality = Literal["DIRECT", "CLOSE_PROXY", "WEAK_PROXY"]
+MATCH_ORDER: tuple[MatchQuality, ...] = ("DIRECT", "CLOSE_PROXY", "WEAK_PROXY")
+
+
+@dataclass(frozen=True)
+class Match:
+    quality: MatchQuality
+    note: str
+
+
+DIRECT_MATCH = Match("DIRECT", "")
+
+
+def _close(note: str) -> Match:
+    return Match("CLOSE_PROXY", note)
+
+
+MATCHES: dict[str, Match] = {
+    # Canada (Statistics Canada, Bank of Canada), against the US or euro-area series
+    "STATCAN_ULC": _close("Business sector; the US series is manufacturing only."),
+    "STATCAN_CORPORATE_PROFITS": _close("Before tax; the US series is after tax with adjustments."),
+    "STATCAN_BUDGET_BALANCE": _close(
+        "Central government only; the US series is the whole federal."
+    ),
+    "STATCAN_GOVERNMENT_DEBT": _close("General government, all levels; the US series is federal."),
+    "STATCAN_RETAIL_SALES": _close("Retail trade only; the US series includes food services."),
+    "STATCAN_CONSUMER_CREDIT": _close(
+        "Household non-mortgage loans; the US series is consumer credit."
+    ),
+    "STATCAN_BUSINESS_LOANS": _close("Chartered banks' non-mortgage loans to companies, not C&I."),
+    "STATCAN_BUILDING_PERMITS": _close("Value in dollars; the US series counts permits."),
+    "STATCAN_COMPENSATION_PER_HOUR": _close(
+        "Compensation per hour worked (changing job mix); the US series is the fixed-mix "
+        "employment cost index."
+    ),
+    "STATCAN_HOUSEHOLD_INCOME": _close("Disposable income, after tax; the US series is pre-tax."),
+    "STATCAN_AUTO_SALES": _close("New vehicles only and not seasonally adjusted."),
+    "STATCAN_JOB_VACANCIES": _close("Job Vacancy and Wage Survey; the US series is JOLTS."),
+    "STATCAN_IPPI": _close("Industrial product prices; scope differs from Eurostat's and BLS's."),
+    # United States and euro area series merged under one concept on 16 Dec 2026
+    "ESTAT_EA_HHCONS": _close("Quarterly, in euro; the US series is monthly real PCE."),
+    "ESTAT_EA_SERV": _close("HICP services; the US series is CPI services."),
+    "STLFSI4": _close("St. Louis Fed index; the euro area's is the ECB's composite (CISS)."),
+    "PPIIDC": _close(
+        "Industrial commodities incl. energy fuels; Eurostat's covers mining to utilities."
+    ),
+    "CE16OV": _close(
+        "Household survey count of employed persons; the euro area's is national accounts."
+    ),
+    "RRSFS": _close("Sales deflated by the CPI; Eurostat's is a volume index."),
+}
+
+
+def match_of(series_id: str) -> Match:
+    """The match of a series; DIRECT when no decision says otherwise."""
+    return MATCHES.get(series_id, DIRECT_MATCH)
+
+
+def usable_across_countries(qualities: list[MatchQuality], allow_close: bool = False) -> bool:
+    """Whether series of these qualities may be drawn or scored against each other.
+
+    Only DIRECT by default; CLOSE_PROXY when the user opts in; WEAK_PROXY never.
+    """
+    allowed = {"DIRECT", "CLOSE_PROXY"} if allow_close else {"DIRECT"}
+    return all(q in allowed for q in qualities)

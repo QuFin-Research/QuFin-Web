@@ -51,7 +51,7 @@ def test_every_series_has_a_concept_and_one_series_per_concept():
     assert len(concepts) == len(set(concepts)) == len(STATCAN_SERIES)
 
 
-def test_the_second_batch_is_declared_once_per_concept_and_scale():
+def test_the_batches_are_declared_once_per_concept_and_scale():
     ids = {s.id for s in STATCAN_SERIES}
     assert {"STATCAN_CORE_CPI", "STATCAN_RETAIL_VOLUME", "STATCAN_BUILDING_PERMITS"} <= ids
-    assert len(ids) == len(STATCAN_SERIES) == 22
+    assert len(ids) == len(STATCAN_SERIES) == 30

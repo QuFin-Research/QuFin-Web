@@ -872,6 +872,28 @@ SERIES_CONCEPTS |= {(SINGSTAT_COUNTRY, s.id): s.concept for s in SINGSTAT_SERIES
 # it differently; ranking or pooling the stored values would compare unlike numbers (rule 23).
 # `check-data` fails for a concept that mixes scales and is not declared here.
 COMPARED_AS: dict[str, str] = {
+    "auto_dealer_sales": (
+        "Year-on-year change: the US series is motor vehicle and parts dealer sales in US "
+        "dollars, Canada's is new motor vehicle sales in Canadian dollars, not seasonally adjusted"
+    ),
+    "factory_orders": (
+        "Year-on-year change: the US series is new orders in US dollars, Canada's the Monthly "
+        "Survey of Manufacturing's new orders in Canadian dollars"
+    ),
+    "personal_income": (
+        "Year-on-year change: the US series is personal income in US dollars, Canada's is "
+        "household disposable income (after tax) in Canadian dollars"
+    ),
+    "employment_cost_index": (
+        "Year-on-year change: the US series is the employment cost index (wages and benefits of a "
+        "fixed job mix, December 2005=100), Canada's is compensation per hour worked in the "
+        "business sector (2017=100), whose job mix changes"
+    ),
+    "government_interest_expense": (
+        "Year-on-year change or a share of revenue: the US series is interest on the public debt "
+        "in US dollars, Canada's is the central government's public debt charges in Canadian "
+        "dollars"
+    ),
     "government_debt_outstanding": (
         "Percent of GDP or year-on-year change: the US series is federal debt in US dollars, "
         "Canada's general government gross debt (all levels) in Canadian dollars"
