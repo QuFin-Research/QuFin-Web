@@ -30,6 +30,8 @@ _KNOWN: dict[str, str] = {
     "CPIAUCSL": "CPI-U, all items",  # BLS, all urban consumers
     "CPILFESL": "CPI-U, excluding food and energy",
     "ESTAT_CPI_CORE_JP": "CPI, all items less fresh food and energy",  # Statistics Bureau
+    "STATCAN_COMPENSATION_PER_HOUR": "Total compensation per hour worked, business sector",
+    "STATCAN_CORE_CPI": "CPI, all items excluding food and energy, seasonally adjusted",
     "HICP.M.U2.N.000000.4D0.ANR": "HICP, all items",  # ECB, euro area
     "HICP.M.U2.N.XEF000.4D0.ANR": "HICP, excluding energy, food, alcohol and tobacco",
     "ESTAT_CORE_DE": "HICP, excluding energy, food, alcohol and tobacco",

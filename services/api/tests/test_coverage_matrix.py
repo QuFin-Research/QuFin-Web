@@ -123,6 +123,7 @@ def test_the_csv_has_one_row_per_cell_and_the_documented_columns(db_session, tmp
     assert list(rows[0]) == [
         "concept_key", "indicator", "iso3", "country", "scope", "status", "series_id",
         "source", "frequency", "first_period", "last_period", "pillar", "tier3_portal",
+        "match_quality", "match_note",
     ]  # fmt: skip
     assert {r["status"] for r in rows} <= set(coverage_matrix.STATUSES)
 

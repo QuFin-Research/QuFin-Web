@@ -1,6 +1,6 @@
 # QuFin Rule Book (master)
 
-**Version 3.11 — 9 December 2026.** This rule book is the property of QuFin (the QuFin-Web repository). It stands on its own: no rule depends on any tool, vendor or person, and it remains in force whoever or whatever builds or maintains QuFin. Everything that builds, tests or reviews QuFin follows it, and a change that breaks a rule is a defect, however convenient. Each subject is ruled once, in one place. Terms used in more than one rule are defined once, in Part 0. Where two rules ever seem to disagree, the stricter reading applies until the rule book is corrected (rule 26); a disagreement is a defect.
+**Version 3.12 — 17 December 2026.** This rule book is the property of QuFin (the QuFin-Web repository). It stands on its own: no rule depends on any tool, vendor or person, and it remains in force whoever or whatever builds or maintains QuFin. Everything that builds, tests or reviews QuFin follows it, and a change that breaks a rule is a defect, however convenient. Each subject is ruled once, in one place. Terms used in more than one rule are defined once, in Part 0. Where two rules ever seem to disagree, the stricter reading applies until the rule book is corrected (rule 26); a disagreement is a defect.
 
 QuFin is a data-extensive trading assistant. Its trading ideas, scores and backtests rest on the data, so the rules below put data integrity first, then comparability, then transparency.
 
@@ -452,7 +452,7 @@ A frozen mirror (for example FRED's `*PROINDMISMEI` and `*CPICORMINMEI` series) 
 
 Among eligible candidates, two measures decide:
 (a) *Earliest.* The source that makes each new observation available first is better. It is measured on the same observation: the time from the end of the period to the moment QuFin can first read it, from the source's own update timestamp where it gives one and from QuFin's first sight of it otherwise, over at least one release cycle. A flash or provisional figure counts as a release when the source flags it as such, and follows S5 until the final figure lands.
-(b) *Frequency.* The more often the source releases the indicator, the better: hourly, daily, weekly, monthly, quarterly, semi-annual, annual, in that order. The same measure at a lower frequency is derived by aggregation (rule 30), not stored (rule 16); a different measure is a different concept.
+(b) *Frequency.* The more often the source releases the indicator, the better: hourly, daily, weekly, monthly, quarterly, semi-annual, annual, in that order. The same measure at a lower frequency is derived by aggregation (rule 30), not stored (rule 16); a different measure is a different concept. The order also decides within one source: where a source publishes the same measure at several frequencies, the highest is collected (the daily series before the weekly, the monthly before the quarterly, and so on down to the annual), and the lower ones are never stored beside it.
 
 The best source meets both: it is the earliest and it releases at least as often as every other candidate. Where no source meets both, the earliest release wins. In practice this is usually the original producer, since aggregators republish after a lag (rule 4), but the rule does not assume it. Where eligible candidates publish different adjustments, a comparison shows rule 29's notice.
 
@@ -468,6 +468,27 @@ The chosen source is read as published (rule 6).
 - Depends on: 0.1, 0.3, 1, 2, 3, 4, 6, 7, 9, 10, 12, 16, 18, 20, 23, 26, 28, 29, 30, 33, 34, 37, S2, S5
 - Implementation: `app/domain/source_selection.py`, `app/stores/source_decisions.py`, `app/data/source_baseline.py`, `app/data/candidates.py`, `app/jobs/ingest_staged.py`, `app/stores/candidates.py`, `app/domain/measurement.py`, `app/jobs/measure_candidates.py`, `app/jobs/decide_sources.py`, `app/jobs/promote.py`
 - Tests: `tests/test_source_selection.py`, `tests/test_source_decisions.py`, `tests/test_staged.py`, `tests/test_measurement.py`, `tests/test_decide_sources.py`
+
+---
+
+### Rule 39. Every series is collected, and how closely it matches is shown
+
+**Purpose:** Keep a country's own data whatever its definition, and show users exactly how far a series can be set beside other countries', so no data is dropped for failing to match and none is compared falsely.
+
+**Force:** Mandatory.
+
+**Text:** A country's series is collected and scored against that country's own history (rule 22, the change view of rule 31's second mode) whether or not it matches another country's, so the country's own signal is never lost to a definition mismatch (rule 37: no silent gaps). Every series carries one match to the shared indicator it sits under, set by a recorded decision (`app/data/match_quality.py`, with the reason in `docs/assumptions-register.md`):
+- **DIRECT:** the same measure under the same definition, officially published. A series nobody has judged otherwise is DIRECT.
+- **CLOSE_PROXY:** the same idea with a different scope, coverage, unit basis or survey (rule 10). It sits under the shared indicator with its difference declared (rule 23).
+- **WEAK_PROXY:** a different measure that stands in for the idea (a price index for a sales count). It is kept under a country-own indicator and never under the shared one (rule 18).
+- **GAP:** no acceptable series exists; the coverage matrix shows the pair, never a proxy presented as the real thing (rule 37).
+
+Across countries (rule 30), the comparison uses only DIRECT series unless the user opts in to CLOSE_PROXY, when each difference is shown beside the chart and the score; a WEAK_PROXY is never drawn or scored against another country. The scorecard of rule 3 is built on the indicators that every selected country holds as DIRECT (the available and common ones), never on the full list. The coverage matrix, its CSV and the gap workbook show the match of every held series (blue for CLOSE_PROXY, lavender for WEAK_PROXY, with the difference one hover away), so a proxy is always visible as one.
+
+**Cross-references:**
+- Depends on: 3, 10, 18, 22, 23, 30, 31, 37
+- Implementation: `app/data/match_quality.py`, `app/jobs/coverage_matrix.py`
+- Tests: `tests/test_match_quality.py`, `tests/test_coverage_matrix.py`
 
 ---
 
@@ -783,37 +804,38 @@ blocks; this appendix is their sole home.
 |---|---|---|---|---|
 | 1 | 2, 26 | 2, 26, 34, 37, 38, S5 | `app/jobs/check_data.py` | `tests/test_freshness.py`, `tests/test_admin_api.py` |
 | 2 | 0.1, 1, 3 | 1, 16, 22, 34, 35, 36, 37, 38 | `app/jobs/check_data.py`, `app/jobs/refresh.py` | `tests/test_freshness.py`, `tests/test_admin_api.py` |
-| 3 | 0.1 | 2, 10, 34, 37, 38, S2, S5 | `app/domain/freshness.py` | `tests/test_freshness.py` |
+| 3 | 0.1 | 2, 10, 34, 37, 38, 39, S2, S5 | `app/domain/freshness.py` | `tests/test_freshness.py` |
 | 4 | 0.1, 9 | 6, 7, 9, 10, 11, 12, 18, 20, 24, 25, 27, 28, 38, S6 | `app/data/macro_catalog.py` | `tests/test_provenance.py` |
 | 6 | 4, 9, 38 | 10, 22, 23, 29, 38, S1 | `app/stores/macro.py` | `tests/test_record_latest.py`, `tests/test_macro_api.py` |
 | 7 | 4 | 27, 28, 34, 37, 38 | `docs/licence-register.md` | — |
 | 8 | 0.1, 10 | 20, S5, S9 | `app/schemas/base.py` | `tests/test_provenance.py` |
 | 9 | 4, 18, 38 | 4, 6, 18, 38, S6 | `app/data/cot_calendar.py`, `app/jobs/build_calendar.py` | `tests/test_cot_calendar.py` |
-| 10 | 0.1, 3, 4, 6, 12, 16, 18, 29, 30, 37, 38, S2, S5 | 8, 16, 18, 34, 38 | `app/data/scorecard_catalog.py` | `tests/test_scorecard.py` |
+| 10 | 0.1, 3, 4, 6, 12, 16, 18, 29, 30, 37, 38, S2, S5 | 8, 16, 18, 34, 38, 39 | `app/data/scorecard_catalog.py` | `tests/test_scorecard.py` |
 | 11 | 4 | — | `app/data/macro_catalog.py` | — |
 | 12 | 4 | 10, 23, 26, 34, 36, 38, S5 | `docs/assumptions-register.md` | — |
 | 15 | 0.1 | 16 | `tests/test_query_plans.py`, `migrations/` | `tests/test_query_plans.py` |
 | 16 | 0.1, 0.2, 2, 10, 15, 30, 33, 38 | 10, 33, 36, 38 | `app/data/indicator_concepts.py`, `app/domain/duplicates.py` | `tests/test_indicator_concepts.py`, `tests/test_duplicates.py` |
-| 18 | 4, 9, 10, 23, 25, 28, 29 | 9, 10, 23, 34, 38 | `app/data/indicator_concepts.py` | `tests/test_indicator_concepts.py` |
+| 18 | 4, 9, 10, 23, 25, 28, 29 | 9, 10, 23, 34, 38, 39 | `app/data/indicator_concepts.py` | `tests/test_indicator_concepts.py` |
 | 20 | 0.1, 4, 8, 21, 38, S1, S2, S3, S4, S5, S6, S7, S8, S9 | 21, 22, 24, 26, 38, S5 | `app/domain/scorecard.py`, `private/scorecard-methodology.md`, `private/disclosure-log.md`, `docs/scorecard-versions.md` | `tests/test_scorecard.py` |
 | 21 | 20, S1 | 20, S1 | `private/scorecard-methodology.md` | `tests/test_scorecard.py` |
-| 22 | 0.1, 2, 6, 20, 26 | 23, 26, 30, 31, S1 | `app/domain/changes.py` | `tests/test_changes.py` |
-| 23 | 6, 12, 18, 22, 30, 37, 38, S1 | 18, 30, 31, 38 | `app/domain/comparison.py`, `app/domain/currency.py`, `app/domain/harmonize.py`, `app/routes/studio.py`, `app/routes/taxonomy.py` | `tests/test_comparison.py`, `tests/test_currency.py`, `tests/test_studio.py` |
+| 22 | 0.1, 2, 6, 20, 26 | 23, 26, 30, 31, 39, S1 | `app/domain/changes.py` | `tests/test_changes.py` |
+| 23 | 6, 12, 18, 22, 30, 37, 38, S1 | 18, 30, 31, 38, 39 | `app/domain/comparison.py`, `app/domain/currency.py`, `app/domain/harmonize.py`, `app/routes/studio.py`, `app/routes/taxonomy.py` | `tests/test_comparison.py`, `tests/test_currency.py`, `tests/test_studio.py` |
 | 24 | 0.1, 0.2, 4, 20, 26, 37, 38, S1, S2, S3, S4, S5, S6, S7, S8, S9 | — | — | — |
 | 25 | 4 | 18 | — | `tests/test_no_attribution.py`, `tests/test_rulebook.py` |
 | 26 | 0.1, 0.2, 0.3, 1, 12, 20, 22, 34, 38, S1, S2, S3, S4, S5, S6, S7, S8, S9 | 1, 22, 24, 34, 36, 38 | — | — |
 | 27 | 4, 7, 28 | 28 | `docs/data-connections.md`, `docs/data-pipeline.md` | — |
 | 28 | 4, 7, 27, 35 | 18, 27, 34, 35, 37, 38 | `app/connectors/base.py`, `app/connectors/ledger.py`, `app/stores/jobs.py`, `app/jobs/refresh.py`, `app/cli.py`, `docs/data-connections.md`, `docs/licence-register.md` | `tests/test_connector_framework.py`, `tests/test_admin_api.py`, `tests/test_refresh_backoff.py`, `tests/test_request_budget.py`, `tests/test_oecd_batches.py` |
 | 29 | 0.1, 6, 38, S5 | 10, 18, 34, 36, 38, S5 | `app/domain/harmonize.py`, `app/data/macro_catalog.py` | `tests/test_harmonize.py` |
-| 30 | 22, 23 | 10, 16, 23, 31, 32, 38 | `app/domain/harmonize.py` | `tests/test_harmonize.py` |
-| 31 | 22, 23, 30 | 32 | `app/routes/studio.py` | `tests/test_studio.py` |
+| 30 | 22, 23 | 10, 16, 23, 31, 32, 38, 39 | `app/domain/harmonize.py` | `tests/test_harmonize.py` |
+| 31 | 22, 23, 30 | 32, 39 | `app/routes/studio.py` | `tests/test_studio.py` |
 | 32 | 30, 31 | — | `app/domain/harmonize.py`, `apps/web/src/features/macro/components/studio-view.tsx` | `tests/test_studio.py`, `apps/web/src/features/macro/lib/studio.test.ts` |
 | 33 | 0.1, 0.2, 16 | 16, 34, 38 | `app/data/macro_catalog.py` | — |
 | 34 | 0.1, 0.2, 1, 2, 3, 7, 10, 12, 18, 26, 28, 29, 33, 37, 38 | 26, 37, 38 | `app/data/taxonomy.py`, `app/jobs/coverage_matrix.py`, `app/data/probes.py`, `app/jobs/discover.py` | `tests/test_taxonomy.py`, `tests/test_coverage_matrix.py`, `tests/test_discover.py` |
 | 35 | 0.2, 2, 28 | 28 | `app/connectors/base.py`, `app/connectors/ledger.py`, `app/jobs/refresh.py`, `app/stores/jobs.py`, `app/cli.py`, `app/data/release_times.py`, `app/jobs/build_calendar.py`, `app/stores/taxonomy.py`, `app/routes/taxonomy.py` | `tests/test_connector_framework.py`, `tests/test_admin_api.py`, `tests/test_refresh_backoff.py`, `tests/test_request_budget.py`, `tests/test_release_times.py` |
 | 36 | 0.1, 2, 12, 16, 26, 29 | — | `app/jobs/doctor.py` | `tests/test_doctor.py` |
-| 37 | 0.1, 1, 2, 3, 7, 28, 34, 38 | 10, 23, 24, 34, 38 | `app/data/country_sources.py` | `tests/test_country_sources.py` |
+| 37 | 0.1, 1, 2, 3, 7, 28, 34, 38 | 10, 23, 24, 34, 38, 39 | `app/data/country_sources.py` | `tests/test_country_sources.py` |
 | 38 | 0.1, 0.3, 1, 2, 3, 4, 6, 7, 9, 10, 12, 16, 18, 20, 23, 26, 28, 29, 30, 33, 34, 37, S2, S5 | 6, 9, 10, 16, 20, 23, 24, 26, 29, 34, 37, S5 | `app/domain/source_selection.py`, `app/stores/source_decisions.py`, `app/data/source_baseline.py`, `app/data/candidates.py`, `app/jobs/ingest_staged.py`, `app/stores/candidates.py`, `app/domain/measurement.py`, `app/jobs/measure_candidates.py`, `app/jobs/decide_sources.py`, `app/jobs/promote.py` | `tests/test_source_selection.py`, `tests/test_source_decisions.py`, `tests/test_staged.py`, `tests/test_measurement.py`, `tests/test_decide_sources.py` |
+| 39 | 3, 10, 18, 22, 23, 30, 31, 37 | — | `app/data/match_quality.py`, `app/jobs/coverage_matrix.py` | `tests/test_match_quality.py`, `tests/test_coverage_matrix.py` |
 | S1 | 0.2, 6, 21, 22, S2 | 20, 21, 23, 24, 26, S7 | `app/domain/scorecard.py` | `tests/test_scorecard.py` |
 | S2 | 0.1, 3, S5 | 10, 20, 24, 26, 38, S1, S3, S5, S7 | `app/domain/scorecard.py` | `tests/test_scorecard.py` |
 | S3 | S2 | 20, 24, 26, S4, S7, S8 | `app/domain/scorecard.py` | `tests/test_scorecard.py` |
@@ -861,7 +883,8 @@ Fixed columns: **Date | Rules touched | Change | Reason | Approved by**. The Rul
 | 5 Dec 2026 | 0.1 (term: Staging), 9, 10, 16, 18, 28, 35, 37, 38, S1, B (index) | v3.10. Staging is timed only where rule 38 measures it. Both source-change triggers are measured-pairs only. An Eurostat outage follows rule 38. A published change scores as one z-score, not half. A timestamp, actual or forecast never comes from a naming reference. A 429 is retried on both layers; a 403 stops at once. Rule 16's derived-series exclusion now cites rule 30 for the frequency-aggregation case (Depends on: gains 30; Rule 30's Referenced-by gains 16). | Close the remaining source-selection, score and connector disagreements. | Owner (Rule 26 review) |
 | 5 Dec 2026 | 28, 35, S1, B (index) | Implementation record for v3.10, no rule text changed. Rule 35 and Rule 28 now name the files and tests that run the scheduled refresh, store each release's moment in UTC and keep a refusing supplier blocked: a 403 blocks at once, a 429 is retried on the ladder and blocks only if it outlasts it, and the block lasts until the owner clears it (`clear-block`). S1's `published_as_change` scoring is implemented and the scorecard version is 2026.12.1 (`docs/scorecard-versions.md`). Candidates for a pair the bloc aggregator serves are staged but not timed. | The code is brought in line with v3.10; the release moment lets QuFin ask at the minute of a release and not before, which keeps requests few (rule 28). | Owner (Rule 26 review) |
 | 9 Dec 2026 | 28 | v3.11. Rule 28 gains the batch rule: a supplier that caps requests per period, or has answered 429, is asked within a declared request budget that is counted across runs; when it is spent the connector stops with a deferred error and a later run takes the rest. | The OECD answered 429 at about 60 requests in an hour while the balance-of-payments series were loaded; the fix is part of the connector, so every crawler and probe keeps to it. | Owner (Rule 26 review) |
+| 17 Dec 2026 | 38, 39 | v3.12. Rule 38(b) also applies within one source: where a measure comes at several frequencies, the highest is collected. New rule 39: every series is collected and shown with its match (DIRECT, CLOSE_PROXY, WEAK_PROXY, GAP); cross-country comparison and the scorecard use DIRECT only unless the user opts in. | The owner asked that no indicator be dropped for failing to match another country's definition, and that a proxy never pass as the real series. | Owner |
 
 ---
 
-*End of QuFin Rule Book v3.11.*
+*End of QuFin Rule Book v3.12.*

@@ -379,6 +379,18 @@ CONCEPTS: dict[str, Concept] = {
         "Financial-Sector Bonds Outstanding",
         "Debt securities issued by banks and other financial firms, outstanding, in US dollars.",
     ),
+    "ca_new_housing_prices": Concept(
+        "Canada: New Housing Price Index",
+        "What builders charge for new homes, house and land; a weak proxy for new home sales.",
+    ),
+    "ca_commercial_construction_prices": Concept(
+        "Canada: Commercial Construction Prices",
+        "What contractors charge to build commercial buildings; a weak proxy for property prices.",
+    ),
+    "ca_raw_materials_prices": Concept(
+        "Canada: Raw Materials Price Index",
+        "What producers pay for raw materials; a weak proxy for producer prices.",
+    ),
     "commercial_property_prices": Concept(
         "Commercial Property Prices",
         "Price index of offices, shops or all commercial property; coverage varies by country.",
@@ -872,6 +884,48 @@ SERIES_CONCEPTS |= {(SINGSTAT_COUNTRY, s.id): s.concept for s in SINGSTAT_SERIES
 # it differently; ranking or pooling the stored values would compare unlike numbers (rule 23).
 # `check-data` fails for a concept that mixes scales and is not declared here.
 COMPARED_AS: dict[str, str] = {
+    "auto_dealer_sales": (
+        "Year-on-year change: the US series is motor vehicle and parts dealer sales in US "
+        "dollars, Canada's is new motor vehicle sales in Canadian dollars, not seasonally adjusted"
+    ),
+    "factory_orders": (
+        "Year-on-year change: the US series is new orders in US dollars, Canada's the Monthly "
+        "Survey of Manufacturing's new orders in Canadian dollars"
+    ),
+    "personal_income": (
+        "Year-on-year change: the US series is personal income in US dollars, Canada's is "
+        "household disposable income (after tax) in Canadian dollars"
+    ),
+    "employment_cost_index": (
+        "Year-on-year change: the US series is the employment cost index (wages and benefits of a "
+        "fixed job mix, December 2005=100), Canada's is compensation per hour worked in the "
+        "business sector (2017=100), whose job mix changes"
+    ),
+    "government_interest_expense": (
+        "Year-on-year change or a share of revenue: the US series is interest on the public debt "
+        "in US dollars, Canada's is the central government's public debt charges in Canadian "
+        "dollars"
+    ),
+    "government_debt_outstanding": (
+        "Percent of GDP or year-on-year change: the US series is federal debt in US dollars, "
+        "Canada's general government gross debt (all levels) in Canadian dollars"
+    ),
+    "retail_food_services_sales": (
+        "Year-on-year change: the US series includes food services in US dollars, Canada's is "
+        "retail trade only, in Canadian dollars"
+    ),
+    "consumer_credit": (
+        "Year-on-year change: the US series is consumer credit (cards, auto and student loans), "
+        "Canada's is household non-mortgage loans, each in its own currency"
+    ),
+    "business_loans": (
+        "Year-on-year change: the US series is commercial and industrial loans at banks in US "
+        "dollars, Canada's is chartered banks' non-mortgage loans to companies in Canadian dollars"
+    ),
+    "building_permits": (
+        "Year-on-year change: the US series counts permits (units), Canada's is their value in "
+        "Canadian dollars"
+    ),
     "unit_labour_costs": (
         "Year-on-year change: each country's index has its own base year and sector (the US "
         "series is manufacturing, Canada's the business sector)"
