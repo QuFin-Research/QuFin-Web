@@ -15,6 +15,7 @@ from typing import Literal
 
 from app.data.bea_ids import BEA_COUNTRY, BEA_HISTORY_START, BEA_SERIES
 from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES, MEASURES, NEW_CODES
+from app.data.boc_ids import BOC_COUNTRY, BOC_SERIES
 from app.data.boe_ids import BOE_COUNTRY, BOE_SERIES
 from app.data.census_ids import CENSUS_COUNTRY, CENSUS_HISTORY_START, CENSUS_SERIES
 from app.data.cycle_classification import QUFIN_CYCLE
@@ -40,6 +41,7 @@ from app.data.macro_ids import IMF_CPI, MACRO_COUNTRY, OECD_MACRO
 from app.data.mlit_ids import MLIT_COUNTRY, MLIT_SERIES
 from app.data.mof_ids import MOF_COUNTRY, MOF_SERIES
 from app.data.reserves_ids import FRED_RESERVES, RESERVES
+from app.data.statcan_ids import STATCAN_COUNTRY, STATCAN_SERIES
 from app.data.worldbank_ids import WB_SERIES
 
 # The five scored pillars, plus external and fiscal (stored and shown; scored once the
@@ -84,6 +86,8 @@ class CatalogSeries:
         "mof",
         "estat",
         "mlit",
+        "statcan",
+        "boc",
         "oecd",
         "ons",
         "treasury",
@@ -257,8 +261,8 @@ _OECD_ISO2 = {
 # 2026-10). Brazil, Colombia, India, Indonesia, Israel and South Africa had no survey series.
 _OECD_BATCH_B = {
     "LI": ("CHN",),
-    "BCICP": ("BRA", "ZAF", "IDN", "ISR", "COL"),
-    "CCICP": ("IND", "ZAF", "IDN", "ISR"),
+    "BCICP": ("BRA", "ZAF", "IDN", "ISR", "COL", "CHN"),  # China: 17 Dec 2026
+    "CCICP": ("IND", "ZAF", "IDN", "ISR", "CHN"),
 }
 _OECD_LIVE = {
     "LI": ("GBR", "JPN", "CAN", "AUS", "MEX", "TUR", "KOR", "DEU", "FRA", "ITA"),
@@ -537,6 +541,30 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for s in MLIT_SERIES
+    ),
+    *(
+        CatalogSeries(
+            s.id,
+            "statcan",
+            STATCAN_COUNTRY,
+            s.dimension,
+            s.cycle,
+            change=s.change,
+            history_start=HISTORY_START,
+        )
+        for s in STATCAN_SERIES
+    ),
+    *(
+        CatalogSeries(
+            s.id,
+            "boc",
+            BOC_COUNTRY,
+            "markets",
+            s.cycle,
+            change="diff",
+            history_start=HISTORY_START,
+        )
+        for s in BOC_SERIES
     ),
     # --- Official reserves excluding gold (P1-21), not scored -----------------------------
     *(_reserves(series_id) for series_id in RESERVES),

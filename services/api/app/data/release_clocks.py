@@ -79,6 +79,7 @@ FRANKFURT = "Europe/Berlin"  # CET/CEST; the IANA database has no Frankfurt key
 LUXEMBOURG = "Europe/Luxembourg"  # the zone Eurostat's release calendar is kept in
 LONDON = "Europe/London"
 TOKYO = "Asia/Tokyo"
+TORONTO = "America/Toronto"
 
 
 @dataclass(frozen=True)
@@ -151,6 +152,24 @@ CLOCKS: dict[tuple[str, str], Clock] = {
     ("ons", "ONS GDP quarterly national accounts"): Clock(LONDON, 7, 0, "ONS"),
     ("mlit", "MLIT Real Estate Price Index"): Clock(TOKYO, 17, 0, "Ministry of Land"),
     ("estat", "Statistics Bureau Consumer Price Index"): Clock(TOKYO, 8, 30, "Statistics Bureau"),
+    **{
+        ("statcan", name): Clock(TORONTO, 8, 30, "Statistics Canada")
+        for name in (
+            "Statistics Canada housing starts",
+            "Statistics Canada GDP by industry",
+            "Statistics Canada Labour Force Survey",
+            "Statistics Canada productivity and unit labour cost",
+            "Bank of Canada monetary aggregates (Statistics Canada)",
+            "Statistics Canada international merchandise trade",
+            "Statistics Canada balance of international payments",
+            "Statistics Canada national accounts",
+            "Statistics Canada central government operations",
+            "Statistics Canada industrial product price index",
+            "Statistics Canada wholesale trade",
+            "Statistics Canada job vacancies",
+        )
+    },
+    ("boc", "Bank of Canada yields"): Clock(TORONTO, 16, 30, "Bank of Canada"),
     ("mof", "MoF JGB interest rates"): Clock(TOKYO, 17, 0, "Ministry of Finance"),
     ("mof", "MoF balance of payments"): Clock(TOKYO, 8, 50, "Ministry of Finance"),
     ("mof", "MoF international investment position"): Clock(TOKYO, 8, 50, "Ministry of Finance"),

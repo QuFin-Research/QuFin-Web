@@ -1,0 +1,62 @@
+"""Ingest Bank of Canada yields into the point-in-time macro store."""
+
+import logging
+from collections.abc import Iterable
+from datetime import UTC, date, datetime
+
+from sqlalchemy.orm import Session
+
+from app.connectors.boc import BocClient, BocError
+from app.data.boc_ids import BOC_BY_ID, BOC_RELEASE
+from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
+from app.data.mof_ids import next_business_day
+from app.jobs.ingest_fred import IngestResult
+from app.stores.macro import MacroStore, SeriesMeta
+
+log = logging.getLogger(__name__)
+
+PUBLISHER = "Bank of Canada"
+
+
+def ingest(
+    client: BocClient,
+    session: Session,
+    series_ids: Iterable[str],
+    start: date = DEFAULT_OBSERVATION_START,
+    today: date | None = None,
+) -> list[IngestResult]:
+    today = today or datetime.now(UTC).date()
+    store = MacroStore(session)
+    results: list[IngestResult] = []
+    for series_id in series_ids:
+        spec, entry = BOC_BY_ID.get(series_id), BY_ID.get(series_id)
+        if spec is None or entry is None or entry.source != "boc":
+            results.append(IngestResult(series_id, None, "not a Bank of Canada series"))
+            continue
+        try:
+            observations = client.series(spec.code, start_for(series_id, start))
+            meta = SeriesMeta(
+                id=series_id,
+                source="boc",
+                title=spec.title,
+                units="Percent per annum",
+                frequency="Daily",
+                seasonal_adjustment="Not Seasonally Adjusted",
+                country=entry.country,
+                dimension=entry.dimension,
+                last_updated=None,
+                cycle=entry.cycle,
+                source_name=PUBLISHER,
+                release_name=BOC_RELEASE,
+            )
+            # Posted the same day; dated the next business day (rule 9: late is safe).
+            rows = store.record_latest(meta, observations, next_business_day, today)
+        except BocError as exc:
+            session.rollback()
+            log.warning("Bank of Canada ingest of %s failed: %s", series_id, exc)
+            results.append(IngestResult(series_id, None, str(exc)))
+            continue
+        log.info("Ingested %s: %d new or revised days", series_id, rows)
+        results.append(IngestResult(series_id, rows))
+    store.analyze()
+    return results

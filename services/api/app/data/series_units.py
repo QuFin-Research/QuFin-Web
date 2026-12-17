@@ -10,6 +10,7 @@ is loaded; `unknown` fails the tests until a person decides.
 
 from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_SERIES
+from app.data.boc_ids import BOC_SERIES
 from app.data.boe_ids import BOE_SERIES
 from app.data.census_ids import CENSUS_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
@@ -26,6 +27,7 @@ from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
 from app.data.reserves_ids import FRED_RESERVES, IMF_RESERVES
+from app.data.statcan_ids import STATCAN_SERIES
 from app.data.worldbank_ids import WB_SERIES
 
 # Series id -> (unit kind, ISO currency or None for dimensionless).
@@ -148,6 +150,8 @@ SERIES_UNITS: dict[str, tuple[str, str | None]] = {
     "OECD_BCI_IDN": ("index", None),  # Index, long-term average = 100
     "OECD_BCI_ISR": ("index", None),  # Index, long-term average = 100
     "OECD_BCI_COL": ("index", None),  # Index, long-term average = 100
+    "OECD_BCI_CHN": ("index", None),  # Index, long-term average = 100
+    "OECD_CCI_CHN": ("index", None),  # Index, long-term average = 100
     "OECD_CCI_IND": ("index", None),  # Index, long-term average = 100
     "OECD_CCI_ZAF": ("index", None),  # Index, long-term average = 100
     "OECD_CCI_IDN": ("index", None),  # Index, long-term average = 100
@@ -315,6 +319,8 @@ SERIES_UNITS |= {s.id: ("amount_currency", "EUR") for s in ECB_BOP}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in MOF_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in ESTAT_SERIES}
 SERIES_UNITS |= {s.id: ("index", None) for s in MLIT_SERIES}
+SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in STATCAN_SERIES}
+SERIES_UNITS |= {s.id: ("rate_percent", None) for s in BOC_SERIES}
 SERIES_UNITS[ECB_RESERVES_XGOLD.id] = ("amount_currency", "USD")
 SERIES_UNITS |= {s.id: ("amount_currency", "USD") for s in BEA_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in CENSUS_SERIES}  # Millions of Dollars

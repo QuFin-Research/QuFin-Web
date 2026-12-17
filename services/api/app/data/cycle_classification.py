@@ -12,6 +12,7 @@ from typing import Literal
 
 from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_SERIES, MEASURES
+from app.data.boc_ids import BOC_SERIES
 from app.data.boe_ids import BOE_SERIES
 from app.data.census_ids import CENSUS_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
@@ -28,6 +29,7 @@ from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
 from app.data.reserves_ids import RESERVES
+from app.data.statcan_ids import STATCAN_SERIES
 from app.data.worldbank_ids import WB_SERIES
 
 Cycle = Literal["leading", "coincident", "lagging"]
@@ -136,6 +138,8 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     **{s.id: (s.cycle, s.cycle_reason) for s in MOF_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in ESTAT_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in MLIT_SERIES},
+    **{s.id: (s.cycle, s.cycle_reason) for s in STATCAN_SERIES},
+    **{s.id: (s.cycle, s.cycle_reason) for s in BOC_SERIES},
     ECB_RESERVES_XGOLD.id: (
         "coincident",
         "Reserves move with current balance-of-payments flows and central bank intervention.",

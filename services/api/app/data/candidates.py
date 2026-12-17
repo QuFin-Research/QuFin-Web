@@ -107,10 +107,9 @@ CANDIDATES = (
 _ESTAT_CORE: tuple[str, ...] = ()
 _ESTAT_IP = ("BE",)
 _OECD_CORE = {"AU": "AUS"}
-_OECD_IP = {"CA": "CAN", "IN": "IND", "MX": "MEX", "BR": "BRA", "CL": "CHL"}
+_OECD_IP = {"IN": "IND", "MX": "MEX", "BR": "BRA", "CL": "CHL"}
 _OECD_MONEY = {
     "JP": "JPN",
-    "CA": "CAN",
     "AU": "AUS",
     "NO": "NOR",
     "HU": "HUN",
