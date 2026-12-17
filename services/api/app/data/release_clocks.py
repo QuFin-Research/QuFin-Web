@@ -167,6 +167,11 @@ CLOCKS: dict[tuple[str, str], Clock] = {
             "Statistics Canada industrial product price index",
             "Statistics Canada wholesale trade",
             "Statistics Canada job vacancies",
+            "Statistics Canada Consumer Price Index",
+            "Statistics Canada general government debt",
+            "Statistics Canada retail trade",
+            "Statistics Canada credit liabilities",
+            "Statistics Canada building permits",
         )
     },
     ("boc", "Bank of Canada yields"): Clock(TORONTO, 16, 30, "Bank of Canada"),
