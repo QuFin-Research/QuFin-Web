@@ -106,11 +106,10 @@ CANDIDATES = (
 # Eurostat's to serve (rule 38, Bloc aggregator first); the OECD fills the others.
 _ESTAT_CORE: tuple[str, ...] = ()
 _ESTAT_IP = ("BE",)
-_OECD_CORE = {"AU": "AUS"}
+_OECD_CORE: dict[str, str] = {}  # Australia moved to the ABS
 _OECD_IP = {"IN": "IND", "MX": "MEX", "BR": "BRA", "CL": "CHL"}
 _OECD_MONEY = {
     "JP": "JPN",
-    "AU": "AUS",
     "NO": "NOR",
     "HU": "HUN",
     "ZA": "ZAF",

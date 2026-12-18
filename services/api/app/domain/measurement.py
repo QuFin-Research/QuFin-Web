@@ -42,6 +42,8 @@ ORIGINAL_PRODUCERS = frozenset(
         "mlit",
         "statcan",
         "boc",
+        "abs",
+        "rba",
     }
 )
 

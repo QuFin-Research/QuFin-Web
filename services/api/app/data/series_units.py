@@ -8,6 +8,7 @@ a series "review" if it no longer matches this declaration. A new series is adde
 is loaded; `unknown` fails the tests until a person decides.
 """
 
+from app.data.au_ids import ABS_SERIES, RBA_SERIES
 from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_SERIES
 from app.data.boc_ids import BOC_SERIES
@@ -321,6 +322,8 @@ SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in ESTAT_SERIES}
 SERIES_UNITS |= {s.id: ("index", None) for s in MLIT_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in STATCAN_SERIES}
 SERIES_UNITS |= {s.id: ("rate_percent", None) for s in BOC_SERIES}
+SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in ABS_SERIES}
+SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in RBA_SERIES}
 SERIES_UNITS[ECB_RESERVES_XGOLD.id] = ("amount_currency", "USD")
 SERIES_UNITS |= {s.id: ("amount_currency", "USD") for s in BEA_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in CENSUS_SERIES}  # Millions of Dollars

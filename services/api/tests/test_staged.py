@@ -357,7 +357,7 @@ def _gaps():
 
 def test_the_gap_candidates_are_the_probes_findings_and_describe_themselves():
     gaps = _gaps()
-    assert len(gaps) == 14 and len({c.id for c in gaps}) == 14  # Canada moved to Statistics Canada
+    assert len(gaps) == 12 and len({c.id for c in gaps}) == 12  # Canada, Australia moved
     by = {}
     for c in gaps:
         by.setdefault((c.concept, c.source), []).append(c)
@@ -365,9 +365,8 @@ def test_the_gap_candidates_are_the_probes_findings_and_describe_themselves():
         assert c.title and c.units and c.adjustment and c.dimension and c.cycle
     assert {k: len(v) for k, v in by.items()} == {
         ("industrial_production", "eurostat"): 1,  # Belgium: a month behind the rest
-        ("core_consumer_prices", "oecd"): 1,
         ("industrial_production", "oecd"): 4,  # Canada moved to Statistics Canada
-        ("money_supply", "oecd"): 8,  # Canada moved to Statistics Canada
+        ("money_supply", "oecd"): 7,  # Canada, Australia moved
     }
     belgium = next(c for c in gaps if c.id == "CAND_ESTAT_IP_BE")
     assert belgium.area == "BE" and "geo=BE" in belgium.key
@@ -438,9 +437,9 @@ def test_an_oecd_gap_candidate_uses_its_own_key_and_a_missing_one_is_reported(db
             )
 
     oecd = Oecd()
-    [r] = ingest({"oecd": oecd}, db_session, [_gap("CAND_OECD_MONEY_AUS")], today=TODAY)
+    [r] = ingest({"oecd": oecd}, db_session, [_gap("CAND_OECD_MONEY_JPN")], today=TODAY)
     assert r.error is None and r.rows == 1  # a month with no value is not stored
-    assert oecd.asked == [("OECD.SDD.STES,DSD_STES@DF_MONAGG,", "AUS.M.MABM.XDC._Z.Y._Z._Z.N")]
+    assert oecd.asked == [("OECD.SDD.STES,DSD_STES@DF_MONAGG,", "JPN.M.MABM.XDC._Z.Y._Z._Z.N")]
     [bad] = ingest(
         {"eurostat": FakeEurostat(fail=["BE"])}, db_session, [_gap("CAND_ESTAT_IP_BE")], today=TODAY
     )

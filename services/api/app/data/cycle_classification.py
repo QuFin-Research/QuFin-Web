@@ -10,6 +10,7 @@ A series without a cycle fails to load (macro_catalog.py), so a new series canno
 
 from typing import Literal
 
+from app.data.au_ids import ABS_SERIES, RBA_SERIES
 from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_SERIES, MEASURES
 from app.data.boc_ids import BOC_SERIES
@@ -140,6 +141,8 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     **{s.id: (s.cycle, s.cycle_reason) for s in MLIT_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in STATCAN_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in BOC_SERIES},
+    **{s.id: (s.cycle, s.cycle_reason) for s in ABS_SERIES},
+    **{s.id: (s.cycle, s.cycle_reason) for s in RBA_SERIES},
     ECB_RESERVES_XGOLD.id: (
         "coincident",
         "Reserves move with current balance-of-payments flows and central bank intervention.",

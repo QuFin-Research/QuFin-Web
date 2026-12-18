@@ -27,6 +27,8 @@ uv run python -m app.cli ingest-estat                # Japan e-Stat: consumer pr
 uv run python -m app.cli ingest-mlit                # Japan MLIT: property price indices
 uv run python -m app.cli ingest-statcan             # Canada Statistics Canada series
 uv run python -m app.cli ingest-boc                 # Canada Bank of Canada yields
+uv run python -m app.cli ingest-abs                 # Australia Bureau of Statistics series
+uv run python -m app.cli ingest-rba                 # Australia Reserve Bank tables
 uv run python -m app.cli ingest-mof                  # Japan Ministry of Finance: JGB yields
 uv run python -m app.cli ingest-bis                  # BIS policy rates, exchange rates, credit
 uv run python -m app.cli ingest-treasury             # Treasury debt, rates, interest
@@ -58,6 +60,7 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.connectors.abs_api import AbsApiClient
 from app.connectors.bcb import BcbClient
 from app.connectors.bea import BeaCalendarClient, BeaClient
 from app.connectors.bis import BisCalendarClient, BisClient
@@ -78,6 +81,7 @@ from app.connectors.mlit import MlitClient
 from app.connectors.mof import MofClient
 from app.connectors.oecd import OecdClient
 from app.connectors.ons import OnsCalendarClient, OnsClient
+from app.connectors.rba_csv import RbaCsvClient
 from app.connectors.singstat import SingStatClient
 from app.connectors.statcan import StatcanClient
 from app.connectors.treasury import TreasuryClient
@@ -95,6 +99,7 @@ from app.jobs import (
     decide_sources,
     doctor,
     fetch_release_dates,
+    ingest_au,
     ingest_bea,
     ingest_bis,
     ingest_bls,
@@ -524,6 +529,32 @@ def _ingest_boc(args: argparse.Namespace) -> int:
     for r in results:
         status = f"{r.rows} new or revised days" if r.error is None else f"FAILED: {r.error}"
         print(f"{r.series_id:<20} {status}")
+    _finish_report(checks)
+    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _ingest_abs(args: argparse.Namespace) -> int:
+    upgrade_to_head(get_engine())
+    series_ids = args.series or [s.id for s in CATALOG if s.source == "abs"]
+    with AbsApiClient(raw=_raw_zone()) as client, session_scope() as session:
+        results = ingest_au.ingest_abs(client, session, series_ids, args.start)
+        checks = _release_check(session)
+    for r in results:
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
+        print(f"{r.series_id:<28} {status}")
+    _finish_report(checks)
+    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _ingest_rba(args: argparse.Namespace) -> int:
+    upgrade_to_head(get_engine())
+    series_ids = args.series or [s.id for s in CATALOG if s.source == "rba"]
+    with RbaCsvClient(raw=_raw_zone()) as client, session_scope() as session:
+        results = ingest_au.ingest_rba(client, session, series_ids, args.start)
+        checks = _release_check(session)
+    for r in results:
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
+        print(f"{r.series_id:<28} {status}")
     _finish_report(checks)
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
 
@@ -1256,6 +1287,20 @@ def main(argv: list[str] | None = None) -> int:
         "--start", type=date.fromisoformat, default=DEFAULT_OBSERVATION_START, help="first period"
     )
     boc.set_defaults(func=_ingest_boc)
+
+    abs_ = sub.add_parser("ingest-abs", help="ingest Australia series from the ABS")
+    abs_.add_argument("series", nargs="*", help="series ids (default: every one)")
+    abs_.add_argument(
+        "--start", type=date.fromisoformat, default=DEFAULT_OBSERVATION_START, help="first period"
+    )
+    abs_.set_defaults(func=_ingest_abs)
+
+    rba = sub.add_parser("ingest-rba", help="ingest Australia series from the RBA tables")
+    rba.add_argument("series", nargs="*", help="series ids (default: every one)")
+    rba.add_argument(
+        "--start", type=date.fromisoformat, default=DEFAULT_OBSERVATION_START, help="first period"
+    )
+    rba.set_defaults(func=_ingest_rba)
 
     bis = sub.add_parser(
         "ingest-bis", help="ingest BIS policy rates, effective exchange rates and credit-to-GDP"
