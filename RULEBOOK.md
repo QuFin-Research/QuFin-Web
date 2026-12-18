@@ -1,6 +1,6 @@
 # QuFin Rule Book (master)
 
-**Version 3.12 — 17 December 2026.** This rule book is the property of QuFin (the QuFin-Web repository). It stands on its own: no rule depends on any tool, vendor or person, and it remains in force whoever or whatever builds or maintains QuFin. Everything that builds, tests or reviews QuFin follows it, and a change that breaks a rule is a defect, however convenient. Each subject is ruled once, in one place. Terms used in more than one rule are defined once, in Part 0. Where two rules ever seem to disagree, the stricter reading applies until the rule book is corrected (rule 26); a disagreement is a defect.
+**Version 3.13 — 19 December 2026.** This rule book is the property of QuFin (the QuFin-Web repository). It stands on its own: no rule depends on any tool, vendor or person, and it remains in force whoever or whatever builds or maintains QuFin. Everything that builds, tests or reviews QuFin follows it, and a change that breaks a rule is a defect, however convenient. Each subject is ruled once, in one place. Terms used in more than one rule are defined once, in Part 0. Where two rules ever seem to disagree, the stricter reading applies until the rule book is corrected (rule 26); a disagreement is a defect.
 
 QuFin is a data-extensive trading assistant. Its trading ideas, scores and backtests rest on the data, so the rules below put data integrity first, then comparability, then transparency.
 
@@ -20,7 +20,7 @@ Every rule has a **number**, a **title**, a **Purpose** (one sentence stating wh
 
 A Force may carry a scope in parentheses where a rule applies only inside part of the book: the scorecard rules S1–S9 are `Mandatory (within the scorecard mechanism)`, which means Mandatory wherever the scorecard is computed.
 
-Rules are numbered **1–38** with gaps at 5, 13, 14, 17 and 19 (retired; see Appendix A). The scorecard correction mechanism is a **sub-series S1–S9**, scoped to Part 4 because the private methodology quotes it as a unit; each S-rule follows the same Force, cross-reference and change procedure as any numbered rule. No new prefixes are introduced: any future rule is a number.
+Rules are numbered **1–40** with gaps at 5, 13, 14, 17 and 19 (retired; see Appendix A). The scorecard correction mechanism is a **sub-series S1–S9**, scoped to Part 4 because the private methodology quotes it as a unit; each S-rule follows the same Force, cross-reference and change procedure as any numbered rule. No new prefixes are introduced: any future rule is a number.
 
 Where two rules seem to disagree, the stricter reading applies until the book is corrected (Rule 26). A disagreement is a defect.
 
@@ -356,10 +356,10 @@ Source selection (rules 29–38) governs **how a source is chosen**; all other r
 
 **Force:** Mandatory.
 
-**Text:** Every series, new or existing, loads the deepest history its source holds, targeting `1990-01-01` (`DEFAULT_OBSERVATION_START`), so all series share one start and indicators compare over the same dates (owner instruction, 13 Nov 2026). A source whose history begins after `1990-01-01` is loaded from its first available observation; a source whose first observation is after `2000-01-01` is accepted but recorded in the coverage report as shallow; a source whose history begins before `1990-01-01` is truncated to `1990-01-01`. The default start is `DEFAULT_OBSERVATION_START` in the catalog, so a routine run does not trim it. This holds for a new source after a source change too (rule 16 says how its overlap with the retired series is handled). A series whose source begins later keeps its own first date, stated in the coverage report; it is never spliced with older values from a second source (rule 16).
+**Text:** Every series, new or existing, loads the deepest history its source holds, targeting `1990-01-01` (`DEFAULT_OBSERVATION_START`), so all series share one start and indicators compare over the same dates (owner instruction, 13 Nov 2026). A source whose history begins after `1990-01-01` is loaded from its first available observation; a source whose first observation is after `2000-01-01` is accepted, after the search of rule 40, but recorded in the coverage report as shallow; a source whose history begins before `1990-01-01` is truncated to `1990-01-01`. The default start is `DEFAULT_OBSERVATION_START` in the catalog, so a routine run does not trim it. This holds for a new source after a source change too (rule 16 says how its overlap with the retired series is handled). A series whose source begins later keeps its own first date, stated in the coverage report; it is never spliced with older values from a second source (rule 16).
 
 **Cross-references:**
-- Depends on: 0.1, 0.2, 16
+- Depends on: 0.1, 0.2, 16, 40
 - Implementation: `app/data/macro_catalog.py`
 - Tests: —
 
@@ -488,6 +488,24 @@ Across countries (rule 30), the comparison uses only DIRECT series unless the us
 **Cross-references:**
 - Depends on: 3, 10, 18, 22, 23, 30, 31, 37
 - Implementation: `app/data/match_quality.py`, `app/jobs/coverage_matrix.py`
+- Tests: `tests/test_match_quality.py`, `tests/test_coverage_matrix.py`
+
+### Rule 40. Completeness and timeliness: the whole, current series, both ends verified
+
+**Purpose:** Make completeness and timeliness the first test of every indicator: the whole, running series from its defined start to the latest period, with both ends verified and any shortfall explained where users see it.
+
+**Force:** Mandatory.
+
+**Text:** For every indicator the target is the whole, current, running dataset from the defined starting point (rule 33) through the latest available period. A short or stale series is a defect until this rule is satisfied, not a fact to accept.
+1. **Starting point.** Where only part of the history is found, the analyst makes every reasonable effort to locate the older data before accepting a shortened series: earlier releases or vintages of the same source (archived pages, earlier editions, retired files and tables that keep the same series ids), the producer's own historical files, and the producer's other products that carry the same measure (rule 38). A source that shows only its newest years is not the end of the search, and a small amount of data is never accepted by default, least of all for a large economy. Older values from a second producer are not spliced in (rules 16 and 33).
+2. **Ending point.** The series must be current: its latest period is checked against the producer's latest release as of the day of ingestion (day, month and year), and the series must come from the running product, not a retired, ceased or superseded table or series id. A series that has stopped is replaced by its successor where the same measure continues (rule 38), or flagged stale (rules 2 and 3).
+3. **Both ends verified and recorded.** For every new or changed series the analyst records in `docs/assumptions-register.md` the first and last period held, the first and last period the source offers, and the date checked.
+4. **Exceptions.** If and only if the older or the latest data does not exist as published data, the analyst first finds out why, at the source (what the producer changed, ceased or never published), then records the reason against the series in `app/data/match_quality.py` (`HISTORY_NOTES`), so the admin dashboard shows it beside the indicator, and the series stays flagged as incomplete or stale. A hole inside a series is an exception of the same kind: explained, shown, and never filled by summing, estimating or splicing (rule 16).
+5. **No silent acceptance.** No indicator is treated as complete or timely, reported as done or scored until points 1 to 4 are satisfied. A short, stale or holed series with no recorded reason is a defect (rule 37).
+
+**Cross-references:**
+- Depends on: 2, 3, 16, 33, 37, 38
+- Implementation: `app/data/match_quality.py`, `app/jobs/admin_status.py`, `app/jobs/coverage_matrix.py`, `docs/assumptions-register.md`
 - Tests: `tests/test_match_quality.py`, `tests/test_coverage_matrix.py`
 
 ---
@@ -803,8 +821,8 @@ blocks; this appendix is their sole home.
 | Rule | Depends on | Referenced by | Implementation | Tests |
 |---|---|---|---|---|
 | 1 | 2, 26 | 2, 26, 34, 37, 38, S5 | `app/jobs/check_data.py` | `tests/test_freshness.py`, `tests/test_admin_api.py` |
-| 2 | 0.1, 1, 3 | 1, 16, 22, 34, 35, 36, 37, 38 | `app/jobs/check_data.py`, `app/jobs/refresh.py` | `tests/test_freshness.py`, `tests/test_admin_api.py` |
-| 3 | 0.1 | 2, 10, 34, 37, 38, 39, S2, S5 | `app/domain/freshness.py` | `tests/test_freshness.py` |
+| 2 | 0.1, 1, 3 | 1, 16, 22, 34, 35, 36, 37, 38, 40 | `app/jobs/check_data.py`, `app/jobs/refresh.py` | `tests/test_freshness.py`, `tests/test_admin_api.py` |
+| 3 | 0.1 | 2, 10, 34, 37, 38, 39, 40, S2, S5 | `app/domain/freshness.py` | `tests/test_freshness.py` |
 | 4 | 0.1, 9 | 6, 7, 9, 10, 11, 12, 18, 20, 24, 25, 27, 28, 38, S6 | `app/data/macro_catalog.py` | `tests/test_provenance.py` |
 | 6 | 4, 9, 38 | 10, 22, 23, 29, 38, S1 | `app/stores/macro.py` | `tests/test_record_latest.py`, `tests/test_macro_api.py` |
 | 7 | 4 | 27, 28, 34, 37, 38 | `docs/licence-register.md` | — |
@@ -814,7 +832,7 @@ blocks; this appendix is their sole home.
 | 11 | 4 | — | `app/data/macro_catalog.py` | — |
 | 12 | 4 | 10, 23, 26, 34, 36, 38, S5 | `docs/assumptions-register.md` | — |
 | 15 | 0.1 | 16 | `tests/test_query_plans.py`, `migrations/` | `tests/test_query_plans.py` |
-| 16 | 0.1, 0.2, 2, 10, 15, 30, 33, 38 | 10, 33, 36, 38 | `app/data/indicator_concepts.py`, `app/domain/duplicates.py` | `tests/test_indicator_concepts.py`, `tests/test_duplicates.py` |
+| 16 | 0.1, 0.2, 2, 10, 15, 30, 33, 38 | 10, 33, 36, 38, 40 | `app/data/indicator_concepts.py`, `app/domain/duplicates.py` | `tests/test_indicator_concepts.py`, `tests/test_duplicates.py` |
 | 18 | 4, 9, 10, 23, 25, 28, 29 | 9, 10, 23, 34, 38, 39 | `app/data/indicator_concepts.py` | `tests/test_indicator_concepts.py` |
 | 20 | 0.1, 4, 8, 21, 38, S1, S2, S3, S4, S5, S6, S7, S8, S9 | 21, 22, 24, 26, 38, S5 | `app/domain/scorecard.py`, `private/scorecard-methodology.md`, `private/disclosure-log.md`, `docs/scorecard-versions.md` | `tests/test_scorecard.py` |
 | 21 | 20, S1 | 20, S1 | `private/scorecard-methodology.md` | `tests/test_scorecard.py` |
@@ -829,13 +847,14 @@ blocks; this appendix is their sole home.
 | 30 | 22, 23 | 10, 16, 23, 31, 32, 38, 39 | `app/domain/harmonize.py` | `tests/test_harmonize.py` |
 | 31 | 22, 23, 30 | 32, 39 | `app/routes/studio.py` | `tests/test_studio.py` |
 | 32 | 30, 31 | — | `app/domain/harmonize.py`, `apps/web/src/features/macro/components/studio-view.tsx` | `tests/test_studio.py`, `apps/web/src/features/macro/lib/studio.test.ts` |
-| 33 | 0.1, 0.2, 16 | 16, 34, 38 | `app/data/macro_catalog.py` | — |
+| 33 | 0.1, 0.2, 16, 40 | 16, 34, 38, 40 | `app/data/macro_catalog.py` | — |
 | 34 | 0.1, 0.2, 1, 2, 3, 7, 10, 12, 18, 26, 28, 29, 33, 37, 38 | 26, 37, 38 | `app/data/taxonomy.py`, `app/jobs/coverage_matrix.py`, `app/data/probes.py`, `app/jobs/discover.py` | `tests/test_taxonomy.py`, `tests/test_coverage_matrix.py`, `tests/test_discover.py` |
 | 35 | 0.2, 2, 28 | 28 | `app/connectors/base.py`, `app/connectors/ledger.py`, `app/jobs/refresh.py`, `app/stores/jobs.py`, `app/cli.py`, `app/data/release_times.py`, `app/jobs/build_calendar.py`, `app/stores/taxonomy.py`, `app/routes/taxonomy.py` | `tests/test_connector_framework.py`, `tests/test_admin_api.py`, `tests/test_refresh_backoff.py`, `tests/test_request_budget.py`, `tests/test_release_times.py` |
 | 36 | 0.1, 2, 12, 16, 26, 29 | — | `app/jobs/doctor.py` | `tests/test_doctor.py` |
-| 37 | 0.1, 1, 2, 3, 7, 28, 34, 38 | 10, 23, 24, 34, 38, 39 | `app/data/country_sources.py` | `tests/test_country_sources.py` |
-| 38 | 0.1, 0.3, 1, 2, 3, 4, 6, 7, 9, 10, 12, 16, 18, 20, 23, 26, 28, 29, 30, 33, 34, 37, S2, S5 | 6, 9, 10, 16, 20, 23, 24, 26, 29, 34, 37, S5 | `app/domain/source_selection.py`, `app/stores/source_decisions.py`, `app/data/source_baseline.py`, `app/data/candidates.py`, `app/jobs/ingest_staged.py`, `app/stores/candidates.py`, `app/domain/measurement.py`, `app/jobs/measure_candidates.py`, `app/jobs/decide_sources.py`, `app/jobs/promote.py` | `tests/test_source_selection.py`, `tests/test_source_decisions.py`, `tests/test_staged.py`, `tests/test_measurement.py`, `tests/test_decide_sources.py` |
+| 37 | 0.1, 1, 2, 3, 7, 28, 34, 38 | 10, 23, 24, 34, 38, 39, 40 | `app/data/country_sources.py` | `tests/test_country_sources.py` |
+| 38 | 0.1, 0.3, 1, 2, 3, 4, 6, 7, 9, 10, 12, 16, 18, 20, 23, 26, 28, 29, 30, 33, 34, 37, S2, S5 | 6, 9, 10, 16, 20, 23, 24, 26, 29, 34, 37, 40, S5 | `app/domain/source_selection.py`, `app/stores/source_decisions.py`, `app/data/source_baseline.py`, `app/data/candidates.py`, `app/jobs/ingest_staged.py`, `app/stores/candidates.py`, `app/domain/measurement.py`, `app/jobs/measure_candidates.py`, `app/jobs/decide_sources.py`, `app/jobs/promote.py` | `tests/test_source_selection.py`, `tests/test_source_decisions.py`, `tests/test_staged.py`, `tests/test_measurement.py`, `tests/test_decide_sources.py` |
 | 39 | 3, 10, 18, 22, 23, 30, 31, 37 | — | `app/data/match_quality.py`, `app/jobs/coverage_matrix.py` | `tests/test_match_quality.py`, `tests/test_coverage_matrix.py` |
+| 40 | 2, 3, 16, 33, 37, 38 | 33 | `app/data/match_quality.py`, `app/jobs/admin_status.py`, `app/jobs/coverage_matrix.py`, `docs/assumptions-register.md` | `tests/test_match_quality.py`, `tests/test_coverage_matrix.py` |
 | S1 | 0.2, 6, 21, 22, S2 | 20, 21, 23, 24, 26, S7 | `app/domain/scorecard.py` | `tests/test_scorecard.py` |
 | S2 | 0.1, 3, S5 | 10, 20, 24, 26, 38, S1, S3, S5, S7 | `app/domain/scorecard.py` | `tests/test_scorecard.py` |
 | S3 | S2 | 20, 24, 26, S4, S7, S8 | `app/domain/scorecard.py` | `tests/test_scorecard.py` |
@@ -884,7 +903,8 @@ Fixed columns: **Date | Rules touched | Change | Reason | Approved by**. The Rul
 | 5 Dec 2026 | 28, 35, S1, B (index) | Implementation record for v3.10, no rule text changed. Rule 35 and Rule 28 now name the files and tests that run the scheduled refresh, store each release's moment in UTC and keep a refusing supplier blocked: a 403 blocks at once, a 429 is retried on the ladder and blocks only if it outlasts it, and the block lasts until the owner clears it (`clear-block`). S1's `published_as_change` scoring is implemented and the scorecard version is 2026.12.1 (`docs/scorecard-versions.md`). Candidates for a pair the bloc aggregator serves are staged but not timed. | The code is brought in line with v3.10; the release moment lets QuFin ask at the minute of a release and not before, which keeps requests few (rule 28). | Owner (Rule 26 review) |
 | 9 Dec 2026 | 28 | v3.11. Rule 28 gains the batch rule: a supplier that caps requests per period, or has answered 429, is asked within a declared request budget that is counted across runs; when it is spent the connector stops with a deferred error and a later run takes the rest. | The OECD answered 429 at about 60 requests in an hour while the balance-of-payments series were loaded; the fix is part of the connector, so every crawler and probe keeps to it. | Owner (Rule 26 review) |
 | 17 Dec 2026 | 38, 39 | v3.12. Rule 38(b) also applies within one source: where a measure comes at several frequencies, the highest is collected. New rule 39: every series is collected and shown with its match (DIRECT, CLOSE_PROXY, WEAK_PROXY, GAP); cross-country comparison and the scorecard use DIRECT only unless the user opts in. | The owner asked that no indicator be dropped for failing to match another country's definition, and that a proxy never pass as the real series. | Owner |
+| 19 Dec 2026 | Preamble, 33, 40, B (index) | v3.13. New rule 40: completeness and timeliness come first for every indicator. The whole, current, running series from the defined start to the latest period; older data is searched for before a short series is accepted; both ends are verified and recorded; where older or latest data does not exist the reason is found at the source and shown beside the indicator in the admin dashboard; no indicator is complete or timely, done or scored until then. Rule 33 accepts a shallow source only after that search. | A series was accepted with a few years of history when the producer's older releases held the rest, and a retired product was used where its successor was current; the owner required completeness and timeliness to be the first test of every indicator so no analyst accepts a short or stale series by default. | Owner |
 
 ---
 
-*End of QuFin Rule Book v3.12.*
+*End of QuFin Rule Book v3.13.*

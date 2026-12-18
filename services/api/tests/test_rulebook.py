@@ -33,9 +33,9 @@ BODY = "## Part 1." + TEXT.split("## Part 1.", 1)[1].split("## Appendix A.")[0] 
 FORCE = re.compile(r"^(Mandatory|Conditional \(.+\)|Informational)( \(.+\))?$")
 
 
-def test_rules_are_numbered_one_to_thirty_nine_with_the_five_retired_gaps():
+def test_rules_are_numbered_one_to_forty_with_the_five_retired_gaps():
     numbers = {int(k) for k in RULES if not k.startswith("S")}
-    assert numbers == set(range(1, 40)) - {5, 13, 14, 17, 19}
+    assert numbers == set(range(1, 41)) - {5, 13, 14, 17, 19}
     assert {k for k in RULES if k.startswith("S")} == {f"S{n}" for n in range(1, 10)}
 
 
