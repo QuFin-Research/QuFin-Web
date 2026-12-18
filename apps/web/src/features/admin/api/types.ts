@@ -35,12 +35,12 @@ export type ProxySeries = {
   /** The indicator it stands in for; empty for a close proxy that is its own indicator. */
   standsFor: string;
   seriesId: string;
-  quality: "CLOSE_PROXY" | "WEAK_PROXY";
+  quality: 'CLOSE_PROXY' | 'WEAK_PROXY';
   reason: string;
 };
 
 export type CoverageSummary = {
-  data: "live";
+  data: 'live';
   generatedAt: string;
   headline: CoverageHeadline;
   globalIndicators: number;
@@ -51,7 +51,13 @@ export type CoverageSummary = {
 };
 
 export type StepStatus =
-  "pending" | "running" | "ok" | "overdue" | "failed" | "degraded" | "skipped";
+  | 'pending'
+  | 'running'
+  | 'ok'
+  | 'overdue'
+  | 'failed'
+  | 'degraded'
+  | 'skipped';
 
 export type JobStep = {
   command: string;
@@ -61,10 +67,10 @@ export type JobStep = {
   detail: string;
 };
 
-export type JobStatus = "running" | "succeeded" | "failed" | "interrupted";
+export type JobStatus = 'running' | 'succeeded' | 'failed' | 'interrupted';
 
 export type JobRun = {
-  data: "live";
+  data: 'live';
   id: string;
   job: string;
   status: JobStatus;
@@ -75,7 +81,7 @@ export type JobRun = {
   error: string | null;
 };
 
-export type ScorecardState = "updated" | "partial" | "stale";
+export type ScorecardState = 'updated' | 'partial' | 'stale';
 
 export type ScorecardStatus = {
   state: ScorecardState;
@@ -88,7 +94,7 @@ export type ScorecardStatus = {
 };
 
 export type AdminStatus = {
-  data: "live";
+  data: 'live';
   scorecard: ScorecardStatus;
   coverage: CoverageHeadline;
   lastRun: JobRun | null;

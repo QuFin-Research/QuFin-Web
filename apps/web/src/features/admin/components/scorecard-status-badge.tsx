@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useQuery } from "@tanstack/react-query";
-import { Badge } from "@/components/ui/badge";
-import { authQueries } from "@/features/auth/api/queries";
-import { adminQueries } from "../api/queries";
-import { adminAvailable } from "../api/service";
-import { formatAgo, isStaff, scorecardBadge } from "../lib/admin-status";
+import { useQuery } from '@tanstack/react-query';
+import { Badge } from '@/components/ui/badge';
+import { authQueries } from '@/features/auth/api/queries';
+import { adminQueries } from '../api/queries';
+import { adminAvailable } from '../api/service';
+import { formatAgo, isStaff, scorecardBadge } from '../lib/admin-status';
 
 /**
  * Beside the scorecard, for admins and data scientists only: whether the backend is keeping the
@@ -22,16 +22,12 @@ export function ScorecardStatusBadge() {
     s.reason,
     s.latestPeriod ? `Latest period ${s.latestPeriod}.` : null,
     `Data last loaded ${formatAgo(s.dataLoadedAt)}.`,
-    s.overdueSeries.length ? `Overdue: ${s.overdueSeries.join(", ")}.` : null,
+    s.overdueSeries.length ? `Overdue: ${s.overdueSeries.join(', ')}.` : null
   ]
     .filter(Boolean)
-    .join(" ");
+    .join(' ');
   return (
-    <Badge
-      variant={badge.tone}
-      title={detail}
-      data-testid="scorecard-backend-status"
-    >
+    <Badge variant={badge.tone} title={detail} data-testid='scorecard-backend-status'>
       Backend: {badge.label.toLowerCase()}
     </Badge>
   );

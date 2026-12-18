@@ -8,16 +8,15 @@
 // what a user cannot use.
 // ============================================================
 
-import { apiClient, isApiConfigured } from "@/lib/api-client";
-import type { AdminStatus, CoverageSummary, JobRun } from "./types";
+import { apiClient, isApiConfigured } from '@/lib/api-client';
+import type { AdminStatus, CoverageSummary, JobRun } from './types';
 
 export const adminAvailable = isApiConfigured;
 
-export const getAdminStatus = () => apiClient<AdminStatus>("/v1/admin/status");
-export const getAdminCoverage = () =>
-  apiClient<CoverageSummary>("/v1/admin/coverage");
-export const getAdminJobs = () => apiClient<JobRun[]>("/v1/admin/jobs?limit=5");
+export const getAdminStatus = () => apiClient<AdminStatus>('/v1/admin/status');
+export const getAdminCoverage = () => apiClient<CoverageSummary>('/v1/admin/coverage');
+export const getAdminJobs = () => apiClient<JobRun[]>('/v1/admin/jobs?limit=5');
 
 /** An empty JSON body: the API requires one, so a cross-site form cannot start a run. */
 export const startRefresh = () =>
-  apiClient<JobRun>("/v1/admin/jobs/refresh", { method: "POST", body: "{}" });
+  apiClient<JobRun>('/v1/admin/jobs/refresh', { method: 'POST', body: '{}' });
