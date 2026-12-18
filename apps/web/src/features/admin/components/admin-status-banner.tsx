@@ -1,22 +1,22 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import Link from 'next/link';
-import { useQuery } from '@tanstack/react-query';
-import { toast } from 'sonner';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { authQueries } from '@/features/auth/api/queries';
-import { adminQueries } from '../api/queries';
-import { adminAvailable } from '../api/service';
+import { useEffect } from "react";
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { authQueries } from "@/features/auth/api/queries";
+import { adminQueries } from "../api/queries";
+import { adminAvailable } from "../api/service";
 import {
   coverageLine,
   formatAgo,
   isStaff,
   needsAttention,
-  scorecardBadge
-} from '../lib/admin-status';
+  scorecardBadge,
+} from "../lib/admin-status";
 
-const TOAST_KEY = 'qufin-admin-status-toast';
+const TOAST_KEY = "qufin-admin-status-toast";
 
 /**
  * What admins and data scientists see at every sign-in, on every dashboard page: how much data
@@ -34,35 +34,40 @@ export function AdminStatusBanner() {
     if (!status || !attention) return;
     try {
       if (sessionStorage.getItem(TOAST_KEY)) return;
-      sessionStorage.setItem(TOAST_KEY, '1');
+      sessionStorage.setItem(TOAST_KEY, "1");
     } catch {
       // Storage blocked: show the banner only.
       return;
     }
     toast.warning(coverageLine(status.coverage), {
-      description: `Scorecard: ${scorecardBadge(status.scorecard.state).label.toLowerCase()}.`
+      description: `Scorecard: ${scorecardBadge(status.scorecard.state).label.toLowerCase()}.`,
     });
   }, [status, attention]);
 
   if (!enabled || !status) return null;
   const badge = scorecardBadge(status.scorecard.state);
-  const bad = status.scorecard.state === 'stale' || status.lastRun?.status === 'failed';
+  const bad =
+    status.scorecard.state === "stale" || status.lastRun?.status === "failed";
   return (
-    <div className='px-4 pt-3 md:px-6'>
-      <Alert variant={bad ? 'destructive' : 'default'}>
+    <div className="px-4 pt-3 md:px-6">
+      <Alert variant={bad ? "destructive" : "default"}>
         <AlertTitle>
           Scorecard: {badge.label.toLowerCase()}
-          {status.running ? ' · refresh running' : ''}
+          {status.running ? " · refresh running" : ""}
         </AlertTitle>
         <AlertDescription>
           <span>
-            {coverageLine(status.coverage)} {status.scorecard.reason} Last refresh:{' '}
+            {coverageLine(status.coverage)} {status.scorecard.reason} Last
+            refresh:{" "}
             {status.lastRun
               ? `${status.lastRun.status} ${formatAgo(status.lastRun.startedAt)}`
-              : 'never'}
-            .{' '}
+              : "never"}
+            .{" "}
           </span>
-          <Link href='/dashboard/admin/data-health' className='underline underline-offset-4'>
+          <Link
+            href="/dashboard/admin/data-health"
+            className="underline underline-offset-4"
+          >
             Open data health
           </Link>
         </AlertDescription>

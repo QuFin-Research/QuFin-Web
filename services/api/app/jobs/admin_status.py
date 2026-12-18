@@ -5,6 +5,7 @@ from datetime import UTC, date, datetime, timedelta
 from sqlalchemy.orm import Session
 
 from app.data.macro_catalog import BY_ID
+from app.data.match_quality import PROXY_FOR
 from app.data.scorecard_catalog import SCORED
 from app.jobs import coverage_matrix
 from app.jobs.check_data import LAG_WINDOW, macro_status
@@ -14,6 +15,7 @@ from app.schemas.admin import (
     CoverageSummary,
     IndicatorGap,
     JobRun,
+    ProxySeries,
     ScorecardStatus,
 )
 from app.stores.macro import MacroStore
@@ -48,12 +50,28 @@ def coverage_summary(
         CountryGap(iso3=c[0], country=c[1], have=c[2], unusable=c[3], gap=c[4])
         for c in sorted(countries, key=lambda c: (-c[4], c[1]))[:top]
     ]
+    held = [c for c in cells if c.match_quality in ("WEAK_PROXY", "CLOSE_PROXY")]
+    proxies = [
+        ProxySeries(
+            iso3=c.iso3,
+            country=c.country,
+            indicator=c.indicator,
+            stands_for=names.get(PROXY_FOR.get(c.series_id, ("", ""))[1], ""),
+            series_id=c.series_id,
+            quality="WEAK_PROXY" if c.match_quality == "WEAK_PROXY" else "CLOSE_PROXY",
+            reason=c.match_note,
+        )
+        for c in sorted(
+            held, key=lambda c: (c.match_quality != "WEAK_PROXY", c.country, c.series_id)
+        )
+    ]
     return CoverageSummary(
         generated_at=now or datetime.now(UTC),
         headline=headline,
         global_indicators=len(summary.concepts),
         by_indicator=by_indicator,
         by_country=by_country,
+        proxies=proxies,
         overdue_series=sorted(c.series_id for c in cells if c.status == "OVERDUE"),
     )
 

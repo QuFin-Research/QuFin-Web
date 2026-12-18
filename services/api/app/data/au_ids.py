@@ -229,6 +229,36 @@ ABS_SERIES: tuple[AbsSeries, ...] = (
         "inflation", "index", None, "lagging", "Wages relative to prices follow the cycle.",
         "pct", _NA, (5, 10), "Trend",
     ),
+    _abs(
+        "ABS_MANUFACTURING_PPI", "PPI", "1.1311001.OUTPUT.Q",
+        "Producer price index, manufacturing division, output", "Index", 0,
+        "industrial_producer_prices", "inflation", "index", None, "coincident",
+        "Factory-gate prices follow input costs and demand as the cycle runs.", "pct",
+        "ABS Producer Price Indexes", (4, 10), _NSA,
+    ),
+    # ANA_IND_GVA and ANA_INC label their values "units" (UNIT_MULT 0) but publish millions: total
+    # industry GVA there equals GDP in ANA_AGG (720,867, UNIT_MULT 6), checked 19 Dec 2026.
+    _abs(
+        "ABS_MANUFACTURING_OUTPUT", "ANA_IND_GVA", "VCH.GPM.SSS.20.C.AUS.Q",
+        "Manufacturing gross value added, chain volume measures, seasonally adjusted",
+        "Millions of Australian dollars, chain volume measures", 0, "au_manufacturing_output",
+        "growth", "amount_currency", "AUD", "coincident", "Output is the cycle itself.", "pct",
+        _NA, (5, 10), _SA,
+    ),
+    _abs(
+        "ABS_MINING_OUTPUT", "ANA_IND_GVA", "VCH.GPM.SSS.20.B.AUS.Q",
+        "Mining gross value added, chain volume measures, seasonally adjusted",
+        "Millions of Australian dollars, chain volume measures", 0, "au_mining_output",
+        "growth", "amount_currency", "AUD", "coincident", "Output is the cycle itself.", "pct",
+        _NA, (5, 10), _SA,
+    ),
+    _abs(
+        "ABS_COMPENSATION_OF_EMPLOYEES", "ANA_INC", "C.COE.SSS.20.AUS.Q",
+        "Total compensation of employees, current prices, seasonally adjusted",
+        "Millions of Australian dollars", 0, "au_compensation_of_employees", "growth",
+        "amount_currency", "AUD", "coincident", "Labour income moves with jobs and wages.",
+        "pct", _NA, (5, 10), _SA,
+    ),
 )  # fmt: skip
 ABS_BY_ID = {s.id: s for s in ABS_SERIES}
 

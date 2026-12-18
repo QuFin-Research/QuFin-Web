@@ -117,9 +117,31 @@ _AU_NOTES: dict[str, tuple[bool, str]] = {  # series id: (weak, note)
         False,
         "Annual change only (three ABS products joined on the ABS's own % change).",
     ),
+    "ABS_MANUFACTURING_PPI": (
+        False,
+        "Manufacturing output prices only; the US series covers all industrial producers.",
+    ),
+    "ABS_MANUFACTURING_OUTPUT": (
+        True,
+        "Manufacturing value added only, quarterly. Industrial production also covers mining "
+        "and utilities; the ABS has no monthly index, and adding industries would be a "
+        "derived series.",
+    ),
+    "ABS_MINING_OUTPUT": (
+        True,
+        "Mining value added only, quarterly. Industrial production also covers manufacturing "
+        "and utilities; the ABS has no monthly index, and adding industries would be a "
+        "derived series.",
+    ),
+    "ABS_COMPENSATION_OF_EMPLOYEES": (
+        True,
+        "Labour income only (wages, salaries and employers' contributions). Household "
+        "disposable income is not in the ABS data API.",
+    ),
     "ABS_REAL_UNIT_LABOUR_COSTS": (
         True,
-        "Real (price-adjusted) unit labour costs, trend estimate; not nominal unit labour costs.",
+        "Real (price-adjusted) unit labour costs, trend estimate. Nominal unit labour cost is "
+        "not published by the ABS.",
     ),
     "RBA_BILL_3M": (False, "Bank bills, not Treasury notes (the RBA stopped those in 2013)."),
     "RBA_BUSINESS_CREDIT": (False, "Credit to non-financial business, not C&I loans."),
@@ -130,6 +152,9 @@ _AU_NOTES: dict[str, tuple[bool, str]] = {  # series id: (weak, note)
 }
 MATCHES.update({k: (_weak(n) if w else _close(n)) for k, (w, n) in _AU_NOTES.items()})
 PROXY_FOR["ABS_REAL_UNIT_LABOUR_COSTS"] = ("AU", "unit_labour_costs")
+PROXY_FOR["ABS_MANUFACTURING_OUTPUT"] = ("AU", "industrial_production")
+PROXY_FOR["ABS_MINING_OUTPUT"] = ("AU", "industrial_production")
+PROXY_FOR["ABS_COMPENSATION_OF_EMPLOYEES"] = ("AU", "personal_income")
 
 
 def match_of(series_id: str) -> Match:

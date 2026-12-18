@@ -90,3 +90,19 @@ def test_the_rba_history_files_continue_the_same_series():
     by_id = {s.id: s for s in RBA_SERIES}
     assert by_id["RBA_BILL_3M"].history == "f01dhist" and by_id["RBA_BILL_3M"].frequency == "Daily"
     assert {by_id["RBA_YIELD_2Y"].history, by_id["RBA_YIELD_10Y"].history} == {"f02dhist"}
+
+
+def test_every_australian_proxy_has_a_reason_and_the_gap_it_covers():
+    from app.data.match_quality import PROXY_FOR, match_of
+
+    weak = {
+        "ABS_MANUFACTURING_OUTPUT": "industrial_production",
+        "ABS_MINING_OUTPUT": "industrial_production",
+        "ABS_COMPENSATION_OF_EMPLOYEES": "personal_income",
+        "ABS_REAL_UNIT_LABOUR_COSTS": "unit_labour_costs",
+    }
+    for series_id, gap in weak.items():
+        match = match_of(series_id)
+        assert match.quality == "WEAK_PROXY" and len(match.note) > 30, series_id
+        assert PROXY_FOR[series_id] == ("AU", gap)
+    assert match_of("ABS_MANUFACTURING_PPI").quality == "CLOSE_PROXY"
