@@ -11,6 +11,7 @@ declared (it would be a guess).
 """
 
 from dataclasses import dataclass
+from datetime import date
 from typing import Literal
 
 AU_COUNTRY = "AU"
@@ -18,6 +19,15 @@ Dimension = Literal[
     "growth", "inflation", "labour", "policy", "external", "fiscal", "housing", "markets"
 ]
 Cycle = Literal["leading", "coincident", "lagging"]
+
+
+@dataclass(frozen=True)
+class AbsSegment:
+    flow: str
+    key: str
+    start: date
+    stop: date  # exclusive
+    release: tuple[int, int]
 
 
 @dataclass(frozen=True)
@@ -39,6 +49,10 @@ class AbsSeries:
     release: tuple[int, int]
     adjustment: str
     frequency: Literal["Monthly", "Quarterly"] = "Quarterly"
+    # A measure the ABS publishes in successive products: (flow, key, first period, period it
+    # stops before, release). Each period is taken from exactly one segment, so the result is one
+    # series with no overlap and no derived value (rules 16 and 38).
+    segments: tuple["AbsSegment", ...] = ()
 
 
 @dataclass(frozen=True)
@@ -59,6 +73,7 @@ class RbaSeries:
     release: tuple[int, int] | None  # None: daily, dated the next business day
     adjustment: str
     frequency: Literal["Daily", "Monthly"]
+    history: str = ""  # a retired RBA .xls file that carries the same series before the table
 
 
 _AUD_M = "Millions of Australian dollars"
@@ -183,17 +198,31 @@ ABS_SERIES: tuple[AbsSeries, ...] = (
         "ABS Producer Price Indexes", (4, 10), _NSA,
     ),
     _abs(
-        "ABS_TRIMMED_MEAN", "CPI_Q", "1.999902.20.50.Q",
-        "Consumer price index, trimmed mean, seasonally adjusted", "Index", 0,
-        "core_consumer_prices", "inflation", "index", None, "lagging",
-        "Prices follow activity with a lag.", "pct", _CPI, (4, 5), _SA,
+        "ABS_TRIMMED_MEAN", "CPI_Q", "3.999902.20.50.Q",
+        "Consumer price index, trimmed mean, annual change (the ABS's own published percentage "
+        "change from the same period a year earlier)",
+        "Percentage change", 0, "core_consumer_prices", "inflation", "rate_percent", None,
+        "lagging", "Prices follow activity with a lag.", "diff", _CPI, (1, 30), _SA, "Monthly",
+        segments=(
+            AbsSegment("CPI_Q", "3.999902.20.50.Q", date(1900, 1, 1), date(2018, 9, 1), (4, 5)),
+            AbsSegment("CPI_M", "3.999905.10.50.M", date(2018, 9, 1), date(2025, 4, 1), (1, 30)),
+            AbsSegment("CPI", "3.999902.20.50.M", date(2025, 4, 1), date(2100, 1, 1), (1, 30)),
+        ),
     ),
     _abs(
-        "ABS_SERVICES_CPI", "CPI", "1.104104.10.50.M",
-        "Consumer price index, services component, original", "Index", 0, "services_prices",
-        "inflation", "index", None, "lagging",
-        "Services prices follow wages and demand with a lag.",
-        "pct", _CPI, (1, 30), _NSA, "Monthly",
+        "ABS_SERVICES_CPI", "CPI", "3.104104.10.50.M",
+        "Consumer price index, services component, annual change (the ABS's own published "
+        "percentage change from the same period a year earlier)",
+        "Percentage change", 0, "services_prices", "inflation", "rate_percent", None,
+        "lagging", "Services prices follow wages and demand with a lag.", "diff", _CPI, (1, 30),
+        _NSA, "Monthly",
+        segments=(
+            AbsSegment(
+                "ABS,CPI,1.1.0", "3.104104.10.50.Q", date(1900, 1, 1), date(2018, 9, 1), (4, 5)
+            ),
+            AbsSegment("CPI_M", "3.104104.10.50.M", date(2018, 9, 1), date(2025, 4, 1), (1, 30)),
+            AbsSegment("CPI", "3.104104.10.50.M", date(2025, 4, 1), date(2100, 1, 1), (1, 30)),
+        ),
     ),
     _abs(
         "ABS_REAL_UNIT_LABOUR_COSTS", "ANA_AGG", "M5.RULC_LAB.30.AUS.Q",
@@ -212,21 +241,21 @@ RBA_SERIES: tuple[RbaSeries, ...] = (
         "RBA_YIELD_2Y", "f2-data", "FCMYGBAG2D", "Australian Government 2-year bond yield, daily",
         _PER, "yield_2y", "markets", "rate_percent", None, "leading",
         "Bond yields price expected growth and policy before they show in the data.", "diff",
-        "RBA capital market yields", None, _NSA, "Daily",
+        "RBA capital market yields", None, _NSA, "Daily", "f02dhist",
     ),
     RbaSeries(
         "RBA_YIELD_10Y", "f2-data", "FCMYGBAG10D",
         "Australian Government 10-year bond yield, daily", _PER, "yield_10y", "markets",
         "rate_percent", None, "leading",
         "Bond yields price expected growth and policy before they show in the data.", "diff",
-        "RBA capital market yields", None, _NSA, "Daily",
+        "RBA capital market yields", None, _NSA, "Daily", "f02dhist",
     ),
     RbaSeries(
-        "RBA_BILL_3M", "f1.1-data", "FIRMMBAB90",
-        "3-month bank accepted bills and negotiable certificates of deposit, end of month",
+        "RBA_BILL_3M", "f1-data", "FIRMMBAB90D",
+        "3-month bank accepted bills and negotiable certificates of deposit, daily",
         _PER, "yield_3m", "markets", "rate_percent", None, "leading",
         "Short rates follow the policy rate closely, which leads the cycle.", "diff",
-        "RBA money market rates", (1, 31), _NSA, "Monthly",
+        "RBA money market rates", None, _NSA, "Daily", "f01dhist",
     ),
     RbaSeries(
         "RBA_M3", "d3-data", "DMAM3N", "M3, month-end", _BN, "money_supply", "policy",

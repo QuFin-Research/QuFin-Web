@@ -110,14 +110,18 @@ _AU_NOTES: dict[str, tuple[bool, str]] = {  # series id: (weak, note)
     "ABS_PRODUCER_PRICES": (False, "Final demand excluding exports."),
     "ABS_TRIMMED_MEAN": (
         False,
-        "Trimmed mean, a statistical core; the US core excludes food and energy.",
+        "Annual change only (three ABS products joined on the ABS's own % change); trimmed "
+        "mean, not the US core excluding food and energy.",
     ),
-    "ABS_SERVICES_CPI": (False, "Monthly services CPI exists only from April 2024."),
+    "ABS_SERVICES_CPI": (
+        False,
+        "Annual change only (three ABS products joined on the ABS's own % change).",
+    ),
     "ABS_REAL_UNIT_LABOUR_COSTS": (
         True,
         "Real (price-adjusted) unit labour costs, trend estimate; not nominal unit labour costs.",
     ),
-    "RBA_BILL_3M": (False, "Bank bills; the RBA stopped Treasury notes in 2013."),
+    "RBA_BILL_3M": (False, "Bank bills, not Treasury notes (the RBA stopped those in 2013)."),
     "RBA_BUSINESS_CREDIT": (False, "Credit to non-financial business, not C&I loans."),
     "RBA_PERSONAL_CREDIT": (False, "Other personal credit (cards, personal loans)."),
     "RBA_GOVERNMENT_SECURITIES": (False, "Long-term securities only; BIS has short and long."),

@@ -68,3 +68,25 @@ def test_every_australian_series_is_in_the_catalogue_once_with_a_reason():
     ids = [s.id for s in (*ABS_SERIES, *RBA_SERIES)]
     assert len(ids) == len(set(ids)) and all(i in BY_ID for i in ids)
     assert all(s.cycle_reason and s.title and s.release_name for s in (*ABS_SERIES, *RBA_SERIES))
+
+
+def test_a_series_published_in_successive_products_is_one_series_without_overlap():
+    segmented = [s for s in ABS_SERIES if s.segments]
+    assert {s.id for s in segmented} == {"ABS_TRIMMED_MEAN", "ABS_SERVICES_CPI"}
+    for spec in segmented:
+        pairs = list(zip(spec.segments, spec.segments[1:], strict=False))
+        assert all(a.stop == b.start for a, b in pairs), spec.id  # each period in one product
+        assert spec.unit_kind == "rate_percent" and spec.change == "diff"  # published as a change
+
+
+def test_an_unreadable_rba_history_file_is_an_error_not_an_empty_series():
+    from app.connectors.rba_csv import parse_history
+
+    with pytest.raises(RbaCsvError, match="not a readable workbook"):
+        parse_history(b"not a workbook", {"FIRMMBAB90D"})
+
+
+def test_the_rba_history_files_continue_the_same_series():
+    by_id = {s.id: s for s in RBA_SERIES}
+    assert by_id["RBA_BILL_3M"].history == "f01dhist" and by_id["RBA_BILL_3M"].frequency == "Daily"
+    assert {by_id["RBA_YIELD_2Y"].history, by_id["RBA_YIELD_10Y"].history} == {"f02dhist"}

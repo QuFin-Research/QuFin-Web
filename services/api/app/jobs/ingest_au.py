@@ -32,6 +32,12 @@ def release_date(release: tuple[int, int], period: date) -> date:
     return due
 
 
+def _segment_release(
+    released: dict[date, tuple[int, int]], default: tuple[int, int], period: date
+) -> date:
+    return release_date(released.get(period, default), period)
+
+
 def _meta(spec: AbsSeries | RbaSeries, source: str, entry_country: str, entry) -> SeriesMeta:
     return SeriesMeta(
         id=spec.id,
@@ -67,13 +73,23 @@ def ingest_abs(
             results.append(IngestResult(series_id, None, "not an ABS series"))
             continue
         try:
-            observations = client.series(
-                spec.flow, spec.key, spec.scale, start_for(series_id, start)
-            )
+            first = start_for(series_id, start)
+            observations: list[tuple[date, float]] = []
+            released: dict[date, tuple[int, int]] = {}
+            if spec.segments:
+                for seg in spec.segments:  # each period comes from exactly one segment
+                    for period, value in client.series(
+                        seg.flow, seg.key, spec.scale, max(first, seg.start)
+                    ):
+                        if max(first, seg.start) <= period < seg.stop:
+                            observations.append((period, value))
+                            released[period] = seg.release
+            else:
+                observations = client.series(spec.flow, spec.key, spec.scale, first)
             rows = store.record_latest(
                 _meta(spec, "abs", entry.country, entry),
-                observations,
-                partial(release_date, spec.release),
+                sorted(observations),
+                partial(_segment_release, released, spec.release),
                 today,
             )
         except AbsApiError as exc:
@@ -115,6 +131,15 @@ def ingest_rba(
             entry = BY_ID[spec.id]
             first = start_for(spec.id, start)
             points = [(d.replace(day=1) if spec.release else d, v) for d, v in data[spec.code]]
+            if spec.history:
+                try:
+                    old = client.history(spec.history, {spec.code})[spec.code]
+                except RbaCsvError as exc:
+                    log.warning("RBA history %s failed: %s", spec.history, exc)
+                    results.append(IngestResult(spec.id, None, str(exc)))
+                    continue
+                current_from = points[0][0]  # the table is the newer; the file fills what is before
+                points = [(d, v) for d, v in old if d < current_from] + points
             observations = [(d, v) for d, v in points if d >= first]
             release = (
                 next_business_day if spec.release is None else partial(release_date, spec.release)
