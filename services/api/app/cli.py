@@ -524,8 +524,12 @@ def _ingest_estat(args: argparse.Namespace) -> int:
 def _ingest_boc(args: argparse.Namespace) -> int:
     upgrade_to_head(get_engine())
     series_ids = args.series or [s.id for s in CATALOG if s.source == "boc"]
-    with BocClient(raw=_raw_zone()) as client, session_scope() as session:
-        results = ingest_boc.ingest(client, session, series_ids, args.start)
+    with (
+        BocClient(raw=_raw_zone()) as client,
+        StatcanClient(raw=_raw_zone()) as older,
+        session_scope() as session,
+    ):
+        results = ingest_boc.ingest(client, session, series_ids, args.start, earlier=older)
         checks = _release_check(session)
     for r in results:
         status = f"{r.rows} new or revised days" if r.error is None else f"FAILED: {r.error}"

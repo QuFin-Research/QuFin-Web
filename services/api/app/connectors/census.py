@@ -86,7 +86,7 @@ class CensusClient(HttpSource):
         for part in (dataset, data_type, category):
             if not _NAME.fullmatch(part):
                 raise CensusError("not a Census dataset or code")
-        begin = start or date(1992, 1, 1)
+        begin = start or date(1990, 1, 1)
         first = (
             f"{begin.year}-Q{(begin.month - 1) // 3 + 1}" if quarterly else begin.strftime("%Y-%m")
         )

@@ -16,7 +16,7 @@ from datetime import date
 from typing import Literal
 
 CENSUS_COUNTRY = "US"
-CENSUS_HISTORY_START = date(1992, 1, 1)
+CENSUS_HISTORY_START = date(1990, 1, 1)  # rule 33; datasets that start later load from there
 CENSUS_PUBLISHER = "U.S. Census Bureau"
 
 RETAIL = "Advance Monthly Sales for Retail and Food Services"

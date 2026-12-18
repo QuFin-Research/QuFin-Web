@@ -36,6 +36,35 @@ class StatcanSeries:
     frequency: Literal["Monthly", "Quarterly"] = "Monthly"
 
 
+@dataclass(frozen=True)
+class EarlierTable:
+    """An archived or replaced table of the same measure, read for the periods before the newer
+    table starts (rule 40). Values are as published, not rescaled beyond the unit; where the two
+    tables differ in level at the join, HISTORY_NOTES says so."""
+
+    vector: int
+    table: str
+    scalar: int
+
+
+# Newest table first. Checked at Statistics Canada on 19 Dec 2026 (docs/assumptions-register.md).
+EARLIER: dict[str, tuple[EarlierTable, ...]] = {
+    "STATCAN_RETAIL_SALES": (EarlierTable(52367097, "20-10-0008-01", 3),),
+    "STATCAN_BUILDING_PERMITS": (
+        EarlierTable(1578843489, "34-10-0285-01", 3),
+        EarlierTable(4667, "34-10-0008-01", 3),
+    ),
+    "STATCAN_FACTORY_ORDERS": (EarlierTable(723019, "16-10-0077-01", 3),),
+    "STATCAN_WHOLESALE_SALES": (EarlierTable(25411, "20-10-0044-01", 3),),
+}
+# Bank of Canada yields: Statistics Canada table 10-10-0139-01 carries the Bank's own daily
+# series from 1960 (vectors checked equal to the Valet values over 2001-2012, no mismatch).
+BOC_EARLIER: dict[str, int] = {
+    "BOC_YIELD_10Y": 39055,
+    "BOC_YIELD_2Y": 39051,
+    "BOC_TBILL_3M": 39065,
+}
+
 _CHAINED = "Millions of Canadian dollars, chained (2017) dollars"
 STATCAN_SERIES: tuple[StatcanSeries, ...] = (
     StatcanSeries(
