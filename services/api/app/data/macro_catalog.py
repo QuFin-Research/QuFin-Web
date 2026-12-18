@@ -13,6 +13,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 from typing import Literal
 
+from app.data.au_ids import ABS_SERIES, AU_COUNTRY, RBA_SERIES
 from app.data.bea_ids import BEA_COUNTRY, BEA_HISTORY_START, BEA_SERIES
 from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES, MEASURES, NEW_CODES
 from app.data.boc_ids import BOC_COUNTRY, BOC_SERIES
@@ -88,6 +89,8 @@ class CatalogSeries:
         "mlit",
         "statcan",
         "boc",
+        "abs",
+        "rba",
         "oecd",
         "ons",
         "treasury",
@@ -565,6 +568,30 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for s in BOC_SERIES
+    ),
+    *(
+        CatalogSeries(
+            s.id,
+            "abs",
+            AU_COUNTRY,
+            s.dimension,
+            s.cycle,
+            change=s.change,
+            history_start=HISTORY_START,
+        )
+        for s in ABS_SERIES
+    ),
+    *(
+        CatalogSeries(
+            s.id,
+            "rba",
+            AU_COUNTRY,
+            s.dimension,
+            s.cycle,
+            change=s.change,
+            history_start=HISTORY_START,
+        )
+        for s in RBA_SERIES
     ),
     # --- Official reserves excluding gold (P1-21), not scored -----------------------------
     *(_reserves(series_id) for series_id in RESERVES),

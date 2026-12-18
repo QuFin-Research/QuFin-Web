@@ -91,6 +91,43 @@ MATCHES: dict[str, Match] = {
 }
 
 
+_AU_NOTES: dict[str, tuple[bool, str]] = {  # series id: (weak, note)
+    "ABS_JOB_VACANCIES": (False, "ABS vacancy survey, seasonally adjusted; the US is JOLTS."),
+    "ABS_WAGE_PRICE_INDEX": (False, "Hourly pay excluding bonuses at a fixed job mix."),
+    "ABS_TRADE_BALANCE": (False, "Quarterly balance on goods and services; the US is monthly."),
+    "ABS_IIP_ASSETS": (False, "ABS sign convention: foreign assets are shown negative."),
+    "ABS_IIP_LIABILITIES": (False, "Total foreign liabilities; same measure as other countries."),
+    "ABS_NET_IIP": (
+        False,
+        "ABS sign: positive is a net foreign liability (assets minus liabilities elsewhere).",
+    ),
+    "ABS_CORPORATE_PROFITS": (False, "Gross operating profits before tax; the US is after tax."),
+    "ABS_WHOLESALE_SALES": (False, "Quarterly business survey; the US series is monthly."),
+    "ABS_HOUSING_STARTS": (False, "Quarterly, not seasonally adjusted; the US is monthly."),
+    "ABS_BUILDING_APPROVALS": (False, "Dwelling units approved, not seasonally adjusted."),
+    "ABS_RETAIL_TURNOVER": (False, "Retail turnover, including cafes and takeaway food."),
+    "ABS_HOUSEHOLD_CONSUMPTION": (False, "Quarterly; the US series is monthly real PCE."),
+    "ABS_PRODUCER_PRICES": (False, "Final demand excluding exports."),
+    "ABS_TRIMMED_MEAN": (
+        False,
+        "Trimmed mean, a statistical core; the US core excludes food and energy.",
+    ),
+    "ABS_SERVICES_CPI": (False, "Monthly services CPI exists only from April 2024."),
+    "ABS_REAL_UNIT_LABOUR_COSTS": (
+        True,
+        "Real (price-adjusted) unit labour costs, trend estimate; not nominal unit labour costs.",
+    ),
+    "RBA_BILL_3M": (False, "Bank bills; the RBA stopped Treasury notes in 2013."),
+    "RBA_BUSINESS_CREDIT": (False, "Credit to non-financial business, not C&I loans."),
+    "RBA_PERSONAL_CREDIT": (False, "Other personal credit (cards, personal loans)."),
+    "RBA_GOVERNMENT_SECURITIES": (False, "Long-term securities only; BIS has short and long."),
+    "RBA_CORPORATE_SECURITIES": (False, "Long-term securities only; BIS has short and long."),
+    "RBA_FINANCIAL_SECURITIES": (False, "Long-term securities only; BIS has short and long."),
+}
+MATCHES.update({k: (_weak(n) if w else _close(n)) for k, (w, n) in _AU_NOTES.items()})
+PROXY_FOR["ABS_REAL_UNIT_LABOUR_COSTS"] = ("AU", "unit_labour_costs")
+
+
 def match_of(series_id: str) -> Match:
     """The match of a series; DIRECT when no decision says otherwise."""
     return MATCHES.get(series_id, DIRECT_MATCH)

@@ -15,6 +15,7 @@ economies can be compared side by side. Rules (RULEBOOK.md, rules 16-19):
 from dataclasses import dataclass
 
 from app.data.aliases import ALIASES
+from app.data.au_ids import ABS_SERIES, RBA_SERIES
 from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES
 from app.data.boc_ids import BOC_SERIES
@@ -390,6 +391,10 @@ CONCEPTS: dict[str, Concept] = {
     "ca_raw_materials_prices": Concept(
         "Canada: Raw Materials Price Index",
         "What producers pay for raw materials; a weak proxy for producer prices.",
+    ),
+    "au_real_unit_labour_costs": Concept(
+        "Australia: Real Unit Labour Costs",
+        "Labour costs per unit of output relative to prices; a weak proxy for unit labour costs.",
     ),
     "commercial_property_prices": Concept(
         "Commercial Property Prices",
@@ -868,6 +873,8 @@ SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in ESTAT_SERIES}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MLIT_SERIES}
 SERIES_CONCEPTS |= {("CA", s.id): s.concept for s in STATCAN_SERIES}
 SERIES_CONCEPTS |= {("CA", s.id): s.concept for s in BOC_SERIES}
+SERIES_CONCEPTS |= {("AU", s.id): s.concept for s in ABS_SERIES}
+SERIES_CONCEPTS |= {("AU", s.id): s.concept for s in RBA_SERIES}
 SERIES_CONCEPTS[("EA", ECB_RESERVES_XGOLD.id)] = ECB_RESERVES_XGOLD.concept
 SERIES_CONCEPTS |= {("US", s.id): s.concept for s in BEA_SERIES}
 SERIES_CONCEPTS |= {("US", s.id): s.concept for s in CENSUS_SERIES}
@@ -884,6 +891,26 @@ SERIES_CONCEPTS |= {(SINGSTAT_COUNTRY, s.id): s.concept for s in SINGSTAT_SERIES
 # it differently; ranking or pooling the stored values would compare unlike numbers (rule 23).
 # `check-data` fails for a concept that mixes scales and is not declared here.
 COMPARED_AS: dict[str, str] = {
+    "housing_starts": (
+        "Year-on-year change: the US and Canada count starts at annual rates (thousands), "
+        "Australia counts dwelling units commenced in the quarter, not seasonally adjusted"
+    ),
+    "producer_prices": (
+        "Year-on-year change: each country's index has its own base period and scope (the ABS "
+        "series is final demand excluding exports, base November 2009)"
+    ),
+    "government_debt_securities": (
+        "Year-on-year change: BIS amounts are in US dollars, Australia's (RBA) is the amount of "
+        "long-term government securities in Australian dollars"
+    ),
+    "corporate_debt_securities": (
+        "Year-on-year change: BIS amounts are in US dollars, Australia's (RBA) is the amount of "
+        "long-term securities of non-financial corporations in Australian dollars"
+    ),
+    "financial_debt_securities": (
+        "Year-on-year change: BIS amounts are in US dollars, Australia's (RBA) is the amount of "
+        "long-term securities of banks and other financial corporations in Australian dollars"
+    ),
     "auto_dealer_sales": (
         "Year-on-year change: the US series is motor vehicle and parts dealer sales in US "
         "dollars, Canada's is new motor vehicle sales in Canadian dollars, not seasonally adjusted"

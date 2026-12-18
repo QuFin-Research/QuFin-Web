@@ -1,0 +1,133 @@
+"""Ingest Australia series from the ABS and the RBA into the point-in-time macro store."""
+
+import calendar
+import logging
+from collections import defaultdict
+from collections.abc import Iterable
+from datetime import UTC, date, datetime, timedelta
+from functools import partial
+
+from sqlalchemy.orm import Session
+
+from app.connectors.abs_api import AbsApiClient, AbsApiError
+from app.connectors.rba_csv import RbaCsvClient, RbaCsvError
+from app.data.au_ids import ABS_BY_ID, RBA_BY_ID, AbsSeries, RbaSeries
+from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
+from app.data.mof_ids import next_business_day
+from app.jobs.ingest_fred import IngestResult
+from app.stores.macro import MacroStore, SeriesMeta
+
+log = logging.getLogger(__name__)
+
+
+def release_date(release: tuple[int, int], period: date) -> date:
+    """The period's release: `months` after its first month, on that day (clamped to the month's
+    length), rolled forward off weekends (rule 9: late is safe)."""
+    months, day = release
+    month = period.month - 1 + months
+    year, mon = period.year + month // 12, month % 12 + 1
+    due = date(year, mon, min(day, calendar.monthrange(year, mon)[1]))
+    while due.weekday() > 4:
+        due += timedelta(days=1)
+    return due
+
+
+def _meta(spec: AbsSeries | RbaSeries, source: str, entry_country: str, entry) -> SeriesMeta:
+    return SeriesMeta(
+        id=spec.id,
+        source=source,
+        title=spec.title,
+        units=spec.units,
+        frequency=spec.frequency,
+        seasonal_adjustment=spec.adjustment,
+        country=entry_country,
+        dimension=entry.dimension,
+        last_updated=None,
+        cycle=entry.cycle,
+        source_name="Australian Bureau of Statistics"
+        if source == "abs"
+        else "Reserve Bank of Australia",
+        release_name=spec.release_name,
+    )
+
+
+def ingest_abs(
+    client: AbsApiClient,
+    session: Session,
+    series_ids: Iterable[str],
+    start: date = DEFAULT_OBSERVATION_START,
+    today: date | None = None,
+) -> list[IngestResult]:
+    today = today or datetime.now(UTC).date()
+    store = MacroStore(session)
+    results: list[IngestResult] = []
+    for series_id in series_ids:
+        spec, entry = ABS_BY_ID.get(series_id), BY_ID.get(series_id)
+        if spec is None or entry is None or entry.source != "abs":
+            results.append(IngestResult(series_id, None, "not an ABS series"))
+            continue
+        try:
+            observations = client.series(
+                spec.flow, spec.key, spec.scale, start_for(series_id, start)
+            )
+            rows = store.record_latest(
+                _meta(spec, "abs", entry.country, entry),
+                observations,
+                partial(release_date, spec.release),
+                today,
+            )
+        except AbsApiError as exc:
+            session.rollback()
+            log.warning("ABS ingest of %s failed: %s", series_id, exc)
+            results.append(IngestResult(series_id, None, str(exc)))
+            continue
+        log.info("Ingested %s: %d new or revised periods", series_id, rows)
+        results.append(IngestResult(series_id, rows))
+    store.analyze()
+    return results
+
+
+def ingest_rba(
+    client: RbaCsvClient,
+    session: Session,
+    series_ids: Iterable[str],
+    start: date = DEFAULT_OBSERVATION_START,
+    today: date | None = None,
+) -> list[IngestResult]:
+    today = today or datetime.now(UTC).date()
+    store = MacroStore(session)
+    results: list[IngestResult] = []
+    tables: dict[str, list[RbaSeries]] = defaultdict(list)
+    for series_id in series_ids:
+        spec, entry = RBA_BY_ID.get(series_id), BY_ID.get(series_id)
+        if spec is None or entry is None or entry.source != "rba":
+            results.append(IngestResult(series_id, None, "not an RBA series"))
+        else:
+            tables[spec.table].append(spec)
+    for table, specs in tables.items():
+        try:
+            data = client.table(table, {s.code for s in specs})
+        except RbaCsvError as exc:
+            log.warning("RBA table %s failed: %s", table, exc)
+            results.extend(IngestResult(s.id, None, str(exc)) for s in specs)
+            continue
+        for spec in specs:
+            entry = BY_ID[spec.id]
+            first = start_for(spec.id, start)
+            points = [(d.replace(day=1) if spec.release else d, v) for d, v in data[spec.code]]
+            observations = [(d, v) for d, v in points if d >= first]
+            release = (
+                next_business_day if spec.release is None else partial(release_date, spec.release)
+            )
+            try:
+                rows = store.record_latest(
+                    _meta(spec, "rba", entry.country, entry), observations, release, today
+                )
+            except RbaCsvError as exc:  # pragma: no cover
+                session.rollback()
+                results.append(IngestResult(spec.id, None, str(exc)))
+                continue
+            log.info("Ingested %s: %d new or revised periods", spec.id, rows)
+            results.append(IngestResult(spec.id, rows))
+    store.analyze()
+    return results

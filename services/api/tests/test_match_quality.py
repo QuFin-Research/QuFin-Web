@@ -41,7 +41,7 @@ def test_a_weak_proxy_sits_under_its_own_canadian_concept_and_names_what_it_stan
     assert set(PROXY_FOR) == {s for s, m in MATCHES.items() if m.quality == "WEAK_PROXY"}
     for series_id, (iso2, shared) in PROXY_FOR.items():
         own = SERIES_CONCEPTS[(iso2, series_id)]
-        assert own.startswith("ca_") and own != shared
+        assert own.startswith(("ca_", "au_")) and own != shared
 
 
 def test_the_gap_a_weak_proxy_stands_in_for_stays_a_gap_and_says_so(db_session):
