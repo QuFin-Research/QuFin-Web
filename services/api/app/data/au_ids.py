@@ -31,6 +31,17 @@ class AbsSegment:
 
 
 @dataclass(frozen=True)
+class GfsSpec:
+    """Where a series sits in the ABS Government Finance Statistics workbooks: the file code
+    (`55120DO<code>`), the table's title, the row, and for a balance-sheet matrix the column."""
+
+    code: str
+    table: str
+    row: str
+    column: str = ""  # "" for a time-series table (a value per financial year)
+
+
+@dataclass(frozen=True)
 class AbsSeries:
     id: str
     flow: str
@@ -48,11 +59,12 @@ class AbsSeries:
     release_name: str
     release: tuple[int, int]
     adjustment: str
-    frequency: Literal["Monthly", "Quarterly"] = "Quarterly"
+    frequency: Literal["Monthly", "Quarterly", "Annual"] = "Quarterly"
     # A measure the ABS publishes in successive products: (flow, key, first period, period it
     # stops before, release). Each period is taken from exactly one segment, so the result is one
     # series with no overlap and no derived value (rules 16 and 38).
     segments: tuple["AbsSegment", ...] = ()
+    gfs: GfsSpec | None = None  # an annual Excel table, not the data API
 
 
 @dataclass(frozen=True)
@@ -258,6 +270,49 @@ ABS_SERIES: tuple[AbsSeries, ...] = (
         "Millions of Australian dollars", 0, "au_compensation_of_employees", "growth",
         "amount_currency", "AUD", "coincident", "Labour income moves with jobs and wages.",
         "pct", _NA, (5, 10), _SA,
+    ),
+    # --- ABS Government Finance Statistics, annual Excel tables (Commonwealth, accrual basis) ---
+    _abs(
+        "ABS_GFS_NET_LENDING", "", "",
+        "Commonwealth general government net lending (+) / borrowing (-), annual (the fiscal "
+        "balance on the Government Finance Statistics accrual basis)",
+        "Millions of Australian dollars", 0, "budget_balance", "fiscal", "amount_currency",
+        "AUD", "lagging", "Fiscal balances and debt follow the cycle (automatic stabilisers).",
+        "diff", "ABS Government Finance Statistics", (9, 21), "Not Seasonally Adjusted",
+        "Annual", gfs=GfsSpec("094", "Time series, general government sector, Commonwealth",
+                              "GFS net lending(+)/borrowing(-)"),
+    ),
+    _abs(
+        "ABS_GFS_INTEREST_EXPENSE", "", "",
+        "Commonwealth general government interest expenses, annual (excluding interest on "
+        "defined benefit superannuation)",
+        "Millions of Australian dollars", 0, "government_interest_expense", "fiscal",
+        "amount_currency", "AUD", "lagging",
+        "Fiscal balances and debt follow the cycle (automatic stabilisers).", "pct",
+        "ABS Government Finance Statistics", (9, 21), "Not Seasonally Adjusted", "Annual",
+        gfs=GfsSpec("002", "Commonwealth General Government Operating Statement",
+                    "Interest expenses n.e.c."),
+    ),
+    _abs(
+        "ABS_GFS_GROSS_DEBT", "", "",
+        "Commonwealth general government gross debt (debt securities plus loans, level L1) "
+        "as at 30 June, annual",
+        "Millions of Australian dollars", 0, "government_debt_outstanding", "fiscal",
+        "amount_currency", "AUD", "lagging",
+        "Fiscal balances and debt follow the cycle (automatic stabilisers).", "pct",
+        "ABS Government Finance Statistics", (9, 21), "Not Seasonally Adjusted", "Annual",
+        gfs=GfsSpec("094", "Matrix of gross public sector debt", "Equals L1",
+                    "National general government"),
+    ),
+    _abs(
+        "ABS_GFS_NET_DEBT_GDP", "", "",
+        "Commonwealth general government net debt (level L2) as a percentage of GDP, "
+        "as at 30 June, annual",
+        "Percent of GDP", 0, "government_debt_to_gdp", "fiscal", "ratio", None, "lagging",
+        "Fiscal balances and debt follow the cycle (automatic stabilisers).", "diff",
+        "ABS Government Finance Statistics", (9, 21), "Not Seasonally Adjusted", "Annual",
+        gfs=GfsSpec("094", "net public sector debt and other liabilities as a percentage of GDP",
+                    "L2", "National general government"),
     ),
 )  # fmt: skip
 ABS_BY_ID = {s.id: s for s in ABS_SERIES}

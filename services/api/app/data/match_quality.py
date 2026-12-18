@@ -138,6 +138,26 @@ _AU_NOTES: dict[str, tuple[bool, str]] = {  # series id: (weak, note)
         "Labour income only (wages, salaries and employers' contributions). Household "
         "disposable income is not in the ABS data API.",
     ),
+    "ABS_GFS_NET_LENDING": (
+        False,
+        "Commonwealth net lending/borrowing, annual, accrual basis (financial years); the US "
+        "series is the monthly cash balance.",
+    ),
+    "ABS_GFS_INTEREST_EXPENSE": (
+        False,
+        "Commonwealth interest expenses, annual, excluding interest on defined benefit "
+        "superannuation; the US series is monthly interest on the public debt.",
+    ),
+    "ABS_GFS_GROSS_DEBT": (
+        False,
+        "Commonwealth debt securities plus loans as at 30 June, annual; the US series is the "
+        "daily total public debt. Only releases from 2020-21 have the summary matrix.",
+    ),
+    "ABS_GFS_NET_DEBT_GDP": (
+        False,
+        "Commonwealth net debt (L2) as a percentage of GDP as at 30 June, annual; the US series "
+        "is quarterly federal debt. Only releases from 2020-21 have the summary matrix.",
+    ),
     "ABS_REAL_UNIT_LABOUR_COSTS": (
         True,
         "Real (price-adjusted) unit labour costs, trend estimate. Nominal unit labour cost is "

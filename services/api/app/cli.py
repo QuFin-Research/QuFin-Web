@@ -61,6 +61,7 @@ from pathlib import Path
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.connectors.abs_api import AbsApiClient
+from app.connectors.abs_gfs import GfsClient
 from app.connectors.bcb import BcbClient
 from app.connectors.bea import BeaCalendarClient, BeaClient
 from app.connectors.bis import BisCalendarClient, BisClient
@@ -536,8 +537,12 @@ def _ingest_boc(args: argparse.Namespace) -> int:
 def _ingest_abs(args: argparse.Namespace) -> int:
     upgrade_to_head(get_engine())
     series_ids = args.series or [s.id for s in CATALOG if s.source == "abs"]
-    with AbsApiClient(raw=_raw_zone()) as client, session_scope() as session:
-        results = ingest_au.ingest_abs(client, session, series_ids, args.start)
+    with (
+        AbsApiClient(raw=_raw_zone()) as client,
+        GfsClient(raw=_raw_zone()) as gfs,
+        session_scope() as session,
+    ):
+        results = ingest_au.ingest_abs(client, session, series_ids, args.start, gfs=gfs)
         checks = _release_check(session)
     for r in results:
         status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
