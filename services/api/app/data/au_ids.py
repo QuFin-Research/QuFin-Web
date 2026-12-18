@@ -204,8 +204,7 @@ ABS_SERIES: tuple[AbsSeries, ...] = (
         "Percentage change", 0, "core_consumer_prices", "inflation", "rate_percent", None,
         "lagging", "Prices follow activity with a lag.", "diff", _CPI, (1, 30), _SA, "Monthly",
         segments=(
-            AbsSegment("CPI_Q", "3.999902.20.50.Q", date(1900, 1, 1), date(2018, 9, 1), (4, 5)),
-            AbsSegment("CPI_M", "3.999905.10.50.M", date(2018, 9, 1), date(2025, 4, 1), (1, 30)),
+            AbsSegment("CPI_Q", "3.999902.20.50.Q", date(1900, 1, 1), date(2025, 4, 1), (4, 5)),
             AbsSegment("CPI", "3.999902.20.50.M", date(2025, 4, 1), date(2100, 1, 1), (1, 30)),
         ),
     ),

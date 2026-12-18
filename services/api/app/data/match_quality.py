@@ -110,8 +110,8 @@ _AU_NOTES: dict[str, tuple[bool, str]] = {  # series id: (weak, note)
     "ABS_PRODUCER_PRICES": (False, "Final demand excluding exports."),
     "ABS_TRIMMED_MEAN": (
         False,
-        "Annual change only (three ABS products joined on the ABS's own % change); trimmed "
-        "mean, not the US core excluding food and energy.",
+        "Annual change only: quarterly to Mar 2025, complete monthly CPI from Apr 2025 (the "
+        "ABS says the two are not expected to align exactly); trimmed mean, not the US core.",
     ),
     "ABS_SERVICES_CPI": (
         False,
