@@ -15,6 +15,8 @@ import io
 from datetime import date, datetime
 from typing import Any
 
+import xlrd
+
 from app.connectors.base import HttpSource, SourceError
 
 BASE_URL = "https://www.rba.gov.au"
@@ -61,6 +63,40 @@ def parse_table(text: str, wanted: set[str]) -> dict[str, list[tuple[date, float
     return {sid: sorted(v.items()) for sid, v in out.items()}
 
 
+def parse_history(content: bytes, wanted: set[str]) -> dict[str, list[tuple[date, float]]]:
+    """The wanted series of a retired RBA `.xls` history file (Excel serial dates), oldest first.
+
+    The file keeps the table's own series ids (in a "Series ID" or "Mnemonic" row), so the old
+    years continue the same series (checked on 18 Dec 2026 for F1 and F2).
+    """
+    try:
+        sheet = xlrd.open_workbook(file_contents=content).sheet_by_index(0)
+    except xlrd.XLRDError:
+        raise RbaCsvError("rba history file is not a readable workbook") from None
+    head = next(
+        (r for r in range(sheet.nrows) if str(sheet.cell_value(r, 0)) in ("Series ID", "Mnemonic")),
+        None,
+    )
+    if head is None:
+        raise RbaCsvError("rba history file has no Series ID row")
+    ids = [str(v) for v in sheet.row_values(head)]
+    columns = {sid: i for i, sid in enumerate(ids) if sid in wanted and i}
+    missing = wanted - set(columns)
+    if missing:
+        raise RbaCsvError(f"rba history file has no series {sorted(missing)}")
+    out: dict[str, dict[date, float]] = {sid: {} for sid in columns}
+    for r in range(head + 1, sheet.nrows):
+        serial = sheet.cell_value(r, 0)
+        if not isinstance(serial, float):
+            continue
+        when = xlrd.xldate_as_datetime(serial, sheet.book.datemode).date()
+        for sid, i in columns.items():
+            cell = sheet.cell_value(r, i)
+            if isinstance(cell, float):
+                out[sid][when] = cell
+    return {sid: sorted(v.items()) for sid, v in out.items() if v}
+
+
 class RbaCsvClient(HttpSource):
     source = "rba"
     min_interval = 2.0
@@ -69,6 +105,10 @@ class RbaCsvClient(HttpSource):
     def __init__(self, base_url: str = BASE_URL, **kwargs: Any) -> None:
         kwargs.setdefault("timeout", 120.0)
         super().__init__(base_url, **kwargs)
+
+    def history(self, name: str, wanted: set[str]) -> dict[str, list[tuple[date, float]]]:
+        res = self.get(f"/statistics/tables/xls-hist/{name}.xls", {}, f"history-{name}")
+        return parse_history(res.content, wanted)
 
     def table(self, name: str, wanted: set[str]) -> dict[str, list[tuple[date, float]]]:
         res = self.get(f"/statistics/tables/csv/{name}.csv", {}, f"table-{name}")

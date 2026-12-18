@@ -28,6 +28,30 @@ class CountryGap(ApiModel):
     gap: int
 
 
+class ProxySeries(ApiModel):
+    """A held series that stands in for an indicator without being the same measure (rule 39)."""
+
+    iso3: str
+    country: str
+    indicator: str  # what the series measures
+    stands_for: str  # the indicator it stands in for, "" when it is a close proxy of its own
+    series_id: str
+    quality: Literal["CLOSE_PROXY", "WEAK_PROXY"]
+    reason: str
+
+
+class HistoryLimit(ApiModel):
+    """A held series whose history is shorter than it could be, and why (checked at the source)."""
+
+    iso3: str
+    country: str
+    indicator: str
+    series_id: str
+    first_period: str
+    last_period: str
+    reason: str
+
+
 class CoverageHeadline(ApiModel):
     """The few numbers every admin and data scientist sees at sign-in."""
 
@@ -47,6 +71,8 @@ class CoverageSummary(ApiModel):
     global_indicators: int
     by_indicator: list[IndicatorGap]
     by_country: list[CountryGap]
+    proxies: list[ProxySeries]
+    history_limits: list[HistoryLimit]
     overdue_series: list[str]
 
 

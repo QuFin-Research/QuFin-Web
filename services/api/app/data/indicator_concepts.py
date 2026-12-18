@@ -396,6 +396,18 @@ CONCEPTS: dict[str, Concept] = {
         "Australia: Real Unit Labour Costs",
         "Labour costs per unit of output relative to prices; a weak proxy for unit labour costs.",
     ),
+    "au_manufacturing_output": Concept(
+        "Australia: Manufacturing Output",
+        "Value added by manufacturing; a weak proxy for industrial production.",
+    ),
+    "au_mining_output": Concept(
+        "Australia: Mining Output",
+        "Value added by mining; a weak proxy for industrial production.",
+    ),
+    "au_compensation_of_employees": Concept(
+        "Australia: Compensation of Employees",
+        "Wages, salaries and employers' contributions paid; a weak proxy for personal income.",
+    ),
     "commercial_property_prices": Concept(
         "Commercial Property Prices",
         "Price index of offices, shops or all commercial property; coverage varies by country.",

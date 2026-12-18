@@ -159,3 +159,15 @@ def test_a_pair_the_project_derives_instead_of_storing_is_not_a_gap(db_session):
     cells = {(c.concept_key, c.iso3): c for c in coverage_matrix.build(db_session)}
     # nothing is stored in the test database, so the component is missing: a gap, never a crash
     assert cells[("yield_10y", "USA")].status == "GAP"
+
+
+def test_the_admin_summary_lists_proxy_series_with_their_reason(db_session):
+    from datetime import date
+
+    from app.jobs import admin_status
+
+    summary = admin_status.coverage_summary(db_session, date(2026, 12, 19))
+    for row in summary.proxies:
+        assert row.quality in ("CLOSE_PROXY", "WEAK_PROXY") and row.reason, row.series_id
+    qualities = [row.quality for row in summary.proxies]
+    assert qualities == sorted(qualities, key=lambda q: q != "WEAK_PROXY")  # weak ones first

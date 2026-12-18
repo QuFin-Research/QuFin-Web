@@ -11,6 +11,7 @@ declared (it would be a guess).
 """
 
 from dataclasses import dataclass
+from datetime import date
 from typing import Literal
 
 AU_COUNTRY = "AU"
@@ -18,6 +19,30 @@ Dimension = Literal[
     "growth", "inflation", "labour", "policy", "external", "fiscal", "housing", "markets"
 ]
 Cycle = Literal["leading", "coincident", "lagging"]
+
+
+@dataclass(frozen=True)
+class AbsSegment:
+    flow: str
+    key: str
+    start: date
+    stop: date  # exclusive
+    release: tuple[int, int]
+
+
+@dataclass(frozen=True)
+class GfsSpec:
+    """Where a series sits in the ABS Government Finance Statistics workbooks: the file code
+    (`55120DO<code>`), the table's title, the row (every label the ABS has used for it) and, for
+    a balance-sheet matrix, the column. A series is read from the releases whose financial year
+    starts in `first..last` (the ABS changed its tables and row names over time)."""
+
+    code: str
+    table: str
+    rows: tuple[str, ...]
+    column: str = ""  # "" for a time-series table (a value per financial year)
+    first: int = 2007
+    last: int = 9999
 
 
 @dataclass(frozen=True)
@@ -38,7 +63,12 @@ class AbsSeries:
     release_name: str
     release: tuple[int, int]
     adjustment: str
-    frequency: Literal["Monthly", "Quarterly"] = "Quarterly"
+    frequency: Literal["Monthly", "Quarterly", "Annual"] = "Quarterly"
+    # A measure the ABS publishes in successive products: (flow, key, first period, period it
+    # stops before, release). Each period is taken from exactly one segment, so the result is one
+    # series with no overlap and no derived value (rules 16 and 38).
+    segments: tuple["AbsSegment", ...] = ()
+    gfs: tuple[GfsSpec, ...] = ()  # annual Excel tables, not the data API
 
 
 @dataclass(frozen=True)
@@ -59,6 +89,7 @@ class RbaSeries:
     release: tuple[int, int] | None  # None: daily, dated the next business day
     adjustment: str
     frequency: Literal["Daily", "Monthly"]
+    history: str = ""  # a retired RBA .xls file that carries the same series before the table
 
 
 _AUD_M = "Millions of Australian dollars"
@@ -73,6 +104,12 @@ _CPI = "ABS Consumer Price Index"
 def _abs(*args: object, **kw: object) -> AbsSeries:
     return AbsSeries(*args, **kw)  # type: ignore[arg-type]
 
+
+_CW_OPERATING = "Commonwealth General Government Operating Statement"
+_CW_BALANCE = "Commonwealth General Government Balance Sheet"
+_DEBT_GROSS = "Matrix of gross public sector debt"
+_DEBT_PCT = "net public sector debt and other liabilities as a percentage of GDP"
+_NATIONAL = "National general government"
 
 ABS_SERIES: tuple[AbsSeries, ...] = (
     _abs(
@@ -183,23 +220,110 @@ ABS_SERIES: tuple[AbsSeries, ...] = (
         "ABS Producer Price Indexes", (4, 10), _NSA,
     ),
     _abs(
-        "ABS_TRIMMED_MEAN", "CPI_Q", "1.999902.20.50.Q",
-        "Consumer price index, trimmed mean, seasonally adjusted", "Index", 0,
-        "core_consumer_prices", "inflation", "index", None, "lagging",
-        "Prices follow activity with a lag.", "pct", _CPI, (4, 5), _SA,
+        "ABS_TRIMMED_MEAN", "CPI_Q", "3.999902.20.50.Q",
+        "Consumer price index, trimmed mean, annual change (the ABS's own published percentage "
+        "change from the same period a year earlier)",
+        "Percentage change", 0, "core_consumer_prices", "inflation", "rate_percent", None,
+        "lagging", "Prices follow activity with a lag.", "diff", _CPI, (1, 30), _SA, "Monthly",
+        segments=(
+            AbsSegment("CPI_Q", "3.999902.20.50.Q", date(1900, 1, 1), date(2025, 4, 1), (4, 5)),
+            AbsSegment("CPI", "3.999902.20.50.M", date(2025, 4, 1), date(2100, 1, 1), (1, 30)),
+        ),
     ),
     _abs(
-        "ABS_SERVICES_CPI", "CPI", "1.104104.10.50.M",
-        "Consumer price index, services component, original", "Index", 0, "services_prices",
-        "inflation", "index", None, "lagging",
-        "Services prices follow wages and demand with a lag.",
-        "pct", _CPI, (1, 30), _NSA, "Monthly",
+        "ABS_SERVICES_CPI", "CPI", "3.104104.10.50.M",
+        "Consumer price index, services component, annual change (the ABS's own published "
+        "percentage change from the same period a year earlier)",
+        "Percentage change", 0, "services_prices", "inflation", "rate_percent", None,
+        "lagging", "Services prices follow wages and demand with a lag.", "diff", _CPI, (1, 30),
+        _NSA, "Monthly",
+        segments=(
+            AbsSegment(
+                "ABS,CPI,1.1.0", "3.104104.10.50.Q", date(1900, 1, 1), date(2018, 9, 1), (4, 5)
+            ),
+            AbsSegment("CPI_M", "3.104104.10.50.M", date(2018, 9, 1), date(2025, 4, 1), (1, 30)),
+            AbsSegment("CPI", "3.104104.10.50.M", date(2025, 4, 1), date(2100, 1, 1), (1, 30)),
+        ),
     ),
     _abs(
         "ABS_REAL_UNIT_LABOUR_COSTS", "ANA_AGG", "M5.RULC_LAB.30.AUS.Q",
         "Real unit labour costs, index, trend", "Index", 0, "au_real_unit_labour_costs",
         "inflation", "index", None, "lagging", "Wages relative to prices follow the cycle.",
         "pct", _NA, (5, 10), "Trend",
+    ),
+    _abs(
+        "ABS_MANUFACTURING_PPI", "PPI", "1.1311001.OUTPUT.Q",
+        "Producer price index, manufacturing division, output", "Index", 0,
+        "industrial_producer_prices", "inflation", "index", None, "coincident",
+        "Factory-gate prices follow input costs and demand as the cycle runs.", "pct",
+        "ABS Producer Price Indexes", (4, 10), _NSA,
+    ),
+    # ANA_IND_GVA and ANA_INC label their values "units" (UNIT_MULT 0) but publish millions: total
+    # industry GVA there equals GDP in ANA_AGG (720,867, UNIT_MULT 6), checked 19 Dec 2026.
+    _abs(
+        "ABS_MANUFACTURING_OUTPUT", "ANA_IND_GVA", "VCH.GPM.SSS.20.C.AUS.Q",
+        "Manufacturing gross value added, chain volume measures, seasonally adjusted",
+        "Millions of Australian dollars, chain volume measures", 0, "au_manufacturing_output",
+        "growth", "amount_currency", "AUD", "coincident", "Output is the cycle itself.", "pct",
+        _NA, (5, 10), _SA,
+    ),
+    _abs(
+        "ABS_MINING_OUTPUT", "ANA_IND_GVA", "VCH.GPM.SSS.20.B.AUS.Q",
+        "Mining gross value added, chain volume measures, seasonally adjusted",
+        "Millions of Australian dollars, chain volume measures", 0, "au_mining_output",
+        "growth", "amount_currency", "AUD", "coincident", "Output is the cycle itself.", "pct",
+        _NA, (5, 10), _SA,
+    ),
+    _abs(
+        "ABS_COMPENSATION_OF_EMPLOYEES", "ANA_INC", "C.COE.SSS.20.AUS.Q",
+        "Total compensation of employees, current prices, seasonally adjusted",
+        "Millions of Australian dollars", 0, "au_compensation_of_employees", "growth",
+        "amount_currency", "AUD", "coincident", "Labour income moves with jobs and wages.",
+        "pct", _NA, (5, 10), _SA,
+    ),
+    # --- ABS Government Finance Statistics, annual Excel tables (Commonwealth, accrual basis) ---
+    _abs(
+        "ABS_GFS_NET_LENDING", "", "",
+        "Commonwealth general government net lending (+) / borrowing (-), annual (the fiscal "
+        "balance on the Government Finance Statistics accrual basis)",
+        "Millions of Australian dollars", 0, "budget_balance", "fiscal", "amount_currency",
+        "AUD", "lagging", "Fiscal balances and debt follow the cycle (automatic stabilisers).",
+        "diff", "ABS Government Finance Statistics", (9, 21), "Not Seasonally Adjusted",
+        "Annual", gfs=(GfsSpec("002", _CW_OPERATING, ("GFS net lending(+)/borrowing(-)",)),),
+    ),
+    _abs(
+        "ABS_GFS_INTEREST_EXPENSE", "", "",
+        "Commonwealth general government interest expenses, annual (excluding interest on "
+        "defined benefit superannuation)",
+        "Millions of Australian dollars", 0, "government_interest_expense", "fiscal",
+        "amount_currency", "AUD", "lagging",
+        "Fiscal balances and debt follow the cycle (automatic stabilisers).", "pct",
+        "ABS Government Finance Statistics", (9, 21), "Not Seasonally Adjusted", "Annual",
+        gfs=(
+            GfsSpec("002", _CW_OPERATING, ("Interest expenses n.e.c.", "Other interest expenses")),
+        ),
+    ),
+    _abs(
+        "ABS_GFS_GROSS_DEBT", "", "",
+        "Commonwealth general government gross debt (borrowing: debt securities plus loans), "
+        "annual, as at 30 June",
+        "Millions of Australian dollars", 0, "government_debt_outstanding", "fiscal",
+        "amount_currency", "AUD", "lagging",
+        "Fiscal balances and debt follow the cycle (automatic stabilisers).", "pct",
+        "ABS Government Finance Statistics", (9, 21), "Not Seasonally Adjusted", "Annual",
+        gfs=(
+            GfsSpec("002", _CW_BALANCE, ("Borrowing",), last=2016),
+            GfsSpec("094", _DEBT_GROSS, ("Equals L1",), _NATIONAL, first=2020),
+        ),
+    ),
+    _abs(
+        "ABS_GFS_NET_DEBT_GDP", "", "",
+        "Commonwealth general government net debt (level L2) as a percentage of GDP, "
+        "as at 30 June, annual",
+        "Percent of GDP", 0, "government_debt_to_gdp", "fiscal", "ratio", None, "lagging",
+        "Fiscal balances and debt follow the cycle (automatic stabilisers).", "diff",
+        "ABS Government Finance Statistics", (9, 21), "Not Seasonally Adjusted", "Annual",
+        gfs=(GfsSpec("094", _DEBT_PCT, ("L2",), _NATIONAL, first=2020),),
     ),
 )  # fmt: skip
 ABS_BY_ID = {s.id: s for s in ABS_SERIES}
@@ -212,21 +336,21 @@ RBA_SERIES: tuple[RbaSeries, ...] = (
         "RBA_YIELD_2Y", "f2-data", "FCMYGBAG2D", "Australian Government 2-year bond yield, daily",
         _PER, "yield_2y", "markets", "rate_percent", None, "leading",
         "Bond yields price expected growth and policy before they show in the data.", "diff",
-        "RBA capital market yields", None, _NSA, "Daily",
+        "RBA capital market yields", None, _NSA, "Daily", "f02dhist",
     ),
     RbaSeries(
         "RBA_YIELD_10Y", "f2-data", "FCMYGBAG10D",
         "Australian Government 10-year bond yield, daily", _PER, "yield_10y", "markets",
         "rate_percent", None, "leading",
         "Bond yields price expected growth and policy before they show in the data.", "diff",
-        "RBA capital market yields", None, _NSA, "Daily",
+        "RBA capital market yields", None, _NSA, "Daily", "f02dhist",
     ),
     RbaSeries(
-        "RBA_BILL_3M", "f1.1-data", "FIRMMBAB90",
-        "3-month bank accepted bills and negotiable certificates of deposit, end of month",
+        "RBA_BILL_3M", "f1-data", "FIRMMBAB90D",
+        "3-month bank accepted bills and negotiable certificates of deposit, daily",
         _PER, "yield_3m", "markets", "rate_percent", None, "leading",
         "Short rates follow the policy rate closely, which leads the cycle.", "diff",
-        "RBA money market rates", (1, 31), _NSA, "Monthly",
+        "RBA money market rates", None, _NSA, "Daily", "f01dhist",
     ),
     RbaSeries(
         "RBA_M3", "d3-data", "DMAM3N", "M3, month-end", _BN, "money_supply", "policy",

@@ -27,6 +27,29 @@ export type CountryGap = {
   gap: number;
 };
 
+/** A held series that stands in for an indicator without being the same measure. */
+export type ProxySeries = {
+  iso3: string;
+  country: string;
+  indicator: string;
+  /** The indicator it stands in for; empty for a close proxy that is its own indicator. */
+  standsFor: string;
+  seriesId: string;
+  quality: 'CLOSE_PROXY' | 'WEAK_PROXY';
+  reason: string;
+};
+
+/** A held series whose history is shorter than it could be, and why. */
+export type HistoryLimit = {
+  iso3: string;
+  country: string;
+  indicator: string;
+  seriesId: string;
+  firstPeriod: string;
+  lastPeriod: string;
+  reason: string;
+};
+
 export type CoverageSummary = {
   data: 'live';
   generatedAt: string;
@@ -34,6 +57,8 @@ export type CoverageSummary = {
   globalIndicators: number;
   byIndicator: IndicatorGap[];
   byCountry: CountryGap[];
+  proxies: ProxySeries[];
+  historyLimits: HistoryLimit[];
   overdueSeries: string[];
 };
 
