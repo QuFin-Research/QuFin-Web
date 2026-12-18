@@ -40,6 +40,18 @@ class ProxySeries(ApiModel):
     reason: str
 
 
+class HistoryLimit(ApiModel):
+    """A held series whose history is shorter than it could be, and why (checked at the source)."""
+
+    iso3: str
+    country: str
+    indicator: str
+    series_id: str
+    first_period: str
+    last_period: str
+    reason: str
+
+
 class CoverageHeadline(ApiModel):
     """The few numbers every admin and data scientist sees at sign-in."""
 
@@ -60,6 +72,7 @@ class CoverageSummary(ApiModel):
     by_indicator: list[IndicatorGap]
     by_country: list[CountryGap]
     proxies: list[ProxySeries]
+    history_limits: list[HistoryLimit]
     overdue_series: list[str]
 
 

@@ -39,6 +39,17 @@ export type ProxySeries = {
   reason: string;
 };
 
+/** A held series whose history is shorter than it could be, and why. */
+export type HistoryLimit = {
+  iso3: string;
+  country: string;
+  indicator: string;
+  seriesId: string;
+  firstPeriod: string;
+  lastPeriod: string;
+  reason: string;
+};
+
 export type CoverageSummary = {
   data: 'live';
   generatedAt: string;
@@ -47,6 +58,7 @@ export type CoverageSummary = {
   byIndicator: IndicatorGap[];
   byCountry: CountryGap[];
   proxies: ProxySeries[];
+  historyLimits: HistoryLimit[];
   overdueSeries: string[];
 };
 

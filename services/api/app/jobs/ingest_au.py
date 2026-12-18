@@ -60,7 +60,7 @@ def _meta(spec: AbsSeries | RbaSeries, source: str, entry_country: str, entry) -
 
 
 def gfs_observations(
-    gfs: GfsClient, spec: GfsSpec, today: date
+    gfs: GfsClient, specs: tuple[GfsSpec, ...], today: date
 ) -> tuple[list[tuple[date, float]], dict[date, date]]:
     """A Government Finance Statistics series across the annual releases (newest value wins), and
     the release date of the release each value came from (rule 9)."""
@@ -68,18 +68,24 @@ def gfs_observations(
     released: dict[date, date] = {}
     found = 0
     for year in range(today.year - 1, abs_gfs.FIRST_RELEASE - 1, -1):  # newest release first
-        book = gfs.workbook(abs_gfs.release_fy(year), spec.code)
-        if book is None:
-            continue  # not published yet
-        found += 1
-        if spec.column:
-            period = abs_gfs.fy_start(book.fy)
-            found_values = {period: abs_gfs.snapshot(book, spec.table, spec.row, spec.column)}
-        else:
-            found_values = abs_gfs.time_series(book, spec.table, spec.row)
-        for period, value in found_values.items():
-            if period not in values:
-                values[period], released[period] = value, book.released
+        for spec in specs:
+            if not spec.first <= year <= spec.last:
+                continue
+            book = gfs.workbook(abs_gfs.release_fy(year), spec.code)
+            if book is None:
+                continue  # not published yet
+            found += 1
+            if spec.column:
+                got = {
+                    abs_gfs.fy_start(book.fy): abs_gfs.snapshot(
+                        book, spec.table, spec.rows, spec.column
+                    )
+                }
+            else:
+                got = abs_gfs.time_series(book, spec.table, spec.rows)
+            for period, value in got.items():
+                if period not in values:
+                    values[period], released[period] = value, book.released
     if not found:
         raise GfsError("abs-gfs: no annual release found")
     return sorted(values.items()), released

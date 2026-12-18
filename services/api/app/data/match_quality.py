@@ -151,12 +151,12 @@ _AU_NOTES: dict[str, tuple[bool, str]] = {  # series id: (weak, note)
     "ABS_GFS_GROSS_DEBT": (
         False,
         "Commonwealth debt securities plus loans as at 30 June, annual; the US series is the "
-        "daily total public debt. Only releases from 2020-21 have the summary matrix.",
+        "daily total public debt.",
     ),
     "ABS_GFS_NET_DEBT_GDP": (
         False,
         "Commonwealth net debt (L2) as a percentage of GDP as at 30 June, annual; the US series "
-        "is quarterly federal debt. Only releases from 2020-21 have the summary matrix.",
+        "is quarterly federal debt.",
     ),
     "ABS_REAL_UNIT_LABOUR_COSTS": (
         True,
@@ -175,6 +175,34 @@ PROXY_FOR["ABS_REAL_UNIT_LABOUR_COSTS"] = ("AU", "unit_labour_costs")
 PROXY_FOR["ABS_MANUFACTURING_OUTPUT"] = ("AU", "industrial_production")
 PROXY_FOR["ABS_MINING_OUTPUT"] = ("AU", "industrial_production")
 PROXY_FOR["ABS_COMPENSATION_OF_EMPLOYEES"] = ("AU", "personal_income")
+
+
+# Why a series' history is shorter than the indicator's, or has a hole, where that was checked at
+# the publisher (shown in the admin dashboard beside the indicator).
+HISTORY_NOTES: dict[str, str] = {
+    "ABS_GFS_NET_LENDING": (
+        "Starts in 1998-99: the first year of the ABS's accrual-basis tables (the oldest release "
+        "with them, 2006-07, begins there)."
+    ),
+    "ABS_GFS_INTEREST_EXPENSE": (
+        "Starts in 1998-99: the first year of the ABS's accrual-basis tables. The row was renamed "
+        "in the 2017-18 release; the old and new rows agree in all nine overlapping years."
+    ),
+    "ABS_GFS_GROSS_DEBT": (
+        "Starts in 1998-99 (first accrual year) and has no value for 2017-18 to 2019-20. From the "
+        "2017-18 release the ABS publishes debt securities and loans as separate lines (no "
+        "combined borrowing line) and added the combined debt matrices only in the 2020-21 "
+        "release; adding the two lines would be a derived series (rule 16). Borrowing (to "
+        "2016-17) and the matrix (from 2020-21) cover the same instruments; no year overlaps, "
+        "so that is an assumption."
+    ),
+    "ABS_GFS_NET_DEBT_GDP": (
+        "Starts in 2020-21: the ABS first published net debt as a percentage of GDP (debt "
+        "matrices) in the 2020-21 release. It is not in the 2018-19 release (all 93 files "
+        "read) nor in the Commonwealth tables of the other releases since 2007-08; dividing "
+        "dollar net debt by GDP would be a derived series (rule 16)."
+    ),
+}
 
 
 def match_of(series_id: str) -> Match:

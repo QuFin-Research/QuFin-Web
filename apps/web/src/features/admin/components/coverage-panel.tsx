@@ -260,6 +260,45 @@ export function CoveragePanel() {
         </CardContent>
       </Card>
 
+      {coverage.historyLimits.length ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Short or incomplete history</CardTitle>
+            <CardDescription>
+              Series whose history is shorter than the indicator&apos;s, with the reason found at
+              the source.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Country</TableHead>
+                  <TableHead>Indicator</TableHead>
+                  <TableHead>Held</TableHead>
+                  <TableHead>Why</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {coverage.historyLimits.map((row) => (
+                  <TableRow key={`${row.iso3}-${row.seriesId}`}>
+                    <TableCell>{row.country}</TableCell>
+                    <TableCell>
+                      {row.indicator}
+                      <div className='text-muted-foreground text-xs'>{row.seriesId}</div>
+                    </TableCell>
+                    <TableCell className='whitespace-nowrap tabular-nums'>
+                      {row.firstPeriod.slice(0, 4)} to {row.lastPeriod.slice(0, 4)}
+                    </TableCell>
+                    <TableCell className='text-muted-foreground max-w-md'>{row.reason}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      ) : null}
+
       {coverage.proxies.length ? (
         <Card>
           <CardHeader>

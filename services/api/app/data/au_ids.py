@@ -33,12 +33,16 @@ class AbsSegment:
 @dataclass(frozen=True)
 class GfsSpec:
     """Where a series sits in the ABS Government Finance Statistics workbooks: the file code
-    (`55120DO<code>`), the table's title, the row, and for a balance-sheet matrix the column."""
+    (`55120DO<code>`), the table's title, the row (every label the ABS has used for it) and, for
+    a balance-sheet matrix, the column. A series is read from the releases whose financial year
+    starts in `first..last` (the ABS changed its tables and row names over time)."""
 
     code: str
     table: str
-    row: str
+    rows: tuple[str, ...]
     column: str = ""  # "" for a time-series table (a value per financial year)
+    first: int = 2007
+    last: int = 9999
 
 
 @dataclass(frozen=True)
@@ -64,7 +68,7 @@ class AbsSeries:
     # stops before, release). Each period is taken from exactly one segment, so the result is one
     # series with no overlap and no derived value (rules 16 and 38).
     segments: tuple["AbsSegment", ...] = ()
-    gfs: GfsSpec | None = None  # an annual Excel table, not the data API
+    gfs: tuple[GfsSpec, ...] = ()  # annual Excel tables, not the data API
 
 
 @dataclass(frozen=True)
@@ -100,6 +104,12 @@ _CPI = "ABS Consumer Price Index"
 def _abs(*args: object, **kw: object) -> AbsSeries:
     return AbsSeries(*args, **kw)  # type: ignore[arg-type]
 
+
+_CW_OPERATING = "Commonwealth General Government Operating Statement"
+_CW_BALANCE = "Commonwealth General Government Balance Sheet"
+_DEBT_GROSS = "Matrix of gross public sector debt"
+_DEBT_PCT = "net public sector debt and other liabilities as a percentage of GDP"
+_NATIONAL = "National general government"
 
 ABS_SERIES: tuple[AbsSeries, ...] = (
     _abs(
@@ -279,8 +289,7 @@ ABS_SERIES: tuple[AbsSeries, ...] = (
         "Millions of Australian dollars", 0, "budget_balance", "fiscal", "amount_currency",
         "AUD", "lagging", "Fiscal balances and debt follow the cycle (automatic stabilisers).",
         "diff", "ABS Government Finance Statistics", (9, 21), "Not Seasonally Adjusted",
-        "Annual", gfs=GfsSpec("094", "Time series, general government sector, Commonwealth",
-                              "GFS net lending(+)/borrowing(-)"),
+        "Annual", gfs=(GfsSpec("002", _CW_OPERATING, ("GFS net lending(+)/borrowing(-)",)),),
     ),
     _abs(
         "ABS_GFS_INTEREST_EXPENSE", "", "",
@@ -290,19 +299,22 @@ ABS_SERIES: tuple[AbsSeries, ...] = (
         "amount_currency", "AUD", "lagging",
         "Fiscal balances and debt follow the cycle (automatic stabilisers).", "pct",
         "ABS Government Finance Statistics", (9, 21), "Not Seasonally Adjusted", "Annual",
-        gfs=GfsSpec("002", "Commonwealth General Government Operating Statement",
-                    "Interest expenses n.e.c."),
+        gfs=(
+            GfsSpec("002", _CW_OPERATING, ("Interest expenses n.e.c.", "Other interest expenses")),
+        ),
     ),
     _abs(
         "ABS_GFS_GROSS_DEBT", "", "",
-        "Commonwealth general government gross debt (debt securities plus loans, level L1) "
-        "as at 30 June, annual",
+        "Commonwealth general government gross debt (borrowing: debt securities plus loans), "
+        "annual, as at 30 June",
         "Millions of Australian dollars", 0, "government_debt_outstanding", "fiscal",
         "amount_currency", "AUD", "lagging",
         "Fiscal balances and debt follow the cycle (automatic stabilisers).", "pct",
         "ABS Government Finance Statistics", (9, 21), "Not Seasonally Adjusted", "Annual",
-        gfs=GfsSpec("094", "Matrix of gross public sector debt", "Equals L1",
-                    "National general government"),
+        gfs=(
+            GfsSpec("002", _CW_BALANCE, ("Borrowing",), last=2016),
+            GfsSpec("094", _DEBT_GROSS, ("Equals L1",), _NATIONAL, first=2020),
+        ),
     ),
     _abs(
         "ABS_GFS_NET_DEBT_GDP", "", "",
@@ -311,8 +323,7 @@ ABS_SERIES: tuple[AbsSeries, ...] = (
         "Percent of GDP", 0, "government_debt_to_gdp", "fiscal", "ratio", None, "lagging",
         "Fiscal balances and debt follow the cycle (automatic stabilisers).", "diff",
         "ABS Government Finance Statistics", (9, 21), "Not Seasonally Adjusted", "Annual",
-        gfs=GfsSpec("094", "net public sector debt and other liabilities as a percentage of GDP",
-                    "L2", "National general government"),
+        gfs=(GfsSpec("094", _DEBT_PCT, ("L2",), _NATIONAL, first=2020),),
     ),
 )  # fmt: skip
 ABS_BY_ID = {s.id: s for s in ABS_SERIES}
