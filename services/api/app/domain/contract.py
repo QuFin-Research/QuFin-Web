@@ -8,6 +8,7 @@ switch: no setting, environment variable or file turns enforcement on.
 import csv
 from dataclasses import dataclass
 from datetime import date
+from itertools import pairwise
 from pathlib import Path
 
 from sqlalchemy import select
@@ -22,6 +23,7 @@ from app.data.contract_records import (
 from app.data.macro_catalog import DEFAULT_OBSERVATION_START
 from app.stores.contract import RemediationRow, SeriesBreakRow
 from app.stores.macro import MacroSeriesRow
+from app.stores.source_decisions import SourceStore
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 RULEBOOK = REPO_ROOT / "RULEBOOK.md"
@@ -101,13 +103,44 @@ def coverage_defects(session: Session) -> list[Defect]:
     return out
 
 
+@dataclass(frozen=True)
+class SourceChange:
+    series_id: str  # the series that took over
+    effective: date
+    detail: str
+
+
+def source_changes(session: Session) -> list[SourceChange]:
+    """Every pair whose source changed (rule 38): the earlier series is retired, read-only, and
+    never spliced (rule 16), so the new series starts a new history at the change."""
+    grouped: dict[tuple[str, str], list] = {}
+    for d in SourceStore(session).all():
+        grouped.setdefault((d.country, d.concept), []).append(d)
+    out = []
+    for decisions in grouped.values():
+        for older, newer in pairwise(decisions):
+            if older.series_id != newer.series_id and older.effective_to is not None:
+                out.append(
+                    SourceChange(
+                        newer.series_id,
+                        newer.effective_from,
+                        f"{older.source} {older.series_id} (retired, read-only) then "
+                        f"{newer.source} {newer.series_id}",
+                    )
+                )
+    return out
+
+
 def break_defects(session: Session) -> list[Defect]:
     """Rule 42: every series the code joins from several tables has a registered break."""
     registered = set(session.scalars(select(SeriesBreakRow.series_id)))
     live = set(session.scalars(select(MacroSeriesRow.id).where(MacroSeriesRow.lifecycle == "live")))
+    expected = dict(expected_break_series())
+    for change in source_changes(session):
+        expected.setdefault(change.series_id, "a source change")
     return [
         Defect("42", sid, f"{why}; no break is registered")
-        for sid, why in sorted(expected_break_series().items())
+        for sid, why in sorted(expected.items())
         if sid in live and sid not in registered
     ]
 
@@ -142,6 +175,21 @@ def register(session: Session, version: str) -> dict[str, int]:
                 adjustment_factor=None,
                 adjustment_applied="none",
                 difference=b.difference,
+                registered_on=REGISTERED_ON,
+            )
+        )
+        counts["breaks"] += 1
+    for change in source_changes(session):
+        session.merge(
+            SeriesBreakRow(
+                series_id=change.series_id,
+                effective=change.effective,
+                kind="source change",
+                source=change.detail,
+                adjustment_factor=None,
+                adjustment_applied="none",
+                difference="The new source starts later; the earlier history stays in the retired "
+                "series and is never spliced (rule 16). Definitions may differ.",
                 registered_on=REGISTERED_ON,
             )
         )

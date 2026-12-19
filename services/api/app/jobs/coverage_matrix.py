@@ -46,6 +46,7 @@ from app.data.macro_catalog import BY_ID
 from app.data.match_quality import DIRECT_MATCH, PROXY_FOR, Match, match_of
 from app.data.taxonomy import COUNTRIES, pillar_for
 from app.jobs.check_data import LAG_WINDOW, macro_status
+from app.stores.jobs import BlockStore
 from app.stores.macro import MacroStore, SeriesSummary
 
 Scope = Literal["global", "country_specific", "commodity", "market"]
@@ -160,6 +161,7 @@ def build(session: Session, today: date | None = None) -> list[Cell]:
     for (country, series_id), concept in SERIES_CONCEPTS.items():
         if series_id in BY_ID and concept not in pillars:
             pillars[concept] = pillar_for(country, series_id) or ""
+    blocked = BlockStore(session).all()
     cells = []
     for concept in sorted(scopes):
         scope = scopes[concept][0]
@@ -183,6 +185,8 @@ def build(session: Session, today: date | None = None) -> list[Cell]:
                     meta, series.last_period, releases.get(meta.id, {}), today
                 ).freshness
                 status: Status = "HAVE" if fresh.usable else "OVERDUE"
+                if source in blocked:  # rule 37: a blocked supplier's pair is a gap until cleared
+                    status = "GAP"
             elif key in declared:
                 series_id, status = declared[key], "NOT_LOADED"
                 source = BY_ID[series_id].source
@@ -196,7 +200,11 @@ def build(session: Session, today: date | None = None) -> list[Cell]:
                 status = "GAP" if scope == "global" and open_to else "NOT_APPLICABLE"
             pillar = pillar_for(place.iso2, series_id) if series_id else None
             match = match_of(series_id) if status in ("HAVE", "OVERDUE", "NOT_LOADED") else None
-            if status == "GAP" and (place.iso2, concept) in PROXIED:
+            if status == "GAP" and source in blocked:
+                match = Match(
+                    "GAP", f"Source blocked until cleared (rule 28): {blocked[source].reason}"
+                )
+            elif status == "GAP" and (place.iso2, concept) in PROXIED:
                 match = Match("GAP", "Weak proxy held: " + PROXIED[(place.iso2, concept)])
             if match and derived:
                 match = DIRECT_MATCH  # an exact identity of stored series (rule 16)

@@ -115,6 +115,14 @@ BREAKS: tuple[Break, ...] = (
         "Same series id; no difference found where the files meet.",
     ),
     Break(
+        "BOE_GLC_NOM_2Y",
+        date(2026, 12, 18),
+        "provider change",
+        "Bank of England gilt nominal spot curve: the Bank changes its market data provider "
+        "(Bloomberg and Tradeweb to LSEG and Tullett Prebon) from the curve of 18 Dec 2026",
+        "The Bank states the curves stay broadly comparable (0.5 to 2 basis points on average).",
+    ),
+    Break(
         "ABS_TRIMMED_MEAN",
         date(2025, 4, 1),
         "measure change",
@@ -201,6 +209,16 @@ REMEDIATIONS: tuple[Remediation, ...] = (
         "Statistics Canada archived tables (see the break register) and table 10-10-0139-01",
         "Older tables of the same producer were read (rule 40); each join is in the break "
         "register. " + _CATALOG_UNCHANGED,
+    ),
+    Remediation(
+        "R2026-12-19-05",
+        ("CENSUS_VIP_V_AXXXX", "CENSUS_VIP_P_AXXXX", "CENSUS_VIP_T_A00XX", "CENSUS_VIP_T_ANRXX"),
+        date(2026, 12, 19),
+        "deeper backfill",
+        "1993-01 to 2001-12",
+        "U.S. Census Bureau, Value of Construction Put in Place, seasonally adjusted history files",
+        "The API starts in 2002; the Bureau's own files go back to 1993 and equal the API over "
+        "the 298 shared months (no break). " + _CATALOG_UNCHANGED,
     ),
     Remediation(
         "R2026-12-19-04",

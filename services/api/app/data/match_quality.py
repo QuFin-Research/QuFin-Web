@@ -264,6 +264,14 @@ _HICP = (
     "Starts 1997-01: the ECB index begins in January 1996, so the annual rate begins a year later."
 )
 _BPKEYS = ("GCRE", "GDEB", "IN1BAL", "IN2BAL", "KABAL", "SBAL", "SCRE", "SDEB")
+_VIP = (
+    "Starts 1993: the API holds 2002 on and was joined to Census's own seasonally adjusted history "
+    "workbooks, equal over the 298 months both hold; the history page offers none before "
+    "January 1993."
+)
+HISTORY_NOTES.update(
+    {f"CENSUS_VIP_{k}": _VIP for k in ("V_AXXXX", "P_AXXXX", "T_A00XX", "T_ANRXX")}
+)
 HISTORY_NOTES.update(
     {
         sid: _NAICS
@@ -319,6 +327,28 @@ HISTORY_NOTES.update({
         "before it; the ex-fuel series (1988) is a different measure."
     ),
 })  # fmt: skip
+
+
+# Owner declarations: a history that is held but whose treatment is still to be decided. Shown
+# beside the indicator in the admin dashboard until the owner settles it (rules 16, 36, 40, 42).
+_CANADA_JOIN = (
+    "OPEN DECISION (declared 19 Dec 2026, to be settled later): the older history comes from an "
+    "archived table of the same producer, joined as published with a registered break. Whether "
+    "to keep the join or to cut the series back to the current table (rules 16, 36) is not "
+    "decided; until it is, treat the change at the join as a break."
+)
+OPEN_DECISIONS: dict[str, str] = {
+    sid: _CANADA_JOIN
+    for sid in (
+        "STATCAN_RETAIL_SALES",
+        "STATCAN_BUILDING_PERMITS",
+        "STATCAN_FACTORY_ORDERS",
+        "STATCAN_WHOLESALE_SALES",
+        "BOC_YIELD_10Y",
+        "BOC_YIELD_2Y",
+        "BOC_TBILL_3M",
+    )
+}
 
 
 def match_of(series_id: str) -> Match:

@@ -866,3 +866,27 @@ reviewed records; `doctor` reports what is missing.
   data path read more history. Pre-first-load history carries no vintages (rule 6).
 - **Not yet recorded:** remediations before 19 Dec 2026 (the earlier Japan, China, UK and Australia
   work) have no records, and breaks in sources joined before this session are not listed.
+
+### Follow-up, 19 Dec 2026 (owner list of open items)
+
+- **Canada joins: open decision.** The owner has not decided whether to keep the older Statistics
+  Canada tables joined to the current ones or to cut the seven series back (rules 16, 36). They stay
+  as loaded, each join is a registered break, and the admin dashboard marks every one "OPEN
+  DECISION" beside the indicator until the owner settles it (`OPEN_DECISIONS`).
+- **US construction spending:** four series read Census's own seasonally adjusted history
+  workbooks for 1993 to 2001; they equal the API to the last digit over the 298 shared months, so
+  no break. Pre-1993 monthly data was not found on the history page.
+- **Break register scan:** besides the table and file joins, every source change (36 retired series,
+  rule 38) is a break, derived from the source decisions, and the Bank of England's change of market
+  data provider on 18 Dec 2026 is registered (the Bank states the curves stay within 0.5 to 2 basis
+  points). 53 breaks in all. A scan of the code and of this register found no other join; breaks in
+  sources joined before this session may still be missing, so the count is not declared complete.
+- **Source health (rule 37):** `source-health` and the coverage listing show, per supplier,
+  consecutive failures, the breaker, the last successful run, the release check and the owner
+  (the QuFin owner). A blocked supplier's pairs show as gaps in the coverage matrix until cleared.
+  The refusals seen from EIA and the RBA came from the research agents' own client, not from a
+  QuFin connector; no supplier is blocked.
+- **Rule 44:** `app/data/defects.py` holds seven defect records. Six are resolved with a detector
+  (a doctor check or a test); one is open: the release check on a schedule independent of
+  ingestion (the last scheduled refresh ran on 17 Dec 2026), which needs the owner's approval to
+  create the scheduled task.

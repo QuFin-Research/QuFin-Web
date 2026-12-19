@@ -100,3 +100,28 @@ def test_a_remediation_is_recorded_with_the_catalog_version_before_and_after(db_
         r.catalog_version_before == r.catalog_version_after == "abc123" for r in rows
     )
     assert contract.remediation_defects(db_session) == []
+
+
+def test_construction_history_file_is_read_newest_first_with_preliminary_marks():
+    import io
+
+    import openpyxl
+
+    from app.connectors.census import parse_construction_file
+
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet.append(["Value of Construction Put in Place"])
+    sheet.append(["(Millions of dollars)"])
+    sheet.append([])
+    sheet.append(["Date", "Total", "Residential"])
+    sheet.append(["Oct-26p", "300", "100"])
+    sheet.append(["Sep-26r", "290", "90"])
+    sheet.append(["Jan-93", "10", "4"])
+    buffer = io.BytesIO()
+    book.save(buffer)
+    assert parse_construction_file(buffer.getvalue(), 2) == [
+        (date(1993, 1, 1), 4.0),
+        (date(2026, 9, 1), 90.0),
+        (date(2026, 10, 1), 100.0),
+    ]

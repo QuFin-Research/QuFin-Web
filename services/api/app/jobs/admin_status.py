@@ -5,10 +5,11 @@ from datetime import UTC, date, datetime, timedelta
 from sqlalchemy.orm import Session
 
 from app.data.macro_catalog import BY_ID
-from app.data.match_quality import HISTORY_NOTES, PROXY_FOR
+from app.data.match_quality import HISTORY_NOTES, OPEN_DECISIONS, PROXY_FOR
 from app.data.scorecard_catalog import SCORED
 from app.jobs import coverage_matrix
 from app.jobs.check_data import LAG_WINDOW, macro_status
+from app.jobs.source_health import source_health
 from app.schemas.admin import (
     CountryGap,
     CoverageHeadline,
@@ -18,6 +19,7 @@ from app.schemas.admin import (
     JobRun,
     ProxySeries,
     ScorecardStatus,
+    SourceHealthRow,
 )
 from app.stores.macro import MacroStore
 
@@ -74,10 +76,12 @@ def coverage_summary(
             series_id=c.series_id,
             first_period=c.first_period,
             last_period=c.last_period,
-            reason=HISTORY_NOTES[c.series_id],
+            reason=HISTORY_NOTES.get(c.series_id, ""),
+            open_decision=OPEN_DECISIONS.get(c.series_id, ""),
         )
         for c in sorted(cells, key=lambda c: (c.country, c.series_id))
-        if c.series_id in HISTORY_NOTES and c.status in ("HAVE", "OVERDUE")
+        if (c.series_id in HISTORY_NOTES or c.series_id in OPEN_DECISIONS)
+        and c.status in ("HAVE", "OVERDUE")
     ]
     return CoverageSummary(
         generated_at=now or datetime.now(UTC),
@@ -87,6 +91,10 @@ def coverage_summary(
         by_country=by_country,
         proxies=proxies,
         history_limits=limits,
+        source_health=[
+            SourceHealthRow(**vars(h))
+            for h in source_health(session, now.date() if now else date.today())
+        ],
         overdue_series=sorted(c.series_id for c in cells if c.status == "OVERDUE"),
     )
 

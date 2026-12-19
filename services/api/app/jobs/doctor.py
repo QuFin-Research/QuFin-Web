@@ -31,6 +31,7 @@ from sqlalchemy.orm import Session
 
 from app.data.bis_ids import NOT_PUBLISHED_FOR, PUBLISHED_FOR
 from app.data.country_sources import COUNTRY_SOURCES, portal_label
+from app.data.defects import DEFECTS
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID
 from app.data.taxonomy import COUNTRIES, COUNTRY_BY_ISO2, TaxonomyError, canonical_code
@@ -326,6 +327,12 @@ class _Run:
                     f"{kind}: " + ", ".join(sorted(ids)),
                 )
 
+    def defect_records(self) -> None:
+        """Rule 44: a governance failure is not closed until its detector exists."""
+        open_ones = [d for d in DEFECTS if d.status == "open"]
+        for d in open_ones:
+            self.add("rule44", "warning", d.id, f"{d.failure} ({d.series}); needs {d.detector[8:]}")
+
     def frozen(self) -> None:
         store = MacroStore(self.session)
         releases = store.first_releases(self.today - LAG_WINDOW)
@@ -386,6 +393,7 @@ CHECKS: Sequence[str] = (
     "countries",
     "gaps",
     "contract_rules",
+    "defect_records",
 )
 
 

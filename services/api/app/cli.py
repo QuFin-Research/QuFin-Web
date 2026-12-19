@@ -128,6 +128,7 @@ from app.jobs import (
     refresh,
     sync_taxonomy,
 )
+from app.jobs import source_health as source_health_job
 from app.jobs.check_data import DataCheck, check_all, check_macro, check_positioning, format_report
 from app.jobs.ingest_fred import ingest, prune, stale_series
 from app.jobs.scorecard import bias_backtest, format_bias_report
@@ -237,9 +238,10 @@ def _ingest_census(args: argparse.Namespace) -> int:
     series_ids = args.series or [s.id for s in CATALOG if s.source == "census"]
     with (
         CensusClient(settings.census_api_key.get_secret_value(), raw=_raw_zone()) as client,
+        CensusCalendarClient(raw=_raw_zone()) as site,
         session_scope() as session,
     ):
-        results = ingest_census.ingest(client, session, series_ids, args.start)
+        results = ingest_census.ingest(client, session, series_ids, args.start, site=site)
         checks = _release_check(session)
     for r in results:
         status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
@@ -520,6 +522,15 @@ def _ingest_estat(args: argparse.Namespace) -> int:
         print(f"{r.series_id:<18} {status}")
     _finish_report(checks)
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _source_health(args: argparse.Namespace) -> int:
+    """Per supplier: failures, breaker, last success, last release check, owner (rule 37)."""
+    upgrade_to_head(get_engine())
+    with session_scope() as session:
+        rows = source_health_job.source_health(session, date.today())
+        print(source_health_job.format_health(rows))
+    return 0
 
 
 def _register_contract(args: argparse.Namespace) -> int:
@@ -1302,6 +1313,9 @@ def main(argv: list[str] | None = None) -> int:
         "--start", type=date.fromisoformat, default=DEFAULT_OBSERVATION_START, help="first period"
     )
     statcan.set_defaults(func=_ingest_statcan)
+
+    health = sub.add_parser("source-health", help="show the health record of every supplier")
+    health.set_defaults(func=_source_health)
 
     reg = sub.add_parser(
         "register-contract", help="load coverage declarations, breaks and remediation records"

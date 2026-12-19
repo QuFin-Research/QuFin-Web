@@ -6,9 +6,14 @@ from datetime import UTC, date, datetime
 
 from sqlalchemy.orm import Session
 
-from app.connectors.census import CensusClient, CensusError
+from app.connectors.census import (
+    CensusCalendarClient,
+    CensusClient,
+    CensusError,
+    parse_construction_file,
+)
 from app.data.census_calendar import RELEASES
-from app.data.census_ids import CENSUS_BY_ID, CENSUS_PUBLISHER
+from app.data.census_ids import CENSUS_BY_ID, CENSUS_PUBLISHER, CONSTRUCTION_FILES
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
@@ -22,6 +27,7 @@ def ingest(
     series_ids: Iterable[str],
     start: date = DEFAULT_OBSERVATION_START,
     today: date | None = None,
+    site: CensusCalendarClient | None = None,
 ) -> list[IngestResult]:
     """Each series in its own transaction; one failure does not stop the rest."""
     today = today or datetime.now(UTC).date()
@@ -42,6 +48,14 @@ def ingest(
                 start_for(series_id, start),
                 quarterly=spec.frequency == "Quarterly",
             )
+            observations = fetched.observations
+            if site is not None and series_id in CONSTRUCTION_FILES:
+                name, column = CONSTRUCTION_FILES[series_id]
+                have = min(p for p, _ in observations)
+                older = parse_construction_file(site.construction_file(name), column)
+                observations = [
+                    (p, v) for p, v in older if p < have and p >= start_for(series_id, start)
+                ] + observations
             meta = SeriesMeta(
                 id=series_id,
                 source="census",
@@ -58,7 +72,7 @@ def ingest(
                 source_name=CENSUS_PUBLISHER,
                 release_name=spec.release,
             )
-            rows = store.record_latest(meta, fetched.observations, RELEASES[spec.dataset], today)
+            rows = store.record_latest(meta, observations, RELEASES[spec.dataset], today)
         except CensusError as exc:
             session.rollback()
             log.warning("Census ingest of %s failed: %s", series_id, exc)
