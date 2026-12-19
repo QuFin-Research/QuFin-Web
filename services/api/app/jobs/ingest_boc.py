@@ -7,9 +7,11 @@ from datetime import UTC, date, datetime
 from sqlalchemy.orm import Session
 
 from app.connectors.boc import BocClient, BocError
+from app.connectors.statcan import StatcanClient
 from app.data.boc_ids import BOC_BY_ID, BOC_RELEASE
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.mof_ids import next_business_day
+from app.data.statcan_ids import BOC_EARLIER
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -24,6 +26,7 @@ def ingest(
     series_ids: Iterable[str],
     start: date = DEFAULT_OBSERVATION_START,
     today: date | None = None,
+    earlier: StatcanClient | None = None,
 ) -> list[IngestResult]:
     today = today or datetime.now(UTC).date()
     store = MacroStore(session)
@@ -34,7 +37,13 @@ def ingest(
             results.append(IngestResult(series_id, None, "not a Bank of Canada series"))
             continue
         try:
-            observations = client.series(spec.code, start_for(series_id, start))
+            first = start_for(series_id, start)
+            observations = client.series(spec.code, first)
+            if earlier is not None and series_id in BOC_EARLIER:
+                have = min(p for p, _ in observations)
+                observations = [
+                    (p, v) for p, v in earlier.vector(BOC_EARLIER[series_id], 0, first) if p < have
+                ] + observations
             meta = SeriesMeta(
                 id=series_id,
                 source="boc",

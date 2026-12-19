@@ -260,6 +260,54 @@ export function CoveragePanel() {
         </CardContent>
       </Card>
 
+      {coverage.sourceHealth.length ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Source health</CardTitle>
+            <CardDescription>
+              Per supplier: consecutive failures, whether it is blocked until cleared, its last
+              successful run, the release check and who owns it.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Source</TableHead>
+                  <TableHead>Failures</TableHead>
+                  <TableHead>Breaker</TableHead>
+                  <TableHead>Last success</TableHead>
+                  <TableHead>Release check</TableHead>
+                  <TableHead>Owner</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {coverage.sourceHealth.map((row) => (
+                  <TableRow key={row.source}>
+                    <TableCell>{row.source}</TableCell>
+                    <TableCell className='tabular-nums'>{row.consecutiveFailures}</TableCell>
+                    <TableCell>
+                      {row.breakerTripped ? (
+                        <span className='font-medium text-red-600'>
+                          Blocked: {row.blockedReason}
+                        </span>
+                      ) : (
+                        'ok'
+                      )}
+                    </TableCell>
+                    <TableCell className='whitespace-nowrap'>
+                      {row.lastSuccess ? row.lastSuccess.slice(0, 16).replace('T', ' ') : 'never'}
+                    </TableCell>
+                    <TableCell>{row.releaseCheck}</TableCell>
+                    <TableCell>{row.owner}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      ) : null}
+
       {coverage.historyLimits.length ? (
         <Card>
           <CardHeader>
@@ -290,7 +338,12 @@ export function CoveragePanel() {
                     <TableCell className='whitespace-nowrap tabular-nums'>
                       {row.firstPeriod.slice(0, 4)} to {row.lastPeriod.slice(0, 4)}
                     </TableCell>
-                    <TableCell className='text-muted-foreground max-w-md'>{row.reason}</TableCell>
+                    <TableCell className='text-muted-foreground max-w-md'>
+                      {row.openDecision ? (
+                        <div className='mb-1 font-medium text-amber-600'>{row.openDecision}</div>
+                      ) : null}
+                      {row.reason}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

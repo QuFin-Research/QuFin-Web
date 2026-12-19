@@ -1,0 +1,252 @@
+"""Registered breaks (rule 42) and remediation records (rule 43), kept as reviewed data.
+
+`register-contract` loads them into `series_breaks` and `remediation_records`, which the health
+engine (rule 36) reads. A break is a discontinuity inside a stored series: a table boundary, a
+measure change, a rebase or a renamed row. Values are as published; no adjustment is applied
+(`adjustment_applied` is `none`) and no break-adjusted view exists yet (rule 42).
+"""
+
+from dataclasses import dataclass
+from datetime import date
+
+from app.data.au_ids import ABS_SERIES, RBA_SERIES
+from app.data.statcan_ids import BOC_EARLIER, EARLIER
+
+REGISTERED_ON = date(2026, 12, 19)
+
+
+@dataclass(frozen=True)
+class Break:
+    series_id: str
+    effective: date
+    kind: str
+    source: str
+    difference: str
+
+
+@dataclass(frozen=True)
+class Remediation:
+    id: str
+    series: tuple[str, ...]
+    done_on: date
+    kind: str
+    periods: str
+    source: str
+    note: str
+
+
+_SC = "Statistics Canada"
+BREAKS: tuple[Break, ...] = (
+    Break(
+        "STATCAN_RETAIL_SALES",
+        date(2017, 1, 1),
+        "table boundary",
+        f"{_SC} table 20-10-0008-01 (to 2016-12) then 20-10-0067-01",
+        "Level +3.8% at the join (a revision); the change in 2017-01 is a break.",
+    ),
+    Break(
+        "STATCAN_BUILDING_PERMITS",
+        date(2017, 1, 1),
+        "table boundary",
+        f"{_SC} table 34-10-0008-01 (to 2016-12) then 34-10-0285-01",
+        "Same measure; levels at the join not compared.",
+    ),
+    Break(
+        "STATCAN_BUILDING_PERMITS",
+        date(2018, 1, 1),
+        "table boundary",
+        f"{_SC} table 34-10-0285-01 (to 2017-12) then 34-10-0292-01",
+        "Statistics Canada flags a processing change from January 2018.",
+    ),
+    Break(
+        "STATCAN_FACTORY_ORDERS",
+        date(1992, 1, 1),
+        "table boundary",
+        f"{_SC} table 16-10-0077-01 (SIC-80 basis, to 1991-12) then the current table",
+        "Levels differ by 0.6 to 4% where both exist (1992 to 1997).",
+    ),
+    Break(
+        "STATCAN_WHOLESALE_SALES",
+        date(1993, 1, 1),
+        "table boundary",
+        f"{_SC} table 20-10-0044-01 (SIC-80 basis, to 1992-12) then the current table",
+        "Levels differ by 2 to 4% where both exist.",
+    ),
+    Break(
+        "BOC_YIELD_10Y",
+        date(2001, 1, 1),
+        "table boundary",
+        f"{_SC} table 10-10-0139-01 (the Bank of Canada's series, to 2000-12) then Valet",
+        "None: equal over 2001 to 2012, no mismatch.",
+    ),
+    Break(
+        "BOC_YIELD_2Y",
+        date(2001, 1, 1),
+        "table boundary",
+        f"{_SC} table 10-10-0139-01 (the Bank of Canada's series, to 2000-12) then Valet",
+        "None: equal over 2001 to 2012, no mismatch.",
+    ),
+    Break(
+        "BOC_TBILL_3M",
+        date(2001, 1, 1),
+        "table boundary",
+        f"{_SC} table 10-10-0139-01 (the Bank of Canada's series, to 2000-12) then Valet",
+        "None: equal over 2001 to 2012, no mismatch.",
+    ),
+    Break(
+        "RBA_YIELD_2Y",
+        date(2013, 9, 2),
+        "table boundary",
+        "RBA retired history file f02dhist, then the current table F2",
+        "Same series id. No value in either file from 2013-05-18 to 2013-09-01.",
+    ),
+    Break(
+        "RBA_YIELD_10Y",
+        date(2013, 5, 20),
+        "table boundary",
+        "RBA retired history file f02dhist, then the current table F2",
+        "Same series id; no difference found where the files meet.",
+    ),
+    Break(
+        "RBA_BILL_3M",
+        date(2011, 1, 4),
+        "table boundary",
+        "RBA retired history file f01dhist, then the current table F1",
+        "Same series id; no difference found where the files meet.",
+    ),
+    Break(
+        "BOE_GLC_NOM_2Y",
+        date(2026, 12, 18),
+        "provider change",
+        "Bank of England gilt nominal spot curve: the Bank changes its market data provider "
+        "(Bloomberg and Tradeweb to LSEG and Tullett Prebon) from the curve of 18 Dec 2026",
+        "The Bank states the curves stay broadly comparable (0.5 to 2 basis points on average).",
+    ),
+    Break(
+        "ABS_TRIMMED_MEAN",
+        date(2025, 4, 1),
+        "measure change",
+        "ABS quarterly CPI (to 2025-03), then the complete monthly CPI",
+        "Annual percentage change in both; the monthly series is a complete collection.",
+    ),
+    Break(
+        "ABS_SERVICES_CPI",
+        date(2018, 9, 1),
+        "measure change",
+        "ABS quarterly CPI (to 2018-08), then the retired monthly CPI (CPI_M)",
+        "Services CPI, annual percentage change; the monthly series is a partial collection.",
+    ),
+    Break(
+        "ABS_SERVICES_CPI",
+        date(2025, 4, 1),
+        "measure change",
+        "ABS retired monthly CPI (to 2025-03), then the complete monthly CPI",
+        "The retired collection was partial; the complete one differs by 0.3 to 0.7 point.",
+    ),
+    Break(
+        "ABS_GFS_GROSS_DEBT",
+        date(2020, 7, 1),
+        "measure change",
+        "ABS GFS balance sheet 'Borrowing' (to 2016-17), then the debt matrix line L1 (2020-21)",
+        "Same instruments; no year overlaps and 2017-18 to 2019-20 hold no value (assumption).",
+    ),
+    Break(
+        "ABS_GFS_INTEREST_EXPENSE",
+        date(2017, 7, 1),
+        "renamed row",
+        "ABS GFS 'Other interest expenses' (to 2016-17), then 'Interest expenses n.e.c.'",
+        "None: equal in all nine overlapping years.",
+    ),
+)
+
+_CATALOG_UNCHANGED = "No catalog declaration changed; the data path only read more history."
+REMEDIATIONS: tuple[Remediation, ...] = (
+    Remediation(
+        "R2026-12-19-01",
+        (
+            "CENSUS_HV_RVR_RATE",
+            "CENSUS_HV_HVR_RATE",
+            "CENSUS_HV_HOR_RATE",
+            "CENSUS_RESSALES_MEDIAN_SOLD",
+            "CENSUS_RESSALES_TOTAL_FORSALE",
+            "CENSUS_RESSALES_MONSUP_FORSALE",
+        ),
+        date(2026, 12, 19),
+        "deeper backfill",
+        "1990-01 to 1991-12",
+        "U.S. Census Bureau API (EITS housing vacancy and residential sales)",
+        "A hard-coded 1992 start cut the history; the start is now 1990 (rule 33). "
+        + _CATALOG_UNCHANGED,
+    ),
+    Remediation(
+        "R2026-12-19-02",
+        tuple(
+            f"BIS_GLIUSD_{c}"
+            for c in ("AR", "BR", "CL", "CN", "ID", "IN", "MX", "MY", "SA", "TR", "ZA")
+        ),
+        date(2026, 12, 19),
+        "reload after a premature load",
+        "1999-01 to 1999-10",
+        "BIS data portal, dataflow WS_GLI",
+        "Loaded before the BIS began its data in 1999; reloaded. " + _CATALOG_UNCHANGED,
+    ),
+    Remediation(
+        "R2026-12-19-03",
+        (
+            "STATCAN_RETAIL_SALES",
+            "STATCAN_BUILDING_PERMITS",
+            "STATCAN_FACTORY_ORDERS",
+            "STATCAN_WHOLESALE_SALES",
+            "BOC_YIELD_10Y",
+            "BOC_YIELD_2Y",
+            "BOC_TBILL_3M",
+        ),
+        date(2026, 12, 19),
+        "deeper backfill",
+        "retail sales 1991-01 to 2016-12; building permits 1990-01 to 2017-12; factory orders "
+        "1990-01 to 1991-12; wholesale 1990-01 to 1992-12; yields 1990 to 2000 "
+        "(2-year from 1991-10)",
+        "Statistics Canada archived tables (see the break register) and table 10-10-0139-01",
+        "Older tables of the same producer were read (rule 40); each join is in the break "
+        "register. " + _CATALOG_UNCHANGED,
+    ),
+    Remediation(
+        "R2026-12-19-05",
+        ("CENSUS_VIP_V_AXXXX", "CENSUS_VIP_P_AXXXX", "CENSUS_VIP_T_A00XX", "CENSUS_VIP_T_ANRXX"),
+        date(2026, 12, 19),
+        "deeper backfill",
+        "1993-01 to 2001-12",
+        "U.S. Census Bureau, Value of Construction Put in Place, seasonally adjusted history files",
+        "The API starts in 2002; the Bureau's own files go back to 1993 and equal the API over "
+        "the 298 shared months (no break). " + _CATALOG_UNCHANGED,
+    ),
+    Remediation(
+        "R2026-12-19-04",
+        ("ABS_GFS_NET_LENDING", "ABS_GFS_INTEREST_EXPENSE", "ABS_GFS_GROSS_DEBT"),
+        date(2026, 12, 19),
+        "deeper backfill",
+        "1998-99 to 2010-11 (gross debt to 2016-17)",
+        "ABS Government Finance Statistics, annual releases 2007-08 to 2024-25",
+        "Every earlier release was read instead of the newest five. " + _CATALOG_UNCHANGED,
+    ),
+)
+
+
+def expected_break_series() -> dict[str, str]:
+    """Series that the code joins from more than one table or file, so each holds a break:
+    {series id: why}. An unregistered one is a defect (rule 42)."""
+    joined: dict[str, str] = {}
+    for sid in EARLIER:
+        joined[sid] = "joined to an archived Statistics Canada table"
+    for sid in BOC_EARLIER:
+        joined[sid] = "joined to the Bank of Canada series in Statistics Canada table 10-10-0139-01"
+    for abs_ in ABS_SERIES:
+        if len(abs_.segments) > 1:
+            joined[abs_.id] = "built from more than one ABS table"
+        if len(abs_.gfs) > 1:
+            joined[abs_.id] = "built from more than one ABS GFS line"
+    for rba in RBA_SERIES:
+        if rba.history:
+            joined[rba.id] = "joined to a retired RBA history file"
+    joined["ABS_GFS_INTEREST_EXPENSE"] = "an ABS row renamed in 2017-18"
+    return joined

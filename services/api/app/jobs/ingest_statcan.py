@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.connectors.statcan import StatcanClient, StatcanError
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
-from app.data.statcan_ids import STATCAN_BY_ID, StatcanSeries
+from app.data.statcan_ids import EARLIER, STATCAN_BY_ID, StatcanSeries
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -47,7 +47,16 @@ def ingest(
             results.append(IngestResult(series_id, None, "not a Statistics Canada series"))
             continue
         try:
-            observations = client.vector(spec.vector, spec.scalar, start_for(series_id, start))
+            first = start_for(series_id, start)
+            observations = client.vector(spec.vector, spec.scalar, first)
+            for older in EARLIER.get(series_id, ()):
+                have = min(p for p, _ in observations)
+                factor = 10.0 ** (older.scalar - spec.scalar)
+                observations = [
+                    (p, v * factor)
+                    for p, v in client.vector(older.vector, older.scalar, first)
+                    if p < have
+                ] + observations
             meta = SeriesMeta(
                 id=series_id,
                 source="statcan",

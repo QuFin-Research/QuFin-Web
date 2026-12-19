@@ -50,6 +50,7 @@ class HistoryLimit(ApiModel):
     first_period: str
     last_period: str
     reason: str
+    open_decision: str = ""  # the owner's declaration, while a treatment is undecided
 
 
 class CoverageHeadline(ApiModel):
@@ -64,6 +65,18 @@ class CoverageHeadline(ApiModel):
     coverage_pct: float
 
 
+class SourceHealthRow(ApiModel):
+    """A supplier's health record (rule 37)."""
+
+    source: str
+    owner: str
+    consecutive_failures: int
+    breaker_tripped: bool
+    blocked_reason: str
+    last_success: datetime | None
+    release_check: str
+
+
 class CoverageSummary(ApiModel):
     data: DataOrigin = Field(default="live", description=ORIGIN_DESCRIPTION)
     generated_at: datetime
@@ -73,6 +86,7 @@ class CoverageSummary(ApiModel):
     by_country: list[CountryGap]
     proxies: list[ProxySeries]
     history_limits: list[HistoryLimit]
+    source_health: list[SourceHealthRow]
     overdue_series: list[str]
 
 

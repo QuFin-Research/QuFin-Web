@@ -86,7 +86,7 @@ class CensusClient(HttpSource):
         for part in (dataset, data_type, category):
             if not _NAME.fullmatch(part):
                 raise CensusError("not a Census dataset or code")
-        begin = start or date(1992, 1, 1)
+        begin = start or date(1990, 1, 1)
         first = (
             f"{begin.year}-Q{(begin.month - 1) // 3 + 1}" if quarterly else begin.strftime("%Y-%m")
         )
@@ -123,6 +123,29 @@ class CensusClient(HttpSource):
         return CensusData(sorted(observations.items()))
 
 
+def parse_construction_file(content: bytes, column: int) -> list[tuple[date, float]]:
+    """One column of a Census construction spending history workbook (newest month first, labels
+    such as `Oct-26p` where p and r mark a preliminary or revised month), oldest first."""
+    import io
+
+    import openpyxl
+
+    book = openpyxl.load_workbook(io.BytesIO(content), read_only=True, data_only=True)
+    out: dict[date, float] = {}
+    for row in list(book[book.sheetnames[0]].iter_rows(values_only=True))[4:]:
+        if not row or not row[0] or len(row) <= column or row[column] in (None, ""):
+            continue
+        label = str(row[0]).strip().rstrip("pr")
+        try:
+            period = datetime.strptime(label, "%b-%y").date().replace(day=1)
+            out[period] = float(row[column])
+        except ValueError:
+            continue
+    if not out:
+        raise CensusError("census construction file has no monthly values")
+    return sorted(out.items())
+
+
 class CensusCalendarClient(HttpSource):
     """The Census Bureau's economic indicator release schedule (HTML), one page a year."""
 
@@ -132,6 +155,12 @@ class CensusCalendarClient(HttpSource):
 
     def __init__(self, base_url: str = SITE_URL, **kwargs: Any) -> None:
         super().__init__(base_url, **kwargs)
+
+    def construction_file(self, name: str) -> bytes:
+        """A construction spending history workbook (seasonally adjusted, monthly, from 1993)."""
+        if not re.fullmatch(r"[a-z]+satime", name):
+            raise CensusError("not a construction spending file")
+        return self.get(f"/construction/c30/xlsx/{name}.xlsx", {}, name).content
 
     def release_calendar(self) -> list[tuple[str, date]]:
         """(indicator title, release day) of every row of the schedule pages."""

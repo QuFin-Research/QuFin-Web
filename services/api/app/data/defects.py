@@ -1,0 +1,95 @@
+"""Governance defect records (rule 44).
+
+Each failure is recorded with what went wrong, the series, the date, the root cause and the
+detector that makes the same class fail loudly next time. An incident is `resolved` only when
+its detector exists: a test (`test:<path>::<name>`), a health-engine check (`doctor:<method>`),
+or a job (`job:<path>`). Until then it stays `open` and the detector is written as
+`pending:<what is needed>`. The doctor reports every open record.
+"""
+
+from dataclasses import dataclass
+from datetime import date
+from typing import Literal
+
+
+@dataclass(frozen=True)
+class Defect:
+    id: str
+    found_on: date
+    failure: str
+    series: str
+    root_cause: str
+    detector: str
+    status: Literal["resolved", "open"]
+
+
+_DAY = date(2026, 12, 19)
+DEFECTS: tuple[Defect, ...] = (
+    Defect(
+        "D-2026-12-19-01",
+        _DAY,
+        "History cut at 1992 by a hard-coded start",
+        "six Census housing vacancy and resales series",
+        "The Census start was set to 1992 in the connector and the catalog, later than the "
+        "source's history and than rule 33's 1990.",
+        "test:tests/test_defect_detectors.py::test_no_history_start_is_later_than_the_default",
+        "resolved",
+    ),
+    Defect(
+        "D-2026-12-19-02",
+        _DAY,
+        "Series loaded before its source's data began, never reloaded",
+        "eleven BIS global liquidity series",
+        "A series was loaded once and its first period never compared with what the source offers.",
+        "doctor:contract_rules",
+        "resolved",
+    ),
+    Defect(
+        "D-2026-12-19-03",
+        _DAY,
+        "Older tables of the same producer never searched",
+        "Statistics Canada retail, permits, orders, wholesale; Bank of Canada yields",
+        "A short series was accepted when the producer's archived tables held the rest (rule 40).",
+        "doctor:contract_rules",
+        "resolved",
+    ),
+    Defect(
+        "D-2026-12-19-04",
+        _DAY,
+        "Only the newest releases read; ten years per release",
+        "four ABS government finance series",
+        "Each annual release holds ten years and only the five newest were read.",
+        "doctor:contract_rules",
+        "resolved",
+    ),
+    Defect(
+        "D-2026-12-19-05",
+        _DAY,
+        "The API starts later than the producer's own files",
+        "four Census construction spending series",
+        "The EITS API holds 2002 on; the Bureau's history workbooks hold 1993 on.",
+        "doctor:contract_rules",
+        "resolved",
+    ),
+    Defect(
+        "D-2026-12-19-06",
+        _DAY,
+        "Joins between tables recorded as notes, not as break events",
+        "Canada, Australia and RBA series built from several tables",
+        "No break register existed (rule 42).",
+        "test:tests/test_contract.py::"
+        "test_every_series_the_code_joins_from_several_tables_has_a_registered_break",
+        "resolved",
+    ),
+    Defect(
+        "D-2026-12-19-07",
+        _DAY,
+        "Scheduled refresh stopped; series a month behind their producers",
+        "ECB balance of payments and HICP, ONS, OECD CLI China, Eurostat household consumption",
+        "The refresh ran on a schedule that depends on one machine; nothing independent of "
+        "ingestion checked that it still ran (rule 2).",
+        "pending:a release check on a schedule independent of ingestion (owner approval to "
+        "create the scheduled task)",
+        "open",
+    ),
+)

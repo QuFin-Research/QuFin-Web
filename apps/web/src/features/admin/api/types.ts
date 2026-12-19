@@ -48,6 +48,18 @@ export type HistoryLimit = {
   firstPeriod: string;
   lastPeriod: string;
   reason: string;
+  openDecision: string;
+};
+
+/** A supplier's health record (rule 37). */
+export type SourceHealthRow = {
+  source: string;
+  owner: string;
+  consecutiveFailures: number;
+  breakerTripped: boolean;
+  blockedReason: string;
+  lastSuccess: string | null;
+  releaseCheck: string;
 };
 
 export type CoverageSummary = {
@@ -59,6 +71,7 @@ export type CoverageSummary = {
   byCountry: CountryGap[];
   proxies: ProxySeries[];
   historyLimits: HistoryLimit[];
+  sourceHealth: SourceHealthRow[];
   overdueSeries: string[];
 };
 

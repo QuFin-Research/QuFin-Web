@@ -16,7 +16,7 @@ from datetime import date
 from typing import Literal
 
 CENSUS_COUNTRY = "US"
-CENSUS_HISTORY_START = date(1992, 1, 1)
+CENSUS_HISTORY_START = date(1990, 1, 1)  # rule 33; datasets that start later load from there
 CENSUS_PUBLISHER = "U.S. Census Bureau"
 
 RETAIL = "Advance Monthly Sales for Retail and Food Services"
@@ -92,6 +92,16 @@ def _s(
         change,
     )
 
+
+# Value of Construction Put in Place: the API holds 2002 on, Census's own seasonally adjusted
+# history workbooks hold 1993 on (equal to the API to the last digit over its 298 shared months,
+# checked 19 Dec 2026): series id -> (file, column of the workbook).
+CONSTRUCTION_FILES: dict[str, tuple[str, int]] = {
+    "CENSUS_VIP_V_AXXXX": ("privsatime", 1),
+    "CENSUS_VIP_P_AXXXX": ("pubsatime", 1),
+    "CENSUS_VIP_T_A00XX": ("totsatime", 2),
+    "CENSUS_VIP_T_ANRXX": ("totsatime", 3),
+}
 
 CENSUS_SERIES: tuple[CensusSeries, ...] = (
     _s(

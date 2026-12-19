@@ -31,9 +31,11 @@ from sqlalchemy.orm import Session
 
 from app.data.bis_ids import NOT_PUBLISHED_FOR, PUBLISHED_FOR
 from app.data.country_sources import COUNTRY_SOURCES, portal_label
+from app.data.defects import DEFECTS
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID
 from app.data.taxonomy import COUNTRIES, COUNTRY_BY_ISO2, TaxonomyError, canonical_code
+from app.domain import contract
 from app.domain.harmonize import adjustment_tag
 from app.jobs.check_data import LAG_WINDOW, macro_status
 from app.jobs.ingest_fred import stale_series
@@ -301,6 +303,36 @@ class _Run:
                 f"{len(missing)} catalog series have never been ingested",
             )
 
+    def contract_rules(self) -> None:
+        """Rules 41 to 43 (rule 36 g, i): reported in phase one, failing in phase two."""
+        found = {
+            "41": contract.coverage_defects(self.session),
+            "42": contract.break_defects(self.session),
+            "43": contract.remediation_defects(self.session),
+        }
+        for rule, defects in found.items():
+            if not defects:
+                continue
+            level: Level = "error" if contract.enforced(rule) else "warning"
+            by_kind: dict[str, list[str]] = defaultdict(list)
+            for d in defects:
+                kind = d.detail.split(";")[0] if rule == "42" else d.detail.split(",")[0]
+                by_kind[kind.split(" from ")[0].split(" to ")[0]].append(d.series_id)
+            for kind, ids in sorted(by_kind.items()):
+                phase = "enforced" if level == "error" else "phase one, report only"
+                self.add(
+                    f"rule{rule}",
+                    level,
+                    f"{len(ids)} series ({phase})",
+                    f"{kind}: " + ", ".join(sorted(ids)),
+                )
+
+    def defect_records(self) -> None:
+        """Rule 44: a governance failure is not closed until its detector exists."""
+        open_ones = [d for d in DEFECTS if d.status == "open"]
+        for d in open_ones:
+            self.add("rule44", "warning", d.id, f"{d.failure} ({d.series}); needs {d.detector[8:]}")
+
     def frozen(self) -> None:
         store = MacroStore(self.session)
         releases = store.first_releases(self.today - LAG_WINDOW)
@@ -360,6 +392,8 @@ CHECKS: Sequence[str] = (
     "frozen",
     "countries",
     "gaps",
+    "contract_rules",
+    "defect_records",
 )
 
 
