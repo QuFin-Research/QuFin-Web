@@ -1,0 +1,985 @@
+country,iso3,indicator,status,scope,series_id,source,frequency,last_period,tier3_portal
+United States,USA,BCI – Business Confidence Index,GAP,global,,,,,"BLS, BEA and Census / Federal Reserve (via FRED); registered 2026-11-13; terms not yet read"
+Euro Area,EMU,BCI – Business Confidence Index,GAP,global,,,,,Eurostat / European Central Bank; registered 2026-11-21; terms not yet read
+Canada,CAN,BCI – Business Confidence Index,GAP,global,,,,,Statistics Canada / Bank of Canada Valet; registered 2026-11-13; terms not yet read
+Norway,NOR,BCI – Business Confidence Index,GAP,global,,,,,Statistics Norway / Norges Bank; registered 2026-11-13; terms not yet read
+China,CHN,BCI – Business Confidence Index,GAP,global,,,,,National Bureau of Statistics / People's Bank of China; registered 2026-11-13; terms not yet read
+India,IND,BCI – Business Confidence Index,GAP,global,,,,,MoSPI / Reserve Bank of India DBIE; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,BCI – Business Confidence Index,GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Singapore,SGP,BCI – Business Confidence Index,GAP,global,,,,,SingStat Table Builder / Monetary Authority of Singapore; registered 2026-11-13; terms not yet read
+Argentina,ARG,BCI – Business Confidence Index,GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+Saudi Arabia,SAU,BCI – Business Confidence Index,GAP,global,,,,,GASTAT / SAMA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Austria,AUT,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belgium,BEL,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Bulgaria,BGR,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Croatia,HRV,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Cyprus,CYP,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Estonia,EST,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Finland,FIN,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Greece,GRC,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ireland,IRL,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Latvia,LVA,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Lithuania,LTU,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Luxembourg,LUX,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malaysia,MYS,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malta,MLT,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Netherlands,NLD,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Portugal,PRT,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Romania,ROU,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovakia,SVK,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovenia,SVN,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Spain,ESP,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,BCI – Business Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,BCI – Business Confidence Index,GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+South Korea,KOR,Central Bank Balance Sheet,GAP,global,,,,,KOSIS / Bank of Korea ECOS; registered 2026-11-13; terms not yet read
+Indonesia,IDN,Central Bank Balance Sheet,GAP,global,,,,,Statistics Indonesia (BPS) / Bank Indonesia; registered 2026-11-21; terms not yet read
+Albania,ALB,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Bulgaria,BGR,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Cyprus,CYP,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Israel,ISR,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malta,MLT,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Romania,ROU,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,Central Bank Balance Sheet,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Colombia,COL,Central Bank Balance Sheet,GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+Euro Area,EMU,Commercial Property Prices,GAP,global,,,,,Eurostat / European Central Bank; registered 2026-11-21; terms not yet read
+United Kingdom,GBR,Commercial Property Prices,GAP,global,,,,,Office for National Statistics / Bank of England; registered 2026-11-13; terms checked 2026-11-13
+Japan,JPN,Commercial Property Prices,GAP,global,,,,,e-Stat / Bank of Japan; registered 2026-11-13; terms not yet read
+Canada,CAN,Commercial Property Prices,GAP,global,,,,,Statistics Canada / Bank of Canada Valet; registered 2026-11-13; terms not yet read
+France,FRA,Commercial Property Prices,GAP,global,,,,,INSEE / Banque de France Webstat; registered 2026-11-13; terms not yet read
+Italy,ITA,Commercial Property Prices,GAP,global,,,,,ISTAT / Banca d'Italia; registered 2026-11-13; terms not yet read
+Australia,AUS,Commercial Property Prices,GAP,global,,,,,Australian Bureau of Statistics / Reserve Bank of Australia; registered 2026-11-13; terms not yet read
+New Zealand,NZL,Commercial Property Prices,GAP,global,,,,,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+Switzerland,CHE,Commercial Property Prices,GAP,global,,,,,Federal Statistical Office / Swiss National Bank; registered 2026-11-13; terms not yet read
+Norway,NOR,Commercial Property Prices,GAP,global,,,,,Statistics Norway / Norges Bank; registered 2026-11-13; terms not yet read
+Sweden,SWE,Commercial Property Prices,GAP,global,,,,,Statistics Sweden (SCB) / Sveriges Riksbank; registered 2026-11-21; terms not yet read
+Denmark,DNK,Commercial Property Prices,GAP,global,,,,,Statistics Denmark (StatBank) / Danmarks Nationalbank; registered 2026-11-21; terms not yet read
+Czech Republic,CZE,Commercial Property Prices,GAP,global,,,,,Czech Statistical Office (CZSO) / Czech National Bank; registered 2026-11-21; terms not yet read
+Hungary,HUN,Commercial Property Prices,GAP,global,,,,,Hungarian Central Statistical Office (KSH) / Magyar Nemzeti Bank; registered 2026-11-21; terms not yet read
+Poland,POL,Commercial Property Prices,GAP,global,,,,,Statistics Poland (GUS BDL) / Narodowy Bank Polski; registered 2026-11-21; terms not yet read
+China,CHN,Commercial Property Prices,GAP,global,,,,,National Bureau of Statistics / People's Bank of China; registered 2026-11-13; terms not yet read
+India,IND,Commercial Property Prices,GAP,global,,,,,MoSPI / Reserve Bank of India DBIE; registered 2026-11-13; terms not yet read
+Mexico,MEX,Commercial Property Prices,GAP,global,,,,,INEGI / Banxico SIE; registered 2026-11-13; terms not yet read
+Brazil,BRA,Commercial Property Prices,GAP,global,,,,,IBGE SIDRA / Banco Central do Brasil SGS; registered 2026-11-13; terms not yet read
+South Africa,ZAF,Commercial Property Prices,GAP,global,,,,,Statistics South Africa / South African Reserve Bank; registered 2026-11-13; terms not yet read
+South Korea,KOR,Commercial Property Prices,GAP,global,,,,,KOSIS / Bank of Korea ECOS; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,Commercial Property Prices,GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Singapore,SGP,Commercial Property Prices,GAP,global,,,,,SingStat Table Builder / Monetary Authority of Singapore; registered 2026-11-13; terms not yet read
+Argentina,ARG,Commercial Property Prices,GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Austria,AUT,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belgium,BEL,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Bulgaria,BGR,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Croatia,HRV,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Cyprus,CYP,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Estonia,EST,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Finland,FIN,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Greece,GRC,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ireland,IRL,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Israel,ISR,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Latvia,LVA,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Lithuania,LTU,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Luxembourg,LUX,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malaysia,MYS,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malta,MLT,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Portugal,PRT,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Romania,ROU,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovakia,SVK,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,Commercial Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,Commercial Property Prices,GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+Colombia,COL,Commercial Property Prices,GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,CPI – Consumer Price Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,CPI – Consumer Price Index,OVERDUE,global,IMF_CPI_MDA,imf,Monthly,2026-07-01,no national portal registered; UNECE and WTO portals
+Euro Area,EMU,CCI – Consumer Confidence Index,GAP,global,,,,,Eurostat / European Central Bank; registered 2026-11-21; terms not yet read
+Norway,NOR,CCI – Consumer Confidence Index,GAP,global,,,,,Statistics Norway / Norges Bank; registered 2026-11-13; terms not yet read
+China,CHN,CCI – Consumer Confidence Index,GAP,global,,,,,National Bureau of Statistics / People's Bank of China; registered 2026-11-13; terms not yet read
+Brazil,BRA,CCI – Consumer Confidence Index,GAP,global,,,,,IBGE SIDRA / Banco Central do Brasil SGS; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,CCI – Consumer Confidence Index,GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Singapore,SGP,CCI – Consumer Confidence Index,GAP,global,,,,,SingStat Table Builder / Monetary Authority of Singapore; registered 2026-11-13; terms not yet read
+Argentina,ARG,CCI – Consumer Confidence Index,GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+Saudi Arabia,SAU,CCI – Consumer Confidence Index,GAP,global,,,,,GASTAT / SAMA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Austria,AUT,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belgium,BEL,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Bulgaria,BGR,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Croatia,HRV,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Cyprus,CYP,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Estonia,EST,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Finland,FIN,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Greece,GRC,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ireland,IRL,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Latvia,LVA,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Lithuania,LTU,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Luxembourg,LUX,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malaysia,MYS,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malta,MLT,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Netherlands,NLD,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Portugal,PRT,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Romania,ROU,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovakia,SVK,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovenia,SVN,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Spain,ESP,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,CCI – Consumer Confidence Index,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,CCI – Consumer Confidence Index,GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+Colombia,COL,CCI – Consumer Confidence Index,GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+Japan,JPN,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,e-Stat / Bank of Japan; registered 2026-11-13; terms not yet read
+Canada,CAN,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,Statistics Canada / Bank of Canada Valet; registered 2026-11-13; terms not yet read
+Australia,AUS,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,Australian Bureau of Statistics / Reserve Bank of Australia; registered 2026-11-13; terms not yet read
+New Zealand,NZL,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+China,CHN,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,National Bureau of Statistics / People's Bank of China; registered 2026-11-13; terms not yet read
+India,IND,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,MoSPI / Reserve Bank of India DBIE; registered 2026-11-13; terms not yet read
+Mexico,MEX,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,INEGI / Banxico SIE; registered 2026-11-13; terms not yet read
+Brazil,BRA,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,IBGE SIDRA / Banco Central do Brasil SGS; registered 2026-11-13; terms not yet read
+South Africa,ZAF,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,Statistics South Africa / South African Reserve Bank; registered 2026-11-13; terms not yet read
+South Korea,KOR,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,KOSIS / Bank of Korea ECOS; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Singapore,SGP,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,SingStat Table Builder / Monetary Authority of Singapore; registered 2026-11-13; terms not yet read
+Argentina,ARG,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+Indonesia,IDN,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,Statistics Indonesia (BPS) / Bank Indonesia; registered 2026-11-21; terms not yet read
+Saudi Arabia,SAU,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,GASTAT / SAMA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Israel,ISR,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malaysia,MYS,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+Colombia,COL,Core CPI – Consumer Price Index ex Food and Energy,GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+United States,USA,Corporate Bonds Outstanding,GAP,global,,,,,"BLS, BEA and Census / Federal Reserve (via FRED); registered 2026-11-13; terms not yet read"
+Euro Area,EMU,Corporate Bonds Outstanding,GAP,global,,,,,Eurostat / European Central Bank; registered 2026-11-21; terms not yet read
+Australia,AUS,Corporate Bonds Outstanding,GAP,global,,,,,Australian Bureau of Statistics / Reserve Bank of Australia; registered 2026-11-13; terms not yet read
+New Zealand,NZL,Corporate Bonds Outstanding,GAP,global,,,,,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+Norway,NOR,Corporate Bonds Outstanding,GAP,global,,,,,Statistics Norway / Norges Bank; registered 2026-11-13; terms not yet read
+Sweden,SWE,Corporate Bonds Outstanding,GAP,global,,,,,Statistics Sweden (SCB) / Sveriges Riksbank; registered 2026-11-21; terms not yet read
+India,IND,Corporate Bonds Outstanding,GAP,global,,,,,MoSPI / Reserve Bank of India DBIE; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,Corporate Bonds Outstanding,GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Saudi Arabia,SAU,Corporate Bonds Outstanding,GAP,global,,,,,GASTAT / SAMA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Israel,ISR,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Latvia,LVA,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Lithuania,LTU,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,Corporate Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,Corporate Bonds Outstanding,GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+Colombia,COL,Corporate Bonds Outstanding,GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+United States,USA,"Debt Service Ratio, Companies",GAP,global,,,,,"BLS, BEA and Census / Federal Reserve (via FRED); registered 2026-11-13; terms not yet read"
+Euro Area,EMU,"Debt Service Ratio, Companies",GAP,global,,,,,Eurostat / European Central Bank; registered 2026-11-21; terms not yet read
+New Zealand,NZL,"Debt Service Ratio, Companies",GAP,global,,,,,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+Switzerland,CHE,"Debt Service Ratio, Companies",GAP,global,,,,,Federal Statistical Office / Swiss National Bank; registered 2026-11-13; terms not yet read
+Czech Republic,CZE,"Debt Service Ratio, Companies",GAP,global,,,,,Czech Statistical Office (CZSO) / Czech National Bank; registered 2026-11-21; terms not yet read
+Hungary,HUN,"Debt Service Ratio, Companies",GAP,global,,,,,Hungarian Central Statistical Office (KSH) / Magyar Nemzeti Bank; registered 2026-11-21; terms not yet read
+Poland,POL,"Debt Service Ratio, Companies",GAP,global,,,,,Statistics Poland (GUS BDL) / Narodowy Bank Polski; registered 2026-11-21; terms not yet read
+China,CHN,"Debt Service Ratio, Companies",GAP,global,,,,,National Bureau of Statistics / People's Bank of China; registered 2026-11-13; terms not yet read
+India,IND,"Debt Service Ratio, Companies",GAP,global,,,,,MoSPI / Reserve Bank of India DBIE; registered 2026-11-13; terms not yet read
+Mexico,MEX,"Debt Service Ratio, Companies",GAP,global,,,,,INEGI / Banxico SIE; registered 2026-11-13; terms not yet read
+Brazil,BRA,"Debt Service Ratio, Companies",GAP,global,,,,,IBGE SIDRA / Banco Central do Brasil SGS; registered 2026-11-13; terms not yet read
+Turkey,TUR,"Debt Service Ratio, Companies",GAP,global,,,,,TurkStat / CBRT EVDS; registered 2026-11-13; terms not yet read
+South Africa,ZAF,"Debt Service Ratio, Companies",GAP,global,,,,,Statistics South Africa / South African Reserve Bank; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,"Debt Service Ratio, Companies",GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Singapore,SGP,"Debt Service Ratio, Companies",GAP,global,,,,,SingStat Table Builder / Monetary Authority of Singapore; registered 2026-11-13; terms not yet read
+Argentina,ARG,"Debt Service Ratio, Companies",GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+Indonesia,IDN,"Debt Service Ratio, Companies",GAP,global,,,,,Statistics Indonesia (BPS) / Bank Indonesia; registered 2026-11-21; terms not yet read
+Saudi Arabia,SAU,"Debt Service Ratio, Companies",GAP,global,,,,,GASTAT / SAMA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Austria,AUT,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Bulgaria,BGR,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Croatia,HRV,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Cyprus,CYP,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Estonia,EST,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Greece,GRC,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ireland,IRL,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Israel,ISR,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Latvia,LVA,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Lithuania,LTU,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Luxembourg,LUX,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malaysia,MYS,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malta,MLT,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Romania,ROU,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovakia,SVK,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovenia,SVN,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,"Debt Service Ratio, Companies",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,"Debt Service Ratio, Companies",GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+Colombia,COL,"Debt Service Ratio, Companies",GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+United States,USA,Credit-to-GDP Gap,GAP,global,,,,,"BLS, BEA and Census / Federal Reserve (via FRED); registered 2026-11-13; terms not yet read"
+United Arab Emirates,ARE,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Bulgaria,BGR,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Croatia,HRV,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Cyprus,CYP,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Estonia,EST,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Latvia,LVA,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Lithuania,LTU,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malta,MLT,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Romania,ROU,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovakia,SVK,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovenia,SVN,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,Credit-to-GDP Gap,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+United States,USA,Credit-to-GDP Ratio,GAP,global,,,,,"BLS, BEA and Census / Federal Reserve (via FRED); registered 2026-11-13; terms not yet read"
+United Arab Emirates,ARE,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Bulgaria,BGR,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Croatia,HRV,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Cyprus,CYP,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Estonia,EST,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Latvia,LVA,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Lithuania,LTU,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malta,MLT,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Romania,ROU,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovakia,SVK,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovenia,SVN,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,Credit-to-GDP Ratio,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Canada,CAN,Current Account Balance (% of GDP),GAP,global,,,,,Statistics Canada / Bank of Canada Valet; registered 2026-11-13; terms not yet read
+Australia,AUS,Current Account Balance (% of GDP),GAP,global,,,,,Australian Bureau of Statistics / Reserve Bank of Australia; registered 2026-11-13; terms not yet read
+New Zealand,NZL,Current Account Balance (% of GDP),GAP,global,,,,,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+Mexico,MEX,Current Account Balance (% of GDP),GAP,global,,,,,INEGI / Banxico SIE; registered 2026-11-13; terms not yet read
+Turkey,TUR,Current Account Balance (% of GDP),OVERDUE,global,ESTAT_CA_TR,eurostat,Quarterly,2026-01-01,TurkStat / CBRT EVDS; registered 2026-11-13; terms not yet read
+South Korea,KOR,Current Account Balance (% of GDP),GAP,global,,,,,KOSIS / Bank of Korea ECOS; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,Current Account Balance (% of GDP),GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Singapore,SGP,Current Account Balance (% of GDP),GAP,global,,,,,SingStat Table Builder / Monetary Authority of Singapore; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,Current Account Balance (% of GDP),GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Colombia,COL,Current Account Balance (% of GDP),GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+United States,USA,"Debt Service Ratio, Private Sector",GAP,global,,,,,"BLS, BEA and Census / Federal Reserve (via FRED); registered 2026-11-13; terms not yet read"
+Euro Area,EMU,"Debt Service Ratio, Private Sector",GAP,global,,,,,Eurostat / European Central Bank; registered 2026-11-21; terms not yet read
+New Zealand,NZL,"Debt Service Ratio, Private Sector",GAP,global,,,,,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+Singapore,SGP,"Debt Service Ratio, Private Sector",GAP,global,,,,,SingStat Table Builder / Monetary Authority of Singapore; registered 2026-11-13; terms not yet read
+Argentina,ARG,"Debt Service Ratio, Private Sector",GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+Saudi Arabia,SAU,"Debt Service Ratio, Private Sector",GAP,global,,,,,GASTAT / SAMA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Austria,AUT,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Bulgaria,BGR,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Croatia,HRV,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Cyprus,CYP,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Estonia,EST,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Greece,GRC,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ireland,IRL,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Israel,ISR,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Latvia,LVA,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Lithuania,LTU,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Luxembourg,LUX,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malta,MLT,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Romania,ROU,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovakia,SVK,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovenia,SVN,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,"Debt Service Ratio, Private Sector",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,"Debt Service Ratio, Private Sector",GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+Colombia,COL,"Debt Service Ratio, Private Sector",GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+United States,USA,Financial-Sector Bonds Outstanding,GAP,global,,,,,"BLS, BEA and Census / Federal Reserve (via FRED); registered 2026-11-13; terms not yet read"
+Euro Area,EMU,Financial-Sector Bonds Outstanding,GAP,global,,,,,Eurostat / European Central Bank; registered 2026-11-21; terms not yet read
+Australia,AUS,Financial-Sector Bonds Outstanding,GAP,global,,,,,Australian Bureau of Statistics / Reserve Bank of Australia; registered 2026-11-13; terms not yet read
+New Zealand,NZL,Financial-Sector Bonds Outstanding,GAP,global,,,,,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+Norway,NOR,Financial-Sector Bonds Outstanding,GAP,global,,,,,Statistics Norway / Norges Bank; registered 2026-11-13; terms not yet read
+India,IND,Financial-Sector Bonds Outstanding,GAP,global,,,,,MoSPI / Reserve Bank of India DBIE; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,Financial-Sector Bonds Outstanding,GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Saudi Arabia,SAU,Financial-Sector Bonds Outstanding,GAP,global,,,,,GASTAT / SAMA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,Financial-Sector Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,Financial-Sector Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,Financial-Sector Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,Financial-Sector Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,Financial-Sector Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,Financial-Sector Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Israel,ISR,Financial-Sector Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,Financial-Sector Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,Financial-Sector Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,Financial-Sector Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,Financial-Sector Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,Financial-Sector Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,Financial-Sector Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,Financial-Sector Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,Financial-Sector Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,Financial-Sector Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,Financial-Sector Bonds Outstanding,GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+Colombia,COL,Financial-Sector Bonds Outstanding,GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+United States,USA,Foreign Exchange Reserves,GAP,global,,,,,"BLS, BEA and Census / Federal Reserve (via FRED); registered 2026-11-13; terms not yet read"
+Euro Area,EMU,Foreign Exchange Reserves,GAP,global,,,,,Eurostat / European Central Bank; registered 2026-11-21; terms not yet read
+Germany,DEU,Foreign Exchange Reserves,GAP,global,,,,,Destatis GENESIS / Deutsche Bundesbank; registered 2026-11-13; terms not yet read
+France,FRA,Foreign Exchange Reserves,GAP,global,,,,,INSEE / Banque de France Webstat; registered 2026-11-13; terms not yet read
+Italy,ITA,Foreign Exchange Reserves,GAP,global,,,,,ISTAT / Banca d'Italia; registered 2026-11-13; terms not yet read
+China,CHN,Foreign Exchange Reserves,GAP,global,,,,,National Bureau of Statistics / People's Bank of China; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,Foreign Exchange Reserves,GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Argentina,ARG,Foreign Exchange Reserves,GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+Indonesia,IDN,Foreign Exchange Reserves,GAP,global,,,,,Statistics Indonesia (BPS) / Bank Indonesia; registered 2026-11-21; terms not yet read
+Austria,AUT,Foreign Exchange Reserves,OVERDUE,global,IMF_RES_AUT,imf,Monthly,2026-07-01,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,Foreign Exchange Reserves,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,Foreign Exchange Reserves,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,Foreign Exchange Reserves,OVERDUE,global,IMF_RES_UZB,imf,Monthly,2026-07-01,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,Foreign Exchange Reserves,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,Foreign Exchange Reserves,GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+Colombia,COL,Foreign Exchange Reserves,GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+United States,USA,Government Debt to GDP,GAP,global,,,,,"BLS, BEA and Census / Federal Reserve (via FRED); registered 2026-11-13; terms not yet read"
+New Zealand,NZL,Government Debt to GDP,GAP,global,,,,,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+China,CHN,Government Debt to GDP,GAP,global,,,,,National Bureau of Statistics / People's Bank of China; registered 2026-11-13; terms not yet read
+India,IND,Government Debt to GDP,GAP,global,,,,,MoSPI / Reserve Bank of India DBIE; registered 2026-11-13; terms not yet read
+Mexico,MEX,Government Debt to GDP,GAP,global,,,,,INEGI / Banxico SIE; registered 2026-11-13; terms not yet read
+Brazil,BRA,Government Debt to GDP,GAP,global,,,,,IBGE SIDRA / Banco Central do Brasil SGS; registered 2026-11-13; terms not yet read
+South Africa,ZAF,Government Debt to GDP,GAP,global,,,,,Statistics South Africa / South African Reserve Bank; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,Government Debt to GDP,GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Singapore,SGP,Government Debt to GDP,GAP,global,,,,,SingStat Table Builder / Monetary Authority of Singapore; registered 2026-11-13; terms not yet read
+Argentina,ARG,Government Debt to GDP,GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+Indonesia,IDN,Government Debt to GDP,GAP,global,,,,,Statistics Indonesia (BPS) / Bank Indonesia; registered 2026-11-21; terms not yet read
+Saudi Arabia,SAU,Government Debt to GDP,GAP,global,,,,,GASTAT / SAMA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Bulgaria,BGR,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Croatia,HRV,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Cyprus,CYP,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Estonia,EST,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Latvia,LVA,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Lithuania,LTU,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malaysia,MYS,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malta,MLT,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Romania,ROU,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovakia,SVK,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovenia,SVN,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,Government Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Colombia,COL,Government Debt to GDP,GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+United States,USA,Government Bonds Outstanding,GAP,global,,,,,"BLS, BEA and Census / Federal Reserve (via FRED); registered 2026-11-13; terms not yet read"
+Euro Area,EMU,Government Bonds Outstanding,GAP,global,,,,,Eurostat / European Central Bank; registered 2026-11-21; terms not yet read
+Australia,AUS,Government Bonds Outstanding,GAP,global,,,,,Australian Bureau of Statistics / Reserve Bank of Australia; registered 2026-11-13; terms not yet read
+New Zealand,NZL,Government Bonds Outstanding,GAP,global,,,,,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+Norway,NOR,Government Bonds Outstanding,GAP,global,,,,,Statistics Norway / Norges Bank; registered 2026-11-13; terms not yet read
+Sweden,SWE,Government Bonds Outstanding,GAP,global,,,,,Statistics Sweden (SCB) / Sveriges Riksbank; registered 2026-11-21; terms not yet read
+India,IND,Government Bonds Outstanding,GAP,global,,,,,MoSPI / Reserve Bank of India DBIE; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,Government Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,Government Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,Government Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,Government Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,Government Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,Government Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Israel,ISR,Government Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,Government Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,Government Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,Government Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,Government Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,Government Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,Government Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,Government Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,Government Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,Government Bonds Outstanding,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,Government Bonds Outstanding,GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+Colombia,COL,Government Bonds Outstanding,GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+United States,USA,Household Debt to GDP,GAP,global,,,,,"BLS, BEA and Census / Federal Reserve (via FRED); registered 2026-11-13; terms not yet read"
+United Arab Emirates,ARE,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Bulgaria,BGR,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Croatia,HRV,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Cyprus,CYP,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Estonia,EST,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Latvia,LVA,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Lithuania,LTU,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malta,MLT,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Romania,ROU,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovakia,SVK,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovenia,SVN,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,Household Debt to GDP,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+United States,USA,"Debt Service Ratio, Households",GAP,global,,,,,"BLS, BEA and Census / Federal Reserve (via FRED); registered 2026-11-13; terms not yet read"
+Euro Area,EMU,"Debt Service Ratio, Households",GAP,global,,,,,Eurostat / European Central Bank; registered 2026-11-21; terms not yet read
+New Zealand,NZL,"Debt Service Ratio, Households",GAP,global,,,,,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+Switzerland,CHE,"Debt Service Ratio, Households",GAP,global,,,,,Federal Statistical Office / Swiss National Bank; registered 2026-11-13; terms not yet read
+Czech Republic,CZE,"Debt Service Ratio, Households",GAP,global,,,,,Czech Statistical Office (CZSO) / Czech National Bank; registered 2026-11-21; terms not yet read
+Hungary,HUN,"Debt Service Ratio, Households",GAP,global,,,,,Hungarian Central Statistical Office (KSH) / Magyar Nemzeti Bank; registered 2026-11-21; terms not yet read
+Poland,POL,"Debt Service Ratio, Households",GAP,global,,,,,Statistics Poland (GUS BDL) / Narodowy Bank Polski; registered 2026-11-21; terms not yet read
+China,CHN,"Debt Service Ratio, Households",GAP,global,,,,,National Bureau of Statistics / People's Bank of China; registered 2026-11-13; terms not yet read
+India,IND,"Debt Service Ratio, Households",GAP,global,,,,,MoSPI / Reserve Bank of India DBIE; registered 2026-11-13; terms not yet read
+Mexico,MEX,"Debt Service Ratio, Households",GAP,global,,,,,INEGI / Banxico SIE; registered 2026-11-13; terms not yet read
+Brazil,BRA,"Debt Service Ratio, Households",GAP,global,,,,,IBGE SIDRA / Banco Central do Brasil SGS; registered 2026-11-13; terms not yet read
+Turkey,TUR,"Debt Service Ratio, Households",GAP,global,,,,,TurkStat / CBRT EVDS; registered 2026-11-13; terms not yet read
+South Africa,ZAF,"Debt Service Ratio, Households",GAP,global,,,,,Statistics South Africa / South African Reserve Bank; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,"Debt Service Ratio, Households",GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Singapore,SGP,"Debt Service Ratio, Households",GAP,global,,,,,SingStat Table Builder / Monetary Authority of Singapore; registered 2026-11-13; terms not yet read
+Argentina,ARG,"Debt Service Ratio, Households",GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+Indonesia,IDN,"Debt Service Ratio, Households",GAP,global,,,,,Statistics Indonesia (BPS) / Bank Indonesia; registered 2026-11-21; terms not yet read
+Saudi Arabia,SAU,"Debt Service Ratio, Households",GAP,global,,,,,GASTAT / SAMA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Austria,AUT,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Bulgaria,BGR,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Croatia,HRV,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Cyprus,CYP,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Estonia,EST,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Greece,GRC,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ireland,IRL,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Israel,ISR,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Latvia,LVA,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Lithuania,LTU,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Luxembourg,LUX,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malaysia,MYS,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malta,MLT,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Romania,ROU,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovakia,SVK,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovenia,SVN,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,"Debt Service Ratio, Households",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,"Debt Service Ratio, Households",GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+Colombia,COL,"Debt Service Ratio, Households",GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+United Kingdom,GBR,Industrial Production,GAP,global,,,,,Office for National Statistics / Bank of England; registered 2026-11-13; terms checked 2026-11-13
+Japan,JPN,Industrial Production,GAP,global,,,,,e-Stat / Bank of Japan; registered 2026-11-13; terms not yet read
+Canada,CAN,Industrial Production,GAP,global,,,,,Statistics Canada / Bank of Canada Valet; registered 2026-11-13; terms not yet read
+Australia,AUS,Industrial Production,GAP,global,,,,,Australian Bureau of Statistics / Reserve Bank of Australia; registered 2026-11-13; terms not yet read
+New Zealand,NZL,Industrial Production,GAP,global,,,,,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+China,CHN,Industrial Production,GAP,global,,,,,National Bureau of Statistics / People's Bank of China; registered 2026-11-13; terms not yet read
+India,IND,Industrial Production,GAP,global,,,,,MoSPI / Reserve Bank of India DBIE; registered 2026-11-13; terms not yet read
+Mexico,MEX,Industrial Production,GAP,global,,,,,INEGI / Banxico SIE; registered 2026-11-13; terms not yet read
+Brazil,BRA,Industrial Production,GAP,global,,,,,IBGE SIDRA / Banco Central do Brasil SGS; registered 2026-11-13; terms not yet read
+South Africa,ZAF,Industrial Production,GAP,global,,,,,Statistics South Africa / South African Reserve Bank; registered 2026-11-13; terms not yet read
+South Korea,KOR,Industrial Production,GAP,global,,,,,KOSIS / Bank of Korea ECOS; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,Industrial Production,GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Singapore,SGP,Industrial Production,GAP,global,,,,,SingStat Table Builder / Monetary Authority of Singapore; registered 2026-11-13; terms not yet read
+Argentina,ARG,Industrial Production,GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+Indonesia,IDN,Industrial Production,GAP,global,,,,,Statistics Indonesia (BPS) / Bank Indonesia; registered 2026-11-21; terms not yet read
+Saudi Arabia,SAU,Industrial Production,GAP,global,,,,,GASTAT / SAMA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,Industrial Production,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,Industrial Production,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,Industrial Production,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,Industrial Production,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,Industrial Production,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belgium,BEL,Industrial Production,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,Industrial Production,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Israel,ISR,Industrial Production,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,Industrial Production,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malaysia,MYS,Industrial Production,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,Industrial Production,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,Industrial Production,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,Industrial Production,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,Industrial Production,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,Industrial Production,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,Industrial Production,GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+Colombia,COL,Industrial Production,GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+United States,USA,International Debt Securities,GAP,global,,,,,"BLS, BEA and Census / Federal Reserve (via FRED); registered 2026-11-13; terms not yet read"
+Euro Area,EMU,International Debt Securities,GAP,global,,,,,Eurostat / European Central Bank; registered 2026-11-21; terms not yet read
+Kosovo,XKX,International Debt Securities,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,International Debt Securities,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,International Debt Securities,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Euro Area,EMU,CLI – Composite Leading Indicator,GAP,global,,,,,Eurostat / European Central Bank; registered 2026-11-21; terms not yet read
+New Zealand,NZL,CLI – Composite Leading Indicator,GAP,global,,,,,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+Switzerland,CHE,CLI – Composite Leading Indicator,GAP,global,,,,,Federal Statistical Office / Swiss National Bank; registered 2026-11-13; terms not yet read
+Norway,NOR,CLI – Composite Leading Indicator,GAP,global,,,,,Statistics Norway / Norges Bank; registered 2026-11-13; terms not yet read
+Sweden,SWE,CLI – Composite Leading Indicator,GAP,global,,,,,Statistics Sweden (SCB) / Sveriges Riksbank; registered 2026-11-21; terms not yet read
+Denmark,DNK,CLI – Composite Leading Indicator,GAP,global,,,,,Statistics Denmark (StatBank) / Danmarks Nationalbank; registered 2026-11-21; terms not yet read
+Czech Republic,CZE,CLI – Composite Leading Indicator,GAP,global,,,,,Czech Statistical Office (CZSO) / Czech National Bank; registered 2026-11-21; terms not yet read
+Hungary,HUN,CLI – Composite Leading Indicator,GAP,global,,,,,Hungarian Central Statistical Office (KSH) / Magyar Nemzeti Bank; registered 2026-11-21; terms not yet read
+Poland,POL,CLI – Composite Leading Indicator,GAP,global,,,,,Statistics Poland (GUS BDL) / Narodowy Bank Polski; registered 2026-11-21; terms not yet read
+India,IND,CLI – Composite Leading Indicator,GAP,global,,,,,MoSPI / Reserve Bank of India DBIE; registered 2026-11-13; terms not yet read
+Brazil,BRA,CLI – Composite Leading Indicator,GAP,global,,,,,IBGE SIDRA / Banco Central do Brasil SGS; registered 2026-11-13; terms not yet read
+South Africa,ZAF,CLI – Composite Leading Indicator,GAP,global,,,,,Statistics South Africa / South African Reserve Bank; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,CLI – Composite Leading Indicator,GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Singapore,SGP,CLI – Composite Leading Indicator,GAP,global,,,,,SingStat Table Builder / Monetary Authority of Singapore; registered 2026-11-13; terms not yet read
+Argentina,ARG,CLI – Composite Leading Indicator,GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+Indonesia,IDN,CLI – Composite Leading Indicator,GAP,global,,,,,Statistics Indonesia (BPS) / Bank Indonesia; registered 2026-11-21; terms not yet read
+Saudi Arabia,SAU,CLI – Composite Leading Indicator,GAP,global,,,,,GASTAT / SAMA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Austria,AUT,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belgium,BEL,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Bulgaria,BGR,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Croatia,HRV,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Cyprus,CYP,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Estonia,EST,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Finland,FIN,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Greece,GRC,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ireland,IRL,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Israel,ISR,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Latvia,LVA,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Lithuania,LTU,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Luxembourg,LUX,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malaysia,MYS,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malta,MLT,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Netherlands,NLD,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Portugal,PRT,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Romania,ROU,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovakia,SVK,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovenia,SVN,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Spain,ESP,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,CLI – Composite Leading Indicator,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,CLI – Composite Leading Indicator,GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+Colombia,COL,CLI – Composite Leading Indicator,GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+United States,USA,"Trade Balance, Goods",GAP,global,,,,,"BLS, BEA and Census / Federal Reserve (via FRED); registered 2026-11-13; terms not yet read"
+Euro Area,EMU,"Trade Balance, Goods",GAP,global,,,,,Eurostat / European Central Bank; registered 2026-11-21; terms not yet read
+New Zealand,NZL,"Trade Balance, Goods",GAP,global,,,,,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+Switzerland,CHE,"Trade Balance, Goods",GAP,global,,,,,Federal Statistical Office / Swiss National Bank; registered 2026-11-13; terms not yet read
+Norway,NOR,"Trade Balance, Goods",GAP,global,,,,,Statistics Norway / Norges Bank; registered 2026-11-13; terms not yet read
+Sweden,SWE,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_SE,eurostat,,,Statistics Sweden (SCB) / Sveriges Riksbank; registered 2026-11-21; terms not yet read
+Denmark,DNK,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_DK,eurostat,,,Statistics Denmark (StatBank) / Danmarks Nationalbank; registered 2026-11-21; terms not yet read
+Czech Republic,CZE,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_CZ,eurostat,,,Czech Statistical Office (CZSO) / Czech National Bank; registered 2026-11-21; terms not yet read
+Hungary,HUN,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_HU,eurostat,,,Hungarian Central Statistical Office (KSH) / Magyar Nemzeti Bank; registered 2026-11-21; terms not yet read
+Poland,POL,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_PL,eurostat,,,Statistics Poland (GUS BDL) / Narodowy Bank Polski; registered 2026-11-21; terms not yet read
+China,CHN,"Trade Balance, Goods",GAP,global,,,,,National Bureau of Statistics / People's Bank of China; registered 2026-11-13; terms not yet read
+India,IND,"Trade Balance, Goods",GAP,global,,,,,MoSPI / Reserve Bank of India DBIE; registered 2026-11-13; terms not yet read
+Mexico,MEX,"Trade Balance, Goods",GAP,global,,,,,INEGI / Banxico SIE; registered 2026-11-13; terms not yet read
+Turkey,TUR,"Trade Balance, Goods",GAP,global,,,,,TurkStat / CBRT EVDS; registered 2026-11-13; terms not yet read
+South Africa,ZAF,"Trade Balance, Goods",GAP,global,,,,,Statistics South Africa / South African Reserve Bank; registered 2026-11-13; terms not yet read
+South Korea,KOR,"Trade Balance, Goods",GAP,global,,,,,KOSIS / Bank of Korea ECOS; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,"Trade Balance, Goods",GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Singapore,SGP,"Trade Balance, Goods",GAP,global,,,,,SingStat Table Builder / Monetary Authority of Singapore; registered 2026-11-13; terms not yet read
+Argentina,ARG,"Trade Balance, Goods",GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+Indonesia,IDN,"Trade Balance, Goods",GAP,global,,,,,Statistics Indonesia (BPS) / Bank Indonesia; registered 2026-11-21; terms not yet read
+Saudi Arabia,SAU,"Trade Balance, Goods",GAP,global,,,,,GASTAT / SAMA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,"Trade Balance, Goods",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,"Trade Balance, Goods",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,"Trade Balance, Goods",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Austria,AUT,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_AT,eurostat,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,"Trade Balance, Goods",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,"Trade Balance, Goods",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belgium,BEL,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_BE,eurostat,,,no national portal registered; UNECE and WTO portals
+Bulgaria,BGR,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_BG,eurostat,,,no national portal registered; UNECE and WTO portals
+Croatia,HRV,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_HR,eurostat,,,no national portal registered; UNECE and WTO portals
+Cyprus,CYP,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_CY,eurostat,,,no national portal registered; UNECE and WTO portals
+Estonia,EST,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_EE,eurostat,,,no national portal registered; UNECE and WTO portals
+Finland,FIN,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_FI,eurostat,,,no national portal registered; UNECE and WTO portals
+Greece,GRC,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_EL,eurostat,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,"Trade Balance, Goods",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ireland,IRL,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_IE,eurostat,,,no national portal registered; UNECE and WTO portals
+Israel,ISR,"Trade Balance, Goods",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,"Trade Balance, Goods",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Latvia,LVA,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_LV,eurostat,,,no national portal registered; UNECE and WTO portals
+Lithuania,LTU,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_LT,eurostat,,,no national portal registered; UNECE and WTO portals
+Luxembourg,LUX,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_LU,eurostat,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,"Trade Balance, Goods",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malaysia,MYS,"Trade Balance, Goods",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malta,MLT,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_MT,eurostat,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,"Trade Balance, Goods",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,"Trade Balance, Goods",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Netherlands,NLD,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_NL,eurostat,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,"Trade Balance, Goods",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Portugal,PRT,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_PT,eurostat,,,no national portal registered; UNECE and WTO portals
+Romania,ROU,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_RO,eurostat,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,"Trade Balance, Goods",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovakia,SVK,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_SK,eurostat,,,no national portal registered; UNECE and WTO portals
+Slovenia,SVN,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_SI,eurostat,,,no national portal registered; UNECE and WTO portals
+Spain,ESP,"Trade Balance, Goods",NOT_LOADED,global,ESTAT_TRADE_ES,eurostat,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,"Trade Balance, Goods",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,"Trade Balance, Goods",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,"Trade Balance, Goods",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,"Trade Balance, Goods",GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+Colombia,COL,"Trade Balance, Goods",GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+United Kingdom,GBR,"Broad Money Supply (M2, M3)",GAP,global,,,,,Office for National Statistics / Bank of England; registered 2026-11-13; terms checked 2026-11-13
+Japan,JPN,"Broad Money Supply (M2, M3)",GAP,global,,,,,e-Stat / Bank of Japan; registered 2026-11-13; terms not yet read
+Canada,CAN,"Broad Money Supply (M2, M3)",GAP,global,,,,,Statistics Canada / Bank of Canada Valet; registered 2026-11-13; terms not yet read
+Germany,DEU,"Broad Money Supply (M2, M3)",GAP,global,,,,,Destatis GENESIS / Deutsche Bundesbank; registered 2026-11-13; terms not yet read
+France,FRA,"Broad Money Supply (M2, M3)",GAP,global,,,,,INSEE / Banque de France Webstat; registered 2026-11-13; terms not yet read
+Italy,ITA,"Broad Money Supply (M2, M3)",GAP,global,,,,,ISTAT / Banca d'Italia; registered 2026-11-13; terms not yet read
+Australia,AUS,"Broad Money Supply (M2, M3)",GAP,global,,,,,Australian Bureau of Statistics / Reserve Bank of Australia; registered 2026-11-13; terms not yet read
+New Zealand,NZL,"Broad Money Supply (M2, M3)",GAP,global,,,,,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+Switzerland,CHE,"Broad Money Supply (M2, M3)",GAP,global,,,,,Federal Statistical Office / Swiss National Bank; registered 2026-11-13; terms not yet read
+Norway,NOR,"Broad Money Supply (M2, M3)",GAP,global,,,,,Statistics Norway / Norges Bank; registered 2026-11-13; terms not yet read
+Sweden,SWE,"Broad Money Supply (M2, M3)",GAP,global,,,,,Statistics Sweden (SCB) / Sveriges Riksbank; registered 2026-11-21; terms not yet read
+Denmark,DNK,"Broad Money Supply (M2, M3)",GAP,global,,,,,Statistics Denmark (StatBank) / Danmarks Nationalbank; registered 2026-11-21; terms not yet read
+Czech Republic,CZE,"Broad Money Supply (M2, M3)",GAP,global,,,,,Czech Statistical Office (CZSO) / Czech National Bank; registered 2026-11-21; terms not yet read
+Hungary,HUN,"Broad Money Supply (M2, M3)",GAP,global,,,,,Hungarian Central Statistical Office (KSH) / Magyar Nemzeti Bank; registered 2026-11-21; terms not yet read
+Poland,POL,"Broad Money Supply (M2, M3)",GAP,global,,,,,Statistics Poland (GUS BDL) / Narodowy Bank Polski; registered 2026-11-21; terms not yet read
+China,CHN,"Broad Money Supply (M2, M3)",GAP,global,,,,,National Bureau of Statistics / People's Bank of China; registered 2026-11-13; terms not yet read
+India,IND,"Broad Money Supply (M2, M3)",GAP,global,,,,,MoSPI / Reserve Bank of India DBIE; registered 2026-11-13; terms not yet read
+Mexico,MEX,"Broad Money Supply (M2, M3)",GAP,global,,,,,INEGI / Banxico SIE; registered 2026-11-13; terms not yet read
+Brazil,BRA,"Broad Money Supply (M2, M3)",GAP,global,,,,,IBGE SIDRA / Banco Central do Brasil SGS; registered 2026-11-13; terms not yet read
+Turkey,TUR,"Broad Money Supply (M2, M3)",GAP,global,,,,,TurkStat / CBRT EVDS; registered 2026-11-13; terms not yet read
+South Africa,ZAF,"Broad Money Supply (M2, M3)",GAP,global,,,,,Statistics South Africa / South African Reserve Bank; registered 2026-11-13; terms not yet read
+South Korea,KOR,"Broad Money Supply (M2, M3)",GAP,global,,,,,KOSIS / Bank of Korea ECOS; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,"Broad Money Supply (M2, M3)",GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Singapore,SGP,"Broad Money Supply (M2, M3)",GAP,global,,,,,SingStat Table Builder / Monetary Authority of Singapore; registered 2026-11-13; terms not yet read
+Argentina,ARG,"Broad Money Supply (M2, M3)",GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+Indonesia,IDN,"Broad Money Supply (M2, M3)",GAP,global,,,,,Statistics Indonesia (BPS) / Bank Indonesia; registered 2026-11-21; terms not yet read
+Saudi Arabia,SAU,"Broad Money Supply (M2, M3)",GAP,global,,,,,GASTAT / SAMA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Austria,AUT,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belgium,BEL,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Bulgaria,BGR,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Croatia,HRV,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Cyprus,CYP,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Estonia,EST,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Finland,FIN,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Greece,GRC,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ireland,IRL,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Israel,ISR,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Latvia,LVA,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Lithuania,LTU,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Luxembourg,LUX,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malaysia,MYS,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malta,MLT,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Netherlands,NLD,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Portugal,PRT,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Romania,ROU,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovakia,SVK,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovenia,SVN,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Spain,ESP,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,"Broad Money Supply (M2, M3)",GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,"Broad Money Supply (M2, M3)",GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+Colombia,COL,"Broad Money Supply (M2, M3)",GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+United States,USA,NEER – Nominal Effective Exchange Rate,GAP,global,,,,,"BLS, BEA and Census / Federal Reserve (via FRED); registered 2026-11-13; terms not yet read"
+Albania,ALB,NEER – Nominal Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,NEER – Nominal Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,NEER – Nominal Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,NEER – Nominal Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,NEER – Nominal Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,NEER – Nominal Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,NEER – Nominal Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,NEER – Nominal Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,NEER – Nominal Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,NEER – Nominal Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,NEER – Nominal Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Germany,DEU,Policy Interest Rate,GAP,global,,,,,Destatis GENESIS / Deutsche Bundesbank; registered 2026-11-13; terms not yet read
+France,FRA,Policy Interest Rate,GAP,global,,,,,INSEE / Banque de France Webstat; registered 2026-11-13; terms not yet read
+Italy,ITA,Policy Interest Rate,GAP,global,,,,,ISTAT / Banca d'Italia; registered 2026-11-13; terms not yet read
+Singapore,SGP,Policy Interest Rate,GAP,global,,,,,SingStat Table Builder / Monetary Authority of Singapore; registered 2026-11-13; terms not yet read
+Argentina,ARG,Policy Interest Rate,GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Austria,AUT,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belgium,BEL,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Bulgaria,BGR,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Croatia,HRV,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Cyprus,CYP,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Estonia,EST,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Finland,FIN,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Greece,GRC,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ireland,IRL,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Latvia,LVA,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Lithuania,LTU,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Luxembourg,LUX,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malta,MLT,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Netherlands,NLD,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Portugal,PRT,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovakia,SVK,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovenia,SVN,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Spain,ESP,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,Policy Interest Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+United States,USA,REER – Real Effective Exchange Rate,GAP,global,,,,,"BLS, BEA and Census / Federal Reserve (via FRED); registered 2026-11-13; terms not yet read"
+Albania,ALB,REER – Real Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,REER – Real Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,REER – Real Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,REER – Real Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,REER – Real Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,REER – Real Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,REER – Real Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,REER – Real Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,REER – Real Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,REER – Real Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,REER – Real Effective Exchange Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Euro Area,EMU,GDP – Real Gross Domestic Product,OVERDUE,global,OECD_GDP_EA,oecd,Quarterly,2026-07-01,Eurostat / European Central Bank; registered 2026-11-21; terms not yet read
+Australia,AUS,GDP – Real Gross Domestic Product,GAP,global,,,,,Australian Bureau of Statistics / Reserve Bank of Australia; registered 2026-11-13; terms not yet read
+New Zealand,NZL,GDP – Real Gross Domestic Product,OVERDUE,global,OECD_GDP_NZL,oecd,Quarterly,2026-04-01,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+Switzerland,CHE,GDP – Real Gross Domestic Product,OVERDUE,global,ESTAT_GDP_CH,eurostat,Quarterly,2026-07-01,Federal Statistical Office / Swiss National Bank; registered 2026-11-13; terms not yet read
+Norway,NOR,GDP – Real Gross Domestic Product,OVERDUE,global,ESTAT_GDP_NO,eurostat,Quarterly,2026-04-01,Statistics Norway / Norges Bank; registered 2026-11-13; terms not yet read
+Sweden,SWE,GDP – Real Gross Domestic Product,OVERDUE,global,ESTAT_GDP_SE,eurostat,Quarterly,2026-07-01,Statistics Sweden (SCB) / Sveriges Riksbank; registered 2026-11-21; terms not yet read
+Denmark,DNK,GDP – Real Gross Domestic Product,OVERDUE,global,ESTAT_GDP_DK,eurostat,Quarterly,2026-07-01,Statistics Denmark (StatBank) / Danmarks Nationalbank; registered 2026-11-21; terms not yet read
+Czech Republic,CZE,GDP – Real Gross Domestic Product,OVERDUE,global,ESTAT_GDP_CZ,eurostat,Quarterly,2026-07-01,Czech Statistical Office (CZSO) / Czech National Bank; registered 2026-11-21; terms not yet read
+Hungary,HUN,GDP – Real Gross Domestic Product,OVERDUE,global,ESTAT_GDP_HU,eurostat,Quarterly,2026-07-01,Hungarian Central Statistical Office (KSH) / Magyar Nemzeti Bank; registered 2026-11-21; terms not yet read
+Poland,POL,GDP – Real Gross Domestic Product,OVERDUE,global,ESTAT_GDP_PL,eurostat,Quarterly,2026-07-01,Statistics Poland (GUS BDL) / Narodowy Bank Polski; registered 2026-11-21; terms not yet read
+China,CHN,GDP – Real Gross Domestic Product,GAP,global,,,,,National Bureau of Statistics / People's Bank of China; registered 2026-11-13; terms not yet read
+India,IND,GDP – Real Gross Domestic Product,GAP,global,,,,,MoSPI / Reserve Bank of India DBIE; registered 2026-11-13; terms not yet read
+Mexico,MEX,GDP – Real Gross Domestic Product,GAP,global,,,,,INEGI / Banxico SIE; registered 2026-11-13; terms not yet read
+Brazil,BRA,GDP – Real Gross Domestic Product,OVERDUE,global,OECD_GDP_BRA,oecd,Quarterly,2026-04-01,IBGE SIDRA / Banco Central do Brasil SGS; registered 2026-11-13; terms not yet read
+Turkey,TUR,GDP – Real Gross Domestic Product,OVERDUE,global,ESTAT_GDP_TR,eurostat,Quarterly,2026-04-01,TurkStat / CBRT EVDS; registered 2026-11-13; terms not yet read
+South Africa,ZAF,GDP – Real Gross Domestic Product,GAP,global,,,,,Statistics South Africa / South African Reserve Bank; registered 2026-11-13; terms not yet read
+South Korea,KOR,GDP – Real Gross Domestic Product,GAP,global,,,,,KOSIS / Bank of Korea ECOS; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,GDP – Real Gross Domestic Product,GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Singapore,SGP,GDP – Real Gross Domestic Product,GAP,global,,,,,SingStat Table Builder / Monetary Authority of Singapore; registered 2026-11-13; terms not yet read
+Argentina,ARG,GDP – Real Gross Domestic Product,GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+Indonesia,IDN,GDP – Real Gross Domestic Product,GAP,global,,,,,Statistics Indonesia (BPS) / Bank Indonesia; registered 2026-11-21; terms not yet read
+Saudi Arabia,SAU,GDP – Real Gross Domestic Product,OVERDUE,global,OECD_GDP_SAU,oecd,Quarterly,2026-07-01,GASTAT / SAMA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,GDP – Real Gross Domestic Product,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,GDP – Real Gross Domestic Product,GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+Colombia,COL,GDP – Real Gross Domestic Product,OVERDUE,global,OECD_GDP_COL,oecd,Quarterly,2026-07-01,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+Japan,JPN,Residential Property Prices,GAP,global,,,,,e-Stat / Bank of Japan; registered 2026-11-13; terms not yet read
+Argentina,ARG,Residential Property Prices,GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+Saudi Arabia,SAU,Residential Property Prices,GAP,global,,,,,GASTAT / SAMA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,Residential Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,Residential Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,Residential Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,Residential Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,Residential Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Greece,GRC,Residential Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,Residential Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,Residential Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,Residential Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,Residential Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,Residential Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,Residential Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,Residential Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,Residential Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,Residential Property Prices,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,Residential Property Prices,GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+Euro Area,EMU,Trade Balance,GAP,global,,,,,Eurostat / European Central Bank; registered 2026-11-21; terms not yet read
+United Kingdom,GBR,Trade Balance,GAP,global,,,,,Office for National Statistics / Bank of England; registered 2026-11-13; terms checked 2026-11-13
+Japan,JPN,Trade Balance,GAP,global,,,,,e-Stat / Bank of Japan; registered 2026-11-13; terms not yet read
+Canada,CAN,Trade Balance,GAP,global,,,,,Statistics Canada / Bank of Canada Valet; registered 2026-11-13; terms not yet read
+Germany,DEU,Trade Balance,GAP,global,,,,,Destatis GENESIS / Deutsche Bundesbank; registered 2026-11-13; terms not yet read
+France,FRA,Trade Balance,GAP,global,,,,,INSEE / Banque de France Webstat; registered 2026-11-13; terms not yet read
+Italy,ITA,Trade Balance,GAP,global,,,,,ISTAT / Banca d'Italia; registered 2026-11-13; terms not yet read
+Australia,AUS,Trade Balance,GAP,global,,,,,Australian Bureau of Statistics / Reserve Bank of Australia; registered 2026-11-13; terms not yet read
+New Zealand,NZL,Trade Balance,GAP,global,,,,,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+Switzerland,CHE,Trade Balance,GAP,global,,,,,Federal Statistical Office / Swiss National Bank; registered 2026-11-13; terms not yet read
+Norway,NOR,Trade Balance,GAP,global,,,,,Statistics Norway / Norges Bank; registered 2026-11-13; terms not yet read
+Sweden,SWE,Trade Balance,GAP,global,,,,,Statistics Sweden (SCB) / Sveriges Riksbank; registered 2026-11-21; terms not yet read
+Denmark,DNK,Trade Balance,GAP,global,,,,,Statistics Denmark (StatBank) / Danmarks Nationalbank; registered 2026-11-21; terms not yet read
+Czech Republic,CZE,Trade Balance,GAP,global,,,,,Czech Statistical Office (CZSO) / Czech National Bank; registered 2026-11-21; terms not yet read
+Hungary,HUN,Trade Balance,GAP,global,,,,,Hungarian Central Statistical Office (KSH) / Magyar Nemzeti Bank; registered 2026-11-21; terms not yet read
+Poland,POL,Trade Balance,GAP,global,,,,,Statistics Poland (GUS BDL) / Narodowy Bank Polski; registered 2026-11-21; terms not yet read
+China,CHN,Trade Balance,GAP,global,,,,,National Bureau of Statistics / People's Bank of China; registered 2026-11-13; terms not yet read
+India,IND,Trade Balance,GAP,global,,,,,MoSPI / Reserve Bank of India DBIE; registered 2026-11-13; terms not yet read
+Mexico,MEX,Trade Balance,GAP,global,,,,,INEGI / Banxico SIE; registered 2026-11-13; terms not yet read
+Brazil,BRA,Trade Balance,GAP,global,,,,,IBGE SIDRA / Banco Central do Brasil SGS; registered 2026-11-13; terms not yet read
+Turkey,TUR,Trade Balance,GAP,global,,,,,TurkStat / CBRT EVDS; registered 2026-11-13; terms not yet read
+South Africa,ZAF,Trade Balance,GAP,global,,,,,Statistics South Africa / South African Reserve Bank; registered 2026-11-13; terms not yet read
+South Korea,KOR,Trade Balance,GAP,global,,,,,KOSIS / Bank of Korea ECOS; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,Trade Balance,GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Singapore,SGP,Trade Balance,GAP,global,,,,,SingStat Table Builder / Monetary Authority of Singapore; registered 2026-11-13; terms not yet read
+Argentina,ARG,Trade Balance,GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+Indonesia,IDN,Trade Balance,GAP,global,,,,,Statistics Indonesia (BPS) / Bank Indonesia; registered 2026-11-21; terms not yet read
+Saudi Arabia,SAU,Trade Balance,GAP,global,,,,,GASTAT / SAMA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,Trade Balance,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,Trade Balance,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Chile,CHL,Trade Balance,GAP,global,,,,,Instituto Nacional de Estadisticas / Banco Central de Chile BDE; registered 2026-11-13; terms not yet read
+Colombia,COL,Trade Balance,GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read
+Euro Area,EMU,Unemployment Rate,GAP,global,,,,,Eurostat / European Central Bank; registered 2026-11-21; terms not yet read
+New Zealand,NZL,Unemployment Rate,GAP,global,,,,,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+Switzerland,CHE,Unemployment Rate,GAP,global,,,,,Federal Statistical Office / Swiss National Bank; registered 2026-11-13; terms not yet read
+China,CHN,Unemployment Rate,GAP,global,,,,,National Bureau of Statistics / People's Bank of China; registered 2026-11-13; terms not yet read
+India,IND,Unemployment Rate,GAP,global,,,,,MoSPI / Reserve Bank of India DBIE; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,Unemployment Rate,GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Argentina,ARG,Unemployment Rate,GAP,global,,,,,INDEC (Series de Tiempo) / BCRA; registered 2026-11-13; terms not yet read
+Indonesia,IDN,Unemployment Rate,GAP,global,,,,,Statistics Indonesia (BPS) / Bank Indonesia; registered 2026-11-21; terms not yet read
+Saudi Arabia,SAU,Unemployment Rate,GAP,global,,,,,GASTAT / SAMA; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,Unemployment Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,Unemployment Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,Unemployment Rate,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+United States,USA,US-Dollar Credit to Non-Banks,GAP,global,,,,,"BLS, BEA and Census / Federal Reserve (via FRED); registered 2026-11-13; terms not yet read"
+Euro Area,EMU,US-Dollar Credit to Non-Banks,GAP,global,,,,,Eurostat / European Central Bank; registered 2026-11-21; terms not yet read
+United Kingdom,GBR,US-Dollar Credit to Non-Banks,GAP,global,,,,,Office for National Statistics / Bank of England; registered 2026-11-13; terms checked 2026-11-13
+Japan,JPN,US-Dollar Credit to Non-Banks,GAP,global,,,,,e-Stat / Bank of Japan; registered 2026-11-13; terms not yet read
+Canada,CAN,US-Dollar Credit to Non-Banks,GAP,global,,,,,Statistics Canada / Bank of Canada Valet; registered 2026-11-13; terms not yet read
+Germany,DEU,US-Dollar Credit to Non-Banks,GAP,global,,,,,Destatis GENESIS / Deutsche Bundesbank; registered 2026-11-13; terms not yet read
+France,FRA,US-Dollar Credit to Non-Banks,GAP,global,,,,,INSEE / Banque de France Webstat; registered 2026-11-13; terms not yet read
+Italy,ITA,US-Dollar Credit to Non-Banks,GAP,global,,,,,ISTAT / Banca d'Italia; registered 2026-11-13; terms not yet read
+Australia,AUS,US-Dollar Credit to Non-Banks,GAP,global,,,,,Australian Bureau of Statistics / Reserve Bank of Australia; registered 2026-11-13; terms not yet read
+New Zealand,NZL,US-Dollar Credit to Non-Banks,GAP,global,,,,,Stats NZ / Reserve Bank of New Zealand; registered 2026-11-13; terms not yet read
+Switzerland,CHE,US-Dollar Credit to Non-Banks,GAP,global,,,,,Federal Statistical Office / Swiss National Bank; registered 2026-11-13; terms not yet read
+Norway,NOR,US-Dollar Credit to Non-Banks,GAP,global,,,,,Statistics Norway / Norges Bank; registered 2026-11-13; terms not yet read
+Sweden,SWE,US-Dollar Credit to Non-Banks,GAP,global,,,,,Statistics Sweden (SCB) / Sveriges Riksbank; registered 2026-11-21; terms not yet read
+Denmark,DNK,US-Dollar Credit to Non-Banks,GAP,global,,,,,Statistics Denmark (StatBank) / Danmarks Nationalbank; registered 2026-11-21; terms not yet read
+Czech Republic,CZE,US-Dollar Credit to Non-Banks,GAP,global,,,,,Czech Statistical Office (CZSO) / Czech National Bank; registered 2026-11-21; terms not yet read
+Hungary,HUN,US-Dollar Credit to Non-Banks,GAP,global,,,,,Hungarian Central Statistical Office (KSH) / Magyar Nemzeti Bank; registered 2026-11-21; terms not yet read
+Poland,POL,US-Dollar Credit to Non-Banks,GAP,global,,,,,Statistics Poland (GUS BDL) / Narodowy Bank Polski; registered 2026-11-21; terms not yet read
+South Korea,KOR,US-Dollar Credit to Non-Banks,GAP,global,,,,,KOSIS / Bank of Korea ECOS; registered 2026-11-13; terms not yet read
+Hong Kong,HKG,US-Dollar Credit to Non-Banks,GAP,global,,,,,Census and Statistics Department / Hong Kong Monetary Authority; registered 2026-11-21; terms not yet read
+Singapore,SGP,US-Dollar Credit to Non-Banks,GAP,global,,,,,SingStat Table Builder / Monetary Authority of Singapore; registered 2026-11-13; terms not yet read
+United Arab Emirates,ARE,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Albania,ALB,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Armenia,ARM,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Austria,AUT,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Azerbaijan,AZE,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belarus,BLR,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Belgium,BEL,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Bulgaria,BGR,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Croatia,HRV,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Cyprus,CYP,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Estonia,EST,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Finland,FIN,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Greece,GRC,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Iceland,ISL,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ireland,IRL,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Israel,ISR,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Kosovo,XKX,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Latvia,LVA,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Lithuania,LTU,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Luxembourg,LUX,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+North Macedonia,MKD,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Malta,MLT,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Moldova,MDA,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Montenegro,MNE,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Netherlands,NLD,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Nigeria,NGA,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Portugal,PRT,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Romania,ROU,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Serbia,SRB,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovakia,SVK,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Slovenia,SVN,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Spain,ESP,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Ukraine,UKR,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Uzbekistan,UZB,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Venezuela,VEN,US-Dollar Credit to Non-Banks,GAP,global,,,,,no national portal registered; UNECE and WTO portals
+Colombia,COL,US-Dollar Credit to Non-Banks,GAP,global,,,,,DANE / Banco de la Republica; registered 2026-11-13; terms not yet read

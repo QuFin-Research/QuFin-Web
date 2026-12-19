@@ -1,0 +1,24 @@
+Run these in two separate terminals and keep both open.
+
+Terminal 1 — API
+Command Prompt:
+cd /d "C:\Users\haroo\OneDrive\Desktop\QUFIN MASTER\QuFin Web\QWEN_CODE\QuFin-Web\services\api"
+uv run uvicorn app.main:app --reload --port 8000
+
+
+PowerShell:
+Set-Location "C:\Users\haroo\OneDrive\Desktop\QUFIN MASTER\QuFin Web\QWEN_CODE\QuFin-Web\services\api"
+uv run uvicorn app.main:app --reload --port 8000
+------------------------------------------------------------------------------------------------------------------
+
+Terminal 2 — Dashboard
+Command Prompt:
+cd /d "C:\Users\haroo\OneDrive\Desktop\QUFIN MASTER\QuFin Web\QWEN_CODE\QuFin-Web\apps\web"
+npm run dev -- --hostname 127.0.0.1 --port 3000
+
+
+PowerShell:
+Set-Location "C:\Users\haroo\OneDrive\Desktop\QUFIN MASTER\QuFin Web\QWEN_CODE\QuFin-Web\apps\web"
+npm run dev -- --hostname 127.0.0.1 --port 3000
+
+Then open http://localhost:3000/dashboard/admin/data-health and sign in if prompted. The web app is already configured to use the local API at http://localhost:8000. Press Ctrl+C in each terminal when you’re done.
