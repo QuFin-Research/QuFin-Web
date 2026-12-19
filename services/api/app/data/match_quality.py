@@ -180,6 +180,55 @@ PROXY_FOR["ABS_COMPENSATION_OF_EMPLOYEES"] = ("AU", "personal_income")
 # Why a series' history is shorter than the indicator's, or has a hole, where that was checked at
 # the publisher (shown in the admin dashboard beside the indicator).
 HISTORY_NOTES: dict[str, str] = {
+    # Checked at the producer on 19 Dec 2026 (rule 40); sources in docs/assumptions-register.md.
+    "STATCAN_RETAIL_SALES": (
+        "From 1991 by joining archived table 20-10-0008-01 to the current 20-10-0067-01 at "
+        "January 2017. The tables differ in level at the join (about +3.8% in 2017-01, a "
+        "revision), so the change in that month is a break, not a movement."
+    ),
+    "STATCAN_BUILDING_PERMITS": (
+        "From 1990 by joining archived tables 34-10-0008-01 (to 2017) and 34-10-0285-01 to the "
+        "current 34-10-0292-01. Statistics Canada flags a processing change from January 2018, "
+        "so levels either side of it are not strictly comparable."
+    ),
+    "STATCAN_FACTORY_ORDERS": (
+        "From 1990 by joining archived table 16-10-0077-01 (SIC-80 basis, to 1997) to the current "
+        "table. Levels differ by 0.6 to 4% where both exist (1992 to 1997), so the join "
+        "month's change is a break."
+    ),
+    "STATCAN_WHOLESALE_SALES": (
+        "From 1990 by joining archived table 20-10-0044-01 (SIC-80 basis, to 2004) to the current "
+        "table. Levels differ by 2 to 4% where both exist, so the join month's change is a break."
+    ),
+    "BOC_YIELD_10Y": (
+        "From 1990 by joining the Bank of Canada's own daily series in Statistics Canada table "
+        "10-10-0139-01 to the Valet series (equal over 2001 to 2012, no mismatch)."
+    ),
+    "BOC_YIELD_2Y": (
+        "From 1991-10 (the Bank's own daily 2-year series, Statistics Canada table 10-10-0139-01, "
+        "joined to the Valet series, equal over 2001 to 2012); the Bank has no daily 2-year yield "
+        "before October 1991."
+    ),
+    "BOC_TBILL_3M": (
+        "From 1990 by joining the Bank of Canada's own daily series in Statistics Canada table "
+        "10-10-0139-01 to the Valet series (equal over 2001 to 2012, no mismatch)."
+    ),
+    "STATCAN_UNEMP_DURATION": (
+        "Starts 1997: table 14-10-0342-01 states duration was top-coded at 99 weeks before the "
+        "1997 Labour Force Survey redesign and gives no data before it."
+    ),
+    "STATCAN_JOB_VACANCIES": (
+        "Starts 2015-04: the Job Vacancy and Wage Survey began in 2015; the older Job Vacancy "
+        "Statistics tables (from 2011-03) are unadjusted three-month averages, a different measure."
+    ),
+    "ABS_WAGE_PRICE_INDEX": (
+        "Starts 1997 Q3: the ABS first compiled the Wage Price Index for the September 1997 "
+        "quarter; the earlier Award Rates of Pay Index is a different measure."
+    ),
+    "ABS_PRODUCER_PRICES": (
+        "Starts 1998 Q3: the ABS stage-of-production framework begins in September 1998."
+    ),
+    "BOPGSTB": "Starts 1992: Census states monthly trade data run from 1992 (annual from 1960).",
     "ABS_GFS_NET_LENDING": (
         "Starts in 1998-99: the first year of the ABS's accrual-basis tables (the oldest release "
         "with them, 2006-07, begins there)."
@@ -202,6 +251,103 @@ HISTORY_NOTES: dict[str, str] = {
         "read) nor in the Commonwealth tables of the other releases since 2007-08; dividing "
         "dollar net debt by GDP would be a derived series (rule 16)."
     ),
+}
+
+
+_NAICS = "Starts 1992: Census's NAICS-based series begins in 1992; the earlier data are on the SIC "
+_NAICS += "classification, a different definition (rule 16)."
+_BOP_JP = (
+    "Starts 1996 Q1, as the Bank of Japan's balance of payments does (1985 to 1995 is annual only)."
+)
+_BOP_CN = "Starts 1998 Q1: China's SAFE compiles quarterly balance of p ayments only from 1998."
+_HICP = (
+    "Starts 1997-01: the ECB index begins in January 1996, so the annual rate begins a year later."
+)
+_BPKEYS = ("GCRE", "GDEB", "IN1BAL", "IN2BAL", "KABAL", "SBAL", "SCRE", "SDEB")
+_VIP = (
+    "Starts 1993: the API holds 2002 on and was joined to Census's own seasonally adjusted history "
+    "workbooks, equal over the 298 months both hold; the history page offers none before "
+    "January 1993."
+)
+HISTORY_NOTES.update(
+    {f"CENSUS_VIP_{k}": _VIP for k in ("V_AXXXX", "P_AXXXX", "T_A00XX", "T_ANRXX")}
+)
+HISTORY_NOTES.update(
+    {
+        sid: _NAICS
+        for sid in (
+            "CENSUS_M3_NO_MTM",
+            "CENSUS_M3_TI_MTM",
+            "CENSUS_M3_UO_MTM",
+            "CENSUS_M3_VS_MTM",
+            "CENSUS_ADVM3_NO_DXT",
+            "CENSUS_ADVM3_NO_MDM",
+            "CENSUS_MARTS_SM_441",
+            "CENSUS_MARTS_SM_44X72",
+            "CENSUS_MARTS_SM_44Y72",
+            "CENSUS_MWTS_SM_42",
+            "CENSUS_MWTS_IM_42",
+        )
+    }
+)
+HISTORY_NOTES.update({f"OECD_BOP_{k}_JPN": _BOP_JP for k in _BPKEYS} | {"OECD_CA_JPN": _BOP_JP})
+HISTORY_NOTES.update({f"OECD_BOP_{k}_CHN": _BOP_CN for k in _BPKEYS} | {"OECD_CA_CHN": _BOP_CN})
+HISTORY_NOTES.update({
+    "HICP.M.U2.N.000000.4D0.ANR": _HICP, "HICP.M.U2.N.XEF000.4D0.ANR": _HICP,
+    "BOPGSTB": (
+        "Starts 1992: the Census Bureau states monthly trade data run from 1992 "
+        "(annual from 1960)."
+    ),
+    "TREAS_DEBT_TOTAL": (
+        "Starts 1993-04, the Fiscal Data API's first record; the older Historical "
+        "Debt Outstanding table is annual, a different frequency."
+    ),
+    "PPIFIS": (
+        "Starts 2009-11: BLS final-demand producer price indexes carry history only "
+        "from November 2009."
+    ),
+    "ECIALLCIV": (
+        "Starts 2001 Q1: BLS's NAICS-based index begins in March 2001; the "
+        "SIC-based series (1975) was frozen in March 2022."
+    ),
+    "IEABC": (
+        "Starts 1999: BEA's seasonal adjustment of the current account balance "
+        "starts with 1999 statistics."
+    ),
+    "FM.D.U2.EUR.4F.KR.DFR.LEV": (
+        "Starts 1999-01-01, the euro launch: there is no euro-area deposit facility "
+        "rate before it."
+    ),
+    "MOF_BOP_TRADE_SA": (
+        "Starts 1996-01: Japan's monthly balance of payments on the current manual "
+        "begins in January 1996."
+    ),
+    "ONS_J5EK": (
+        "Starts 1996-01: the ONS dataset is empty for all retailing including fuel "
+        "before it; the ex-fuel series (1988) is a different measure."
+    ),
+})  # fmt: skip
+
+
+# Owner declarations: a history that is held but whose treatment is still to be decided. Shown
+# beside the indicator in the admin dashboard until the owner settles it (rules 16, 36, 40, 42).
+_CANADA_JOIN = (
+    "OPEN DECISION (declared 19 Dec 2026, to be settled later): the older history comes from an "
+    "archived table of the same producer, joined as published with a registered break. Whether "
+    "to keep the join or to cut the series back to the current table (rules 16, 36) is not "
+    "decided; until it is, treat the change at the join as a break."
+)
+OPEN_DECISIONS: dict[str, str] = {
+    sid: _CANADA_JOIN
+    for sid in (
+        "STATCAN_RETAIL_SALES",
+        "STATCAN_BUILDING_PERMITS",
+        "STATCAN_FACTORY_ORDERS",
+        "STATCAN_WHOLESALE_SALES",
+        "BOC_YIELD_10Y",
+        "BOC_YIELD_2Y",
+        "BOC_TBILL_3M",
+    )
 }
 
 

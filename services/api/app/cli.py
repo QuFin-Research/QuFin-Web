@@ -93,6 +93,7 @@ from app.data.candidates import CANDIDATES
 from app.data.macro_catalog import CATALOG, DEFAULT_OBSERVATION_START
 from app.data.positioning_catalog import COT_CONTRACTS, DEFAULT_COT_START
 from app.data.source_baseline import BASELINE
+from app.domain import contract
 from app.domain.versioning import SCORECARD_VERSION, catalog_version
 from app.jobs import (
     build_calendar,
@@ -127,6 +128,7 @@ from app.jobs import (
     refresh,
     sync_taxonomy,
 )
+from app.jobs import source_health as source_health_job
 from app.jobs.check_data import DataCheck, check_all, check_macro, check_positioning, format_report
 from app.jobs.ingest_fred import ingest, prune, stale_series
 from app.jobs.scorecard import bias_backtest, format_bias_report
@@ -236,9 +238,10 @@ def _ingest_census(args: argparse.Namespace) -> int:
     series_ids = args.series or [s.id for s in CATALOG if s.source == "census"]
     with (
         CensusClient(settings.census_api_key.get_secret_value(), raw=_raw_zone()) as client,
+        CensusCalendarClient(raw=_raw_zone()) as site,
         session_scope() as session,
     ):
-        results = ingest_census.ingest(client, session, series_ids, args.start)
+        results = ingest_census.ingest(client, session, series_ids, args.start, site=site)
         checks = _release_check(session)
     for r in results:
         status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
@@ -521,11 +524,36 @@ def _ingest_estat(args: argparse.Namespace) -> int:
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
 
 
+def _source_health(args: argparse.Namespace) -> int:
+    """Per supplier: failures, breaker, last success, last release check, owner (rule 37)."""
+    upgrade_to_head(get_engine())
+    with session_scope() as session:
+        rows = source_health_job.source_health(session, date.today())
+        print(source_health_job.format_health(rows))
+    return 0
+
+
+def _register_contract(args: argparse.Namespace) -> int:
+    """Load the reviewed coverage declarations, break register and remediation records."""
+    upgrade_to_head(get_engine())
+    with session_scope() as session:
+        counts = contract.register(session, catalog_version(session))
+    print(
+        f"declarations {counts['declarations']}, breaks {counts['breaks']}, "
+        f"remediation rows {counts['remediations']}"
+    )
+    return 0
+
+
 def _ingest_boc(args: argparse.Namespace) -> int:
     upgrade_to_head(get_engine())
     series_ids = args.series or [s.id for s in CATALOG if s.source == "boc"]
-    with BocClient(raw=_raw_zone()) as client, session_scope() as session:
-        results = ingest_boc.ingest(client, session, series_ids, args.start)
+    with (
+        BocClient(raw=_raw_zone()) as client,
+        StatcanClient(raw=_raw_zone()) as older,
+        session_scope() as session,
+    ):
+        results = ingest_boc.ingest(client, session, series_ids, args.start, earlier=older)
         checks = _release_check(session)
     for r in results:
         status = f"{r.rows} new or revised days" if r.error is None else f"FAILED: {r.error}"
@@ -1285,6 +1313,14 @@ def main(argv: list[str] | None = None) -> int:
         "--start", type=date.fromisoformat, default=DEFAULT_OBSERVATION_START, help="first period"
     )
     statcan.set_defaults(func=_ingest_statcan)
+
+    health = sub.add_parser("source-health", help="show the health record of every supplier")
+    health.set_defaults(func=_source_health)
+
+    reg = sub.add_parser(
+        "register-contract", help="load coverage declarations, breaks and remediation records"
+    )
+    reg.set_defaults(func=_register_contract)
 
     boc = sub.add_parser("ingest-boc", help="ingest Canada yields from the Bank of Canada")
     boc.add_argument("series", nargs="*", help="series ids (default: every one)")
