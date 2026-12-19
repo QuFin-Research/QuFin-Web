@@ -843,3 +843,26 @@ re-checked against the producer with no start limit.
 - **Behind the producer (timeliness):** ECB monthly balance of payments (one month), ECB HICP annual
   rate (one month), ONS BOKI and J5EK (one month), OECD CLI China (one month), Eurostat euro-area
   household consumption (one quarter): to be refreshed.
+
+## Coverage contract, break register and remediation records (rules 41 to 43), 19 Dec 2026
+
+Phase one of Appendix D (report-only). `uv run python -m app.cli register-contract` loads the
+reviewed records; `doctor` reports what is missing.
+
+- **Coverage declarations** (`docs/coverage-declarations.csv`, 1,097 series): the earliest and latest
+  period the source offers, read on 19 Dec 2026 by re-fetching with no start limit (all BIS and
+  Eurostat series that were short) or from the producer's page (series with a reason on the
+  dashboard). 958 live series have no declaration yet; the doctor names them. Seven BIS
+  international debt series have no source value for 1990 up to their first held quarter, so their
+  declared first is that quarter.
+- **Break register** (16 breaks, `app/data/contract_records.py`): every join I made between tables
+  or files, with effective date, kind, source and the difference. No adjustment is applied and no
+  break-adjusted view exists. Any series the code joins from several tables must have a break; a
+  test fails otherwise. Unregistered joins elsewhere are not known yet.
+- **Remediation records** (4 incidents, 27 series): Census housing (start was 1992), BIS global
+  liquidity (loaded before its data began), Canada older tables, ABS government finance (older
+  releases). The catalog version before and after is the same (`catalog_version`), because the
+  catalog declarations (source decision, change kind, adjustment, variant, unit) did not change; the
+  data path read more history. Pre-first-load history carries no vintages (rule 6).
+- **Not yet recorded:** remediations before 19 Dec 2026 (the earlier Japan, China, UK and Australia
+  work) have no records, and breaks in sources joined before this session are not listed.

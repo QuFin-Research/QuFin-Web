@@ -78,6 +78,13 @@ class MacroSeriesRow(Base):
     # (rule 16). staged: a candidate being timed, never served or scored (rule 38).
     lifecycle: Mapped[str] = mapped_column(String(8), default="live", server_default="live")
     retired_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # The source's declared coverage (rule 41): the earliest and latest period it offers, its
+    # frequency, the date the offer was read, and the rule 40 both-ends record that shows it.
+    declared_first: Mapped[date | None] = mapped_column(Date, nullable=True)
+    declared_last: Mapped[date | None] = mapped_column(Date, nullable=True)
+    declared_frequency: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    declaration_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    declaration_ref: Mapped[str | None] = mapped_column(String(160), nullable=True)
 
     __table_args__ = (
         Index("ix_macro_series_canonical_code", "canonical_code", unique=True),

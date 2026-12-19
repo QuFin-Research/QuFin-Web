@@ -13,6 +13,7 @@ from app.data.macro_catalog import BY_ID, CATALOG, CatalogSeries
 from app.data.positioning_catalog import COT_CONTRACTS
 from app.data.scorecard_catalog import SCORED
 from app.data.series_units import SERIES_UNITS
+from app.domain import contract as coverage_contract
 from app.domain.comparability import concept_scales
 from app.domain.duplicates import find_duplicates
 from app.domain.freshness import Freshness, Timeliness, assess, timeliness
@@ -173,6 +174,12 @@ def check_macro(session: Session, today: date) -> list[DataCheck]:
         budget_seconds=DUPLICATE_CHECK_TIMEOUT_SECONDS,
     )
     mixed = comparability_reasons({sid: s.meta for sid, s in summaries.items()})
+    # Rule 41: a failed coverage contract is a review (not usable); only once the rule book
+    # records the rule as enforced (Appendix D), report-only until then.
+    failed = {
+        sid: f"Coverage contract failed (rule 41): {why}"
+        for sid, why in coverage_contract.contract_failures(session).items()
+    }
     checks = []
     for entry in CATALOG:
         summary = summaries.get(entry.id)
@@ -190,7 +197,7 @@ def check_macro(session: Session, today: date) -> list[DataCheck]:
             summary.last_period,
             releases.get(entry.id, {}),
             today,
-            duplicates.get(entry.id) or mixed.get(entry.id),
+            duplicates.get(entry.id) or mixed.get(entry.id) or failed.get(entry.id),
         )
         checks.append(
             DataCheck(entry.source, entry.id, summary.meta.frequency, summary.last_period, status)

@@ -93,6 +93,7 @@ from app.data.candidates import CANDIDATES
 from app.data.macro_catalog import CATALOG, DEFAULT_OBSERVATION_START
 from app.data.positioning_catalog import COT_CONTRACTS, DEFAULT_COT_START
 from app.data.source_baseline import BASELINE
+from app.domain import contract
 from app.domain.versioning import SCORECARD_VERSION, catalog_version
 from app.jobs import (
     build_calendar,
@@ -519,6 +520,18 @@ def _ingest_estat(args: argparse.Namespace) -> int:
         print(f"{r.series_id:<18} {status}")
     _finish_report(checks)
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _register_contract(args: argparse.Namespace) -> int:
+    """Load the reviewed coverage declarations, break register and remediation records."""
+    upgrade_to_head(get_engine())
+    with session_scope() as session:
+        counts = contract.register(session, catalog_version(session))
+    print(
+        f"declarations {counts['declarations']}, breaks {counts['breaks']}, "
+        f"remediation rows {counts['remediations']}"
+    )
+    return 0
 
 
 def _ingest_boc(args: argparse.Namespace) -> int:
@@ -1289,6 +1302,11 @@ def main(argv: list[str] | None = None) -> int:
         "--start", type=date.fromisoformat, default=DEFAULT_OBSERVATION_START, help="first period"
     )
     statcan.set_defaults(func=_ingest_statcan)
+
+    reg = sub.add_parser(
+        "register-contract", help="load coverage declarations, breaks and remediation records"
+    )
+    reg.set_defaults(func=_register_contract)
 
     boc = sub.add_parser("ingest-boc", help="ingest Canada yields from the Bank of Canada")
     boc.add_argument("series", nargs="*", help="series ids (default: every one)")
