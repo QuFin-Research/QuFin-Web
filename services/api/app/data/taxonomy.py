@@ -257,6 +257,7 @@ ADJUSTMENTS: dict[str, str] = {
     "seasonally and working day adjusted": "SWDA",
     "seasonally and calendar adjusted": "SCA",  # Eurostat
     "amplitude adjusted (oecd)": "AA",
+    "trend": "TREND",  # ABS trend estimates (a smoothed series, not seasonally adjusted)
     # The EIA states the short codes themselves.
     "nsa": "NSA",
     "sa": "SA",
