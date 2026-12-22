@@ -80,6 +80,7 @@ LUXEMBOURG = "Europe/Luxembourg"  # the zone Eurostat's release calendar is kept
 LONDON = "Europe/London"
 TOKYO = "Asia/Tokyo"
 TORONTO = "America/Toronto"
+ZURICH = "Europe/Zurich"
 
 
 @dataclass(frozen=True)
@@ -178,6 +179,14 @@ CLOCKS: dict[tuple[str, str], Clock] = {
             "Statistics Canada new motor vehicle sales",
             "Statistics Canada manufacturing",
             "Statistics Canada international investment position",
+        )
+    },
+    **{
+        ("fso", name): Clock(ZURICH, 8, 30, "Federal Statistical Office")
+        for name in (
+            "FSO turnover statistics",
+            "FSO job vacancy statistics",
+            "FSO employment statistics",
         )
     },
     ("boc", "Bank of Canada yields"): Clock(TORONTO, 16, 30, "Bank of Canada"),

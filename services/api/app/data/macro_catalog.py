@@ -23,6 +23,7 @@ from app.data.cycle_classification import QUFIN_CYCLE
 from app.data.ecb_bop_ids import ECB_BOP
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
 from app.data.estat_ids import ESTAT_COUNTRY, ESTAT_SERIES
+from app.data.fso_ids import FSO_COUNTRY, FSO_SERIES
 from app.data.gap_ids import (
     BCB_COUNTRY,
     BCB_SERIES,
@@ -97,6 +98,7 @@ class CatalogSeries:
         "worldbank",
         "bcb",
         "singstat",
+        "fso",
     ]
     country: str
     dimension: Dimension
@@ -556,6 +558,18 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for s in STATCAN_SERIES
+    ),
+    *(
+        CatalogSeries(
+            s.id,
+            "fso",
+            FSO_COUNTRY,
+            s.dimension,
+            s.cycle,
+            change=s.change,
+            history_start=HISTORY_START,
+        )
+        for s in FSO_SERIES
     ),
     *(
         CatalogSeries(

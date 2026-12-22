@@ -19,6 +19,7 @@ from app.data.census_ids import CENSUS_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
 from app.data.estat_ids import ESTAT_SERIES
+from app.data.fso_ids import FSO_SERIES
 from app.data.gap_ids import (
     BCB_SERIES,
     EUROSTAT_SERIES,
@@ -140,6 +141,7 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     **{s.id: (s.cycle, s.cycle_reason) for s in ESTAT_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in MLIT_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in STATCAN_SERIES},
+    **{s.id: (s.cycle, s.cycle_reason) for s in FSO_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in BOC_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in ABS_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in RBA_SERIES},
