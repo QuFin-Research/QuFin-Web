@@ -13,6 +13,7 @@ import { apiClient, isApiConfigured } from '@/lib/api-client';
 import type {
   Comparison,
   ComparableConcept,
+  DataCredits,
   MacroRevisionHistory,
   MacroSeriesData,
   MacroSeriesFilters,
@@ -72,4 +73,9 @@ export async function getStudio(query: StudioQuery): Promise<StudioResult> {
   params.set('country', query.country);
   query.seriesIds.forEach((id) => params.append('seriesIds', id));
   return apiClient<StudioResult>(`/v1/studio/overlay?${params}`);
+}
+
+export async function getDataCredits(): Promise<DataCredits> {
+  if (!macroAvailable) return { derivedNote: '', publishers: [] };
+  return apiClient<DataCredits>('/v1/macro/credits');
 }

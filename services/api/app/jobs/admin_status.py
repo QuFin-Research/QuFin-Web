@@ -4,6 +4,7 @@ from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy.orm import Session
 
+from app.data.licences import licence_reason
 from app.data.macro_catalog import BY_ID
 from app.data.match_quality import HISTORY_NOTES, OPEN_DECISIONS, PROXY_FOR
 from app.data.scorecard_catalog import SCORED
@@ -35,6 +36,13 @@ def coverage_summary(
     countries = coverage_matrix.country_gaps(cells)
     unusable = sum(v[1] for v in summary.concepts.values())
     gap = sum(v[2] for v in summary.concepts.values())
+    store = MacroStore(session)
+    pending = 0
+    for c in cells:
+        if c.scope == "global" and c.status == "HAVE":
+            sm = store.get_series(c.series_id)
+            if sm and licence_reason(c.series_id, sm.publisher, sm.source_name):
+                pending += 1
     headline = CoverageHeadline(
         countries=len(countries),
         countries_with_gaps=sum(1 for c in countries if c[4] > 0),
@@ -43,6 +51,12 @@ def coverage_summary(
         unusable=unusable,
         gap=gap,
         coverage_pct=round(100 * summary.have / summary.applicable, 1) if summary.applicable else 0,
+        licence_pending=pending,
+        licensed_coverage_pct=(
+            round(100 * (summary.have - pending) / summary.applicable, 1)
+            if summary.applicable
+            else 0
+        ),
     )
     names = {c.concept_key: c.indicator for c in cells}
     by_indicator = [

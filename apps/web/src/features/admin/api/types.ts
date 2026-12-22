@@ -9,6 +9,10 @@ export type CoverageHeadline = {
   /** Not collected at all. */
   gap: number;
   coveragePct: number;
+  /** Covered pairs tagged "License" (publisher permission pending) */
+  licencePending: number;
+  /** Coverage if only data with no open licence were shown */
+  licensedCoveragePct: number;
 };
 
 export type IndicatorGap = {

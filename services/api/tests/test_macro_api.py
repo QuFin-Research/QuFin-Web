@@ -208,3 +208,17 @@ def test_no_vintage_is_stamped_before_its_period():
     fine = Vintage(date(2012, 12, 26), date(2012, 12, 27), OPEN_END, 89.0)
     out = not_before_period([early, gone, fine])
     assert [v.realtime_start for v in out] == [date(2012, 12, 27), date(2012, 12, 27)]
+
+
+def test_every_series_carries_the_publishers_credit_line(ingested, client):
+    [summary] = client.get("/v1/macro/series").json()
+    assert summary["credit"].startswith("Source: ")
+    assert summary["credit"].endswith(".")
+
+
+def test_credits_list_every_publisher_with_its_series_count(ingested, client):
+    body = client.get("/v1/macro/credits").json()
+    assert "calculated by QuFin" in body["derivedNote"]
+    [row] = body["publishers"]
+    assert row["series"] == 1
+    assert row["credit"].startswith("Source: ")

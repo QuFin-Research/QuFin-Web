@@ -42,6 +42,12 @@ export type MacroSeries = {
   /** ISO currency of amounts and prices; null when dimensionless */
   currency: string | null;
   sourceName: string | null;
+  /** The credit line the publisher asks for; show it wherever the series is shown */
+  credit: string;
+  /** The publisher's data portal */
+  creditUrl: string | null;
+  /** Why the series still needs a commercial licence (shown as "License"), else null */
+  licencePending: string | null;
   /** The publishing organisation under one spelling, for grouping */
   publisher: string | null;
   /** ISO3.PILLAR.INDICATOR.FREQ.ADJUSTMENT, unique across series */
@@ -267,3 +273,18 @@ export type StudioQuery =
       metric: StudioMetric;
       years: number;
     };
+
+/** One publisher behind the live series, with the credit line it asks for. */
+export type DataCredit = {
+  publisher: string;
+  credit: string;
+  creditUrl: string | null;
+  series: number;
+  /** How many of the series are tagged "License" (permission pending) */
+  licenceSeries: number;
+};
+
+export type DataCredits = {
+  derivedNote: string;
+  publishers: DataCredit[];
+};
