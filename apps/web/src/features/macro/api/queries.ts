@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import {
   getComparison,
+  getDataCredits,
   getMacroRevisions,
   getMacroSeries,
   getMacroSeriesList,
@@ -31,6 +32,15 @@ export const macroQueries = {
     queryOptions({
       queryKey: [...macroQueries.all(), 'revisions', id, period] as const,
       queryFn: () => getMacroRevisions(id, period)
+    })
+};
+
+export const creditQueries = {
+  all: () => ['credits'] as const,
+  list: () =>
+    queryOptions({
+      queryKey: [...creditQueries.all(), 'list'] as const,
+      queryFn: () => getDataCredits()
     })
 };
 

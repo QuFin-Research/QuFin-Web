@@ -45,6 +45,12 @@ class MacroSeries(ApiModel):
         description="The publishing organisation under one spelling, for grouping and filtering",
     )
     release_name: str | None = Field(description="The release the series is published in")
+    credit: str = Field(
+        default="",
+        description="The credit line the publisher asks for, e.g. 'Source: International "
+        "Monetary Fund, <database>.'; show it wherever the series is shown",
+    )
+    credit_url: str | None = Field(default=None, description="The publisher's data portal")
     canonical_code: str | None = Field(
         default=None,
         description="ISO3.PILLAR.INDICATOR.FREQ.ADJUSTMENT, unique across every series",
@@ -55,6 +61,21 @@ class MacroSeries(ApiModel):
         "TRADE or FISCAL; ENERGY, MARKETS and HOUSING are stored and shown, never scored",
     )
     country_iso3: str | None = Field(default=None, description="ISO 3166 alpha-3 of the country")
+
+
+class DataCredit(ApiModel):
+    """One publisher whose data QuFin shows, with the credit line it asks for."""
+
+    publisher: str
+    credit: str
+    credit_url: str | None
+    series: int
+
+
+class DataCredits(ApiModel):
+    data: DataOrigin = Field(default="live", description=ORIGIN_DESCRIPTION)
+    derived_note: str = Field(description="How QuFin's own calculations are marked")
+    publishers: list[DataCredit]
 
 
 class SeriesChange(ApiModel):

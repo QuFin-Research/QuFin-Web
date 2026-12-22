@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from app.core.auth import DbSession
 from app.core.clock import Today
 from app.data.aliases import catalog_id
+from app.data.credits import DERIVED_NOTE, credit_for
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID, ChangeKind
 from app.data.taxonomy import COUNTRY_BY_ISO2
@@ -13,6 +14,8 @@ from app.domain.changes import change_measures
 from app.jobs.check_data import LAG_WINDOW, SeriesStatus, macro_status
 from app.schemas.freshness import DataFreshness, DataTimeliness
 from app.schemas.macro import (
+    DataCredit,
+    DataCredits,
     MacroObservation,
     MacroRevision,
     MacroRevisionHistory,
@@ -48,8 +51,11 @@ def _series(meta: SeriesMeta) -> MacroSeries:
     if entry is not None:  # the catalog is the source of truth, so a re-tag needs no re-load
         fields["cycle"] = entry.cycle
     country = COUNTRY_BY_ISO2.get(meta.country)
+    credit, credit_url = credit_for(meta.publisher, meta.source_name, meta.release_name)
     return MacroSeries(
         **fields,
+        credit=credit,
+        credit_url=credit_url,
         country_iso3=country.iso3 if country else None,
         name=concept.name,
         explanation=concept.explanation,
@@ -85,6 +91,23 @@ def _require(store: MacroStore, series_id: str) -> SeriesMeta:
     if meta is None or store.lifecycle_of(meta.id) != "live":
         raise HTTPException(status_code=404, detail="Series not ingested")
     return meta
+
+
+@router.get("/credits", response_model=DataCredits)
+def data_credits(store: Store) -> DataCredits:
+    """Every publisher behind the live series, with its credit line and data portal."""
+    counts: dict[str, tuple[str | None, int]] = {}
+    for s in store.list_series():
+        if store.lifecycle_of(s.meta.id) != "live":
+            continue
+        name = s.meta.publisher or s.meta.source_name or "unknown source"
+        counts[name] = (s.meta.source_name, counts.get(name, (None, 0))[1] + 1)
+    rows = []
+    for name, (source_name, n) in counts.items():
+        line, url = credit_for(name, source_name)
+        rows.append(DataCredit(publisher=name, credit=line, credit_url=url, series=n))
+    rows.sort(key=lambda r: (-r.series, r.publisher))
+    return DataCredits(derived_note=DERIVED_NOTE, publishers=rows)
 
 
 @router.get("/series", response_model=list[MacroSeriesSummary])

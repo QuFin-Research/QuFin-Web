@@ -70,6 +70,13 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
+        title: 'Data sources',
+        url: '/dashboard/data-sources',
+        icon: 'world',
+        isActive: false,
+        items: []
+      },
+      {
         title: 'Comparison studio',
         url: '/dashboard/studio',
         icon: 'adjustments',
