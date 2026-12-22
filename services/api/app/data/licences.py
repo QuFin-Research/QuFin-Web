@@ -20,10 +20,6 @@ PENDING_PUBLISHERS: dict[str, str] = {
         "OECD terms of 1 July 2024 restrict some uses; written permission not yet requested "
         "or received for a paid product."
     ),
-    "BIS": (
-        "BIS terms allow commercial products only if their inclusion adds no charge for "
-        "users; a subscription needs the BIS's confirmation."
-    ),
     "SNB": "Swiss National Bank terms: non-commercial use only; permission needed.",
     "BoJ": "Bank of Japan notice blocks commercial copying; request sent 16 Dec 2026.",
     "WTO": "WTO terms: permission needed for commercial use; request sent 10 Dec 2026.",
@@ -36,7 +32,8 @@ PENDING_PUBLISHERS: dict[str, str] = {
 def licence_reason(series_id: str, publisher: str | None, source_name: str | None) -> str | None:
     """Why this series needs a licence, or None when none is known to be needed."""
     entry = BY_ID.get(catalog_id(series_id))
-    if entry is not None and entry.licence_note:
+    # BIS keeps its conditions in the catalog note, but the owner decided not to tag it.
+    if entry is not None and entry.licence_note and entry.source != "bis":
         return entry.licence_note
     key = publisher or source_name
     if key is None:

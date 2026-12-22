@@ -10,7 +10,7 @@ Rows marked *to confirm* have not yet been checked against the publisher's terms
 
 ## Owner decision, 22 Dec 2026: load everything, tag "License"
 
-The publishers named below have not replied to permission requests, or QuFin has not yet
+The publishers named below (BIS excluded by the owner on 23 Dec 2026) have not replied to permission requests, or QuFin has not yet
 asked. The owner decided to load their data anyway and mark every such series **License** on
 the chart and on the Data sources page, so it is plain which figures still wait for a licence.
 The tag says "permission pending", not "cleared". If QuFin is sold to subscribers, these
