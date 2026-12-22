@@ -907,3 +907,23 @@ reviewed records; `doctor` reports what is missing.
 - **Still to source:** unemployment, trade and current account, debt and budget, producer prices
   (the FSO publishes only a spreadsheet whose address changes with each release), building
   permits, wages. About ten gaps are US-specific and need a "not applicable" decision.
+
+### Switzerland, 23 Dec 2026 (round two: Swiss National Bank)
+
+- **Loaded (4 series, original producer: Swiss National Bank, SNB):** current account balance and
+  goods balance (quarterly, cube `bopcurrq`, from 1990; the cube starts 1983), monetary aggregate
+  M3 (monthly level, `snbmonagg`, from 1990) and the Confederation 3-month money market rate
+  (monthly average, `zimoma` code `EG3M`, from 1992 when the table starts). Read keyless from the
+  SNB data portal with `ingest-snb`, one request a second, plain client name. Dimension codes
+  verified against each cube's `/dimensions/en` on 23 Dec 2026.
+- **Terms and tag:** non-commercial use only (snb.ch copyright page, read 22 Dec 2026). Allowed
+  under QuFin's declared non-commercial use; tagged "License" for the day that changes
+  (docs/licence-register.md).
+- **Design choice:** the 3-month rate is a monthly average, not a daily close; the SNB table
+  offers no daily series for it. M3 is the SNB's own monthly series, not seasonally adjusted.
+- **Not loaded:** the 2-year and 10-year yields (the SNB cubes stopped in July 2025, so they are
+  not timely); public finances (`pubfin` on the SNB portal repeats the Federal Finance
+  Administration's figures and mixes in its forecasts for 2026 to 2030, so the original producer
+  is read instead, see below).
+- **Still to source:** unemployment, producer prices, building permits, wages, government budget
+  balance and debt (Federal Finance Administration, Excel files).

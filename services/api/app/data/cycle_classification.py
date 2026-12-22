@@ -31,6 +31,7 @@ from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
 from app.data.reserves_ids import RESERVES
+from app.data.snb_ids import SNB_SERIES
 from app.data.statcan_ids import STATCAN_SERIES
 from app.data.worldbank_ids import WB_SERIES
 
@@ -142,6 +143,7 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     **{s.id: (s.cycle, s.cycle_reason) for s in MLIT_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in STATCAN_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in FSO_SERIES},
+    **{s.id: (s.cycle, s.cycle_reason) for s in SNB_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in BOC_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in ABS_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in RBA_SERIES},

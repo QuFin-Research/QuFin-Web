@@ -275,6 +275,11 @@ HISTORY_NOTES.update(
             "turnover survey begins in January 2021; the Office publishes no older monthly "
             "wholesale series."
         ),
+        "SNB_BILL_3M": (
+            "Starts 1992: the Swiss National Bank holds no monthly value for Confederation "
+            "money market debt register claims (3-month) before January 1992 (earlier months "
+            "are empty in the published table)."
+        ),
         "FSO_JOB_VACANCIES": (
             "Starts 1997: the Office holds no published count before the first quarter of 1997 "
             "(earlier quarters are marked as existing but not disseminated)."

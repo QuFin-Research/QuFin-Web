@@ -27,6 +27,7 @@ uv run python -m app.cli ingest-estat                # Japan e-Stat: consumer pr
 uv run python -m app.cli ingest-mlit                # Japan MLIT: property price indices
 uv run python -m app.cli ingest-statcan             # Canada Statistics Canada series
 uv run python -m app.cli ingest-fso                  # Switzerland Federal Statistical Office series
+uv run python -m app.cli ingest-snb                  # Switzerland National Bank series
 uv run python -m app.cli ingest-boc                 # Canada Bank of Canada yields
 uv run python -m app.cli ingest-abs                 # Australia Bureau of Statistics series
 uv run python -m app.cli ingest-rba                 # Australia Reserve Bank tables
@@ -86,6 +87,7 @@ from app.connectors.oecd import OecdClient
 from app.connectors.ons import OnsCalendarClient, OnsClient
 from app.connectors.rba_csv import RbaCsvClient
 from app.connectors.singstat import SingStatClient
+from app.connectors.snb import SnbClient
 from app.connectors.statcan import StatcanClient
 from app.connectors.treasury import TreasuryClient
 from app.connectors.worldbank import WorldBankClient
@@ -122,6 +124,7 @@ from app.jobs import (
     ingest_national,
     ingest_oecd,
     ingest_ons,
+    ingest_snb,
     ingest_staged,
     ingest_statcan,
     ingest_treasury,
@@ -600,6 +603,19 @@ def _ingest_fso(args: argparse.Namespace) -> int:
     series_ids = args.series or [s.id for s in CATALOG if s.source == "fso"]
     with FsoClient(raw=_raw_zone()) as client, session_scope() as session:
         results = ingest_fso.ingest(client, session, series_ids, args.start)
+        checks = _release_check(session)
+    for r in results:
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
+        print(f"{r.series_id:<28} {status}")
+    _finish_report(checks)
+    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _ingest_snb(args: argparse.Namespace) -> int:
+    upgrade_to_head(get_engine())
+    series_ids = args.series or [s.id for s in CATALOG if s.source == "snb"]
+    with SnbClient(raw=_raw_zone()) as client, session_scope() as session:
+        results = ingest_snb.ingest(client, session, series_ids, args.start)
         checks = _release_check(session)
     for r in results:
         status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
@@ -1338,6 +1354,15 @@ def main(argv: list[str] | None = None) -> int:
         "--start", type=date.fromisoformat, default=DEFAULT_OBSERVATION_START, help="first period"
     )
     fso.set_defaults(func=_ingest_fso)
+
+    snb = sub.add_parser(
+        "ingest-snb", help="ingest Switzerland series from the Swiss National Bank"
+    )
+    snb.add_argument("series", nargs="*", help="series ids (default: every one)")
+    snb.add_argument(
+        "--start", type=date.fromisoformat, default=DEFAULT_OBSERVATION_START, help="first period"
+    )
+    snb.set_defaults(func=_ingest_snb)
 
     health = sub.add_parser("source-health", help="show the health record of every supplier")
     health.set_defaults(func=_source_health)

@@ -249,8 +249,9 @@ _SOURCES: tuple[CountrySources, ...] = (
             "keyless",
             terms=date(2026, 12, 22),
             verified=date(2026, 12, 22),
-            note="terms read 22 Dec 2026: data may be used for non-commercial purposes only "
-            "(snb.ch copyright page); NOT loaded until the owner decides (rule 7)",
+            note="connector `snb`; terms read 22 Dec 2026: non-commercial use only (snb.ch "
+            "copyright page), allowed under the declared non-commercial use, tagged License; "
+            "in use: current account, goods balance, M3, 3-month rate",
         ),
     ),
     CountrySources(

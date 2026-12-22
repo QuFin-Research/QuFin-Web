@@ -40,6 +40,7 @@ from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
 from app.data.reserves_ids import RESERVES
+from app.data.snb_ids import SNB_SERIES
 from app.data.statcan_ids import STATCAN_SERIES
 from app.data.worldbank_ids import WB_SERIES
 
@@ -886,6 +887,7 @@ SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in ESTAT_SERIES}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MLIT_SERIES}
 SERIES_CONCEPTS |= {("CA", s.id): s.concept for s in STATCAN_SERIES}
 SERIES_CONCEPTS |= {("CH", s.id): s.concept for s in FSO_SERIES}
+SERIES_CONCEPTS |= {("CH", s.id): s.concept for s in SNB_SERIES}
 SERIES_CONCEPTS |= {("CA", s.id): s.concept for s in BOC_SERIES}
 SERIES_CONCEPTS |= {("AU", s.id): s.concept for s in ABS_SERIES}
 SERIES_CONCEPTS |= {("AU", s.id): s.concept for s in RBA_SERIES}
