@@ -489,6 +489,16 @@ export function MacroView() {
                     ).{' '}
                   </>
                 ) : null}
+                {selected.licencePending ? (
+                  <>
+                    <span
+                      className='rounded border border-amber-500 px-1 text-xs font-medium text-amber-500'
+                      title={selected.licencePending}
+                    >
+                      License
+                    </span>{' '}
+                  </>
+                ) : null}
                 Latest period released{' '}
                 {selected.timeliness.latestSourceRelease ?? '—'}
                 {selected.timeliness.fredDelayDays > 0

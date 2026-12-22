@@ -57,6 +57,7 @@ export function DataSourcesView() {
               <TableHead>Publisher</TableHead>
               <TableHead>Credit</TableHead>
               <TableHead>Data</TableHead>
+              <TableHead>Licence</TableHead>
               <TableHead className="text-right">Series</TableHead>
             </TableRow>
           </TableHeader>
@@ -75,6 +76,18 @@ export function DataSourcesView() {
                     >
                       {p.creditUrl.replace("https://", "")}
                     </a>
+                  ) : (
+                    "—"
+                  )}
+                </TableCell>
+                <TableCell>
+                  {p.licenceSeries > 0 ? (
+                    <span className="rounded border border-amber-500 px-1 text-xs font-medium text-amber-500">
+                      License
+                      {p.licenceSeries < p.series
+                        ? ` (${p.licenceSeries} of ${p.series})`
+                        : ""}
+                    </span>
                   ) : (
                     "—"
                   )}

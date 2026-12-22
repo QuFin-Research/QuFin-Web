@@ -76,6 +76,10 @@ SHORT_NAMES: dict[str, str] = {
     "U.S. Office of Management and Budget": "OMB",
     "JP. Cabinet Office": "Japan Cabinet Office",
     "Moody's": "Moody's",
+    "Swiss National Bank": "SNB",
+    "Bank of Japan": "BoJ",
+    "World Trade Organization": "WTO",
+    "National Bureau of Statistics of China": "NBS",
     "Lewis, Daniel J.; Mertens, Karel; Stock, James H.": "Lewis, Mertens and Stock",
 }
 

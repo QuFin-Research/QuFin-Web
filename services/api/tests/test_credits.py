@@ -48,3 +48,12 @@ def test_joint_sources_are_shortened_part_by_part_and_never_end_in_two_periods()
     line, _ = credit_for("Lewis, Daniel J.; Mertens, Karel; Stock, James H.", None)
     assert line == "Source: Lewis, Mertens and Stock."
     assert credit_for("JP. Cabinet Office", None)[0] == "Source: Japan Cabinet Office."
+
+
+def test_pending_publishers_are_tagged_and_cleared_ones_are_not():
+    from app.data.licences import licence_reason
+
+    assert licence_reason("IMF_RES_BRN", "International Monetary Fund", None)
+    assert licence_reason("X", "Swiss National Bank", None)
+    assert licence_reason("ABS_X", "Australian Bureau of Statistics", None) is None
+    assert licence_reason("X", "World Bank", None) is None

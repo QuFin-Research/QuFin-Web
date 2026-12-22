@@ -8,6 +8,19 @@ or a licence is signed.
 **Status:** In use · Planned · Needs licence · Excluded. **Last reviewed:** 4 Nov 2026.
 Rows marked *to confirm* have not yet been checked against the publisher's terms page.
 
+## Owner decision, 22 Dec 2026: load everything, tag "License"
+
+The publishers named below have not replied to permission requests, or QuFin has not yet
+asked. The owner decided to load their data anyway and mark every such series **License** on
+the chart and on the Data sources page, so it is plain which figures still wait for a licence.
+The tag says "permission pending", not "cleared". If QuFin is sold to subscribers, these
+publishers' permission (or removal of their data) comes first. The list is in
+`app/data/licences.py` (`PENDING_PUBLISHERS`, plus any series whose catalog entry has a
+`licence_note`); removing a row there, with the date and the publisher's reply recorded here,
+takes the tag off. The admin coverage tile shows coverage with and without the tagged series.
+Rule 7 and rule 34 currently say licence comes before serving: **this decision needs a
+rule book amendment (rule 26), which is the owner's to approve.**
+
 ## In use
 
 | Source | Data | Redistribution in a paid product | Attribution | Cost | Notes |

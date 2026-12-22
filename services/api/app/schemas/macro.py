@@ -16,6 +16,10 @@ class MacroSeries(ApiModel):
     acronym: str | None = Field(
         description="The indicator's global acronym, e.g. CPI, whatever the country calls its own"
     )
+    licence_pending: str | None = Field(
+        default=None,
+        description='Why this series still needs a commercial licence; shown as "License"',
+    )
     source: str
     title: str = Field(description="The source's official title (for the tooltip)")
     units: str
@@ -70,6 +74,9 @@ class DataCredit(ApiModel):
     credit: str
     credit_url: str | None
     series: int
+    licence_series: int = Field(
+        default=0, description='How many of these series are tagged "License" (permission pending)'
+    )
 
 
 class DataCredits(ApiModel):
