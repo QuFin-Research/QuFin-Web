@@ -82,7 +82,7 @@ export function DataSourcesView() {
                 </TableCell>
                 <TableCell>
                   {p.licenceSeries > 0 ? (
-                    <span className="rounded border border-amber-500 px-1 text-xs font-medium text-amber-500">
+                    <span className="rounded border border-red-500 px-1 text-xs font-medium text-red-500">
                       License
                       {p.licenceSeries < p.series
                         ? ` (${p.licenceSeries} of ${p.series})`
