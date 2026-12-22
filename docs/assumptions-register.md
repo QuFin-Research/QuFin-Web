@@ -890,3 +890,20 @@ reviewed records; `doctor` reports what is missing.
   (a doctor check or a test); one is open: the release check on a schedule independent of
   ingestion (the last scheduled refresh ran on 17 Dec 2026), which needs the owner's approval to
   create the scheduled task.
+
+### Switzerland, 22 Dec 2026 (first batch)
+
+- **Loaded (4 series, original producer: Federal Statistical Office, FSO):** retail trade nominal
+  turnover index (2000), wholesale nominal turnover index (2021), job vacancies (1997) and jobs
+  (1991), all seasonally adjusted, read from the FSO's SDMX service (`ingest-fso`). Terms read at
+  opendata.swiss on 22 Dec 2026: open use, source named. Index bases are the FSO's own.
+- **Not loaded, duplicate:** the real retail turnover index duplicates Eurostat's `ESTAT_RETAIL_CH`,
+  which republishes it (rule 16). Rule 38 prefers the FSO; the change goes through a source
+  decision and a measured release cycle, not a second series.
+- **Not loaded, terms:** the Swiss National Bank allows its data for non-commercial purposes only
+  (snb.ch copyright page, read 22 Dec 2026). The 3-month yield (`zimoma`, 1972) and money supply
+  (`snbmonagg`, 1984) are verified and waiting for the owner's decision on commercial use (rule 7).
+  The SNB 10-year and 2-year Confederation yield cubes stopped in July 2025.
+- **Still to source:** unemployment, trade and current account, debt and budget, producer prices
+  (the FSO publishes only a spreadsheet whose address changes with each release), building
+  permits, wages. About ten gaps are US-specific and need a "not applicable" decision.

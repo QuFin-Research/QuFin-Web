@@ -234,8 +234,24 @@ _SOURCES: tuple[CountrySources, ...] = (
     ),
     CountrySources(
         "CHE",
-        _p("Federal Statistical Office", "https://www.bfs.admin.ch", "bulk_file"),
-        _p("Swiss National Bank", "https://data.snb.ch/api", "keyless"),
+        _p(
+            "Federal Statistical Office",
+            "https://disseminate.stats.swiss/rest",
+            "keyless",
+            terms=date(2026, 12, 22),
+            verified=date(2026, 12, 22),
+            note="connector `fso` (SDMX CSV), terms: open use, source named (opendata.swiss "
+            "terms_by); in use: turnover, job vacancies, jobs",
+        ),
+        _p(
+            "Swiss National Bank",
+            "https://data.snb.ch/api",
+            "keyless",
+            terms=date(2026, 12, 22),
+            verified=date(2026, 12, 22),
+            note="terms read 22 Dec 2026: data may be used for non-commercial purposes only "
+            "(snb.ch copyright page); NOT loaded until the owner decides (rule 7)",
+        ),
     ),
     CountrySources(
         "NZL",

@@ -24,6 +24,7 @@ from app.data.census_ids import CENSUS_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
 from app.data.estat_ids import ESTAT_SERIES
+from app.data.fso_ids import FSO_SERIES
 from app.data.gap_ids import (
     BCB_COUNTRY,
     BCB_SERIES,
@@ -884,6 +885,7 @@ SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MOF_SERIES}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in ESTAT_SERIES}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MLIT_SERIES}
 SERIES_CONCEPTS |= {("CA", s.id): s.concept for s in STATCAN_SERIES}
+SERIES_CONCEPTS |= {("CH", s.id): s.concept for s in FSO_SERIES}
 SERIES_CONCEPTS |= {("CA", s.id): s.concept for s in BOC_SERIES}
 SERIES_CONCEPTS |= {("AU", s.id): s.concept for s in ABS_SERIES}
 SERIES_CONCEPTS |= {("AU", s.id): s.concept for s in RBA_SERIES}

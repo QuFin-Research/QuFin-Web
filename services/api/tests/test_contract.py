@@ -125,3 +125,18 @@ def test_construction_history_file_is_read_newest_first_with_preliminary_marks()
         (date(2026, 9, 1), 90.0),
         (date(2026, 10, 1), 100.0),
     ]
+
+
+def test_fso_csv_reads_months_and_quarters_and_skips_missing_values():
+    from app.connectors.fso import parse_csv
+
+    content = (
+        b"DATAFLOW,NOGA,TIME_PERIOD,OBS_VALUE,OBS_STATUS\n"
+        b"x,47,2026-Q3,5.5,A\n"
+        b"x,47,2026-Q2,,L\n"
+        b"x,47,2026-10,100.25,P\n"
+    )
+    assert parse_csv(content) == [
+        (date(2026, 7, 1), 5.5),
+        (date(2026, 10, 1), 100.25),
+    ]

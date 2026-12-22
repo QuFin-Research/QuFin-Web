@@ -264,6 +264,23 @@ _HICP = (
     "Starts 1997-01: the ECB index begins in January 1996, so the annual rate begins a year later."
 )
 _BPKEYS = ("GCRE", "GDEB", "IN1BAL", "IN2BAL", "KABAL", "SBAL", "SCRE", "SDEB")
+HISTORY_NOTES.update(
+    {
+        "FSO_RETAIL_SALES": (
+            "Starts 2000: the Federal Statistical Office's turnover survey states its monthly "
+            "series run from 2000; no older series of the same measure was found."
+        ),
+        "FSO_WHOLESALE_SALES": (
+            "Starts 2021: the wholesale trade breakdown of the Federal Statistical Office's "
+            "turnover survey begins in January 2021; the Office publishes no older monthly "
+            "wholesale series."
+        ),
+        "FSO_JOB_VACANCIES": (
+            "Starts 1997: the Office holds no published count before the first quarter of 1997 "
+            "(earlier quarters are marked as existing but not disseminated)."
+        ),
+    }
+)
 _VIP = (
     "Starts 1993: the API holds 2002 on and was joined to Census's own seasonally adjusted history "
     "workbooks, equal over the 298 months both hold; the history page offers none before "
