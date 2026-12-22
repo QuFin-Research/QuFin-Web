@@ -8,18 +8,19 @@ or a licence is signed.
 **Status:** In use · Planned · Needs licence · Excluded. **Last reviewed:** 4 Nov 2026.
 Rows marked *to confirm* have not yet been checked against the publisher's terms page.
 
-## Owner decision, 22 Dec 2026: load everything, tag "License"
+## Declared use: non-commercial (owner, 23 Dec 2026)
 
-The publishers named below (BIS excluded by the owner on 23 Dec 2026) have not replied to permission requests, or QuFin has not yet
-asked. The owner decided to load their data anyway and mark every such series **License** on
-the chart and on the Data sources page, so it is plain which figures still wait for a licence.
-The tag says "permission pending", not "cleared". If QuFin is sold to subscribers, these
-publishers' permission (or removal of their data) comes first. The list is in
-`app/data/licences.py` (`PENDING_PUBLISHERS`, plus any series whose catalog entry has a
-`licence_note`); removing a row there, with the date and the publisher's reply recorded here,
-takes the tag off. The admin coverage tile shows coverage with and without the tagged series.
-Rule 7 and rule 34 currently say licence comes before serving: **this decision needs a
-rule book amendment (rule 26), which is the owner's to approve.**
+QuFin is used for the owner's personal research and data analysis. It is not sold, no one is
+charged for it, and it earns no revenue. Rule 7 applies to "a product sold to others", so under
+this declaration a source whose terms allow non-commercial use is eligible (rules 7, 34, 37).
+This is recorded here, in the register rule 7 points to; the rule book is unchanged.
+
+**If this ever changes** (a subscription, a fee, a customer), the declaration ends the same day
+and every series tagged **License** needs the publisher's written permission, or must be removed,
+before it is shown. That is the only reason for the tag: it lists the data to license in that
+case. The list is `app/data/licences.py` (`PENDING_PUBLISHERS`, plus catalog `licence_note`s).
+BIS is not tagged (owner, 23 Dec 2026). Non-commercial use is not unlimited: read each source's
+terms for limits on display to others (for example Michigan: research or strictly internal use).
 
 ## In use
 
