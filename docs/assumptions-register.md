@@ -925,5 +925,13 @@ reviewed records; `doctor` reports what is missing.
   not timely); public finances (`pubfin` on the SNB portal repeats the Federal Finance
   Administration's figures and mixes in its forecasts for 2026 to 2030, so the original producer
   is read instead, see below).
-- **Still to source:** unemployment, producer prices, building permits, wages, government budget
-  balance and debt (Federal Finance Administration, Excel files).
+- **Not loaded, too late:** Eurostat's Swiss monthly unemployment rate (`une_rt_m`, geo CH, from
+  2010) was loaded and removed the same day: its latest month was September while October was
+  due 1 Dec, so it failed the release check (it republishes the FSO's rate, which is the
+  original producer).
+- **FSO PX-Web (`www.pxweb.bfs.admin.ch/api/v1/en`):** the root lists 576 tables. A burst of
+  about 40 requests, one a second, got HTTP 429 ("too many requests in too short timeframe") on
+  23 Dec 2026. Per rule 28 nothing more was asked that day; retry later at a slower pace
+  (one request every 5 seconds or slower), or find the published limit first.
+- **Still to source:** unemployment (FSO or SECO), producer prices, building permits, wages,
+  government budget balance and debt (Federal Finance Administration, Excel files).
