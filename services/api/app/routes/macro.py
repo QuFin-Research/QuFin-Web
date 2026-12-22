@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from app.core.auth import DbSession
 from app.core.clock import Today
 from app.data.aliases import catalog_id
-from app.data.credits import DERIVED_NOTE, credit_for
+from app.data.credits import DERIVED_NOTE, credit_for, short_name
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID, ChangeKind
 from app.data.taxonomy import COUNTRY_BY_ISO2
@@ -96,16 +96,19 @@ def _require(store: MacroStore, series_id: str) -> SeriesMeta:
 @router.get("/credits", response_model=DataCredits)
 def data_credits(store: Store) -> DataCredits:
     """Every publisher behind the live series, with its credit line and data portal."""
-    counts: dict[str, tuple[str | None, int]] = {}
+    counts: dict[str, list] = {}  # short name -> [credit line, link, series]
     for s in store.list_series():
         if store.lifecycle_of(s.meta.id) != "live":
             continue
         name = s.meta.publisher or s.meta.source_name or "unknown source"
-        counts[name] = (s.meta.source_name, counts.get(name, (None, 0))[1] + 1)
-    rows = []
-    for name, (source_name, n) in counts.items():
-        line, url = credit_for(name, source_name)
-        rows.append(DataCredit(publisher=name, credit=line, credit_url=url, series=n))
+        short = short_name(name)  # two spellings of one publisher are one row
+        if short not in counts:
+            counts[short] = [*credit_for(name, s.meta.source_name), 0]
+        counts[short][2] += 1
+    rows = [
+        DataCredit(publisher=short, credit=line, credit_url=url, series=n)
+        for short, (line, url, n) in counts.items()
+    ]
     rows.sort(key=lambda r: (-r.series, r.publisher))
     return DataCredits(derived_note=DERIVED_NOTE, publishers=rows)
 

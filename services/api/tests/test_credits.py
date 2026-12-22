@@ -5,19 +5,19 @@ from app.data.credits import CREDITS, DERIVED_NOTE, credit_for
 
 def test_imf_credit_names_the_database_and_links_the_portal():
     line, url = credit_for("International Monetary Fund", "International Monetary Fund (x)", "IFS")
-    assert line == "Source: International Monetary Fund, IFS."
+    assert line == "Source: IMF, IFS."
     assert url == "https://data.imf.org"
 
 
 def test_world_bank_is_credited_as_the_world_bank_group_and_names_its_dataset():
     line, url = credit_for("World Bank", "World Bank (from national sources)", "anything")
-    assert line == "Source: The World Bank Group, World Development Indicators."
+    assert line == "Source: World Bank, World Development Indicators."
     assert url == "https://data.worldbank.org"
 
 
 def test_statistics_canada_credit_carries_the_licence_wording():
     line, _ = credit_for("Statistics Canada", "Statistics Canada", "Retail trade")
-    assert line.startswith("Source: Statistics Canada, Retail trade.")
+    assert line.startswith("Source: StatCan, Retail trade.")
     assert "'as is' basis with the permission of Statistics Canada" in line
 
 
@@ -29,3 +29,22 @@ def test_an_unknown_publisher_is_still_named_and_has_no_link():
 def test_every_credit_has_a_name_and_the_derived_note_says_qufin_calculates():
     assert all(c.name for c in CREDITS.values())
     assert "calculated by QuFin" in DERIVED_NOTE
+
+
+def test_long_publisher_names_are_shortened():
+    from app.data.credits import short_name
+
+    assert short_name("Bank for International Settlements") == "BIS"
+    assert short_name("Board of Governors of the Federal Reserve System") == "Federal Reserve"
+    assert short_name("Some Agency") == "Some Agency"
+
+
+def test_joint_sources_are_shortened_part_by_part_and_never_end_in_two_periods():
+    from app.data.credits import short_name
+
+    assert short_name("U.S. Census Bureau; U.S. Department of Housing and Urban Development") == (
+        "Census; HUD"
+    )
+    line, _ = credit_for("Lewis, Daniel J.; Mertens, Karel; Stock, James H.", None)
+    assert line == "Source: Lewis, Mertens and Stock."
+    assert credit_for("JP. Cabinet Office", None)[0] == "Source: Japan Cabinet Office."

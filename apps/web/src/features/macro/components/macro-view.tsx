@@ -476,15 +476,19 @@ export function MacroView() {
               <span className='block'>
                 {selected.credit || `Source: ${selected.sourceName ?? 'unknown'}.`}{' '}
                 {selected.creditUrl ? (
-                  <a
-                    href={selected.creditUrl}
-                    target='_blank'
-                    rel='noreferrer'
-                    className='underline'
-                  >
-                    {selected.creditUrl.replace('https://', '')}
-                  </a>
-                ) : null}{' '}
+                  <>
+                    (
+                    <a
+                      href={selected.creditUrl}
+                      target='_blank'
+                      rel='noreferrer'
+                      className='underline'
+                    >
+                      {selected.creditUrl.replace('https://', '')}
+                    </a>
+                    ).{' '}
+                  </>
+                ) : null}
                 Latest period released{' '}
                 {selected.timeliness.latestSourceRelease ?? '—'}
                 {selected.timeliness.fredDelayDays > 0
