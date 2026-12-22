@@ -99,7 +99,7 @@ def classify(units: str, country: str, source: str = "") -> UnitInfo:
         return UnitInfo("price_per_unit" if currency else "unknown", currency, basis)
     if own := _national_amount(text, country):  # yen, pounds, "Domestic Currency"
         return UnitInfo("amount_currency", own, basis)
-    if "dollar" in text or "euro" in text:
+    if "dollar" in text or "euro" in text or "franc" in text:
         currency = _currency(text, country, source)
         return UnitInfo("amount_currency" if currency else "unknown", currency, basis)
     if basis in {"persons", "units", "number", ""} or text in {"thousands", "level in thousands"}:

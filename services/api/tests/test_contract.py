@@ -140,3 +140,18 @@ def test_fso_csv_reads_months_and_quarters_and_skips_missing_values():
         (date(2026, 7, 1), 5.5),
         (date(2026, 10, 1), 100.25),
     ]
+
+
+def test_snb_csv_picks_rows_by_code_and_skips_empty_values():
+    from datetime import date
+
+    from app.connectors.snb import parse_csv
+
+    body = (
+        '\ufeff"CubeId";"zimoma"\n"PublishingDate";"2026-12-01 14:30"\n\n"Date";"D0";"Value"\n'
+        '"1992-01";"EG3M";"7.264"\n"1992-02";"EG3M";\n"1992-03";"SARON";"1.0"\n'
+        '"1992-04";"EG3M";"7.1"\n'
+    ).encode()
+    assert parse_csv(body, ("EG3M",)) == [(date(1992, 1, 1), 7.264), (date(1992, 4, 1), 7.1)]
+    quarterly = b'"Date";"D0";"D1";"Value"\n"2026-Q3";"L0";"S";"-5.5"\n'
+    assert parse_csv(quarterly, ("L0", "S")) == [(date(2026, 7, 1), -5.5)]
