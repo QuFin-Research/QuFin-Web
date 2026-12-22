@@ -933,5 +933,10 @@ reviewed records; `doctor` reports what is missing.
   about 40 requests, one a second, got HTTP 429 ("too many requests in too short timeframe") on
   23 Dec 2026. Per rule 28 nothing more was asked that day; retry later at a slower pace
   (one request every 5 seconds or slower), or find the published limit first.
+  **Retried the same day at one request every 6 seconds (language `de`; `en` returns 400 for
+  table metadata): no 429.** Read the titles of the 60 tables on work, wages, services turnover
+  and construction. None fits: wages are the biennial structure survey, construction tables are
+  annual (new dwellings, projects), services turnover is the quarterly series already held through
+  `ingest-fso`. There is no unemployment, producer price or monthly building permit table there.
 - **Still to source:** unemployment (FSO or SECO), producer prices, building permits, wages,
   government budget balance and debt (Federal Finance Administration, Excel files).
