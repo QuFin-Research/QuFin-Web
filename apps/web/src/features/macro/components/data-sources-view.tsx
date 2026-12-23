@@ -58,6 +58,7 @@ export function DataSourcesView() {
               <TableHead>Credit</TableHead>
               <TableHead>Data</TableHead>
               <TableHead>Licence</TableHead>
+              <TableHead>If QuFin is sold</TableHead>
               <TableHead className="text-right">Series</TableHead>
             </TableRow>
           </TableHeader>
@@ -91,6 +92,9 @@ export function DataSourcesView() {
                   ) : (
                     "—"
                   )}
+                </TableCell>
+                <TableCell className="min-w-64 whitespace-normal">
+                  {p.commercialCondition ?? "—"}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">
                   {p.series}

@@ -8,6 +8,8 @@ Each publisher states how it wants to be named; QuFin shows that wording, never 
 - World Bank (CC BY 4.0, read 22 Dec 2026): "The World Bank Group, World Development Indicators".
 - Statistics Canada Open Licence (read 17 Dec 2026): "Source: Statistics Canada, <product>.
   Reproduced and distributed on an 'as is' basis with the permission of Statistics Canada."
+- Singapore Open Data Licence v1.0 (read 24 Dec 2026): name the source and link the licence.
+- Banco Central do Brasil (open data portal, read 24 Dec 2026): ODbL, a notice naming the licence.
 - Swiss FSO (opendata.swiss "terms_by", read 22 Dec 2026): the source named.
 
 Publishers without a stated format get "Source: <publisher>, <dataset>". QuFin's own changes,
@@ -45,6 +47,17 @@ CREDITS: dict[str, Credit] = {
     ),
     "Office for National Statistics (UK)": Credit("ONS", "https://www.ons.gov.uk"),
     "Australian Bureau of Statistics": Credit("ABS", "https://www.abs.gov.au"),
+    "Banco Central do Brasil": Credit(
+        "BCB",
+        "https://dadosabertos.bcb.gov.br",
+        "The trade balance is made available under the Open Database License (ODbL) v1.0.",
+    ),
+    "Singapore Department of Statistics": Credit(
+        "SingStat",
+        "https://tablebuilder.singstat.gov.sg",
+        "Made available under the terms of the Singapore Open Data Licence version 1.0 "
+        "(https://data.gov.sg/open-data-licence).",
+    ),
     "Census and Statistics Department (C&SD)": Credit("C&SD", "https://www.censtatd.gov.hk"),
     "Hong Kong Monetary Authority (HKMA)": Credit("HKMA", "https://apidocs.hkma.gov.hk"),
     "Reserve Bank of Australia": Credit("RBA", "https://www.rba.gov.au"),
@@ -71,8 +84,6 @@ SHORT_NAMES: dict[str, str] = {
     "Statistics Bureau of Japan": "Japan Statistics Bureau",
     "Bank of Canada": "BoC",
     "Bank of England": "BoE",
-    "Banco Central do Brasil": "BCB",
-    "Singapore Department of Statistics": "SingStat",
     "University of Michigan": "U. Michigan",
     "U.S. Department of Housing and Urban Development": "HUD",
     "U.S. Office of Management and Budget": "OMB",

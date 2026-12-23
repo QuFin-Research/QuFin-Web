@@ -8,7 +8,7 @@ from app.core.clock import Today
 from app.data.aliases import catalog_id
 from app.data.credits import DERIVED_NOTE, credit_for, short_name
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
-from app.data.licences import licence_reason
+from app.data.licences import COMMERCIAL_CONDITIONS, licence_reason
 from app.data.macro_catalog import BY_ID, ChangeKind
 from app.data.taxonomy import COUNTRY_BY_ISO2
 from app.domain.changes import change_measures
@@ -110,7 +110,14 @@ def data_credits(store: Store) -> DataCredits:
         if licence_reason(s.meta.id, s.meta.publisher, s.meta.source_name):
             counts[short][3] += 1
     rows = [
-        DataCredit(publisher=short, credit=line, credit_url=url, series=n, licence_series=lic)
+        DataCredit(
+            publisher=short,
+            credit=line,
+            credit_url=url,
+            series=n,
+            licence_series=lic,
+            commercial_condition=COMMERCIAL_CONDITIONS.get(short),
+        )
         for short, (line, url, n, lic) in counts.items()
     ]
     rows.sort(key=lambda r: (-r.series, r.publisher))

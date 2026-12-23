@@ -50,6 +50,25 @@ def test_joint_sources_are_shortened_part_by_part_and_never_end_in_two_periods()
     assert credit_for("JP. Cabinet Office", None)[0] == "Source: Japan Cabinet Office."
 
 
+def test_brazil_and_singapore_follow_the_terms_read_on_24_december():
+    from app.data.licences import COMMERCIAL_CONDITIONS, licence_reason
+
+    bcb, sg = "Banco Central do Brasil", "Singapore Department of Statistics"
+    assert "IBGE" in (licence_reason("BCB_24369", bcb, None) or "")
+    assert licence_reason("BCB_22707", bcb, None) is None
+    assert licence_reason("SINGSTAT_UNE", sg, None) is None
+    assert "https://data.gov.sg/open-data-licence" in credit_for(sg, None)[0]
+    assert "before they buy" in COMMERCIAL_CONDITIONS["BoC"]
+
+
+def test_every_commercial_condition_belongs_to_a_publisher_the_page_names():
+    from app.data.credits import SHORT_NAMES
+    from app.data.licences import COMMERCIAL_CONDITIONS
+
+    names = {c.name for c in CREDITS.values()} | set(SHORT_NAMES.values())
+    assert set(COMMERCIAL_CONDITIONS) <= names
+
+
 def test_pending_publishers_are_tagged_and_cleared_ones_are_not():
     from app.data.licences import licence_reason
 
