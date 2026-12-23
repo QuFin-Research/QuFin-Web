@@ -306,13 +306,15 @@ HISTORY_NOTES.update(
         "CSD_UNEMPLOYMENT_RATE": (
             "Holes from January 1990 to February 1993: checked 23 Dec 2026, table 210-06101 holds "
             "a value only for the 3-month windows ending March, June, September and December "
-            "before 1993 (26 empty months since 1990; the series is monthly from March 1993). "
+            "before 1993 (the first value from 1990 is March 1990, then 24 empty months inside "
+            "the series; it is monthly from March 1993). "
             "The table's notes give no reason. Not filled (rule 40.4)."
         ),
         "CSD_EMPLOYMENT": (
             "Holes from January 1990 to February 1993: checked 23 Dec 2026, table 210-06101 holds "
             "a value only for the 3-month windows ending March, June, September and December "
-            "before 1993 (26 empty months since 1990; the series is monthly from March 1993). "
+            "before 1993 (the first value from 1990 is March 1990, then 24 empty months inside "
+            "the series; it is monthly from March 1993). "
             "The table's notes give no reason. Not filled (rule 40.4)."
         ),
         "SNB_BILL_3M": (

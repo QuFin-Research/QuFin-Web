@@ -30,6 +30,9 @@ uv run python -m app.cli ingest-fso                  # Switzerland Federal Stati
 uv run python -m app.cli ingest-snb                  # Switzerland National Bank series
 uv run python -m app.cli ingest-censtatd             # Hong Kong Census and Statistics series
 uv run python -m app.cli ingest-hkma                 # Hong Kong Monetary Authority series
+uv run python -m app.cli intake-check                # rule 45: intake records against the catalog
+uv run python -m app.cli verify-coverage             # rule 45: compare the source with the records
+uv run python -m app.cli intake-draft SERIES...      # rule 45: probe a new series, draft its record
 uv run python -m app.cli ingest-boc                 # Canada Bank of Canada yields
 uv run python -m app.cli ingest-abs                 # Australia Bureau of Statistics series
 uv run python -m app.cli ingest-rba                 # Australia Reserve Bank tables
@@ -61,11 +64,13 @@ import sys
 import time
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.connectors.abs_api import AbsApiClient
 from app.connectors.abs_gfs import GfsClient
+from app.connectors.base import SourceError
 from app.connectors.bcb import BcbClient
 from app.connectors.bea import BeaCalendarClient, BeaClient
 from app.connectors.bis import BisCalendarClient, BisClient
@@ -640,6 +645,144 @@ def _ingest_hk(args: argparse.Namespace, source: str, client_type: type) -> int:
         print(f"{r.series_id:<28} {status}")
     _finish_report(checks)
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _intake_check(args: argparse.Namespace) -> int:
+    from app.jobs import intake_check
+
+    problems = intake_check.static_problems()
+    for p in problems:
+        print(f"{p.series_id:<28} {p.detail}")
+    print(f"intake-check: {len(problems)} problems")
+    return 1 if problems else 0
+
+
+def _probe_client(source: str) -> Any:
+    from app.connectors.snb import SnbClient
+
+    clients = {"censtatd": CensTatdClient, "hkma": HkmaClient, "snb": SnbClient}
+    return clients[source](raw=_raw_zone())
+
+
+def _verify_coverage(args: argparse.Namespace) -> int:
+    """Read each recorded series at its source and compare with the record (rule 45)."""
+    from app.domain.intake import load_records
+    from app.jobs import probe as probe_job
+
+    records = load_records()
+    ids = args.series or sorted(records)
+    failures = 0
+    clients: dict[str, Any] = {}
+    for series_id in ids:
+        rec, source = records.get(series_id), probe_job.source_of(series_id)
+        if rec is None or source is None:
+            print(f"{series_id:<28} FAIL no record or no probe")
+            failures += 1
+            continue
+        client = clients.setdefault(source, _probe_client(source))
+        try:
+            got = probe_job.probe(series_id, client)
+        except (SourceError, ValueError) as exc:
+            print(f"{series_id:<28} FAIL probe: {exc}")
+            failures += 1
+            continue
+        seen = (
+            got.first.isoformat(),
+            got.first_in_scope.isoformat(),
+            got.last.isoformat(),
+            got.frequency,
+            str(len(got.missing)),
+        )
+        held = (
+            rec.offered_first,
+            rec.offered_first_in_scope,
+            rec.offered_last,
+            rec.frequency,
+            rec.missing_periods,
+        )
+        if seen != held:
+            print(f"{series_id:<28} FAIL source offers {seen}, record says {held}")
+            failures += 1
+        else:
+            print(
+                f"{series_id:<28} ok {got.first_in_scope}..{got.last}, {len(got.missing)} missing"
+            )
+    for client in clients.values():
+        client.close()
+    print(f"verify-coverage: {failures} failures of {len(ids)}")
+    return 1 if failures else 0
+
+
+def _intake_draft(args: argparse.Namespace) -> int:
+    """Probe new series and write the fields only the source can give: the offered first, last and
+    frequency, the missing periods, the stored first and last, and the declaration. The fields a
+    person must find (search for older data, reasons, terms, other series, breaks) stay empty, so
+    `intake-check` fails until they are written (rule 45)."""
+    import csv
+
+    from sqlalchemy import select
+
+    from app.domain.contract import DECLARATIONS
+    from app.domain.intake import COLUMNS, RECORDS, load_records
+    from app.jobs import probe as probe_job
+    from app.stores.macro import MacroObservationRow
+
+    existing = load_records()
+    rows: list[dict[str, str]] = []
+    decls: list[list[str]] = []
+    clients: dict[str, Any] = {}
+    with session_scope() as session:
+        for series_id in args.series:
+            source = probe_job.source_of(series_id)
+            if source is None:
+                print(f"{series_id}: no probe for its source; add one to app/jobs/probe.py")
+                return 1
+            if series_id in existing:
+                print(f"{series_id}: a record exists; edit it by hand")
+                continue
+            client = clients.setdefault(source, _probe_client(source))
+            got = probe_job.probe(series_id, client)
+            periods = sorted(
+                session.scalars(
+                    select(MacroObservationRow.period)
+                    .where(MacroObservationRow.series_id == series_id)
+                    .distinct()
+                )
+            )
+            row = dict.fromkeys(COLUMNS, "")
+            row.update(
+                series_id=series_id,
+                date_checked=_today().isoformat(),
+                offered_first=got.first.isoformat(),
+                offered_first_in_scope=got.first_in_scope.isoformat(),
+                offered_last=got.last.isoformat(),
+                frequency=got.frequency,
+                held_first=periods[0].isoformat() if periods else "",
+                held_last=periods[-1].isoformat() if periods else "",
+                missing_periods=str(len(got.missing)),
+            )
+            rows.append(row)
+            decls.append(
+                [series_id, row["offered_first_in_scope"], row["offered_last"], got.frequency]
+            )
+            print(f"{series_id}: offered {got.first}..{got.last}, {len(got.missing)} missing")
+    for client in clients.values():
+        client.close()
+    if args.write and rows:
+        new = not RECORDS.exists()
+        with RECORDS.open("a", newline="", encoding="utf-8") as fh:
+            writer = csv.DictWriter(fh, fieldnames=COLUMNS, lineterminator="\r\n")
+            if new:
+                writer.writeheader()
+            writer.writerows(rows)
+        with DECLARATIONS.open("a", newline="", encoding="utf-8") as fh:
+            declared = csv.writer(fh, lineterminator="\r\n")
+            for d in decls:
+                declared.writerow(
+                    [*d, _today().isoformat(), "docs/intake-records.csv: rule 45 intake record"]
+                )
+        print(f"wrote {len(rows)} draft records; fill in the empty fields")
+    return 0
 
 
 def _ingest_censtatd(args: argparse.Namespace) -> int:
@@ -1389,6 +1532,16 @@ def main(argv: list[str] | None = None) -> int:
         "--start", type=date.fromisoformat, default=DEFAULT_OBSERVATION_START, help="first period"
     )
     snb.set_defaults(func=_ingest_snb)
+
+    ic = sub.add_parser("intake-check", help="check the intake records of rule 45")
+    ic.set_defaults(func=_intake_check)
+    vc = sub.add_parser("verify-coverage", help="read each recorded series at its source (rule 45)")
+    vc.add_argument("series", nargs="*", help="series ids (default: every recorded one)")
+    vc.set_defaults(func=_verify_coverage)
+    idr = sub.add_parser("intake-draft", help="probe new series and draft their intake records")
+    idr.add_argument("series", nargs="+", help="series ids")
+    idr.add_argument("--write", action="store_true", help="append the drafts to the files")
+    idr.set_defaults(func=_intake_draft)
 
     for name, func, text in (
         (

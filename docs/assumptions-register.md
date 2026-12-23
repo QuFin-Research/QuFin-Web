@@ -986,8 +986,8 @@ reviewed records; `doctor` reports what is missing.
   - HIBOR (July 1996): the HKMA's end-of-period, period-average and daily tables all start in
     July 1996. Earlier HIBOR comes from the Hong Kong Association of Banks, another producer: not
     read, not spliced in.
-  - Unemployment and employment: the stored series has 26 empty months from January 1990 to
-    February 1993 (only quarter-end windows are published before 1993); no reason in the
+  - Unemployment and employment: the first value from 1990 is March 1990, then 24 months are empty inside the series
+    until February 1993 (only quarter-end windows are published before 1993); no reason in the
     table's notes. Recorded, not filled.
 - **Not loaded:** money supply and exchange-rate series (the HKMA endpoint names were not found
   in the documentation), merchandise trade and visitor arrivals (no matching C&SD table id was

@@ -1,6 +1,6 @@
 # QuFin Rule Book (master)
 
-**Version 3.15 — 19 December 2026.** This rule book is the property of QuFin (the QuFin-Web repository). It stands on its own: no rule depends on any tool, vendor or person, and it remains in force whoever or whatever builds or maintains QuFin. Everything that builds, tests or reviews QuFin follows it, and a change that breaks a rule is a defect, however convenient. Each subject is ruled once, in one place. Terms used in more than one rule are defined once, in Part 0. Where two rules ever seem to disagree, the stricter reading applies until the rule book is corrected (rule 26); a disagreement is a defect.
+**Version 3.16 — 23 December 2026.** This rule book is the property of QuFin (the QuFin-Web repository). It stands on its own: no rule depends on any tool, vendor or person, and it remains in force whoever or whatever builds or maintains QuFin. Everything that builds, tests or reviews QuFin follows it, and a change that breaks a rule is a defect, however convenient. Each subject is ruled once, in one place. Terms used in more than one rule are defined once, in Part 0. Where two rules ever seem to disagree, the stricter reading applies until the rule book is corrected (rule 26); a disagreement is a defect.
 
 QuFin is a data-extensive trading assistant. Its trading ideas, scores and backtests rest on the data, so the rules below put data integrity first, then comparability, then transparency.
 
@@ -20,7 +20,7 @@ Every rule has a **number**, a **title**, a **Purpose** (one sentence stating wh
 
 A Force may carry a scope in parentheses where a rule applies only inside part of the book: the scorecard rules S1–S9 are `Mandatory (within the scorecard mechanism)`, which means Mandatory wherever the scorecard is computed.
 
-Rules are numbered **1–44** with gaps at 5, 13, 14, 17 and 19 (retired; see Appendix A). The scorecard correction mechanism is a **sub-series S1–S9**, scoped to Part 4 because the private methodology quotes it as a unit; each S-rule follows the same Force, cross-reference and change procedure as any numbered rule. No new prefixes are introduced: any future rule is a number.
+Rules are numbered **1–45** with gaps at 5, 13, 14, 17 and 19 (retired; see Appendix A). The scorecard correction mechanism is a **sub-series S1–S9**, scoped to Part 4 because the private methodology quotes it as a unit; each S-rule follows the same Force, cross-reference and change procedure as any numbered rule. No new prefixes are introduced: any future rule is a number.
 
 Where two rules seem to disagree, the stricter reading applies until the book is corrected (Rule 26). A disagreement is a defect.
 
@@ -404,12 +404,12 @@ Rule 28 governs where it differs: a `Retry-After` longer than a step is honoured
 
 **Force:** Mandatory.
 
-**Text:** QuFin keeps a fast, deterministic command line check with automatic repair, `uv run python -m app.cli doctor --fix`, that runs after every ingestion job, on a schedule independent of ingestion, and in continuous integration. It verifies and, where it can do so safely, repairs: (a) no duplicate country-indicator mapping (rule 16); staged series are exempt as in rule 16; (b) no orphaned vintage rows and no null or NaN corruption; (c) strictly increasing dates; (d) the `SA` and `NSA` tags are accurate; (e) release-schedule freshness (rule 2); and (f) upstream series that have frozen are quarantined or flagged. It also reports, without repairing, the contract assertions: (g) the coverage declaration and the rule 40 both-ends record are present, and the stored first and last periods are consistent with the declaration; a truncated backfill — a start later than the source offers — fails the run (rules 33, 41); (h) the rule 39 match is present; and (i) any discontinuity has a registered break event under rule 42. During the transitional phase of Appendix D, a defect under (g), (h) or (i) is reported but does not fail the run; once Appendix D records the relevant rule as enforced, the defect fails the run.
+**Text:** QuFin keeps a fast, deterministic command line check with automatic repair, `uv run python -m app.cli doctor --fix`, that runs after every ingestion job, on a schedule independent of ingestion, and in continuous integration. It verifies and, where it can do so safely, repairs: (a) no duplicate country-indicator mapping (rule 16); staged series are exempt as in rule 16; (b) no orphaned vintage rows and no null or NaN corruption; (c) strictly increasing dates; (d) the `SA` and `NSA` tags are accurate; (e) release-schedule freshness (rule 2); and (f) upstream series that have frozen are quarantined or flagged. It also reports, without repairing, the contract assertions: (g) the coverage declaration and the rule 40 both-ends record are present, and the stored first and last periods are consistent with the declaration; a truncated backfill — a start later than the source offers — fails the run (rules 33, 41); (h) the rule 39 match is present; and (i) any discontinuity has a registered break event under rule 42. It also asserts, and fails the run on, (j) for every series added on or after 23 Dec 2026: that the source probe, the stored series, the declaration and the intake record of rule 45 agree; that every missing period inside the series is explained; and that a start later than `DEFAULT_OBSERVATION_START` has its recorded search for older data. Appendix D does not apply to (j). During the transitional phase of Appendix D, a defect under (g), (h) or (i) is reported but does not fail the run; once Appendix D records the relevant rule as enforced, the defect fails the run.
 
 **A repair to a database row is restricted to:** (i) deleting an orphaned vintage row whose parent series no longer exists (after backup); (ii) deleting a corrupted row whose vintage dates are reversed (start after end), whose value is null, NaN or not finite, **so the next ingest re-fetches a clean value from the source — never imputing or rewriting a numeric value**; (iii) reporting a series as `review` (Part 0, §0.1) when its upstream source has frozen: the status is computed by the release check (rule 2), so the doctor stores nothing for it; (iv) re-deriving a series' canonical code from its stored frequency and adjustment (a label computed from stored fields, never a data value). **No other mutation is permitted.** Series the catalog no longer lists are reported, never removed by the doctor; removing them is the separate, explicit command `prune-stale --yes`, which backs up first. A repair to **catalog metadata** (SA/NSA tag, change kind, source decision, concept, variant) is never applied by `doctor --fix`; it fails loudly and requires a reviewed PR that updates the catalog and `docs/assumptions-register.md` (rule 12), under Rule 26's process and Rule 29's variant rule. A repair never deletes data without a backup and a report line saying what was done.
 
 **Cross-references:**
-- Depends on: 0.1, 2, 12, 16, 26, 29, 33, 39, 40, 41, 42
+- Depends on: 0.1, 0.2, 2, 12, 16, 26, 29, 33, 39, 40, 41, 42, 45
 - Implementation: `app/jobs/doctor.py`
 - Tests: `tests/test_doctor.py`
 
@@ -500,12 +500,12 @@ Across countries (rule 30), the comparison uses only DIRECT series unless the us
 **Text:** For every indicator the target is the whole, current, running dataset from the defined starting point (rule 33) through the latest available period. A short or stale series is a defect until this rule is satisfied, not a fact to accept.
 1. **Starting point.** Where only part of the history is found, the analyst makes every reasonable effort to locate the older data before accepting a shortened series: earlier releases or vintages of the same source (archived pages, earlier editions, retired files and tables that keep the same series ids), the producer's own historical files, and the producer's other products that carry the same measure (rule 38). A source that shows only its newest years is not the end of the search, and a small amount of data is never accepted by default, least of all for a large economy. Older values from a second producer are not spliced in (rules 16 and 33).
 2. **Ending point.** The series must be current: its latest period is checked against the producer's latest release as of the day of ingestion (day, month and year), and the series must come from the running product, not a retired, ceased or superseded table or series id. A series that has stopped is replaced by its successor where the same measure continues (rule 38), or flagged stale (rules 2 and 3).
-3. **Both ends verified and recorded in machine-readable form.** For every new or changed series the analyst records in `docs/assumptions-register.md` the first and last period held, the first and last period the source offers, and the date checked. This record is the evidence for the coverage contract (Part 0, §0.1).
+3. **Both ends verified and recorded in machine-readable form.** For every new or changed series the analyst records in `docs/assumptions-register.md` the first and last period held, the first and last period the source offers, and the date checked. This record is the evidence for the coverage contract (Part 0, §0.1). For a series added on or after 23 Dec 2026 the record is the intake record of rule 45, written before the first load.
 4. **Exceptions.** If and only if the older or the latest data does not exist as published data, the analyst first finds out why, at the source (what the producer changed, ceased or never published), then records the reason against the series in `app/data/match_quality.py` (`HISTORY_NOTES`), so the admin dashboard shows it beside the indicator, and the series stays flagged as incomplete or stale. A hole inside a series is an exception of the same kind: explained, shown, and never filled by summing, estimating or splicing (rule 16).
 5. **No silent acceptance.** No indicator is treated as complete or timely, reported as done or scored until points 1 to 4 are satisfied. A short, stale or holed series with no recorded reason is a defect (rule 37). A failed coverage contract is `review` under Part 0, §0.1, once Rule 41 is enforced (Appendix D).
 
 **Cross-references:**
-- Depends on: 0.1, 2, 3, 16, 33, 37, 38, 41
+- Depends on: 0.1, 2, 3, 16, 33, 37, 38, 41, 45
 - Implementation: `app/data/match_quality.py`, `app/jobs/admin_status.py`, `app/jobs/coverage_matrix.py`, `docs/assumptions-register.md`
 - Tests: `tests/test_match_quality.py`, `tests/test_coverage_matrix.py`
 
@@ -832,6 +832,19 @@ A delayed or missing indicator must make a score **less certain, never more bull
 - Implementation: `docs/assumptions-register.md`
 - Tests: `tests/test_rulebook.py`
 
+### Rule 45. No series is loaded before its intake record is verified at the source
+
+**Purpose:** Make the completeness search of rule 40 a recorded step that happens before any load, so a series cannot be loaded, described or declared from an unverified reading of its source.
+
+**Force:** Mandatory.
+
+**Text:** Before a series is first loaded, or reloaded after a source change, one row for it exists in `docs/intake-records.csv`, filled from what the connector's probe read at the source on the date stated and not from memory, and `uv run python -m app.cli intake-check` passes. The row holds: the first and last non-empty period and the frequency the source offers; the first and last period held; the number of periods missing between first and last, with the reason found at the source, or `UNEXPLAINED`; for a first period later than `DEFAULT_OBSERVATION_START` (rule 33), the places searched for older data (rule 40.1), each with its result, at least three, or `OPEN`; the reason for the late start, quoting the source, or `OPEN`; the latest period against the producer's latest release (rule 40.2); the terms read, with the address, the date and the licence class (rule 7); the other series for the same country and concept and which one stays (rules 16 and 38); and the breaks found (rule 42). A note or document may say that a source holds nothing earlier only where the row lists what was searched; otherwise it says that the table holds nothing earlier. An `OPEN` item is allowed and is shown beside the indicator as incomplete (rule 40.4) until it is closed. The doctor (rule 36) reads the source itself with `uv run python -m app.cli verify-coverage` and fails the run where the probe disagrees with the stored series, the declaration or the row; a declaration is written from the probe and is not typed by hand. This rule is enforced from 23 Dec 2026 for every series added on or after that date; a series in `docs/intake-legacy-series.txt` stays under rules 40 and 41 and Appendix D until it is revisited, when its row is written. A failure of this rule is recorded under rule 44.
+
+**Cross-references:**
+- Depends on: 0.2, 7, 16, 33, 36, 38, 40, 41, 42, 44
+- Implementation: `app/domain/intake.py`, `app/jobs/intake_check.py`, `app/jobs/probe.py`, `app/jobs/doctor.py`, `docs/intake-records.csv`, `docs/intake-legacy-series.txt`
+- Tests: `tests/test_intake.py`, `tests/test_doctor.py`
+
 ---
 
 ## Appendix A. Historical numbering
@@ -878,14 +891,14 @@ blocks; this appendix is their sole home.
 | 3 | 0.1 | 2, 10, 34, 37, 38, 39, 40, 41, S2, S5 | `app/domain/freshness.py` | `tests/test_freshness.py` |
 | 4 | 0.1, 9 | 6, 7, 9, 10, 11, 12, 18, 20, 24, 25, 27, 28, 38, S6 | `app/data/macro_catalog.py` | `tests/test_provenance.py` |
 | 6 | 4, 9, 38 | 10, 22, 23, 29, 38, 43, S1 | `app/stores/macro.py` | `tests/test_record_latest.py`, `tests/test_macro_api.py` |
-| 7 | 4 | 27, 28, 34, 37, 38 | `docs/licence-register.md` | — |
+| 7 | 4 | 27, 28, 34, 37, 38, 45 | `docs/licence-register.md` | — |
 | 8 | 0.1, 10 | 20, S5, S9 | `app/schemas/base.py` | `tests/test_provenance.py` |
 | 9 | 4, 18, 38 | 4, 6, 18, 38, 43, S6 | `app/data/cot_calendar.py`, `app/jobs/build_calendar.py` | `tests/test_cot_calendar.py` |
 | 10 | 0.1, 3, 4, 6, 12, 16, 18, 29, 30, 37, 38, S2, S5 | 8, 16, 18, 34, 38, 39 | `app/data/scorecard_catalog.py` | `tests/test_scorecard.py` |
 | 11 | 4 | — | `app/data/macro_catalog.py` | — |
 | 12 | 4 | 10, 23, 26, 34, 36, 38, 43, S5 | `docs/assumptions-register.md` | — |
 | 15 | 0.1 | 16 | `tests/test_query_plans.py`, `migrations/` | `tests/test_query_plans.py` |
-| 16 | 0.1, 0.2, 2, 10, 15, 30, 33, 38 | 10, 33, 36, 38, 40, 42 | `app/data/indicator_concepts.py`, `app/domain/duplicates.py` | `tests/test_indicator_concepts.py`, `tests/test_duplicates.py` |
+| 16 | 0.1, 0.2, 2, 10, 15, 30, 33, 38 | 10, 33, 36, 38, 40, 42, 45 | `app/data/indicator_concepts.py`, `app/domain/duplicates.py` | `tests/test_indicator_concepts.py`, `tests/test_duplicates.py` |
 | 18 | 4, 9, 10, 23, 25, 28, 29 | 9, 10, 23, 34, 38, 39 | `app/data/indicator_concepts.py` | `tests/test_indicator_concepts.py` |
 | 20 | 0.1, 4, 8, 21, 38, S1, S2, S3, S4, S5, S6, S7, S8, S9 | 21, 22, 24, 26, 38, 43, S5 | `app/domain/scorecard.py`, `private/scorecard-methodology.md`, `private/disclosure-log.md`, `docs/scorecard-versions.md` | `tests/test_scorecard.py` |
 | 21 | 20, S1 | 20, S1 | `private/scorecard-methodology.md` | `tests/test_scorecard.py` |
@@ -900,18 +913,19 @@ blocks; this appendix is their sole home.
 | 30 | 22, 23 | 10, 16, 23, 31, 32, 38, 39 | `app/domain/harmonize.py` | `tests/test_harmonize.py` |
 | 31 | 22, 23, 30 | 32, 39 | `app/routes/studio.py` | `tests/test_studio.py` |
 | 32 | 30, 31 | — | `app/domain/harmonize.py`, `apps/web/src/features/macro/components/studio-view.tsx` | `tests/test_studio.py`, `apps/web/src/features/macro/lib/studio.test.ts` |
-| 33 | 0.1, 0.2, 16, 40 | 16, 34, 36, 38, 40, 43 | `app/data/macro_catalog.py` | `tests/test_doctor.py` |
+| 33 | 0.1, 0.2, 16, 40 | 16, 34, 36, 38, 40, 43, 45 | `app/data/macro_catalog.py` | `tests/test_doctor.py` |
 | 34 | 0.1, 0.2, 1, 2, 3, 7, 10, 12, 18, 26, 28, 29, 33, 36, 37, 38, 40, 41, 43 | 26, 37, 38 | `app/data/taxonomy.py`, `app/jobs/coverage_matrix.py`, `app/data/probes.py`, `app/jobs/discover.py` | `tests/test_taxonomy.py`, `tests/test_coverage_matrix.py`, `tests/test_discover.py` |
 | 35 | 0.2, 2, 28 | 28 | `app/connectors/base.py`, `app/connectors/ledger.py`, `app/jobs/refresh.py`, `app/stores/jobs.py`, `app/cli.py`, `app/data/release_times.py`, `app/jobs/build_calendar.py`, `app/stores/taxonomy.py`, `app/routes/taxonomy.py` | `tests/test_connector_framework.py`, `tests/test_admin_api.py`, `tests/test_refresh_backoff.py`, `tests/test_request_budget.py`, `tests/test_release_times.py` |
-| 36 | 0.1, 2, 12, 16, 26, 29, 33, 39, 40, 41, 42 | 34, 37, 41, 42, 44 | `app/jobs/doctor.py` | `tests/test_doctor.py` |
+| 36 | 0.1, 0.2, 2, 12, 16, 26, 29, 33, 39, 40, 41, 42, 45 | 34, 37, 41, 42, 44, 45 | `app/jobs/doctor.py` | `tests/test_doctor.py` |
 | 37 | 0.1, 1, 2, 3, 7, 28, 34, 36, 38 | 10, 23, 24, 34, 38, 39, 40 | `app/data/country_sources.py` | `tests/test_country_sources.py` |
-| 38 | 0.1, 0.3, 1, 2, 3, 4, 6, 7, 9, 10, 12, 16, 18, 20, 23, 26, 28, 29, 30, 33, 34, 37, S2, S5 | 6, 9, 10, 16, 20, 23, 24, 26, 29, 34, 37, 40, 42, 43, S5 | `app/domain/source_selection.py`, `app/stores/source_decisions.py`, `app/data/source_baseline.py`, `app/data/candidates.py`, `app/jobs/ingest_staged.py`, `app/stores/candidates.py`, `app/domain/measurement.py`, `app/jobs/measure_candidates.py`, `app/jobs/decide_sources.py`, `app/jobs/promote.py` | `tests/test_source_selection.py`, `tests/test_source_decisions.py`, `tests/test_staged.py`, `tests/test_measurement.py`, `tests/test_decide_sources.py` |
+| 38 | 0.1, 0.3, 1, 2, 3, 4, 6, 7, 9, 10, 12, 16, 18, 20, 23, 26, 28, 29, 30, 33, 34, 37, S2, S5 | 6, 9, 10, 16, 20, 23, 24, 26, 29, 34, 37, 40, 42, 43, 45, S5 | `app/domain/source_selection.py`, `app/stores/source_decisions.py`, `app/data/source_baseline.py`, `app/data/candidates.py`, `app/jobs/ingest_staged.py`, `app/stores/candidates.py`, `app/domain/measurement.py`, `app/jobs/measure_candidates.py`, `app/jobs/decide_sources.py`, `app/jobs/promote.py` | `tests/test_source_selection.py`, `tests/test_source_decisions.py`, `tests/test_staged.py`, `tests/test_measurement.py`, `tests/test_decide_sources.py` |
 | 39 | 3, 10, 18, 22, 23, 30, 31, 37 | 36 | `app/data/match_quality.py`, `app/jobs/coverage_matrix.py` | `tests/test_match_quality.py`, `tests/test_coverage_matrix.py` |
-| 40 | 0.1, 2, 3, 16, 33, 37, 38, 41 | 33, 34, 36, 41, 43, 44 | `app/data/match_quality.py`, `app/jobs/admin_status.py`, `app/jobs/coverage_matrix.py`, `docs/assumptions-register.md` | `tests/test_match_quality.py`, `tests/test_coverage_matrix.py` |
-| 41 | 0.1, 0.2, 3, 36, 40, S2 | 2, 34, 36, 40, 44 | `app/data/macro_catalog.py`, `app/domain/freshness.py`, `app/jobs/doctor.py` | `tests/test_freshness.py`, `tests/test_doctor.py` |
-| 42 | 16, 26, 36, 38 | 36, 44 | `app/jobs/doctor.py`, `docs/assumptions-register.md` | `tests/test_doctor.py` |
+| 40 | 0.1, 2, 3, 16, 33, 37, 38, 41, 45 | 33, 34, 36, 41, 43, 44, 45 | `app/data/match_quality.py`, `app/jobs/admin_status.py`, `app/jobs/coverage_matrix.py`, `docs/assumptions-register.md` | `tests/test_match_quality.py`, `tests/test_coverage_matrix.py` |
+| 41 | 0.1, 0.2, 3, 36, 40, S2 | 2, 34, 36, 40, 44, 45 | `app/data/macro_catalog.py`, `app/domain/freshness.py`, `app/jobs/doctor.py` | `tests/test_freshness.py`, `tests/test_doctor.py` |
+| 42 | 16, 26, 36, 38 | 36, 44, 45 | `app/jobs/doctor.py`, `docs/assumptions-register.md` | `tests/test_doctor.py` |
 | 43 | 0.1, 6, 9, 12, 20, 26, 33, 38, 40 | 34, 44 | `docs/assumptions-register.md`, `docs/scorecard-versions.md` | `tests/test_scorecard.py` |
-| 44 | 2, 24, 26, 36, 40, 41, 42, 43 | — | `docs/assumptions-register.md` | `tests/test_rulebook.py` |
+| 44 | 2, 24, 26, 36, 40, 41, 42, 43 | 45 | `docs/assumptions-register.md` | `tests/test_rulebook.py` |
+| 45 | 0.2, 7, 16, 33, 36, 38, 40, 41, 42, 44 | 36, 40 | `app/domain/intake.py`, `app/jobs/intake_check.py`, `app/jobs/probe.py`, `app/jobs/doctor.py`, `docs/intake-records.csv`, `docs/intake-legacy-series.txt` | `tests/test_intake.py`, `tests/test_doctor.py` |
 | S1 | 0.2, 6, 21, 22, S2 | 20, 21, 23, 24, 26, S7 | `app/domain/scorecard.py` | `tests/test_scorecard.py` |
 | S2 | 0.1, 3, S5 | 10, 20, 24, 26, 38, 41, S1, S3, S5, S7 | `app/domain/scorecard.py` | `tests/test_scorecard.py` |
 | S3 | S2 | 20, 24, 26, S4, S7, S8 | `app/domain/scorecard.py` | `tests/test_scorecard.py` |
@@ -962,6 +976,7 @@ Fixed columns: **Date | Rules touched | Change | Reason | Approved by**. The Rul
 | 17 Dec 2026 | 38, 39 | v3.12. Rule 38(b) also applies within one source: where a measure comes at several frequencies, the highest is collected. New rule 39: every series is collected and shown with its match (DIRECT, CLOSE_PROXY, WEAK_PROXY, GAP); cross-country comparison and the scorecard use DIRECT only unless the user opts in. | The owner asked that no indicator be dropped for failing to match another country's definition, and that a proxy never pass as the real series. | Owner |
 | 19 Dec 2026 | Preamble, 33, 40, B (index) | v3.13. New rule 40: completeness and timeliness come first for every indicator. The whole, current, running series from the defined start to the latest period; older data is searched for before a short series is accepted; both ends are verified and recorded; where older or latest data does not exist the reason is found at the source and shown beside the indicator in the admin dashboard; no indicator is complete or timely, done or scored until then. Rule 33 accepts a shallow source only after that search. | A series was accepted with a few years of history when the producer's older releases held the rest, and a retired product was used where its successor was current; the owner required completeness and timeliness to be the first test of every indicator so no analyst accepts a short or stale series by default. | Owner |
 | 19 Dec 2026 | 0.1 (term: Coverage contract), 2, 33, 34, 36, 37, 40, 41, 42, 43, 44, B (index), C (standardisation), D (transitional) | v3.15. Added the coverage contract (§0.1), made `usable` require the contract and a contract failure a `review`; Rule 2 adds an independent release-check watchdog; Rule 33's Tests now points at the doctor; Rule 34 couples the eligibility PR to contract evidence and CI doctor; Rule 36 asserts the contract (coverage, both-ends, Rule 39 match, registered break) and runs on a schedule and in CI; Rule 37 adds the source-health registry; Rule 40 records both-ends in machine-readable form; new Rule 41 (coverage contract and fail-closed publication), Rule 42 (break register and publication gate), Rule 43 (remediation versioning and point-in-time stamping), Rule 44 (post-incident loop). Appendix D added (transitional enforcement of Rules 41–43, keyed by owner-recorded completion phrases in this change log). Appendix B regenerated. On review, Rules 41 and 42 had `Depends on:` entries their bodies never cited, violating the citation invariant; each line was trimmed to the rules its body actually cites — Rule 41 to `0.1, 0.2, 3, 36, 40, S2`, Rule 42 to `16, 26, 36, 38`. | Truncated, empty and prematurely loaded series entered use while fresh; the health engine compared stored rows to each other, not to what the source offers. A coverage contract is now part of what `usable` means, so ingestion is not publication and a bypass serves no data. Appendix D lets the owner phase the new rules in without darking the site, gated on a recorded completion phrase in this change log. | Owner (Rule 26 review) |
+| 23 Dec 2026 | 36, 40, 45, B (index) | v3.16. New rule 45: no series is loaded before its intake record (first and last period offered by the source, holes with reasons, the search for older data, late-start reason, latest-release check, terms, one source per concept, breaks) is verified at the source; `intake-check` and the doctor's source probe (`verify-coverage`) enforce it from 23 Dec 2026 for every new series; the existing series stay under rules 40 and 41 and Appendix D until revisited. Rule 36 gains assertion (j); rule 40.3 points to the intake record. | A late start was accepted without the search for older data, and holes were not found, twice (Switzerland, Hong Kong), each time only after the owner pointed it out (rule 44). | Owner |
 
 ---
 
@@ -994,4 +1009,4 @@ Rules 41–43 require catalog data that does not exist at install time: coverage
 
 ---
 
-*End of QuFin Rule Book v3.15.*
+*End of QuFin Rule Book v3.16.*
