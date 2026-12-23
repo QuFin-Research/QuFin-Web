@@ -277,19 +277,23 @@ HISTORY_NOTES.update(
         ),
         "CSD_CORE_CPI": (
             "Starts January 2007: the Department's underlying consumer price index is "
-            "published from 2007 (table 510-60002 holds no earlier month)."
+            "published from 2007: checked 23 Dec 2026, the first month in table 510-60002 is January "
+            "2007 (239 months); the source has nothing earlier."
         ),
         "CSD_RETAIL_VOLUME": (
             "Starts October 2004: the Department's retail sales statistics begin in that month "
-            "(table 620-67001 holds no earlier month)."
+            "(checked 23 Dec 2026: the first month in table 620-67001 is October 2004, 265 months); "
+            "the source has nothing earlier."
         ),
         "CSD_RETAIL_VALUE": (
             "Starts October 2004: the Department's retail sales statistics begin in that month "
-            "(table 620-67001 holds no earlier month)."
+            "(checked 23 Dec 2026: the first month in table 620-67001 is October 2004, 265 months); "
+            "the source has nothing earlier."
         ),
         "HKMA_HIBOR_3M": (
             "Starts July 1996: the Monetary Authority's end-of-month interbank rate table holds "
-            "no 3-month rate before then."
+            "no 3-month rate before then (checked 23 Dec 2026: 365 records, the first is "
+            "July 1996, none has an empty 3-month rate)."
         ),
         "SNB_BILL_3M": (
             "Starts 1992: the Swiss National Bank holds no monthly value for Confederation "
