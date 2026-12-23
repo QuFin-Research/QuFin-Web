@@ -341,11 +341,18 @@ _ADDED_SOURCES = (
         "HKG",
         _p(
             "Census and Statistics Department",
-            "https://api.data.gov.hk",
+            "https://www.censtatd.gov.hk/api",
             "keyless",
-            note=_FROM_TABLE,
+            note="connector `censtatd`; web table API, no terms page found 23 Dec 2026, tagged "
+            "License; in use: real GDP, consumer prices, unemployment, employment, retail sales",
         ),
-        _p("Hong Kong Monetary Authority", "https://api.hkma.gov.hk", "keyless", note=_FROM_TABLE),
+        _p(
+            "Hong Kong Monetary Authority",
+            "https://api.hkma.gov.hk",
+            "keyless",
+            note="connector `hkma`; terms read 23 Dec 2026: API free, commercial use allowed with "
+            "the HKMA named; in use: 3-month HIBOR (end of month)",
+        ),
     ),
     CountrySources(
         "IDN",

@@ -28,6 +28,8 @@ uv run python -m app.cli ingest-mlit                # Japan MLIT: property price
 uv run python -m app.cli ingest-statcan             # Canada Statistics Canada series
 uv run python -m app.cli ingest-fso                  # Switzerland Federal Statistical Office series
 uv run python -m app.cli ingest-snb                  # Switzerland National Bank series
+uv run python -m app.cli ingest-censtatd             # Hong Kong Census and Statistics series
+uv run python -m app.cli ingest-hkma                 # Hong Kong Monetary Authority series
 uv run python -m app.cli ingest-boc                 # Canada Bank of Canada yields
 uv run python -m app.cli ingest-abs                 # Australia Bureau of Statistics series
 uv run python -m app.cli ingest-rba                 # Australia Reserve Bank tables
@@ -71,6 +73,7 @@ from app.connectors.bls import BlsClient
 from app.connectors.boc import BocClient
 from app.connectors.boe import BoeClient
 from app.connectors.boe_yields import BoeYieldClient
+from app.connectors.censtatd import CensTatdClient
 from app.connectors.census import CensusCalendarClient, CensusClient
 from app.connectors.cftc import CftcClient
 from app.connectors.ecb import EcbClient
@@ -79,6 +82,7 @@ from app.connectors.estat import EstatClient
 from app.connectors.eurostat import EurostatCalendarClient, EurostatClient
 from app.connectors.fred import FredClient
 from app.connectors.fso import FsoClient
+from app.connectors.hkma import HkmaClient
 from app.connectors.imf import ImfClient
 from app.connectors.ledger import RequestLedger
 from app.connectors.mlit import MlitClient
@@ -118,6 +122,7 @@ from app.jobs import (
     ingest_estat,
     ingest_eurostat,
     ingest_fso,
+    ingest_hk,
     ingest_imf,
     ingest_mlit,
     ingest_mof,
@@ -622,6 +627,27 @@ def _ingest_snb(args: argparse.Namespace) -> int:
         print(f"{r.series_id:<28} {status}")
     _finish_report(checks)
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _ingest_hk(args: argparse.Namespace, source: str, client_type: type) -> int:
+    upgrade_to_head(get_engine())
+    series_ids = args.series or [s.id for s in CATALOG if s.source == source]
+    with client_type(raw=_raw_zone()) as client, session_scope() as session:
+        results = ingest_hk.ingest(client, session, series_ids, args.start)
+        checks = _release_check(session)
+    for r in results:
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
+        print(f"{r.series_id:<28} {status}")
+    _finish_report(checks)
+    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _ingest_censtatd(args: argparse.Namespace) -> int:
+    return _ingest_hk(args, "censtatd", CensTatdClient)
+
+
+def _ingest_hkma(args: argparse.Namespace) -> int:
+    return _ingest_hk(args, "hkma", HkmaClient)
 
 
 def _ingest_statcan(args: argparse.Namespace) -> int:
@@ -1363,6 +1389,24 @@ def main(argv: list[str] | None = None) -> int:
         "--start", type=date.fromisoformat, default=DEFAULT_OBSERVATION_START, help="first period"
     )
     snb.set_defaults(func=_ingest_snb)
+
+    for name, func, text in (
+        (
+            "ingest-censtatd",
+            _ingest_censtatd,
+            "Hong Kong series from the Census and Statistics Dept",
+        ),
+        ("ingest-hkma", _ingest_hkma, "Hong Kong series from the Hong Kong Monetary Authority"),
+    ):
+        hk = sub.add_parser(name, help=f"ingest {text}")
+        hk.add_argument("series", nargs="*", help="series ids (default: every one)")
+        hk.add_argument(
+            "--start",
+            type=date.fromisoformat,
+            default=DEFAULT_OBSERVATION_START,
+            help="first period",
+        )
+        hk.set_defaults(func=func)
 
     health = sub.add_parser("source-health", help="show the health record of every supplier")
     health.set_defaults(func=_source_health)

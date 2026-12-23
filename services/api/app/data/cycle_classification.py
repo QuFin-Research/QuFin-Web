@@ -27,6 +27,7 @@ from app.data.gap_ids import (
     OECD_FLOW_SERIES,
     ONS_SERIES,
 )
+from app.data.hk_ids import HK_SERIES
 from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
@@ -144,6 +145,7 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     **{s.id: (s.cycle, s.cycle_reason) for s in STATCAN_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in FSO_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in SNB_SERIES},
+    **{s.id: (s.cycle, s.cycle_reason) for s in HK_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in BOC_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in ABS_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in RBA_SERIES},

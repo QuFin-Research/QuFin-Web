@@ -39,6 +39,7 @@ from app.data.gap_ids import (
     SINGSTAT_COUNTRY,
     SINGSTAT_SERIES,
 )
+from app.data.hk_ids import HK_COUNTRY, HK_SERIES
 from app.data.macro_ids import IMF_CPI, MACRO_COUNTRY, OECD_MACRO
 from app.data.mlit_ids import MLIT_COUNTRY, MLIT_SERIES
 from app.data.mof_ids import MOF_COUNTRY, MOF_SERIES
@@ -101,6 +102,8 @@ class CatalogSeries:
         "singstat",
         "fso",
         "snb",
+        "censtatd",
+        "hkma",
     ]
     country: str
     dimension: Dimension
@@ -584,6 +587,18 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for s in SNB_SERIES
+    ),
+    *(
+        CatalogSeries(
+            s.id,
+            s.source,
+            HK_COUNTRY,
+            s.dimension,
+            s.cycle,
+            change=s.change,
+            history_start=HISTORY_START,
+        )
+        for s in HK_SERIES
     ),
     *(
         CatalogSeries(

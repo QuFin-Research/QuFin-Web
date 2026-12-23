@@ -25,6 +25,7 @@ from app.data.gap_ids import (
     OECD_FLOW_SERIES,
     ONS_SERIES,
 )
+from app.data.hk_ids import HK_SERIES
 from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
@@ -325,6 +326,7 @@ SERIES_UNITS |= {s.id: ("index", None) for s in MLIT_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in STATCAN_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in FSO_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in SNB_SERIES}
+SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in HK_SERIES}
 SERIES_UNITS |= {s.id: ("rate_percent", None) for s in BOC_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in ABS_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in RBA_SERIES}

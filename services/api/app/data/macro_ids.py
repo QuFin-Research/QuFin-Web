@@ -122,6 +122,8 @@ _NOT_YET = frozenset({"KHM", "CMR", "SRB", "MLT"})  # Chile, Colombia: added
 # gap_ids.py), not from the IMF: one source per pair (rule 16). Portugal's IMF series had
 # already stopped at July 2026.
 _EUROSTAT_INSTEAD = frozenset(a for a, i in ISO3_TO_ISO2.items() if i in HICP_GEO)
+# Hong Kong consumer prices come from its Census and Statistics Department (rule 38, 23 Dec 2026).
+_NATIVE_INSTEAD = frozenset({"HKG"})
 
 # Who publishes what, as live on 12 Nov 2026 (one request per area, 2000 onwards, no missing
 # months). Areas absent from a tuple were checked and are not available from that source.
@@ -133,7 +135,8 @@ _EUROSTAT_INSTEAD = frozenset(a for a, i in ISO3_TO_ISO2.items() if i in HICP_GE
 IMF_CPI_AREAS: tuple[str, ...] = tuple(
     a
     for a in ISO3_TO_ISO2
-    if a not in {"NZL", "QAT", "ARE", "KWT"} and a not in _NOT_YET | _EUROSTAT_INSTEAD
+    if a not in {"NZL", "QAT", "ARE", "KWT"}
+    and a not in _NOT_YET | _EUROSTAT_INSTEAD | _NATIVE_INSTEAD
 )
 # OECD unemployment (monthly, seasonally adjusted, ILO definition). Not available monthly for
 # Switzerland, New Zealand, Argentina, Indonesia, India, Brazil, China, South Africa, Russia, the

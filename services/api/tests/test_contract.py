@@ -155,3 +155,37 @@ def test_snb_csv_picks_rows_by_code_and_skips_empty_values():
     assert parse_csv(body, ("EG3M",)) == [(date(1992, 1, 1), 7.264), (date(1992, 4, 1), 7.1)]
     quarterly = b'"Date";"D0";"D1";"Value"\n"2026-Q3";"L0";"S";"-5.5"\n'
     assert parse_csv(quarterly, ("L0", "S")) == [(date(2026, 7, 1), -5.5)]
+
+
+def test_censtatd_table_picks_rows_dates_quarters_and_skips_empty_figures():
+    from datetime import date
+
+    from app.connectors.censtatd import parse_table
+
+    body = {
+        "header": {"status": {"name": "Success"}},
+        "dataSet": [
+            {"freq": "Q", "period": "202609", "sv": "CON", "svDesc": "HK$ million", "figure": 5},
+            {"freq": "Q", "period": "202606", "sv": "CON", "svDesc": "HK$ million", "figure": ""},
+            {"freq": "Q", "period": "202603", "sv": "CON", "svDesc": "Index", "figure": 9},
+            {"freq": "Y", "period": "2025", "sv": "CON", "svDesc": "HK$ million", "figure": 7},
+        ],
+    }
+    assert parse_table(body, "Q", "CON", "HK$ million", {}) == [(date(2026, 7, 1), 5.0)]
+
+
+def test_hkma_records_are_dated_by_month_and_null_is_skipped():
+    from datetime import date
+
+    from app.connectors.hkma import parse_records
+
+    body = {
+        "header": {"success": True},
+        "result": {
+            "records": [
+                {"end_of_month": "2026-10", "ir_3m": 3.2},
+                {"end_of_month": "2026-11", "ir_3m": None},
+            ]
+        },
+    }
+    assert parse_records(body, "ir_3m") == [(date(2026, 10, 1), 3.2)]

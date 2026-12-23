@@ -30,6 +30,7 @@ _CURRENCIES = (
     ("canadian dollar", "CAD"),
     ("japanese yen", "JPY"),
     ("swiss franc", "CHF"),
+    ("hong kong dollar", "HKD"),
     ("u.s. dollar", "USD"),
     ("us dollar", "USD"),
     ("euro", "EUR"),

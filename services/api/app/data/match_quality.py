@@ -275,6 +275,22 @@ HISTORY_NOTES.update(
             "turnover survey begins in January 2021; the Office publishes no older monthly "
             "wholesale series."
         ),
+        "CSD_CORE_CPI": (
+            "Starts January 2007: the Department's underlying consumer price index is "
+            "published from 2007 (table 510-60002 holds no earlier month)."
+        ),
+        "CSD_RETAIL_VOLUME": (
+            "Starts October 2004: the Department's retail sales statistics begin in that month "
+            "(table 620-67001 holds no earlier month)."
+        ),
+        "CSD_RETAIL_VALUE": (
+            "Starts October 2004: the Department's retail sales statistics begin in that month "
+            "(table 620-67001 holds no earlier month)."
+        ),
+        "HKMA_HIBOR_3M": (
+            "Starts July 1996: the Monetary Authority's end-of-month interbank rate table holds "
+            "no 3-month rate before then."
+        ),
         "SNB_BILL_3M": (
             "Starts 1992: the Swiss National Bank holds no monthly value for Confederation "
             "money market debt register claims (3-month) before January 1992 (earlier months "
