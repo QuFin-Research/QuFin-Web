@@ -24,6 +24,10 @@ PENDING_PUBLISHERS: dict[str, str] = {
     "BoJ": "Bank of Japan notice blocks commercial copying; request sent 16 Dec 2026.",
     "WTO": "WTO terms: permission needed for commercial use; request sent 10 Dec 2026.",
     "NBS": "China NBS terms: permission needed; request sent 17 Dec 2026.",
+    "C&SD": (
+        "Hong Kong Census and Statistics Department: no terms page found for its data service "
+        "(23 Dec 2026); read the terms before any commercial use."
+    ),
     "U. Michigan": "Free for research or internal use only; a paid platform needs a licence.",
     "Moody's": "Proprietary data licensed to FRED; confirm terms before commercial display.",
 }

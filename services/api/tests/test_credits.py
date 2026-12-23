@@ -55,5 +55,7 @@ def test_pending_publishers_are_tagged_and_cleared_ones_are_not():
 
     assert licence_reason("IMF_RES_BRN", "International Monetary Fund", None)
     assert licence_reason("X", "Swiss National Bank", None)
+    assert licence_reason("CSD_CPI", "Census and Statistics Department (C&SD)", None)
+    assert licence_reason("HKMA_HIBOR_3M", "Hong Kong Monetary Authority (HKMA)", None) is None
     assert licence_reason("ABS_X", "Australian Bureau of Statistics", None) is None
     assert licence_reason("X", "World Bank", None) is None

@@ -45,6 +45,8 @@ CREDITS: dict[str, Credit] = {
     ),
     "Office for National Statistics (UK)": Credit("ONS", "https://www.ons.gov.uk"),
     "Australian Bureau of Statistics": Credit("ABS", "https://www.abs.gov.au"),
+    "Census and Statistics Department (C&SD)": Credit("C&SD", "https://www.censtatd.gov.hk"),
+    "Hong Kong Monetary Authority (HKMA)": Credit("HKMA", "https://apidocs.hkma.gov.hk"),
     "Reserve Bank of Australia": Credit("RBA", "https://www.rba.gov.au"),
 }
 
