@@ -1108,3 +1108,7 @@ CSD_CORE_CPI,2007-01-01,2026-11-01,Monthly,2026-12-23,"docs/assumptions-register
 CSD_RETAIL_VOLUME,2004-10-01,2026-10-01,Monthly,2026-12-23,"docs/assumptions-register.md: Hong Kong, 23 Dec 2026 (HISTORY_NOTES)"
 CSD_RETAIL_VALUE,2004-10-01,2026-10-01,Monthly,2026-12-23,"docs/assumptions-register.md: Hong Kong, 23 Dec 2026 (HISTORY_NOTES)"
 HKMA_HIBOR_3M,1996-07-01,2026-11-01,Monthly,2026-12-23,"docs/assumptions-register.md: Hong Kong, 23 Dec 2026 (HISTORY_NOTES)"
+CSD_REAL_GDP,1990-01-01,2026-07-01,Quarterly,2026-12-23,"docs/assumptions-register.md: Hong Kong, 23 Dec 2026 (HISTORY_NOTES)"
+CSD_CPI,1990-01-01,2026-11-01,Monthly,2026-12-23,"docs/assumptions-register.md: Hong Kong, 23 Dec 2026 (HISTORY_NOTES)"
+CSD_UNEMPLOYMENT_RATE,1990-03-01,2026-11-01,Monthly,2026-12-23,"docs/assumptions-register.md: Hong Kong, 23 Dec 2026 (HISTORY_NOTES)"
+CSD_EMPLOYMENT,1990-03-01,2026-11-01,Monthly,2026-12-23,"docs/assumptions-register.md: Hong Kong, 23 Dec 2026 (HISTORY_NOTES)"

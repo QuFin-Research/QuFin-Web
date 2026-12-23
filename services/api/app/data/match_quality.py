@@ -276,24 +276,44 @@ HISTORY_NOTES.update(
             "wholesale series."
         ),
         "CSD_CORE_CPI": (
-            "Starts January 2007: the Department's underlying consumer price index is "
-            "published from 2007: checked 23 Dec 2026, the first month in table 510-60002 is "
-            "January 2007 (239 months); the source has nothing earlier."
+            "Starts January 2007: checked 23 Dec 2026, table 510-60002 (underlying consumer "
+            "price index) holds 239 months from January 2007. Its notes say it nets out the "
+            "government's one-off relief measures, which began in 2007. The composite index "
+            "(table 510-60001) goes back further but is a different measure and is not spliced "
+            "in (rule 16)."
         ),
         "CSD_RETAIL_VOLUME": (
-            "Starts October 2004: the Department's retail sales statistics begin in that month "
-            "(checked 23 Dec 2026: the first month in table 620-67001 is October 2004, "
-            "265 months); the source has nothing earlier."
+            "Starts October 2004: checked 23 Dec 2026, table 620-67001 holds 265 months from "
+            "October 2004. Its notes say past statistics on the previous industrial "
+            "classification (HSIC 1.1) can be downloaded; that file was not found on 23 Dec 2026 "
+            "(the Department's download links load by script) and is a different classification, "
+            "so it would not be spliced in (rules 16 and 42). Open: locate it."
         ),
         "CSD_RETAIL_VALUE": (
-            "Starts October 2004: the Department's retail sales statistics begin in that month "
-            "(checked 23 Dec 2026: the first month in table 620-67001 is October 2004, "
-            "265 months); the source has nothing earlier."
+            "Starts October 2004: checked 23 Dec 2026, table 620-67001 holds 265 months from "
+            "October 2004. Its notes say past statistics on the previous industrial "
+            "classification (HSIC 1.1) can be downloaded; that file was not found on 23 Dec 2026 "
+            "(the Department's download links load by script) and is a different classification, "
+            "so it would not be spliced in (rules 16 and 42). Open: locate it."
         ),
         "HKMA_HIBOR_3M": (
-            "Starts July 1996: the Monetary Authority's end-of-month interbank rate table holds "
-            "no 3-month rate before then (checked 23 Dec 2026: 365 records, the first is "
-            "July 1996, none has an empty 3-month rate)."
+            "Starts July 1996: checked 23 Dec 2026, the Monetary Authority's end-of-period, "
+            "period-average and daily interbank rate tables all begin in July 1996 (daily: "
+            "1 July 1996), 365 months, none empty. HIBOR before then was compiled by the Hong "
+            "Kong Association of Banks, a different producer: not read, and not spliced in "
+            "(rules 16 and 33)."
+        ),
+        "CSD_UNEMPLOYMENT_RATE": (
+            "Holes from January 1990 to February 1993: checked 23 Dec 2026, table 210-06101 holds "
+            "a value only for the 3-month windows ending March, June, September and December "
+            "before 1993 (26 empty months since 1990; the series is monthly from March 1993). "
+            "The table's notes give no reason. Not filled (rule 40.4)."
+        ),
+        "CSD_EMPLOYMENT": (
+            "Holes from January 1990 to February 1993: checked 23 Dec 2026, table 210-06101 holds "
+            "a value only for the 3-month windows ending March, June, September and December "
+            "before 1993 (26 empty months since 1990; the series is monthly from March 1993). "
+            "The table's notes give no reason. Not filled (rule 40.4)."
         ),
         "SNB_BILL_3M": (
             "Starts 1992: the Swiss National Bank holds no monthly value for Confederation "
