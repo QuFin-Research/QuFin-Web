@@ -66,7 +66,9 @@ export function DataSourcesView() {
             {data.publishers.map((p) => (
               <TableRow key={p.publisher}>
                 <TableCell className="font-medium">{p.publisher}</TableCell>
-                <TableCell>{p.credit}</TableCell>
+                <TableCell className="min-w-48 whitespace-normal break-words">
+                  {p.credit}
+                </TableCell>
                 <TableCell>
                   {p.creditUrl ? (
                     <a
