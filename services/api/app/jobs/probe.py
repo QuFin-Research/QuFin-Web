@@ -26,6 +26,7 @@ class Offered:
     last: date
     frequency: str
     missing: list[date]
+    periods: list[date]
 
 
 def summarise(observations: list[tuple[date, float]], frequency: str) -> Offered:
@@ -39,6 +40,7 @@ def summarise(observations: list[tuple[date, float]], frequency: str) -> Offered
         periods[-1],
         frequency,
         missing_periods(in_scope, frequency),
+        in_scope,
     )
 
 

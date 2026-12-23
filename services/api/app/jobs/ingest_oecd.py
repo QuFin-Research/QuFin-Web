@@ -13,6 +13,7 @@ from app.data.gap_ids import OECD_FLOW_BY_ID
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, OECD_SERIES, start_for
 from app.data.macro_ids import OECD_MACRO, UNE_FLOW, UNE_KEY
 from app.data.oecd_calendar import oecd_quarterly_release, oecd_release
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -134,7 +135,11 @@ def ingest(
             release_name=release,
         )
         release_rule = oecd_quarterly_release if frequency == "Quarterly" else oecd_release
-        rows = store.record_latest(meta, observations, release_rule, today)
+        try:
+            rows = store.record_latest(meta, observations, release_rule, today)
+        except LoadHeld as exc:
+            results.append(IngestResult(series_id, None, str(exc)))
+            continue
         log.info("Ingested %s: %d new or revised months", series_id, rows)
         results.append(IngestResult(series_id, rows))
     store.analyze()

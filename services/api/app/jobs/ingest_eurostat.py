@@ -15,6 +15,7 @@ from app.connectors.eurostat import EurostatClient, EurostatError
 from app.data.eurostat_calendar import release_of
 from app.data.gap_ids import EUROSTAT_BY_ID
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -64,7 +65,7 @@ def ingest(
                 release_name=spec.release,
             )
             rows = store.record_latest(meta, fetched.observations, release_of(spec.dataset), today)
-        except EurostatError as exc:
+        except (EurostatError, LoadHeld) as exc:
             session.rollback()
             log.warning("Eurostat ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))

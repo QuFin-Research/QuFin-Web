@@ -31,6 +31,10 @@ uv run python -m app.cli ingest-snb                  # Switzerland National Bank
 uv run python -m app.cli ingest-censtatd             # Hong Kong Census and Statistics series
 uv run python -m app.cli ingest-hkma                 # Hong Kong Monetary Authority series
 uv run python -m app.cli intake-check                # rule 45: intake records against the catalog
+uv run python -m app.cli publish [SERIES...]         # rule 45: staging to live, once checked
+uv run python -m app.cli held-loads [--accept S]     # rule 41: loads that failed their checks
+uv run python -m app.cli daily-check [--notify]      # rule 36: the doctor on its own schedule
+uv run python -m app.cli doctor-selftest             # rule 36: every known fault must be caught
 uv run python -m app.cli verify-coverage             # rule 45: compare the source with the records
 uv run python -m app.cli intake-draft SERIES...      # rule 45: probe a new series, draft its record
 uv run python -m app.cli ingest-boc                 # Canada Bank of Canada yields
@@ -70,7 +74,6 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.connectors.abs_api import AbsApiClient
 from app.connectors.abs_gfs import GfsClient
-from app.connectors.base import SourceError
 from app.connectors.bcb import BcbClient
 from app.connectors.bea import BeaCalendarClient, BeaClient
 from app.connectors.bis import BisCalendarClient, BisClient
@@ -107,6 +110,7 @@ from app.data.macro_catalog import CATALOG, DEFAULT_OBSERVATION_START
 from app.data.positioning_catalog import COT_CONTRACTS, DEFAULT_COT_START
 from app.data.source_baseline import BASELINE
 from app.domain import contract
+from app.domain.load_checks import REQUESTED_START
 from app.domain.versioning import SCORECARD_VERSION, catalog_version
 from app.jobs import (
     build_calendar,
@@ -148,6 +152,7 @@ from app.jobs import source_health as source_health_job
 from app.jobs.check_data import DataCheck, check_all, check_macro, check_positioning, format_report
 from app.jobs.ingest_fred import ingest, prune, stale_series
 from app.jobs.scorecard import bias_backtest, format_bias_report
+from app.jobs.verify_coverage import verify_coverage
 from app.stores.candidates import CandidateStore
 from app.stores.db import get_engine, session_scope
 from app.stores.jobs import BlockStore, JobStore
@@ -665,107 +670,129 @@ def _probe_client(source: str) -> Any:
 
 
 def _verify_coverage(args: argparse.Namespace) -> int:
-    """Read each recorded series at its source and compare with the record (rule 45)."""
-    from app.domain.intake import load_records
-    from app.jobs import probe as probe_job
-
-    records = load_records()
-    ids = args.series or sorted(records)
-    failures = 0
-    clients: dict[str, Any] = {}
-    for series_id in ids:
-        rec, source = records.get(series_id), probe_job.source_of(series_id)
-        if rec is None or source is None:
-            print(f"{series_id:<28} FAIL no record or no probe")
-            failures += 1
-            continue
-        client = clients.setdefault(source, _probe_client(source))
-        try:
-            got = probe_job.probe(series_id, client)
-        except (SourceError, ValueError) as exc:
-            print(f"{series_id:<28} FAIL probe: {exc}")
-            failures += 1
-            continue
-        seen = (
-            got.first.isoformat(),
-            got.first_in_scope.isoformat(),
-            got.last.isoformat(),
-            got.frequency,
-            str(len(got.missing)),
-        )
-        held = (
-            rec.offered_first,
-            rec.offered_first_in_scope,
-            rec.offered_last,
-            rec.frequency,
-            rec.missing_periods,
-        )
-        if seen != held:
-            print(f"{series_id:<28} FAIL source offers {seen}, record says {held}")
-            failures += 1
-        else:
-            print(
-                f"{series_id:<28} ok {got.first_in_scope}..{got.last}, {len(got.missing)} missing"
-            )
-    for client in clients.values():
-        client.close()
-    print(f"verify-coverage: {failures} failures of {len(ids)}")
+    """Read each recorded series at its source; compare with the record and with what is stored
+    (rule 45)."""
+    upgrade_to_head(get_engine())
+    with session_scope() as session:
+        lines, failures = verify_coverage(session, _probe_client, args.series)
+    print("\n".join(lines))
+    print(f"verify-coverage: {len(failures)} failures of {len(lines)}")
     return 1 if failures else 0
+
+
+def _publish(args: argparse.Namespace) -> int:
+    """Make new series live once every check passes, and write what is held into the record."""
+    from app.domain.intake import save_records
+    from app.jobs import publish
+
+    upgrade_to_head(get_engine())
+    failures, filled = 0, {}
+    with session_scope() as session:
+        for series_id in args.series or publish.waiting(session):
+            done = publish.publish(session, series_id, _today())
+            if done.record is not None:
+                filled[series_id] = done.record
+                print(f"{series_id:<28} published")
+                continue
+            failures += 1
+            for problem in done.problems:
+                print(f"{series_id:<28} NOT PUBLISHED: {problem}")
+    if filled:
+        save_records(filled)
+    print(f"publish: {len(filled)} published, {failures} not")
+    return 1 if failures else 0
+
+
+def _held_loads(args: argparse.Namespace) -> int:
+    """List the loads held for review; `--accept` or `--reject` one, with a reason."""
+    from app.stores.held_loads import ACCEPTED, REJECTED, HeldLoadStore
+
+    upgrade_to_head(get_engine())
+    with session_scope() as session:
+        store = HeldLoadStore(session)
+        series_id = args.accept or args.reject
+        if series_id:
+            if not args.reason:
+                print('give the reason: --reason "..." (rule 26)')
+                return 1
+            found = store.decide(series_id, ACCEPTED if args.accept else REJECTED, args.reason)
+            if not found:
+                print(f"{series_id}: no load is held")
+                return 1
+            print(
+                f"{series_id}: accepted; the next load that agrees with it is written"
+                if args.accept
+                else f"{series_id}: rejected; the stored data stays"
+            )
+            return 0
+        rows = store.open()
+        for row in rows:
+            print(f"{row.series_id:<28} held {row.held_on}: {row.detail}")
+        print(f"held-loads: {len(rows)} waiting for review")
+    return 0
+
+
+def _daily_check(args: argparse.Namespace) -> int:
+    """The doctor on its own schedule, independent of ingestion (rule 36)."""
+    from app.jobs import daily_check
+
+    upgrade_to_head(get_engine())
+    with session_scope() as session:
+        result = daily_check.run(session, _today(), _probe_client)
+    print(result.report)
+    if args.notify and result.alerts:
+        daily_check.notify(result.alerts)
+    return 1 if result.errors else 0
+
+
+def _doctor_selftest(_args: argparse.Namespace) -> int:
+    from app.jobs import doctor_selftest
+
+    missed = doctor_selftest.run()
+    for name in doctor_selftest.FAULTS:
+        print(f"{name:<34} {'MISSED' if name in missed else 'caught'}")
+    print(f"doctor-selftest: {len(missed)} faults missed of {len(doctor_selftest.FAULTS)}")
+    return 1 if missed else 0
 
 
 def _intake_draft(args: argparse.Namespace) -> int:
     """Probe new series and write the fields only the source can give: the offered first, last and
-    frequency, the missing periods, the stored first and last, and the declaration. The fields a
-    person must find (search for older data, reasons, terms, other series, breaks) stay empty, so
-    `intake-check` fails until they are written (rule 45)."""
+    frequency, the missing periods and the declaration. `publish` fills in what is held. The
+    fields a person must find (search for older data, reasons, terms, other series, breaks) stay
+    empty, so `intake-check` fails until they are written (rule 45)."""
     import csv
-
-    from sqlalchemy import select
 
     from app.domain.contract import DECLARATIONS
     from app.domain.intake import COLUMNS, RECORDS, load_records
     from app.jobs import probe as probe_job
-    from app.stores.macro import MacroObservationRow
 
     existing = load_records()
     rows: list[dict[str, str]] = []
     decls: list[list[str]] = []
     clients: dict[str, Any] = {}
-    with session_scope() as session:
-        for series_id in args.series:
-            source = probe_job.source_of(series_id)
-            if source is None:
-                print(f"{series_id}: no probe for its source; add one to app/jobs/probe.py")
-                return 1
-            if series_id in existing:
-                print(f"{series_id}: a record exists; edit it by hand")
-                continue
-            client = clients.setdefault(source, _probe_client(source))
-            got = probe_job.probe(series_id, client)
-            periods = sorted(
-                session.scalars(
-                    select(MacroObservationRow.period)
-                    .where(MacroObservationRow.series_id == series_id)
-                    .distinct()
-                )
-            )
-            row = dict.fromkeys(COLUMNS, "")
-            row.update(
-                series_id=series_id,
-                date_checked=_today().isoformat(),
-                offered_first=got.first.isoformat(),
-                offered_first_in_scope=got.first_in_scope.isoformat(),
-                offered_last=got.last.isoformat(),
-                frequency=got.frequency,
-                held_first=periods[0].isoformat() if periods else "",
-                held_last=periods[-1].isoformat() if periods else "",
-                missing_periods=str(len(got.missing)),
-            )
-            rows.append(row)
-            decls.append(
-                [series_id, row["offered_first_in_scope"], row["offered_last"], got.frequency]
-            )
-            print(f"{series_id}: offered {got.first}..{got.last}, {len(got.missing)} missing")
+    for series_id in args.series:
+        source = probe_job.source_of(series_id)
+        if source is None:
+            print(f"{series_id}: no probe for its source; add one to app/jobs/probe.py")
+            return 1
+        if series_id in existing:
+            print(f"{series_id}: a record exists; edit it by hand")
+            continue
+        client = clients.setdefault(source, _probe_client(source))
+        got = probe_job.probe(series_id, client)
+        row = dict.fromkeys(COLUMNS, "")
+        row.update(
+            series_id=series_id,
+            date_checked=_today().isoformat(),
+            offered_first=got.first.isoformat(),
+            offered_first_in_scope=got.first_in_scope.isoformat(),
+            offered_last=got.last.isoformat(),
+            frequency=got.frequency,
+            missing_periods=str(len(got.missing)),
+        )
+        rows.append(row)
+        decls.append([series_id, row["offered_first_in_scope"], row["offered_last"], got.frequency])
+        print(f"{series_id}: offered {got.first}..{got.last}, {len(got.missing)} missing")
     for client in clients.values():
         client.close()
     if args.write and rows:
@@ -1032,6 +1059,16 @@ def _refresh(args: argparse.Namespace) -> int:
 
 
 def _refresh_tick(args: argparse.Namespace) -> int:
+    """One look at what is due, then a heartbeat: the daily check notices when these stop."""
+    from app.stores.held_loads import beat
+
+    status = _refresh_due(args)
+    with session_scope() as session:
+        beat(session, "refresh")
+    return status
+
+
+def _refresh_due(args: argparse.Namespace) -> int:
     """The data refresh, run from the command line so a scheduler can start it every 15 minutes.
     It is the same plan and run as the admin panel's button, outside the API server: a server
     restart or a sleeping machine no longer interrupts it half way. It asks only for series that
@@ -1533,6 +1570,22 @@ def main(argv: list[str] | None = None) -> int:
     )
     snb.set_defaults(func=_ingest_snb)
 
+    pb = sub.add_parser("publish", help="make new series live once every check passes (rule 45)")
+    pb.add_argument("series", nargs="*", help="series ids (default: every one in staging)")
+    pb.set_defaults(func=_publish)
+    hl = sub.add_parser("held-loads", help="list, accept or reject loads held for review")
+    decision = hl.add_mutually_exclusive_group()
+    decision.add_argument("--accept", metavar="SERIES")
+    decision.add_argument("--reject", metavar="SERIES")
+    hl.add_argument("--reason", help="why (kept with the decision)")
+    hl.set_defaults(func=_held_loads)
+    dc = sub.add_parser("daily-check", help="the doctor and the sources, on their own schedule")
+    dc.add_argument("--notify", action="store_true", help="show a Windows notification on alerts")
+    dc.set_defaults(func=_daily_check)
+    sub.add_parser(
+        "doctor-selftest", help="plant every known fault in a test database; each must be caught"
+    ).set_defaults(func=_doctor_selftest)
+
     ic = sub.add_parser("intake-check", help="check the intake records of rule 45")
     ic.set_defaults(func=_intake_check)
     vc = sub.add_parser("verify-coverage", help="read each recorded series at its source (rule 45)")
@@ -1772,6 +1825,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     if getattr(args, "func", None) is _scorecard_bias and args.end is None:
         args.end = _today() - timedelta(days=125)
+    REQUESTED_START.set(getattr(args, "start", None) or DEFAULT_OBSERVATION_START)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     return args.func(args)
 

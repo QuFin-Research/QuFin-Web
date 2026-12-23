@@ -59,7 +59,8 @@ def test_a_publisher_qualifier_is_kept_in_source_name_but_not_in_publisher(db_se
     store = MacroStore(db_session)
     meta = store.get_series("UNRATE")
     store.replace_series(
-        SeriesMeta(**{**meta.__dict__, "source_name": "OECD (from national sources)"}), []
+        SeriesMeta(**{**meta.__dict__, "source_name": "OECD (from national sources)"}),
+        store.as_of("UNRATE"),
     )
     row = db_session.get(MacroSeriesRow, "UNRATE")
     assert (row.source_name, row.publisher) == ("OECD (from national sources)", "OECD")

@@ -197,7 +197,8 @@ class FakeClient:
 OBS = [(date(2025, 10, 1), 177.0), (date(2026, 1, 1), 177.5), (date(2026, 4, 1), 178.0)]
 
 
-def test_ingest_honours_start_and_dates_periods_by_the_eci_lag(db_session):  # noqa: F811
+def test_ingest_honours_start_and_dates_periods_by_the_eci_lag(db_session, exempt):  # noqa: F811
+    exempt(ECI)
     client = FakeClient(OBS)
     results = ingest_bls.ingest(
         client, db_session, [ECI], start=date(2026, 1, 1), today=date(2026, 12, 31)
@@ -213,13 +214,15 @@ def test_ingest_honours_start_and_dates_periods_by_the_eci_lag(db_session):  # n
     assert store.as_of(ECI, date(2026, 5, 5)) == []
 
 
-def test_ingest_dates_a_period_never_later_than_today(db_session):  # noqa: F811
+def test_ingest_dates_a_period_never_later_than_today(db_session, exempt):  # noqa: F811
+    exempt(ECI)
     ingest_bls.ingest(FakeClient(OBS), db_session, [ECI], today=date(2026, 6, 1))
     seen = MacroStore(db_session).as_of(ECI, date(2026, 6, 1))
     assert {v.period: v.realtime_start for v in seen}[date(2026, 4, 1)] == date(2026, 6, 1)
 
 
-def test_ingest_rejects_ids_outside_the_catalog_and_keeps_going(db_session):  # noqa: F811
+def test_ingest_rejects_ids_outside_the_catalog_and_keeps_going(db_session, exempt):  # noqa: F811
+    exempt(ECI)
     results = ingest_bls.ingest(
         FakeClient(OBS),
         db_session,

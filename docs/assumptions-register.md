@@ -994,3 +994,13 @@ reviewed records; `doctor` reports what is missing.
   found; visitor arrivals have no concept yet), nominal GDP, GDP deflator, labour force (no
   concept yet), government budget and debt, property prices beyond BIS, 2-year and 10-year yields
   (the Exchange Fund notes are not in the tables found).
+
+### Load checks and the intake gate, 23 Dec 2026 (v3.17)
+
+| Judgement | Status | Basis |
+|---|---|---|
+| Thresholds of the load checks (`app/domain/load_checks.py`) | Measured on the store | Up to 8 past updates of each live series were replayed (series with more than 60,000 rows left out), 16,535 in all: 20 were flagged. 13 were a monthly label on quarterly values (`ABS_TRIMMED_MEAN`, monthly only from May 2025, and `ABS_SERVICES_CPI`, from October 2018); 2 a new base year (German and Canadian real GDP); 2 one event, FRED's change of total consumer credit from billions to millions (`TOTALSL`, 7 Feb 2025); 3 new values of exactly zero, now allowed. No current series fails. A second run after that change (15,803 updates) flagged the same causes and nothing else |
+| A constant shift of more than 0.5% is a new base | Design choice | A rebase is a break (rule 42), so a person registers it; ordinary revisions do not move every value by one factor |
+| A new value is an outlier at 20 times the largest ever stored | Design choice | Wide on purpose: a real shock (US initial claims in spring 2020 reached 10 times their earlier record) must not be held; a slip of three decimals must |
+| Candidates timed under rule 38 are not held | Design choice | They are measured, never served or relied on (rule 2) |
+| One period behind the source is not a failure of `verify-coverage` | Design choice | The next refresh collects it; rule 2 times it |

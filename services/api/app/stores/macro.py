@@ -31,8 +31,11 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 from app.data.aliases import ALIAS_BY_ID, ALIASES, Alias
 from app.data.publishers import canonical_publisher
 from app.data.taxonomy import TaxonomyError, canonical_code, pillar_for, scale_of
+from app.domain.admission import admission_problems, needs_record
+from app.domain.load_checks import OF_THE_LOAD_ALONE, LoadHeld, load_problems
 from app.domain.units import classify
 from app.stores.db import Base, as_utc
+from app.stores.held_loads import ACCEPTED, HeldLoadStore
 
 log = logging.getLogger(__name__)
 
@@ -191,6 +194,57 @@ class MacroStore:
 
     # --- writes (ingestion) ----------------------------------------------------------------
 
+    def _admit(
+        self,
+        meta: SeriesMeta,
+        incoming: dict[date, float | None],
+        today: date,
+        since: date | None = None,
+    ) -> str:
+        """The gate every load passes before anything is written (rules 41 and 45). Returns the
+        lifecycle a new row takes: a series that needs an intake record starts in staging and is
+        served only once `publish` has checked it. Raises LoadHeld and writes nothing otherwise."""
+        row = self.session.get(MacroSeriesRow, meta.id)
+        gated = needs_record(meta.id)
+        if gated and (row is None or row.lifecycle != "live"):
+            missing = admission_problems(meta.id, today)
+            if missing:
+                raise LoadHeld("not loaded, " + "; ".join(missing))
+        stored = {
+            r.period: r.value
+            for r in self.session.scalars(
+                select(MacroObservationRow).where(
+                    MacroObservationRow.series_id == meta.id,
+                    MacroObservationRow.realtime_end == OPEN_END,
+                )
+            )
+        }
+        problems = load_problems(incoming, stored, meta.frequency, today, since)
+        held = HeldLoadStore(self.session)
+        accepted = held.latest(meta.id, ACCEPTED) if problems else None
+        if accepted is not None:
+            known = OF_THE_LOAD_ALONE & set(accepted.kinds.split(", "))
+            problems = [
+                p
+                for p in load_problems(incoming, accepted.values(), meta.frequency, today, since)
+                if p.kind not in known
+            ]
+        if problems:
+            kinds = [p.kind for p in problems]
+            self.session.rollback()
+            held.hold(
+                meta.id,
+                kinds,
+                "; ".join(f"{p.kind}: {p.detail}" for p in problems),
+                incoming,
+                today,
+            )
+            log.warning("Load of %s held for review: %s", meta.id, "; ".join(kinds))
+            # No figures here: the refresh reads this text for HTTP status codes.
+            raise LoadHeld(f"held for review ({', '.join(kinds)}); see `held-loads`")
+        held.settle(meta.id)
+        return "staged" if gated and row is None else "live"
+
     def delete_series(self, series_id: str) -> None:
         """Remove a series and all its vintages (e.g. dropped from the catalog as redundant)."""
         self.session.execute(
@@ -201,12 +255,20 @@ class MacroStore:
             self.session.delete(row)
         self.session.commit()
 
-    def replace_series(self, meta: SeriesMeta, vintages: Iterable[Vintage]) -> int:
+    def replace_series(
+        self, meta: SeriesMeta, vintages: Iterable[Vintage], today: date | None = None
+    ) -> int:
         """Store a series and its full vintage history, replacing what was there.
 
         ALFRED returns the complete history on every fetch, so a replace inside one
         transaction is both simple and idempotent. Returns the number of vintage rows.
         """
+        vintages = list(vintages)
+        lifecycle = self._admit(
+            meta,
+            {v.period: v.value for v in vintages if v.realtime_end == OPEN_END},
+            today or datetime.now(UTC).date(),
+        )
         rows = [
             MacroObservationRow(
                 series_id=meta.id,
@@ -217,7 +279,7 @@ class MacroStore:
             )
             for v in vintages
         ]
-        series = self._upsert_meta(meta)
+        series = self._upsert_meta(meta, lifecycle)
         periods = [r.period for r in rows]
         series.first_period = min(periods, default=None)
         series.last_period = max(periods, default=None)
@@ -237,6 +299,7 @@ class MacroStore:
         release_of: Callable[[date], date],
         today: date,
         lifecycle: str = "live",
+        since: date | None = None,
     ) -> int:
         """Store a source's current values when it serves no vintages (e.g. the EIA API).
 
@@ -246,7 +309,13 @@ class MacroStore:
         than today, when it is known to be public). A period whose value has changed since the
         last load closes its old row yesterday and opens a new one today, so revisions become
         vintages from the moment they are seen. Returns the number of rows written.
+
+        `since` is the first period asked for, when that is later than the usual start. A load
+        that fails the gate raises LoadHeld and changes nothing (rules 41 and 45).
         """
+        observations = list(observations)
+        if lifecycle == "live":  # a timed candidate is measured, not relied on (rule 2)
+            lifecycle = self._admit(meta, dict(observations), today, since)
         series = self._upsert_meta(meta, lifecycle)
         self.session.flush()
         current = {

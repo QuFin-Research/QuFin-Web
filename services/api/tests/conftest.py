@@ -20,6 +20,18 @@ def _own_refresh_lock(tmp_path, monkeypatch):
 
 
 @pytest.fixture
+def exempt(monkeypatch):
+    """Treat these catalog additions of a test as older series: the test is not about rule 45."""
+    from app.domain import admission
+
+    def add(*series_ids: str) -> None:
+        known = admission.exempt_series() | set(series_ids)
+        monkeypatch.setattr(admission, "exempt_series", lambda: known)
+
+    return add
+
+
+@pytest.fixture
 def app():
     """App with a fresh in-memory database per test."""
     engine = make_engine("sqlite://")

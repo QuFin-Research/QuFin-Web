@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.connectors.eia import EiaClient, EiaError
 from app.data.eia_calendar import wpsr_release_date
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -55,7 +56,11 @@ def ingest(
             source_name=PUBLISHER,
             release_name=RELEASE,
         )
-        rows = store.record_latest(meta, fetched.observations, wpsr_release_date, today)
+        try:
+            rows = store.record_latest(meta, fetched.observations, wpsr_release_date, today)
+        except LoadHeld as exc:
+            results.append(IngestResult(series_id, None, str(exc)))
+            continue
         log.info("Ingested %s: %d new or revised weeks", series_id, rows)
         results.append(IngestResult(series_id, rows))
     store.analyze()

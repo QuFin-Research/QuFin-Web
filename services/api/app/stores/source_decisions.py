@@ -17,6 +17,7 @@ from sqlalchemy import Date, DateTime, Index, Integer, String, Text, select, upd
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from app.data.indicator_concepts import SERIES_CONCEPTS
+from app.domain.admission import needs_record
 from app.stores.db import Base
 from app.stores.macro import MacroSeriesRow
 
@@ -125,6 +126,9 @@ class SourceStore:
         """
         if status not in (PROVISIONAL, CONFIRMED):
             raise ValueError(f"unknown status {status!r}")
+        row_stored = self.session.get(MacroSeriesRow, series_id)
+        if row_stored is not None and row_stored.lifecycle == STAGED and needs_record(series_id):
+            raise ValueError(f"{series_id} is in staging: `publish` it first (rule 45)")
         history = self.history(country, concept)
         current = history[-1] if history and history[-1].effective_to is None else None
         if current is not None:

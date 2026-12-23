@@ -34,6 +34,8 @@ jobs:
       - run: uv run pytest -q
       # Rule 45: every series added after 23 Dec 2026 has a verified intake record.
       - run: uv run python -m app.cli intake-check
+      # Rules 36 and 44: every known fault, planted in a test database, must be caught.
+      - run: uv run python -m app.cli doctor-selftest
 
   web:
     name: Web (types, lint, tests)

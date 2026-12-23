@@ -88,9 +88,8 @@ DEFECTS: tuple[Defect, ...] = (
         "ECB balance of payments and HICP, ONS, OECD CLI China, Eurostat household consumption",
         "The refresh ran on a schedule that depends on one machine; nothing independent of "
         "ingestion checked that it still ran (rule 2).",
-        "pending:a release check on a schedule independent of ingestion (owner approval to "
-        "create the scheduled task)",
-        "open",
+        "job:app/jobs/daily_check.py",
+        "resolved",
     ),
     Defect(
         "D-2026-12-23-01",
@@ -101,6 +100,26 @@ DEFECTS: tuple[Defect, ...] = (
         "The rules were prose: nothing stopped a load that skipped them, and the doctor compared "
         "the stored series with a declaration the analyst typed, never with the source (rule 45).",
         "doctor:intake_gate",
+        "resolved",
+    ),
+    Defect(
+        "D-2026-12-23-02",
+        date(2026, 12, 23),
+        "D-2026-12-23-01 was closed too early: the intake gate reported after the load and could "
+        "be passed with an edited exempt list, repeated searches or stock phrases; a routine "
+        "update was reported as an error",
+        "every series added under rule 45",
+        "The gate was tested only on what it was built to catch; nobody tried to get past it.",
+        "test:tests/test_gates.py::test_the_planted_fault_is_caught",
+        "resolved",
+    ),
+    Defect(
+        "D-2026-12-23-03",
+        date(2026, 12, 23),
+        "Any load was written as it came: truncated, in another unit or dated in the future",
+        "every series",
+        "No check stood between the connector and the store (rule 41).",
+        "test:tests/test_gates.py::test_the_planted_fault_is_caught",
         "resolved",
     ),
 )

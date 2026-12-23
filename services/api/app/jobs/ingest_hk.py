@@ -13,6 +13,7 @@ from app.connectors.censtatd import CensTatdClient
 from app.connectors.hkma import HkmaClient
 from app.data.hk_ids import CSD_PUBLISHER, HK_BY_ID, HKMA_PUBLISHER, HkSeries
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -69,7 +70,7 @@ def ingest(
                 release_name=spec.release_name,
             )
             rows = store.record_latest(meta, observations, partial(release_date, spec), today)
-        except SourceError as exc:
+        except (SourceError, LoadHeld) as exc:
             session.rollback()
             log.warning("Hong Kong ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))

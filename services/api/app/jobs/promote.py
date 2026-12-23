@@ -14,7 +14,7 @@ Everything happens in one transaction: a failure leaves the database as it was.
 """
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from app.data.candidates import CANDIDATE_BY_ID
 from app.data.macro_catalog import BY_ID
 from app.data.taxonomy import TaxonomyError, canonical_code
+from app.domain.admission import admission_problems
 from app.stores.candidates import CandidateSightingRow
 from app.stores.macro import MacroObservationRow, MacroSeriesRow
 from app.stores.source_decisions import CONFIRMED, SourceStore
@@ -61,6 +62,9 @@ def promote(
         )
     if session.get(MacroSeriesRow, series_id) is not None:
         raise PromotionError(f"{series_id} is already stored: a promoted series needs an unused id")
+    missing = admission_problems(series_id, datetime.now(UTC).date())
+    if missing:
+        raise PromotionError(f"{series_id}: " + "; ".join(missing))
     staged = session.get(MacroSeriesRow, candidate_id)
     if staged is None or staged.lifecycle != "staged":
         raise PromotionError(f"{candidate_id} is not stored as a staged series")

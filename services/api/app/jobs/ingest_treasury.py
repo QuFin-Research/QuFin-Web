@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.connectors.treasury import TreasuryClient, TreasuryError
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START
 from app.data.treasury_calendar import debt_to_penny_release, monthly_release, reserves_release
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -106,7 +107,11 @@ def ingest(
             source_name=PUBLISHER,
             release_name=spec.release_name,
         )
-        rows = store.record_latest(meta, observations, spec.release_of, today)
+        try:
+            rows = store.record_latest(meta, observations, spec.release_of, today, since=first)
+        except LoadHeld as exc:
+            results.append(IngestResult(series_id, None, str(exc)))
+            continue
         log.info("Ingested %s: %d new or revised periods", series_id, rows)
         results.append(IngestResult(series_id, rows))
     store.analyze()

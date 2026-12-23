@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.connectors.snb import SnbClient, SnbError
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.snb_ids import SNB_BY_ID, SNB_PUBLISHER, SnbSeries
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -61,7 +62,7 @@ def ingest(
                 release_name=spec.release_name,
             )
             rows = store.record_latest(meta, observations, partial(release_date, spec), today)
-        except SnbError as exc:
+        except (SnbError, LoadHeld) as exc:
             session.rollback()
             log.warning("SNB ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))

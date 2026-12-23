@@ -119,12 +119,13 @@ def test_a_pair_with_no_decision_for_the_series_serving_it_is_left_alone(db_sess
 
 
 @pytest.fixture
-def winner(db_session, monkeypatch):
+def winner(db_session, monkeypatch, exempt):
     """The IMF was earlier and a reviewed pull request added its series to the catalog."""
     staged_pair(db_session)
     imf_publishes_october(db_session, date(2026, 11, 12))
     entry = SimpleNamespace(source="imf", country="DE", dimension="inflation")
     monkeypatch.setitem(BY_ID, "IMF_CPI_DEU_2", entry)
+    exempt("IMF_CPI_DEU_2")
     return db_session
 
 

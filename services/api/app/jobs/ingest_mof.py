@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.connectors.mof import MofClient, MofError
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.mof_ids import MOF_BY_ID, bop_release, iip_release, next_business_day
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -56,7 +57,7 @@ def ingest(
                 release_name=spec.release_name,
             )
             rows = store.record_latest(meta, observations, release, today)
-        except MofError as exc:
+        except (MofError, LoadHeld) as exc:
             session.rollback()
             log.warning("Ministry of Finance ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))

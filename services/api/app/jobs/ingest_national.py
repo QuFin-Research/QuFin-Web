@@ -16,6 +16,7 @@ from app.connectors.singstat import SingStatClient, SingStatError
 from app.data.gap_ids import BCB_BY_ID, BCB_COUNTRY, SINGSTAT_BY_ID, SINGSTAT_COUNTRY
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.national_calendar import brazil_release, singapore_quarterly_release
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -62,7 +63,7 @@ def ingest_bcb(
                 release_name=spec.release,
             )
             rows = store.record_latest(meta, observations, brazil_release, today)
-        except BcbError as exc:
+        except (BcbError, LoadHeld) as exc:
             session.rollback()
             log.warning("BCB ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))
@@ -109,7 +110,7 @@ def ingest_singstat(
                 release_name=spec.release,
             )
             rows = store.record_latest(meta, observations, singapore_quarterly_release, today)
-        except SingStatError as exc:
+        except (SingStatError, LoadHeld) as exc:
             session.rollback()
             log.warning("SingStat ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))

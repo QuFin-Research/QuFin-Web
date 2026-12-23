@@ -9,6 +9,7 @@ from datetime import UTC, date, datetime, timedelta
 
 from app.jobs import refresh
 from app.stores.jobs import JobStore
+from app.stores.macro import MacroStore
 from tests.test_admin_api import TODAY, app, factory_and_app, store_series  # noqa: F401
 from tests.test_macro_api import db_session  # noqa: F401  (fixture)
 
@@ -85,6 +86,8 @@ def test_a_new_period_starts_a_new_back_off(factory_and_app):
     settings = app.state.settings
     asked(factory, plan_at(factory, settings, NOW), NOW)
     assert plan_at(factory, settings, NOW + timedelta(minutes=1)) == []
+    with factory() as session:
+        MacroStore(session).delete_series("UNRATE")  # a shorter load would be held
     store_series(factory, last_month=8)  # August arrives: a different episode
     assert ids(plan_at(factory, settings, NOW + timedelta(minutes=1), today=date(2026, 9, 25)))
 

@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.connectors.fred import FredClient, FredError
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, CatalogSeries, start_for
 from app.data.source_baseline import PREDECESSORS
+from app.domain.load_checks import LoadHeld
 from app.stores.macro import MacroStore, SeriesMeta, Vintage
 
 log = logging.getLogger(__name__)
@@ -142,7 +143,7 @@ def ingest(
             continue
         try:
             rows = ingest_series(client, store, entry, observation_start)
-        except FredError as exc:
+        except (FredError, LoadHeld) as exc:
             session.rollback()
             log.warning("FRED ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))
