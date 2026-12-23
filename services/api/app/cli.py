@@ -1064,7 +1064,7 @@ def _refresh_tick(args: argparse.Namespace) -> int:
 
     status = _refresh_due(args)
     with session_scope() as session:
-        beat(session, "refresh")
+        beat(session, refresh.HEARTBEAT)
     return status
 
 

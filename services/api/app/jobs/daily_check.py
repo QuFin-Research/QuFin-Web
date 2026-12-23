@@ -38,7 +38,7 @@ def run(session: Session, today: date, client_for: Callable[[str], Any]) -> Dail
     errors += [f"source differs: {series_id}" for series_id in failures]
     if session.get(HeartbeatRow, "refresh") is None:
         errors.append("schedule: refresh")
-        lines.append("refresh: no heartbeat, the scheduled refresh has not run")
+        lines.append("refresh: no heartbeat, no refresh has finished yet")
     alerts = [e for e in errors if e not in known or e.startswith("schedule:")]
     beat(session, JOB, json.dumps(errors))
     text = "\n".join(
