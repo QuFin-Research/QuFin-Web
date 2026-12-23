@@ -18,7 +18,9 @@ const headline: CoverageHeadline = {
   have: 948,
   unusable: 8,
   gap: 1741,
-  coveragePct: 35.2
+  coveragePct: 35.2,
+  licencePending: 300,
+  licensedCoveragePct: 24.1
 };
 const status = (over: Partial<AdminStatus> = {}): AdminStatus => ({
   data: 'live',

@@ -1,0 +1,112 @@
+"""The credit line shown with every series, and the link to the publisher's data.
+
+Each publisher states how it wants to be named; QuFin shows that wording, never a vaguer one
+(rule 7, docs/licence-register.md). Formats read at the publishers' own pages:
+
+- IMF: "Source: International Monetary Fund, <database name>, <link to the dataset>"; shown as
+  "IMF" at the owner's request (short names throughout).
+- World Bank (CC BY 4.0, read 22 Dec 2026): "The World Bank Group, World Development Indicators".
+- Statistics Canada Open Licence (read 17 Dec 2026): "Source: Statistics Canada, <product>.
+  Reproduced and distributed on an 'as is' basis with the permission of Statistics Canada."
+- Swiss FSO (opendata.swiss "terms_by", read 22 Dec 2026): the source named.
+
+Publishers without a stated format get "Source: <publisher>, <dataset>". QuFin's own changes,
+comparisons and scores are marked separately (`DERIVED_NOTE`), as the IMF and the World Bank ask.
+"""
+
+from dataclasses import dataclass
+
+DERIVED_NOTE = (
+    "Changes, comparisons and scores are calculated by QuFin from these figures; the figures "
+    "themselves are shown as published."
+)
+
+
+@dataclass(frozen=True)
+class Credit:
+    name: str  # how the publisher is named in the credit line
+    url: str | None  # the publisher's data portal
+    suffix: str = ""  # wording the publisher requires after the line
+
+
+_STATCAN = (
+    "Reproduced and distributed on an 'as is' basis with the permission of Statistics Canada."
+)
+CREDITS: dict[str, Credit] = {
+    "International Monetary Fund": Credit("IMF", "https://data.imf.org"),
+    "World Bank": Credit("World Bank", "https://data.worldbank.org"),
+    "Statistics Canada": Credit("StatCan", "https://www150.statcan.gc.ca", _STATCAN),
+    "Federal Statistical Office (FSO)": Credit("FSO", "https://www.bfs.admin.ch"),
+    "Bank for International Settlements": Credit("BIS", "https://data.bis.org"),
+    "Eurostat": Credit("Eurostat", "https://ec.europa.eu/eurostat"),
+    "OECD": Credit("OECD", "https://data-explorer.oecd.org"),
+    "Organization for Economic Co-operation and Development": Credit(
+        "OECD", "https://data-explorer.oecd.org"
+    ),
+    "Office for National Statistics (UK)": Credit("ONS", "https://www.ons.gov.uk"),
+    "Australian Bureau of Statistics": Credit("ABS", "https://www.abs.gov.au"),
+    "Reserve Bank of Australia": Credit("RBA", "https://www.rba.gov.au"),
+}
+
+# Short names for the publishers without a stated format; the long name stays in the data.
+SHORT_NAMES: dict[str, str] = {
+    "Board of Governors of the Federal Reserve System": "Federal Reserve",
+    "Federal Reserve Bank of St. Louis": "St. Louis Fed",
+    "Federal Reserve Bank of Philadelphia": "Philadelphia Fed",
+    "Federal Reserve Bank of New York": "New York Fed",
+    "Federal Reserve Bank of Dallas": "Dallas Fed",
+    "Federal Reserve Bank of Chicago": "Chicago Fed",
+    "U.S. Census Bureau": "Census",
+    "U.S. Bureau of Labor Statistics": "BLS",
+    "Bureau of Economic Analysis (US)": "BEA",
+    "U.S. Bureau of Economic Analysis": "BEA",
+    "U.S. Energy Information Administration": "EIA",
+    "U.S. Department of the Treasury, Bureau of the Fiscal Service": "US Treasury",
+    "U.S. Employment and Training Administration": "US ETA",
+    "European Central Bank": "ECB",
+    "Ministry of Finance, Japan": "Japan MOF",
+    "Ministry of Land, Infrastructure, Transport and Tourism, Japan": "Japan MLIT",
+    "Statistics Bureau of Japan": "Japan Statistics Bureau",
+    "Bank of Canada": "BoC",
+    "Bank of England": "BoE",
+    "Banco Central do Brasil": "BCB",
+    "Singapore Department of Statistics": "SingStat",
+    "University of Michigan": "U. Michigan",
+    "U.S. Department of Housing and Urban Development": "HUD",
+    "U.S. Office of Management and Budget": "OMB",
+    "JP. Cabinet Office": "Japan Cabinet Office",
+    "Moody's": "Moody's",
+    "Swiss National Bank": "SNB",
+    "Bank of Japan": "BoJ",
+    "World Trade Organization": "WTO",
+    "National Bureau of Statistics of China": "NBS",
+    "Lewis, Daniel J.; Mertens, Karel; Stock, James H.": "Lewis, Mertens and Stock",
+}
+
+# World Bank series are all World Development Indicators; the Bank's credit names the dataset.
+_FIXED_DATASET = {"World Bank": "World Development Indicators"}
+
+
+def short_name(publisher: str) -> str:
+    """The short name shown in lists and credit lines (IMF, World Bank, BIS ...)."""
+    known = CREDITS.get(publisher)
+    if known:
+        return known.name
+    if publisher in SHORT_NAMES:
+        return SHORT_NAMES[publisher]
+    parts = [p.strip() for p in publisher.split(";")]  # "Census; BEA" for a joint source
+    return "; ".join(short_name(p) if len(parts) > 1 else p for p in parts)
+
+
+def credit_for(
+    publisher: str | None, source_name: str | None, dataset: str | None = None
+) -> tuple[str, str | None]:
+    """(credit line, link) for a publisher, optionally naming the dataset the series is in."""
+    key = publisher or source_name or "unknown source"
+    known = CREDITS.get(key)
+    name = short_name(key).rstrip(".")
+    dataset = _FIXED_DATASET.get(key, dataset)
+    line = f"Source: {name}" + (f", {dataset}" if dataset else "") + "."
+    if known and known.suffix:
+        line += " " + known.suffix
+    return line, known.url if known else None

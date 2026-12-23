@@ -202,7 +202,7 @@ export function CoveragePanel() {
             <Tile
               label='Covered'
               value={`${h.coveragePct}%`}
-              note={`${h.have} of ${h.applicable} pairs, ${coverage.globalIndicators} indicators`}
+              note={`${h.have} of ${h.applicable} pairs, ${coverage.globalIndicators} indicators. ${h.licencePending} are tagged License (permission pending); without them ${h.licensedCoveragePct}%.`}
             />
           </div>
           <div className='grid gap-4 lg:grid-cols-2'>

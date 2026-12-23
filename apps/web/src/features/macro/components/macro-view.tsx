@@ -474,13 +474,40 @@ export function MacroView() {
             <CardDescription>
               {selected.units} · {selected.frequency} · {selected.seasonalAdjustment}
               <span className='block'>
-                Source: {selected.sourceName ?? 'unknown'}
-                {selected.releaseName ? `, ${selected.releaseName}` : ''}. Latest period released{' '}
+                {selected.credit || `Source: ${selected.sourceName ?? 'unknown'}.`}{' '}
+                {selected.creditUrl ? (
+                  <>
+                    (
+                    <a
+                      href={selected.creditUrl}
+                      target='_blank'
+                      rel='noreferrer'
+                      className='underline'
+                    >
+                      {selected.creditUrl.replace('https://', '')}
+                    </a>
+                    ).{' '}
+                  </>
+                ) : null}
+                {selected.licencePending ? (
+                  <>
+                    <span
+                      className='rounded border border-red-500 px-1 text-xs font-medium text-red-500'
+                      title={selected.licencePending}
+                    >
+                      License
+                    </span>{' '}
+                  </>
+                ) : null}
+                Latest period released{' '}
                 {selected.timeliness.latestSourceRelease ?? '—'}
                 {selected.timeliness.fredDelayDays > 0
                   ? ` by the source, about ${selected.timeliness.latestFredRelease} on FRED`
                   : ''}
                 . {selected.freshness.reason}.
+              </span>
+              <span className='block'>
+                Changes, comparisons and scores are calculated by QuFin from these figures.
               </span>
             </CardDescription>
           </CardHeader>

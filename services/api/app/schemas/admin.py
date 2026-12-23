@@ -63,6 +63,10 @@ class CoverageHeadline(ApiModel):
     unusable: int
     gap: int
     coverage_pct: float
+    # Of the `have` pairs, those whose publisher has given no written permission yet (tagged
+    # "License"); the rest is what could be shown today without any open licence.
+    licence_pending: int = 0
+    licensed_coverage_pct: float = 0
 
 
 class SourceHealthRow(ApiModel):

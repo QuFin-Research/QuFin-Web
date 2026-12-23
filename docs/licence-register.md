@@ -8,6 +8,20 @@ or a licence is signed.
 **Status:** In use · Planned · Needs licence · Excluded. **Last reviewed:** 4 Nov 2026.
 Rows marked *to confirm* have not yet been checked against the publisher's terms page.
 
+## Declared use: non-commercial (owner, 23 Dec 2026)
+
+QuFin is used for the owner's personal research and data analysis. It is not sold, no one is
+charged for it, and it earns no revenue. Rule 7 applies to "a product sold to others", so under
+this declaration a source whose terms allow non-commercial use is eligible (rules 7, 34, 37).
+This is recorded here, in the register rule 7 points to; the rule book is unchanged.
+
+**If this ever changes** (a subscription, a fee, a customer), the declaration ends the same day
+and every series tagged **License** needs the publisher's written permission, or must be removed,
+before it is shown. That is the only reason for the tag: it lists the data to license in that
+case. The list is `app/data/licences.py` (`PENDING_PUBLISHERS`, plus catalog `licence_note`s).
+BIS is not tagged (owner, 23 Dec 2026). Non-commercial use is not unlimited: read each source's
+terms for limits on display to others (for example Michigan: research or strictly internal use).
+
 ## In use
 
 | Source | Data | Redistribution in a paid product | Attribution | Cost | Notes |
