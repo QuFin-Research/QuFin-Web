@@ -30,6 +30,7 @@ from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
 from app.data.reserves_ids import FRED_RESERVES, IMF_RESERVES
+from app.data.sg_ids import SG_SERIES
 from app.data.snb_ids import SNB_SERIES
 from app.data.statcan_ids import STATCAN_SERIES
 from app.data.worldbank_ids import WB_SERIES
@@ -327,6 +328,7 @@ SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in STATCAN_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in FSO_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in SNB_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in HK_SERIES}
+SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in SG_SERIES}
 SERIES_UNITS |= {s.id: ("rate_percent", None) for s in BOC_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in ABS_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in RBA_SERIES}

@@ -122,8 +122,9 @@ _NOT_YET = frozenset({"KHM", "CMR", "SRB", "MLT"})  # Chile, Colombia: added
 # gap_ids.py), not from the IMF: one source per pair (rule 16). Portugal's IMF series had
 # already stopped at July 2026.
 _EUROSTAT_INSTEAD = frozenset(a for a, i in ISO3_TO_ISO2.items() if i in HICP_GEO)
-# Hong Kong consumer prices come from its Census and Statistics Department (rule 38, 23 Dec 2026).
-_NATIVE_INSTEAD = frozenset({"HKG"})
+# Consumer prices of Hong Kong (23 Dec 2026) and Singapore (24 Dec 2026) come from their own
+# statistics offices (rule 38).
+_NATIVE_INSTEAD = frozenset({"HKG", "SGP"})
 
 # Who publishes what, as live on 12 Nov 2026 (one request per area, 2000 onwards, no missing
 # months). Areas absent from a tuple were checked and are not available from that source.

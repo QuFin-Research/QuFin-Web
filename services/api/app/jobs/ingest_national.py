@@ -4,10 +4,12 @@ Both give current values with no vintages, so each period is dated by its usual 
 (`app/data/national_calendar.py`), erring late.
 """
 
+import calendar
 import logging
 import time
 from collections.abc import Callable, Iterable
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
+from functools import partial
 
 from sqlalchemy.orm import Session
 
@@ -16,6 +18,7 @@ from app.connectors.singstat import SingStatClient, SingStatError
 from app.data.gap_ids import BCB_BY_ID, BCB_COUNTRY, SINGSTAT_BY_ID, SINGSTAT_COUNTRY
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.national_calendar import brazil_release, singapore_quarterly_release
+from app.data.sg_ids import SG_BY_ID, SG_COUNTRY, SgSeries
 from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
@@ -74,6 +77,53 @@ def ingest_bcb(
     return results
 
 
+def sg_release(spec: SgSeries, period: date) -> date:
+    """The period's release: `spec.release` months after its first month, on that day, or the
+    next business day (rule 9: late is safe)."""
+    months, day = spec.release
+    month = period.month - 1 + months
+    year, mon = period.year + month // 12, month % 12 + 1
+    due = date(year, mon, min(day, calendar.monthrange(year, mon)[1]))
+    while due.weekday() > 4:
+        due += timedelta(days=1)
+    return due
+
+
+def singapore_observations(
+    client: SingStatClient, spec: SgSeries, start: date | None = None
+) -> list[tuple[date, float]]:
+    """The row from `start`, with the producer's discontinued table before it where one exists.
+    The current table wins for any period in both."""
+    joined: dict[date, float] = {}
+    if spec.earlier:
+        joined.update(client.series(*spec.earlier, start))
+    joined.update(client.series(spec.table, spec.row, start))
+    return sorted(joined.items())
+
+
+def _ingest_sg_series(
+    client: SingStatClient, store: MacroStore, spec: SgSeries, start: date, today: date
+) -> int:
+    entry = BY_ID[spec.id]
+    meta = SeriesMeta(
+        id=spec.id,
+        source="singstat",
+        title=spec.title,
+        units=spec.units,
+        frequency=spec.frequency,
+        seasonal_adjustment=spec.adjustment,
+        country=SG_COUNTRY,
+        dimension=entry.dimension,
+        last_updated=None,
+        cycle=entry.cycle,
+        source_name=SINGSTAT_PUBLISHER,
+        release_name=spec.release_name,
+    )
+    return store.record_latest(
+        meta, singapore_observations(client, spec, start), partial(sg_release, spec), today
+    )
+
+
 def ingest_singstat(
     client: SingStatClient,
     session: Session,
@@ -86,8 +136,19 @@ def ingest_singstat(
     store = MacroStore(session)
     results: list[IngestResult] = []
     for i, series_id in enumerate(series_ids):
-        spec = SINGSTAT_BY_ID.get(series_id)
         entry = BY_ID.get(series_id)
+        if series_id in SG_BY_ID and entry is not None:
+            try:
+                rows = _ingest_sg_series(
+                    client, store, SG_BY_ID[series_id], start_for(series_id, start), today
+                )
+                results.append(IngestResult(series_id, rows))
+            except (SingStatError, LoadHeld) as exc:
+                session.rollback()
+                log.warning("SingStat ingest of %s failed: %s", series_id, exc)
+                results.append(IngestResult(series_id, None, str(exc)))
+            continue
+        spec = SINGSTAT_BY_ID.get(series_id)
         if spec is None or entry is None or entry.source != "singstat":
             results.append(IngestResult(series_id, None, "not a SingStat series in the catalog"))
             continue

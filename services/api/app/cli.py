@@ -18,7 +18,7 @@ uv run python -m app.cli promote-candidate ID --as NEW --from DATE --reason TEXT
 uv run python -m app.cli ingest-eurostat             # Eurostat: industrial production, core HICP
 uv run python -m app.cli ingest-worldbank           # World Bank annual indicators (new economies)
 uv run python -m app.cli ingest-bcb                  # Brazil: unemployment, goods trade balance
-uv run python -m app.cli ingest-singstat             # Singapore: unemployment
+uv run python -m app.cli ingest-singstat             # Singapore: every SingStat series
 uv run python -m app.cli ingest-census               # US Census: retail, orders, housing
 uv run python -m app.cli ingest-bea                  # US international accounts (BEA)
 uv run python -m app.cli ingest-ons                  # UK ONS: unemployment, real GDP, core CPI
@@ -240,7 +240,7 @@ def _ingest_bea(args: argparse.Namespace) -> int:
         results = ingest_bea.ingest(client, session, series_ids, args.start)
         checks = _release_check(session)
     for r in results:
-        status = f"{r.rows} new or revised quarters" if r.error is None else f"FAILED: {r.error}"
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
         print(f"{r.series_id:<22} {status}")
     _finish_report(checks)
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
@@ -665,7 +665,12 @@ def _intake_check(args: argparse.Namespace) -> int:
 def _probe_client(source: str) -> Any:
     from app.connectors.snb import SnbClient
 
-    clients = {"censtatd": CensTatdClient, "hkma": HkmaClient, "snb": SnbClient}
+    clients = {
+        "censtatd": CensTatdClient,
+        "hkma": HkmaClient,
+        "singstat": SingStatClient,
+        "snb": SnbClient,
+    }
     return clients[source](raw=_raw_zone())
 
 
@@ -922,7 +927,7 @@ def _ingest_singstat(args: argparse.Namespace) -> int:
         results = ingest_national.ingest_singstat(client, session, series_ids, args.start)
         checks = _release_check(session)
     for r in results:
-        status = f"{r.rows} new or revised quarters" if r.error is None else f"FAILED: {r.error}"
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
         print(f"{r.series_id:<14} {status}")
     _finish_report(checks)
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
@@ -1688,7 +1693,7 @@ def main(argv: list[str] | None = None) -> int:
 
     for name, func, label in (
         ("ingest-bcb", _ingest_bcb, "Brazil: unemployment and goods trade balance (BCB SGS)"),
-        ("ingest-singstat", _ingest_singstat, "Singapore: unemployment (SingStat)"),
+        ("ingest-singstat", _ingest_singstat, "Singapore: every SingStat series"),
     ):
         nat = sub.add_parser(name, help=f"ingest {label}")
         nat.add_argument(

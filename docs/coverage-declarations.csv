@@ -1112,3 +1112,35 @@ CSD_REAL_GDP,1990-01-01,2026-07-01,Quarterly,2026-12-23,"docs/assumptions-regist
 CSD_CPI,1990-01-01,2026-11-01,Monthly,2026-12-23,"docs/assumptions-register.md: Hong Kong, 23 Dec 2026 (HISTORY_NOTES)"
 CSD_UNEMPLOYMENT_RATE,1990-03-01,2026-11-01,Monthly,2026-12-23,"docs/assumptions-register.md: Hong Kong, 23 Dec 2026 (HISTORY_NOTES)"
 CSD_EMPLOYMENT,1990-03-01,2026-11-01,Monthly,2026-12-23,"docs/assumptions-register.md: Hong Kong, 23 Dec 2026 (HISTORY_NOTES)"
+SINGSTAT_REAL_GDP,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_REAL_CONSUMPTION,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_TRADE_BALANCE,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_CPI,1990-01-01,2026-11-01,Monthly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_CORE_CPI,1990-01-01,2026-11-01,Monthly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_SERVICES_CPI,2014-01-01,2026-11-01,Monthly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_PRODUCER_PRICES,1990-01-01,2026-10-01,Monthly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_INDUSTRIAL_PRODUCTION,1990-01-01,2026-10-01,Monthly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_RETAIL_VOLUME,1990-01-01,2026-10-01,Monthly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_RETAIL_SALES,1990-01-01,2026-10-01,Monthly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_JOB_VACANCIES,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_UNIT_LABOUR_COST,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_BUSINESS_EXPECTATIONS,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_CURRENT_ACCOUNT,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_GOODS_BALANCE,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_GOODS_EXPORTS,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_GOODS_IMPORTS,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_SERVICES_BALANCE,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_SERVICES_EXPORTS,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_SERVICES_IMPORTS,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_PRIMARY_INCOME,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_SECONDARY_INCOME,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_NIIP,2013-10-01,2026-04-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_EXTERNAL_ASSETS,2013-10-01,2026-04-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_EXTERNAL_LIABILITIES,2013-10-01,2026-04-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_M3,1991-01-01,2026-10-01,Monthly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_BUSINESS_LOANS,2021-07-01,2026-10-01,Monthly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_YIELD_2Y,1990-01-01,2026-11-01,Monthly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_YIELD_10Y,1998-06-01,2026-11-01,Monthly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_BUDGET_BALANCE,2011-04-01,2026-10-01,Monthly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_GOVERNMENT_DEBT,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_OFFICE_PRICES,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record

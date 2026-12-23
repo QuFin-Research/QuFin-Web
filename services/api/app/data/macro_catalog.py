@@ -44,6 +44,7 @@ from app.data.macro_ids import IMF_CPI, MACRO_COUNTRY, OECD_MACRO
 from app.data.mlit_ids import MLIT_COUNTRY, MLIT_SERIES
 from app.data.mof_ids import MOF_COUNTRY, MOF_SERIES
 from app.data.reserves_ids import FRED_RESERVES, RESERVES
+from app.data.sg_ids import SG_COUNTRY, SG_SERIES
 from app.data.snb_ids import SNB_COUNTRY, SNB_SERIES
 from app.data.statcan_ids import STATCAN_COUNTRY, STATCAN_SERIES
 from app.data.worldbank_ids import WB_SERIES
@@ -599,6 +600,18 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for s in HK_SERIES
+    ),
+    *(
+        CatalogSeries(
+            s.id,
+            "singstat",
+            SG_COUNTRY,
+            s.dimension,
+            s.cycle,
+            change=s.change,
+            history_start=HISTORY_START,
+        )
+        for s in SG_SERIES
     ),
     *(
         CatalogSeries(

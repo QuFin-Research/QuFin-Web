@@ -31,6 +31,7 @@ _CURRENCIES = (
     ("japanese yen", "JPY"),
     ("swiss franc", "CHF"),
     ("hong kong dollar", "HKD"),
+    ("singapore dollar", "SGD"),
     ("u.s. dollar", "USD"),
     ("us dollar", "USD"),
     ("euro", "EUR"),

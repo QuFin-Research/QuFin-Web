@@ -350,7 +350,7 @@ Each probe was one attempt (no retry loops). Tiers checked are named for every m
 | Free-key portals and their `.env` names | Listed | `QUFIN_INSEE_API_KEY`, `QUFIN_BDF_API_KEY`, `QUFIN_DESTATIS_API_KEY`, `QUFIN_ESTAT_APP_ID`, `QUFIN_INEGI_TOKEN`, `QUFIN_BANXICO_TOKEN`, `QUFIN_KOSIS_API_KEY`, `QUFIN_ECOS_API_KEY`, `QUFIN_EVDS_API_KEY`, `QUFIN_MAS_API_KEY`, `QUFIN_STATSNZ_API_KEY`, `QUFIN_BCCH_API_KEY`, `QUFIN_WTO_API_KEY`; the US keys `QUFIN_BLS_API_KEY`, `QUFIN_BEA_API_KEY` and `QUFIN_FRED_API_KEY` exist. The names are QuFin's own; the registration pages were not looked up |
 | South Africa quarterly unemployment from FRED `LRUNTTTTZAQ156S` | Verified | SA, 2000 Q3 to 2026 Q2, updated 15 Oct 2026; monthly does not exist (tiers 1 checked) |
 | Brazil unemployment (BCB SGS 24369) and goods trade balance (22707) | Verified | Both to September 2026. 24369 starts in 2012: windows before it answer 404 "Value(s) not found", handled as empty. Neither is seasonally adjusted. FRED has no Brazilian unemployment; the OECD has no monthly series (tiers 1 and 2 checked on 13 Nov 2026) |
-| Singapore unemployment from SingStat table M182342, series 1 | Verified | Called "Total Unemployment Rate, (SA)" in the table, not "Overall" as in the brief; quarterly, 1992 1Q to 2026 3Q. The terms were not read |
+| Singapore unemployment from SingStat table M182342, series 1 | Verified | Called "Total Unemployment Rate, (SA)" in the table, not "Overall" as in the brief; quarterly, 1992 1Q to 2026 3Q. Terms read 24 Dec 2026 |
 | Eurostat monthly unemployment (`une_rt_m`, SA, total, percent of labour force) for 19 EU members | Verified | Replaces the World Bank's annual figure for Austria, Belgium, Bulgaria, Croatia, Cyprus, Estonia, Finland, Greece (Eurostat code EL), Ireland, Latvia, Lithuania, Luxembourg, Malta, the Netherlands, Portugal, Romania, Slovakia, Slovenia and Spain (rule K, rule M); the 19 World Bank series were removed |
 | Bulgaria and Malta monthly unemployment from Eurostat | Resolved 15 Nov 2026 | Both loads answered HTTP 307 on 13 Nov 2026, the day Eurostat announced a maintenance window (14:00 to 23:00); not retried then (fail fast). On 14 Nov both endpoints answered 200 with no redirect and both series loaded (321 months, to September 2026). Their World Bank annual unemployment was removed. `base.py` still does not follow redirects, on purpose: a followed redirect can carry an API key to another host and skips the pacing and refusal checks |
 | Switzerland monthly unemployment | Not available | OECD answered 404 on 13 Nov 2026 (tier 2). Tier 1 (FRED) not probed; tier 3 (Swiss Federal Statistical Office) registered, terms unread |
@@ -994,6 +994,37 @@ reviewed records; `doctor` reports what is missing.
   found; visitor arrivals have no concept yet), nominal GDP, GDP deflator, labour force (no
   concept yet), government budget and debt, property prices beyond BIS, 2-year and 10-year yields
   (the Exchange Fund notes are not in the tables found).
+
+### Singapore, 24 Dec 2026
+
+- **Loaded (32 series, 33 with unemployment), all from the SingStat Table Builder:** the table and
+  row of each are in `app/data/sg_ids.py`; what the source offers, what is held, the searches and
+  the terms are in `docs/intake-records.csv` (dates there are UTC). No period is missing in any.
+- **The source cuts long replies (found 24 Dec 2026):** at most 5,000 values come back, with no
+  warning. Table M451002 read whole ends its oil exports in March 2012; read by row it runs to
+  November 2026. The connector asks for one row and refuses a reply that reaches the limit.
+- **One source per pair (rules 16 and 38):** the IMF consumer price series (`IMF_CPI_SGP`, from
+  2006) is replaced by SingStat's (from 1961 at the source) and is out of the catalog. Its stored
+  copy waits for `prune-stale --yes`, the owner's decision.
+- **Late starts:** each has a note in `match_quality.py`. Services prices (2014), the investment
+  position (2013 Q4) and the government balance (April 2011) have no older data at the same
+  frequency at SingStat; the annual tables go further back and are not joined. **Open:** money
+  supply before 1991, bank loans before July 2021 and the 10-year yield before June 1998, because
+  the Monetary Authority's own site was not read (its pages return a script, not text).
+- **Breaks registered:** money supply (July 2021, narrower definition, -2.7% at the join), job
+  vacancies (2006, public sector added), government balance (April 2015, new IMF manual), office
+  prices (1998 Q4, weights) and both yields (2000, average instead of most common bid).
+- **No policy rate:** the Monetary Authority steers the exchange rate and sets no policy interest
+  rate, so the pair is marked not applicable.
+- **Release dates** are design choices, dated late (rule 9); the producers' calendars were not
+  read.
+- **Not loaded:** 3-month yield (only compounded SORA, which looks backward), employment (only
+  quarterly changes), consumer credit (only a total that includes housing loans), corporate
+  profits (only gross operating surplus), capital account (published only with the financial
+  account), producer prices of all goods, housing starts and permits.
+- **Residential property prices:** SingStat's URA index (table M212261, from 1975 Q1 to 2026 Q3)
+  is longer and fresher than the BIS series held (from 1998, to 2026 Q2). The swap is the owner's
+  decision and was not made.
 
 ### Load checks and the intake gate, 23 Dec 2026 (v3.17)
 

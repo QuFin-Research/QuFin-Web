@@ -60,14 +60,18 @@ def test_every_portal_has_an_https_address_a_known_auth_type_and_a_key_name_when
 
 
 def test_no_terms_are_claimed_checked_that_were_not_read():
-    """Only the ONS (13 Nov 2026) and the Swiss FSO and SNB terms (22 Dec 2026) were read; other
+    """Only the ONS (13 Nov 2026), Swiss (22 Dec) and SingStat (24 Dec) terms were read; other
     dates stay empty until someone reads."""
     checked = {
         c.iso3: c.statistics_office.terms_checked
         for c in COUNTRY_SOURCES.values()
         if c.statistics_office.terms_checked
     }
-    assert checked == {"GBR": date(2026, 11, 13), "CHE": date(2026, 12, 22)}
+    assert checked == {
+        "GBR": date(2026, 11, 13),
+        "CHE": date(2026, 12, 22),
+        "SGP": date(2026, 12, 24),
+    }
     assert date(2026, 11, 13) == REGISTERED
     for iso3, c in COUNTRY_SOURCES.items():
         assert c.registered == (date(2026, 11, 21) if iso3 in ADDED_21_NOV else REGISTERED)
