@@ -933,5 +933,34 @@ reviewed records; `doctor` reports what is missing.
   about 40 requests, one a second, got HTTP 429 ("too many requests in too short timeframe") on
   23 Dec 2026. Per rule 28 nothing more was asked that day; retry later at a slower pace
   (one request every 5 seconds or slower), or find the published limit first.
+  **Retried the same day at one request every 6 seconds (language `de`; `en` returns 400 for
+  table metadata): no 429.** Read the titles of the 60 tables on work, wages, services turnover
+  and construction. None fits: wages are the biennial structure survey, construction tables are
+  annual (new dwellings, projects), services turnover is the quarterly series already held through
+  `ingest-fso`. There is no unemployment, producer price or monthly building permit table there.
 - **Still to source:** unemployment (FSO or SECO), producer prices, building permits, wages,
   government budget balance and debt (Federal Finance Administration, Excel files).
+
+### Hong Kong, 23 Dec 2026
+
+- **Loaded (8 series, original producers):** from the Census and Statistics Department (C&SD):
+  real GDP in chained (2024) dollars (quarterly, from 1990; the table starts 1973), consumer
+  price index and underlying index, both as the change over 12 months (monthly), unemployment
+  rate (seasonally adjusted) and employed persons (3-month moving averages), retail sales volume
+  index and value (monthly, from October 2004). From the Hong Kong Monetary Authority (HKMA): the
+  3-month interbank rate, end of month (from July 1996). Read keyless with `ingest-censtatd` and
+  `ingest-hkma`, one request a second, plain client name. Table rows verified on 23 Dec 2026.
+- **One source per pair (rule 16, rule 38):** the IMF consumer price series for Hong Kong
+  (`IMF_CPI_HKG`) was replaced by the C&SD series and removed with `prune-stale`.
+- **Terms and tag:** HKMA: the API is free, commercial use is allowed with the HKMA named
+  (apidocs.hkma.gov.hk and its terms page, read 23 Dec 2026). C&SD: no terms page was found for
+  the web table API (the site's footer and notice pages were not reachable by link); the series
+  are tagged "License" until the Department's terms are read (docs/licence-register.md).
+- **Design choice:** the interest rate is the month-end value (the HKMA's monthly table); the
+  daily endpoint offers only overnight and 1-month rates. Unemployment and employment are the
+  Department's 3-month moving averages, dated by the last month of the window.
+- **Not loaded:** money supply and exchange-rate series (the HKMA endpoint names were not found
+  in the documentation), merchandise trade and visitor arrivals (no matching C&SD table id was
+  found; visitor arrivals have no concept yet), nominal GDP, GDP deflator, labour force (no
+  concept yet), government budget and debt, property prices beyond BIS, 2-year and 10-year yields
+  (the Exchange Fund notes are not in the tables found).

@@ -81,6 +81,7 @@ LONDON = "Europe/London"
 TOKYO = "Asia/Tokyo"
 TORONTO = "America/Toronto"
 ZURICH = "Europe/Zurich"
+HONG_KONG = "Asia/Hong_Kong"
 
 
 @dataclass(frozen=True)
@@ -193,6 +194,16 @@ CLOCKS: dict[tuple[str, str], Clock] = {
         ("snb", name): Clock(ZURICH, 9, 0, "Swiss National Bank")
         for name in ("SNB balance of payments", "SNB monetary aggregates", "SNB money market rates")
     },
+    **{
+        ("censtatd", name): Clock(HONG_KONG, 16, 30, "Census and Statistics Department")
+        for name in (
+            "C&SD gross domestic product",
+            "C&SD consumer price indices",
+            "C&SD labour force statistics",
+            "C&SD retail sales",
+        )
+    },
+    ("hkma", "HKMA interbank interest rates"): Clock(HONG_KONG, 16, 30, "HKMA"),
     ("boc", "Bank of Canada yields"): Clock(TORONTO, 16, 30, "Bank of Canada"),
     ("mof", "MoF JGB interest rates"): Clock(TOKYO, 17, 0, "Ministry of Finance"),
     ("mof", "MoF balance of payments"): Clock(TOKYO, 8, 50, "Ministry of Finance"),

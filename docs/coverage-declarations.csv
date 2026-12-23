@@ -1104,3 +1104,7 @@ STATCAN_UNEMP_DURATION,1997-01-01,2026-11-01,Monthly,2026-12-19,"docs/assumption
 STATCAN_WHOLESALE_SALES,1990-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, reason found at the producer (HISTORY_NOTES)"
 TREAS_DEBT_TOTAL,1993-04-01,2026-12-18,Daily,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, reason found at the producer (HISTORY_NOTES)"
 SNB_BILL_3M,1992-01-01,2026-11-01,Monthly,2026-12-23,"docs/assumptions-register.md: Switzerland round two, 23 Dec 2026 (HISTORY_NOTES)"
+CSD_CORE_CPI,2007-01-01,2026-11-01,Monthly,2026-12-23,"docs/assumptions-register.md: Hong Kong, 23 Dec 2026 (HISTORY_NOTES)"
+CSD_RETAIL_VOLUME,2004-10-01,2026-10-01,Monthly,2026-12-23,"docs/assumptions-register.md: Hong Kong, 23 Dec 2026 (HISTORY_NOTES)"
+CSD_RETAIL_VALUE,2004-10-01,2026-10-01,Monthly,2026-12-23,"docs/assumptions-register.md: Hong Kong, 23 Dec 2026 (HISTORY_NOTES)"
+HKMA_HIBOR_3M,1996-07-01,2026-11-01,Monthly,2026-12-23,"docs/assumptions-register.md: Hong Kong, 23 Dec 2026 (HISTORY_NOTES)"

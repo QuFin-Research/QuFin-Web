@@ -39,6 +39,8 @@ _KNOWN: dict[str, str] = {
     "ESTAT_CORE_FR": "HICP, excluding energy, food, alcohol and tobacco",
     "ESTAT_CORE_IT": "HICP, excluding energy, food, alcohol and tobacco",
     "ONS_DKO8": "CPI, excluding energy, food, alcohol and tobacco",  # ONS
+    "CSD_CPI": "Composite CPI, all items",  # Census and Statistics Department
+    "CSD_CORE_CPI": "Underlying composite CPI (one-off government measures removed)",
 }
 
 
