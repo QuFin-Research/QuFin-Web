@@ -903,6 +903,13 @@ KNOWN_GAPS: dict[str, tuple[tuple[date, date], ...]] = {
         (date(2001, 4, 1), date(2006, 2, 1)),
         (date(2013, 5, 1), date(2016, 8, 1)),
     ),
+    # Estonia's companies: only the last quarter of 2005 and 2006, and none of 2007, carry a value
+    # (read in the BIS's download file, 24 Dec 2026).
+    "BIS_DSSNFC_EE": (
+        (date(2005, 1, 1), date(2005, 7, 1)),
+        (date(2006, 1, 1), date(2006, 7, 1)),
+        (date(2007, 1, 1), date(2007, 10, 1)),
+    ),
 }
 
 
