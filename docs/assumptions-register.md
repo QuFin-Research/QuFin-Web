@@ -1124,3 +1124,14 @@ break. Every shared month or day of the old and new tables was compared at the s
 - **Weakest joins:** factory orders and wholesale sales, whose older tables use the 1980 industry
   classification; their monthly changes before the join are a rougher guide (correlation 0.7).
 - Values stay as published, never rescaled. The change in each join month is a break, not a movement.
+
+### Indonesia's credit, revised by the BIS, accepted 24 Dec 2026
+
+- **What was held:** `BIS_CREDIT_ID` and `BIS_CREDGAP_ID`, as every value before 2016 moved by the
+  same factor (1.19). The owner accepted both. `BIS_TCHH_ID` had loaded with the same revision.
+- **Why, in the BIS's words** (list of changes to the data set, 7 Dec 2026): "Revised data: use of
+  financial accounts from 2016 onwards for Indonesia." Its country notes name BPS-Statistics
+  Indonesia as the source from 2016 Q1; before, it adds up bank credit and cross-border bank loans.
+- **Checked:** bank credit is unchanged (33.8% of GDP in 2026 Q1), so the rise from 39.8 to 50.1% is
+  lending the old sum left out. Values before 2016 are the BIS's adjusted estimate.
+- **Break:** registered at 2016-01 for the three series. The earlier values stay as older vintages.
