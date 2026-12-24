@@ -137,7 +137,8 @@ def test_an_unknown_adjustment_wording_loads_the_series_uncoded_and_sync_reports
     store = MacroStore(db_session)
     meta = store.get_series("UNRATE")
     store.replace_series(
-        type(meta)(**{**meta.__dict__, "seasonal_adjustment": "Smoothed by hand"}), []
+        type(meta)(**{**meta.__dict__, "seasonal_adjustment": "Smoothed by hand"}),
+        store.as_of("UNRATE"),
     )
     assert db_session.get(MacroSeriesRow, "UNRATE").canonical_code is None  # loaded, not lost
     assert sync_taxonomy.sync(db_session).uncoded == ("UNRATE",)

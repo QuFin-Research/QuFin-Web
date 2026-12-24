@@ -15,6 +15,7 @@ from app.connectors.census import (
 from app.data.census_calendar import RELEASES
 from app.data.census_ids import CENSUS_BY_ID, CENSUS_PUBLISHER, CONSTRUCTION_FILES
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -73,7 +74,7 @@ def ingest(
                 release_name=spec.release,
             )
             rows = store.record_latest(meta, observations, RELEASES[spec.dataset], today)
-        except CensusError as exc:
+        except (CensusError, LoadHeld) as exc:
             session.rollback()
             log.warning("Census ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))

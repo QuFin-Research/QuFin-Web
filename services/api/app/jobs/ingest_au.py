@@ -16,6 +16,7 @@ from app.connectors.rba_csv import RbaCsvClient, RbaCsvError
 from app.data.au_ids import ABS_BY_ID, RBA_BY_ID, AbsSeries, GfsSpec, RbaSeries
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.mof_ids import next_business_day
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -140,7 +141,7 @@ def ingest_abs(
                 partial(_segment_release, released, spec.release),
                 today,
             )
-        except (AbsApiError, GfsError) as exc:
+        except (AbsApiError, GfsError, LoadHeld) as exc:
             session.rollback()
             log.warning("ABS ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))
@@ -196,7 +197,7 @@ def ingest_rba(
                 rows = store.record_latest(
                     _meta(spec, "rba", entry.country, entry), observations, release, today
                 )
-            except RbaCsvError as exc:  # pragma: no cover
+            except (RbaCsvError, LoadHeld) as exc:  # pragma: no cover
                 session.rollback()
                 results.append(IngestResult(spec.id, None, str(exc)))
                 continue

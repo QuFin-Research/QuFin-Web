@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.connectors.estat import EstatClient, EstatError
 from app.data.estat_ids import ESTAT_BY_ID
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -61,7 +62,7 @@ def ingest(
                 release_name=spec.release_name,
             )
             rows = store.record_latest(meta, observations, cpi_release, today)
-        except EstatError as exc:
+        except (EstatError, LoadHeld) as exc:
             session.rollback()
             log.warning("e-Stat ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))

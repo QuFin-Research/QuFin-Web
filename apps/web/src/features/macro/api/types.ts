@@ -282,6 +282,8 @@ export type DataCredit = {
   series: number;
   /** How many of the series are tagged "License" (permission pending) */
   licenceSeries: number;
+  /** What the publisher's terms ask for if QuFin is ever sold */
+  commercialCondition: string | null;
 };
 
 export type DataCredits = {

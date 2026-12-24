@@ -58,6 +58,7 @@ export function DataSourcesView() {
               <TableHead>Credit</TableHead>
               <TableHead>Data</TableHead>
               <TableHead>Licence</TableHead>
+              <TableHead>If QuFin is sold</TableHead>
               <TableHead className="text-right">Series</TableHead>
             </TableRow>
           </TableHeader>
@@ -65,7 +66,9 @@ export function DataSourcesView() {
             {data.publishers.map((p) => (
               <TableRow key={p.publisher}>
                 <TableCell className="font-medium">{p.publisher}</TableCell>
-                <TableCell>{p.credit}</TableCell>
+                <TableCell className="min-w-48 whitespace-normal break-words">
+                  {p.credit}
+                </TableCell>
                 <TableCell>
                   {p.creditUrl ? (
                     <a
@@ -82,7 +85,7 @@ export function DataSourcesView() {
                 </TableCell>
                 <TableCell>
                   {p.licenceSeries > 0 ? (
-                    <span className="rounded border border-amber-500 px-1 text-xs font-medium text-amber-500">
+                    <span className="rounded border border-red-500 px-1 text-xs font-medium text-red-500">
                       License
                       {p.licenceSeries < p.series
                         ? ` (${p.licenceSeries} of ${p.series})`
@@ -91,6 +94,9 @@ export function DataSourcesView() {
                   ) : (
                     "—"
                   )}
+                </TableCell>
+                <TableCell className="min-w-64 whitespace-normal">
+                  {p.commercialCondition ?? "—"}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">
                   {p.series}

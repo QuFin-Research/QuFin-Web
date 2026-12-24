@@ -10,6 +10,7 @@
 - [ ] One source per country and concept; a superseded series is removed with `prune-stale --yes`
 - [ ] Breaks registered (rule 42)
 - [ ] Catalog, units, concept and variant name, cycle, release clock, `HISTORY_NOTES` and the coverage declaration are in place
-- [ ] Loaded, then read every `doctor` line for the new series and ran `verify-coverage`
+- [ ] Loaded into staging, then `publish` made it live (it fills in what is held); `verify-coverage` agrees
+- [ ] No load of it is waiting in `held-loads`
 - [ ] `ruff format`, `ruff check`, `mypy`, full `pytest` and `intake-check` pass
 - [ ] Register, declarations, connections and licence documents updated; no tool or assistant names (rule 25)

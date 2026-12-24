@@ -190,7 +190,7 @@ def test_foreign_currency_flow_is_aggregated_before_fx_conversion(studio, client
         months,
         [100.0] * len(months),
     )
-    fx_periods = [date(month.year, month.month, 15) for month in months]
+    fx_periods = [date(m.year, m.month, day) for m in months for day in range(13, 18)]
     put(
         db_session,
         "DEXUSEU",
@@ -199,7 +199,7 @@ def test_foreign_currency_flow_is_aggregated_before_fx_conversion(studio, client
         "Daily",
         "Not Seasonally Adjusted",
         fx_periods,
-        [1.0 + 0.2 * (index % 3) for index in range(len(fx_periods))],
+        [1.0 + 0.2 * (index // 5 % 3) for index in range(len(fx_periods))],
     )
 
     body = get(

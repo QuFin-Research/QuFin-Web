@@ -77,6 +77,9 @@ class DataCredit(ApiModel):
     licence_series: int = Field(
         default=0, description='How many of these series are tagged "License" (permission pending)'
     )
+    commercial_condition: str | None = Field(
+        default=None, description="What the publisher's terms ask for if QuFin is ever sold"
+    )
 
 
 class DataCredits(ApiModel):

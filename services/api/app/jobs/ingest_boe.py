@@ -11,6 +11,7 @@ from app.connectors.boe import BoeClient, BoeError
 from app.connectors.boe_yields import BoeYieldClient, BoeYieldError
 from app.data.boe_ids import BOE_BY_ID, last_weekday_of_next_month, next_business_day
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -68,7 +69,7 @@ def ingest(
                 last_weekday_of_next_month if spec.frequency == "Monthly" else next_business_day,
                 today,
             )
-        except (BoeError, BoeYieldError) as exc:
+        except (BoeError, BoeYieldError, LoadHeld) as exc:
             session.rollback()
             log.warning("Bank of England ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))

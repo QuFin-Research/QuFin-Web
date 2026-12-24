@@ -15,6 +15,7 @@ from app.core.config import Settings
 from app.jobs import admin_status, refresh
 from app.main import create_app
 from app.stores.db import create_all, get_session, make_engine
+from app.stores.held_loads import HeartbeatRow
 from app.stores.jobs import BlockStore, JobStore
 from app.stores.macro import MacroStore, SeriesMeta, Vintage
 from tests.conftest import PASSWORD
@@ -236,6 +237,25 @@ def test_a_refresh_runs_only_the_due_series_one_command_per_source(factory_and_a
         ("fred", 1, "ok"),
         ("release check", 0, "ok"),
     ]
+
+
+def test_a_finished_refresh_from_the_button_leaves_a_heartbeat(factory_and_app, admin, app):
+    """The daily check must see it (rule 36); a refresh that broke off part way does not count."""
+    factory = factory_and_app[0]
+    store_series(factory)
+
+    def crash(_step, _timeout):
+        raise RuntimeError("the server stopped")
+
+    works, app.state.refresh_executor = app.state.refresh_executor, crash
+    app.state.settings.refresh_min_interval_seconds = 0
+    assert admin.post("/v1/admin/jobs/refresh", json={}).status_code == 202
+    with factory() as session:
+        assert session.get(HeartbeatRow, refresh.HEARTBEAT) is None
+    app.state.refresh_executor = works
+    assert admin.post("/v1/admin/jobs/refresh", json={}).status_code == 202
+    with factory() as session:
+        assert session.get(HeartbeatRow, refresh.HEARTBEAT) is not None
 
 
 def test_a_source_without_its_key_is_skipped_and_said_so(factory_and_app):

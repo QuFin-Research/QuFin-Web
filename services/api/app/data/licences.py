@@ -24,13 +24,47 @@ PENDING_PUBLISHERS: dict[str, str] = {
     "BoJ": "Bank of Japan notice blocks commercial copying; request sent 16 Dec 2026.",
     "WTO": "WTO terms: permission needed for commercial use; request sent 10 Dec 2026.",
     "NBS": "China NBS terms: permission needed; request sent 17 Dec 2026.",
+    "C&SD": (
+        "Hong Kong Census and Statistics Department: no terms page found for its data service "
+        "(23 Dec 2026); read the terms before any commercial use."
+    ),
     "U. Michigan": "Free for research or internal use only; a paid platform needs a licence.",
     "Moody's": "Proprietary data licensed to FRED; confirm terms before commercial display.",
 }
 
 
+# One series of a publisher that is otherwise cleared -> why its licence is still open.
+PENDING_SERIES: dict[str, str] = {
+    "BCB_24369": (
+        "Brazil's unemployment rate is produced by IBGE, and the central bank's open data portal "
+        "does not list it. IBGE's terms could not be read (its site refused, 24 Dec 2026)."
+    ),
+}
+
+# Short publisher name -> what its terms ask for if QuFin is ever sold. No licence to obtain, but
+# a condition to meet; shown on the Data sources page. Sources: docs/licence-register.md.
+COMMERCIAL_CONDITIONS: dict[str, str] = {
+    "BoC": (
+        "Paying customers must be told, before they buy, that this data comes from the Bank of "
+        "Canada's free website."
+    ),
+    "BIS": "No extra charge for BIS data: it must not be a separately priced item.",
+    "SingStat": (
+        "Commercial use allowed. Name the source, link the Singapore Open Data Licence, and "
+        "suggest no endorsement."
+    ),
+    "BCB": (
+        "Trade balance: commercial use allowed under the Open Database License (ODbL), with a "
+        "notice; a database adapted from it and shown publicly must be offered under the ODbL "
+        "too. Unemployment rate: produced by IBGE, whose terms are not read yet."
+    ),
+}
+
+
 def licence_reason(series_id: str, publisher: str | None, source_name: str | None) -> str | None:
     """Why this series needs a licence, or None when none is known to be needed."""
+    if series_id in PENDING_SERIES:
+        return PENDING_SERIES[series_id]
     entry = BY_ID.get(catalog_id(series_id))
     # BIS keeps its conditions in the catalog note, but the owner decided not to tag it.
     if entry is not None and entry.licence_note and entry.source != "bis":

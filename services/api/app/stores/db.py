@@ -25,6 +25,7 @@ def import_models() -> None:
         candidates,
         contract,
         decisions,
+        held_loads,
         jobs,
         macro,
         positioning,

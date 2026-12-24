@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.connectors.mlit import MlitClient, MlitError
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.mlit_ids import DIMENSION, MLIT_BY_ID, UNITS, quarter_release, release
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -54,7 +55,7 @@ def ingest(
             )
             rule = release if spec.frequency == "Monthly" else quarter_release
             rows = store.record_latest(meta, observations, rule, today)
-        except MlitError as exc:
+        except (MlitError, LoadHeld) as exc:
             session.rollback()
             log.warning("MLIT ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))

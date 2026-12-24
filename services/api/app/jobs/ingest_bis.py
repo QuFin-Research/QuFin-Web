@@ -14,6 +14,7 @@ from app.connectors.sdmx import SdmxError, SdmxSeries
 from app.data.bis_calendar import cbta_release, cpi_release, monthly_release, quarterly_release
 from app.data.bis_ids import BIS_SERIES, KNOWN_GAPS, MEASURES, BisMeasure
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -182,7 +183,11 @@ def ingest(
                 source_name=PUBLISHER,
                 release_name=RELEASES[measure.flow],
             )
-            rows = store.record_latest(meta, observations, release_of, today)
+            try:
+                rows = store.record_latest(meta, observations, release_of, today)
+            except LoadHeld as exc:
+                results.append(IngestResult(series_id, None, str(exc)))
+                continue
             log.info("Ingested %s: %d new or revised periods", series_id, rows)
             results.append(IngestResult(series_id, rows))
     store.analyze()

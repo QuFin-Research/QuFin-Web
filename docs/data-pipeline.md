@@ -54,6 +54,11 @@ or a series is late.
 4. **Validate** before storing: the series must be complete over its range, the source's units must
    match the unit kind and currency QuFin declared (rule 23), and the data must not duplicate
    another stored series (rule 16).
+   Then the store compares the load with what it holds (rule 41, `app/domain/load_checks.py`): a load
+   that is cut short, in another unit, rebased, wrongly spaced or dated in the future is **held**,
+   not written, until the owner decides (`held-loads --accept` or `--reject`).
+   A new series needs a valid intake record or the load is refused; its first load is **staged** and
+   `publish` makes it live once every check passes (rule 45).
 5. **Store point in time.** A row is one value of one period together with `realtime_start` and
    `realtime_end`, the first and last day that value was the published one. A revision closes the
    old row and opens a new one. Sources that serve their whole revision history (FRED/ALFRED) are

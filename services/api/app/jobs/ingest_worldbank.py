@@ -16,6 +16,7 @@ from app.connectors.worldbank import MAX_COUNTRIES_PER_REQUEST, WorldBankClient,
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.worldbank_calendar import annual_release
 from app.data.worldbank_ids import WB_BY_ID
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -95,7 +96,11 @@ def ingest(
                     source_name=PUBLISHER,
                     release_name=RELEASE,
                 )
-                rows = store.record_latest(meta, observations, annual_release, today)
+                try:
+                    rows = store.record_latest(meta, observations, annual_release, today)
+                except LoadHeld as exc:
+                    results.append(IngestResult(sid, None, str(exc)))
+                    continue
                 log.info("Ingested %s: %d new or revised years", sid, rows)
                 results.append(IngestResult(sid, rows))
     store.analyze()

@@ -13,6 +13,7 @@ from app.data.imf_calendar import imf_release
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.macro_ids import IMF_CPI, IMF_CPI_FLOW, IMF_CPI_KEY
 from app.data.reserves_ids import IMF_RESERVES
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -86,7 +87,11 @@ def ingest(
             release_name=CPI_RELEASE if cpi else RELEASE,
         )
         observations = [(p, v) for p, v in fetched.observations if v is not None]
-        rows = store.record_latest(meta, observations, imf_release, today)
+        try:
+            rows = store.record_latest(meta, observations, imf_release, today)
+        except LoadHeld as exc:
+            results.append(IngestResult(series_id, None, str(exc)))
+            continue
         log.info("Ingested %s: %d new or revised months", series_id, rows)
         results.append(IngestResult(series_id, rows))
     store.analyze()

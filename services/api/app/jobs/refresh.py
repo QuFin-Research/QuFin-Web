@@ -48,11 +48,13 @@ from app.jobs.check_data import LAG_WINDOW, macro_status
 from app.jobs.ingest_staged import STAGED, staging_due
 from app.schemas.admin import JobStep
 from app.stores.db import as_utc
+from app.stores.held_loads import beat
 from app.stores.jobs import FAILED, SUCCEEDED, AttemptStore, BlockStore, JobStore
 from app.stores.macro import MacroStore
 from app.stores.taxonomy import EconomicEventRow
 
 JOB = "refresh"
+HEARTBEAT = "refresh"  # how the daily check knows that a refresh ran
 CHECK_COMMAND = "check-data"
 STAGING_COMMAND = "ingest-staged"
 DEFER_ENV = "QUFIN_DEFER_RELEASE_CHECK"
@@ -496,6 +498,8 @@ def execute(
                 f"{failed} of {len(steps)} steps failed" if failed else None,
                 datetime.now(UTC),
             )
+            # Whoever started it, the scheduler or the dashboard button (rule 36).
+            beat(session, HEARTBEAT)
     except Exception as exc:
         with factory() as session:
             JobStore(session).finish(run_id, FAILED, f"{type(exc).__name__}: {exc}"[:300])

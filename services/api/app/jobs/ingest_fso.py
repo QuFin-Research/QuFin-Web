@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.connectors.fso import FsoClient, FsoError
 from app.data.fso_ids import FSO_BY_ID, FSO_PUBLISHER, FsoSeries
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -61,7 +62,7 @@ def ingest(
                 release_name=spec.release_name,
             )
             rows = store.record_latest(meta, observations, partial(release_date, spec), today)
-        except FsoError as exc:
+        except (FsoError, LoadHeld) as exc:
             session.rollback()
             log.warning("FSO ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))

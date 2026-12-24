@@ -21,11 +21,11 @@ import shutil
 from collections import defaultdict
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
@@ -40,9 +40,13 @@ from app.domain.harmonize import adjustment_tag
 from app.jobs import intake_check
 from app.jobs.check_data import LAG_WINDOW, macro_status
 from app.jobs.ingest_fred import stale_series
+from app.jobs.publish import waiting
+from app.stores.db import as_utc
+from app.stores.held_loads import HeartbeatRow, HeldLoadStore
 from app.stores.macro import MacroStore
 
 EXPECTED_COUNTRIES = 87  # the QuFin Country List (85, Rule 34) plus Chile and Colombia
+SILENT_AFTER = timedelta(hours=36)  # a scheduled job that has not run for this long has stopped
 Level = Literal["error", "warning"]
 
 
@@ -295,7 +299,15 @@ class _Run:
                 ", ".join(extra),
                 "stored but not in the catalog: review, then remove with `prune-stale --yes`",
             )
-        missing = sorted(set(BY_ID) - stored)
+        staged = waiting(self.session)
+        if staged:
+            self.add(
+                "waiting in staging",
+                "warning",
+                ", ".join(staged),
+                "loaded, not served: complete the intake record, then `publish`",
+            )
+        missing = sorted(set(BY_ID) - stored - set(staged))
         if missing:
             self.add(
                 "missing series",
@@ -333,6 +345,20 @@ class _Run:
         stored series. Always an error: Appendix D does not apply."""
         for p in intake_check.static_problems() + intake_check.stored_problems(self.session):
             self.add("rule45", "error", p.series_id, p.detail)
+
+    def held_loads(self) -> None:
+        """Rule 41: a load that failed its checks waits for the owner; the old data still serves."""
+        for row in HeldLoadStore(self.session).open():
+            self.add("held load", "error", row.series_id, f"held {row.held_on}: {row.detail}")
+
+    def schedule(self) -> None:
+        """Each scheduled job leaves a heartbeat; a job that has gone quiet is reported by the
+        others. A database no scheduler serves (a test, a fresh copy) has none."""
+        for beat in self.session.scalars(select(HeartbeatRow)):
+            silent = datetime.now(UTC) - as_utc(beat.last_at)
+            if silent > SILENT_AFTER:
+                hours = silent.total_seconds() / 3600
+                self.add("schedule", "error", beat.job, f"has not run for {hours:.0f} hours")
 
     def defect_records(self) -> None:
         """Rule 44: a governance failure is not closed until its detector exists."""
@@ -401,6 +427,8 @@ CHECKS: Sequence[str] = (
     "gaps",
     "contract_rules",
     "intake_gate",
+    "held_loads",
+    "schedule",
     "defect_records",
 )
 

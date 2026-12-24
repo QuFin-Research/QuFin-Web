@@ -12,6 +12,7 @@ from app.data.boc_ids import BOC_BY_ID, BOC_RELEASE
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.mof_ids import next_business_day
 from app.data.statcan_ids import BOC_EARLIER
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -60,7 +61,7 @@ def ingest(
             )
             # Posted the same day; dated the next business day (rule 9: late is safe).
             rows = store.record_latest(meta, observations, next_business_day, today)
-        except BocError as exc:
+        except (BocError, LoadHeld) as exc:
             session.rollback()
             log.warning("Bank of Canada ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))

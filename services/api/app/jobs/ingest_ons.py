@@ -14,6 +14,7 @@ from app.connectors.ons import OnsClient, OnsError
 from app.data.gap_ids import ONS_BY_ID
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.ons_calendar import release_for
+from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
@@ -73,7 +74,7 @@ def ingest(
             )
             release = release_for(spec.frequency, spec.cdid)
             rows = store.record_latest(meta, fetched.observations, release, today)
-        except OnsError as exc:
+        except (OnsError, LoadHeld) as exc:
             session.rollback()
             log.warning("ONS ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))

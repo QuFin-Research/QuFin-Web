@@ -492,7 +492,7 @@ export function MacroView() {
                 {selected.licencePending ? (
                   <>
                     <span
-                      className='rounded border border-amber-500 px-1 text-xs font-medium text-amber-500'
+                      className='rounded border border-red-500 px-1 text-xs font-medium text-red-500'
                       title={selected.licencePending}
                     >
                       License

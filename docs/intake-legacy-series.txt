@@ -1,6 +1,6 @@
-# Series that existed before rule 45 took effect (23 Dec 2026). They stay under rules 40 and 41 and
-# Appendix D until revisited; when one is revisited its intake record is written and it is removed
-# from this list. A series not in this list and not in docs/intake-records.csv fails intake-check.
+# Series that existed before rule 45 took effect (23 Dec 2026). CLOSED LIST: never edit it.
+# An edit fails intake-check and ends every exemption. A series stays under rules 40 and 41 and
+# Appendix D until its record is written in docs/intake-records.csv, which ends its exemption.
 ABS_BUILDING_APPROVALS
 ABS_COMPENSATION_OF_EMPLOYEES
 ABS_CORPORATE_PROFITS
