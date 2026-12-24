@@ -411,6 +411,7 @@ _BIS_UNITS = {
     "GLIUSD": ("amount_currency", "USD"),  # Millions of US dollars
     "IDS": ("amount_currency", "USD"),  # Millions of US dollars
     "DSSGOV": ("amount_currency", "USD"),  # Billions of US dollars
+    "DSSCG": ("amount_currency", "USD"),  # Billions of US dollars
     "DSSNFC": ("amount_currency", "USD"),  # Billions of US dollars
     "DSSFIN": ("amount_currency", "USD"),  # Billions of US dollars
     "CPP": ("index", None),  # Index (each country's own base)

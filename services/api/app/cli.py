@@ -78,6 +78,7 @@ from app.connectors.abs_gfs import GfsClient
 from app.connectors.bcb import BcbClient
 from app.connectors.bea import BeaCalendarClient, BeaClient
 from app.connectors.bis import BisCalendarClient, BisClient
+from app.connectors.bis_files import BisFileClient
 from app.connectors.bls import BlsClient
 from app.connectors.boc import BocClient
 from app.connectors.boe import BoeClient
@@ -675,6 +676,7 @@ def _probe_client(source: str) -> Any:
             settings.fred_api_key.get_secret_value(), settings.fred_base_url, raw=_raw_zone()
         )
     clients: dict[str, Any] = {
+        "bis": BisFileClient,  # the whole history in one file; answers while the API is down
         "censtatd": CensTatdClient,
         "hkma": HkmaClient,
         "imf": ImfClient,
@@ -961,7 +963,8 @@ def _ingest_statsnz(args: argparse.Namespace) -> int:
 def _ingest_bis(args: argparse.Namespace) -> int:
     upgrade_to_head(get_engine())
     series_ids = args.series or [s.id for s in CATALOG if s.source == "bis"]
-    with BisClient(raw=_raw_zone()) as client, session_scope() as session:
+    source = BisFileClient if args.files else BisClient
+    with source(raw=_raw_zone()) as client, session_scope() as session:
         results = ingest_bis.ingest(client, session, series_ids, args.start)
         checks = _release_check(session)
     for r in results:
@@ -1685,6 +1688,11 @@ def main(argv: list[str] | None = None) -> int:
         type=date.fromisoformat,
         default=DEFAULT_OBSERVATION_START,
         help=f"first period to load (default {DEFAULT_OBSERVATION_START})",
+    )
+    bis.add_argument(
+        "--files",
+        action="store_true",
+        help="read the BIS's download files, for when its API is down (large: name the series)",
     )
     bis.set_defaults(func=_ingest_bis)
 
