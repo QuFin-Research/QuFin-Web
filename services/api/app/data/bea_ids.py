@@ -1,13 +1,14 @@
 """US international transactions and investment position from the BEA Data API (rule 38: the
 publisher itself, for what FRED does not carry as separate series).
 
-FRED carries the monthly trade balance (`BOPGSTB`). The current account keeps its FRED id `IEABC`
-but is read here since 25 Dec 2026: FRED's copy starts in 1999, BEA's own in 1960 (rule 40). The
-others are the components BEA's international accounts page lists: the goods, services,
-primary-income, secondary-income and capital-account balances, exports and imports of goods and of services (quarterly, seasonally
-adjusted, millions of dollars, not annualised), and the international investment position at
-the end of each quarter (net, assets and liabilities). Left for later: the annual tables (direct
-investment by country and industry, multinational enterprises, services by type and country).
+FRED carries the monthly trade balance (`BOPGSTB`). The current account keeps its FRED id
+`IEABC` but is read here since 25 Dec 2026: FRED's copy starts in 1999, BEA's own in 1960 (rule
+40). The others are the components BEA's international accounts page lists: the goods, services,
+primary-income, secondary-income and capital-account balances, exports and imports of goods and
+of services (quarterly, seasonally adjusted, millions of dollars, not annualised), and the
+international investment position at the end of each quarter (net, assets and liabilities). Left
+for later: the annual tables (direct investment by country and industry, multinational
+enterprises, services by type and country).
 """
 
 from dataclasses import dataclass
