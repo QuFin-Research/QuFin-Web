@@ -480,6 +480,53 @@ HISTORY_NOTES.update(
     }
 )
 
+_IN_IIP = (
+    "Starts 2006 Q1: checked 24 Dec 2026, the IMF's quarterly India data begin then; its annual "
+    "figures begin in 1996 and are a lower frequency, so they are not joined (rule 16). The "
+    "Reserve Bank's own tables could not be read. Open: read them."
+)
+_IN_QNA = (
+    "Starts 1996 Q2: checked 24 Dec 2026, the statistics ministry's metadata says quarterly "
+    "accounts run from 1996-97; the OECD holds nothing older and the World Bank only annual data."
+)
+HISTORY_NOTES.update(
+    {
+        "OECD_GDP_IND": _IN_QNA,
+        "OECD_HHCONS_IND": _IN_QNA,
+        "OECD_IP_IND": (
+            "Starts April 1994: checked 24 Dec 2026, the OECD and FRED hold nothing older. An "
+            "older national index (base 1980-81) exists, but the ministry's site did not answer. "
+            "Open: read it."
+        ),
+        "OECD_IRLT_IND": (
+            "Starts December 2011: checked 24 Dec 2026, the OECD holds nothing older. The IMF's "
+            "old government bond yield (FRED INTGSBINM193N) runs January 2005 to May 2017 but "
+            "states no maturity and differs by up to 0.45 points, so it is not joined. Open: "
+            "read the Reserve Bank's own yields."
+        ),
+        "OECD_IR3_IND": (
+            "Starts November 2011: checked 24 Dec 2026, the OECD and FRED hold nothing older. "
+            "Open: read the Reserve Bank's own bill yields."
+        ),
+        "OECD_LEADING_IND": (
+            "Starts April 1994: checked 24 Dec 2026, the indicator is built from production "
+            "series that the OECD holds from that month."
+        ),
+        **dict.fromkeys(
+            ("IMF_IIP_NET_IND", "IMF_IIP_ASSETS_IND", "IMF_IIP_LIABILITIES_IND"), _IN_IIP
+        ),
+    }
+)
+
+MATCHES.update(
+    {
+        "OECD_IR3_IND": _close(
+            "The OECD's 3-month market rate; not confirmed to be a treasury bill yield."
+        ),
+        "OECD_M3_IND": _close("Broad money M3; the US series is M2."),
+    }
+)
+
 
 def match_of(series_id: str) -> Match:
     """The match of a series; DIRECT when no decision says otherwise."""

@@ -9,7 +9,8 @@ from sqlalchemy.orm import Session
 
 from app.connectors.imf import IL_FLOW, ImfClient
 from app.connectors.sdmx import SdmxError
-from app.data.imf_calendar import imf_release
+from app.data.imf_calendar import imf_quarterly_release, imf_release
+from app.data.in_ids import IMF_IIP_BY_ID, IMF_IIP_FLOW, IMF_IIP_RELEASE
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.macro_ids import IMF_CPI, IMF_CPI_FLOW, IMF_CPI_KEY
 from app.data.reserves_ids import IMF_RESERVES
@@ -31,6 +32,29 @@ UNITS = {"USD": "U.S. Dollars"}
 PAUSE_SECONDS = 1.0
 
 
+def _ingest_iip(
+    client: ImfClient, store: MacroStore, series_id: str, start: date, today: date
+) -> int:
+    spec, entry = IMF_IIP_BY_ID[series_id], BY_ID[series_id]
+    fetched = client.series(IMF_IIP_FLOW, spec.key, start)
+    meta = SeriesMeta(
+        id=series_id,
+        source="imf",
+        title=spec.title,
+        units=UNITS["USD"],
+        frequency="Quarterly",
+        seasonal_adjustment="Not Seasonally Adjusted",
+        country=entry.country,
+        dimension=entry.dimension,
+        last_updated=None,
+        cycle=entry.cycle,
+        source_name=PUBLISHER,
+        release_name=IMF_IIP_RELEASE,
+    )
+    observations = [(p, v) for p, v in fetched.observations if v is not None]
+    return store.record_latest(meta, observations, imf_quarterly_release, today)
+
+
 def ingest(
     client: ImfClient,
     session: Session,
@@ -45,6 +69,15 @@ def ingest(
     results = []
     for i, series_id in enumerate(series_ids):
         entry = BY_ID.get(series_id)
+        if entry is not None and series_id in IMF_IIP_BY_ID:
+            sleep(PAUSE_SECONDS)
+            try:
+                rows = _ingest_iip(client, store, series_id, start_for(series_id, start), today)
+                results.append(IngestResult(series_id, rows))
+            except (SdmxError, LoadHeld) as exc:
+                session.rollback()
+                results.append(IngestResult(series_id, None, str(exc)))
+            continue
         area = IMF_RESERVES.get(series_id) or IMF_CPI.get(series_id)
         if entry is None or entry.source != "imf" or area is None:
             results.append(IngestResult(series_id, None, "not an IMF series in the catalog"))

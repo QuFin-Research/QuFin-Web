@@ -39,6 +39,30 @@ class Remediation:
 _SC = "Statistics Canada"
 BREAKS: tuple[Break, ...] = (
     Break(
+        "OECD_HHCONS_IND",
+        date(2011, 4, 1),
+        "method change",
+        "OECD DF_QNA, adjusted and unadjusted keys compared on 2026-12-24",
+        "Up 9.3% in 2011 Q2 and down 6.0% in Q3, also in the unadjusted figures, in the first "
+        "quarter of the 2011-12 base; the publisher gives no explanation.",
+    ),
+    Break(
+        "OECD_HHCONS_IND",
+        date(2019, 4, 1),
+        "suspect value",
+        "OECD DF_QNA, adjusted and unadjusted keys compared on 2026-12-24",
+        "Up 8.5% in 2019 Q2 and down 6.8% in Q3 only in the adjusted volume; unadjusted growth "
+        "was 7.2% on the year against 12.2%. Kept as published, also in the IMF's copy.",
+    ),
+    Break(
+        "OECD_IR3_IND",
+        date(2016, 1, 1),
+        "suspect value",
+        "OECD DF_FINMARK, scanned on 2026-12-24",
+        "5.80 and 5.51 percent in January and February 2016 between 7.20 and 7.26 percent; not "
+        "confirmed at the Reserve Bank, whose database did not answer. Kept as published.",
+    ),
+    Break(
         "SINGSTAT_M3",
         date(2021, 7, 1),
         "table boundary",

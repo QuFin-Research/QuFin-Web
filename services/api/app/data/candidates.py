@@ -107,7 +107,7 @@ CANDIDATES = (
 _ESTAT_CORE: tuple[str, ...] = ()
 _ESTAT_IP = ("BE",)
 _OECD_CORE: dict[str, str] = {}  # Australia moved to the ABS
-_OECD_IP = {"IN": "IND", "MX": "MEX", "BR": "BRA", "CL": "CHL"}
+_OECD_IP = {"MX": "MEX", "BR": "BRA", "CL": "CHL"}
 _OECD_MONEY = {
     "JP": "JPN",
     "NO": "NOR",
@@ -343,6 +343,7 @@ CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
 _ESTAT_FLOWS = {
     "current_account_to_gdp": {"TR": "TR"},  # a quarter behind the other economies
 }
+# India's staged copies became served series on 24 Dec 2026 (`INDIA_FLOWS` in `gap_ids.py`).
 _OECD_FLOWS = {
     "merchandise_trade_balance": {
         "US": "USA",
@@ -351,7 +352,6 @@ _OECD_FLOWS = {
         "CH": "CHE",
         "NO": "NOR",
         "CN": "CHN",
-        "IN": "IND",
         "MX": "MEX",
         "TR": "TUR",
         "ZA": "ZAF",
@@ -371,7 +371,6 @@ _OECD_FLOWS = {
         "AU": "AUS",
         "NZ": "NZL",
         "CN": "CHN",
-        "IN": "IND",
         "MX": "MEX",
         "BR": "BRA",
         "ZA": "ZAF",
@@ -684,7 +683,7 @@ CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
 # (`docs/licence-register.md`), so none of these is served until the IMF has answered.
 _IMF_NAME = "IMF.STA"
 _IMF_UNEMPLOYMENT = {"RUS": "M", "NZL": "Q"}  # New Zealand reports quarterly
-_IMF_REAL_GDP = ("AUS", "IND", "MEX", "ZAF", "KOR", "ARG", "IDN", "CHL")
+_IMF_REAL_GDP = ("AUS", "MEX", "ZAF", "KOR", "ARG", "IDN", "CHL")
 _IMF_POLICY_RATE = ("QAT", "ARM", "AZE", "BLR", "MDA", "GHA")
 _IMF_CPI = ("KWT",)  # latest month July 2026: staged to watch it catch up
 
