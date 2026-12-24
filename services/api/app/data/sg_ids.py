@@ -15,7 +15,9 @@ from typing import Literal
 SG_COUNTRY = "SG"
 _SGD = "Millions of Singapore dollars"
 _SA, _NSA = "Seasonally Adjusted", "Not Seasonally Adjusted"
-Dimension = Literal["growth", "inflation", "labour", "policy", "external", "fiscal", "markets"]
+Dimension = Literal[
+    "growth", "inflation", "labour", "policy", "external", "fiscal", "markets", "housing"
+]
 
 
 @dataclass(frozen=True)
@@ -201,6 +203,15 @@ SG_SERIES: tuple[SgSeries, ...] = (
         "SINGSTAT_GOVERNMENT_DEBT", "M130181", "1", "Total government debt, end of period", _SGD,
         "government_debt_outstanding", "fiscal", "amount_currency", "lagging", _STOCK, "pct",
         "Accountant-General government debt (via SingStat)", (4, 28), "Quarterly", _NSA,
+    ),
+    # The BIS serves this same index rebased to 2010 = 100: 114 of 114 shared quarters differ by one
+    # constant factor (0.75259), checked 24 Dec 2026. This is the producer's own, longer copy.
+    SgSeries(
+        "SINGSTAT_HOME_PRICES", "M212261", "1",
+        "Private residential property price index (public HDB homes not included)",
+        "Index 2009Q1=100", "residential_property_prices", "housing", "index", "leading",
+        "Housing is the most rate-sensitive part of spending, so it turns before the economy.",
+        "pct", "URA property price index (via SingStat)", (3, 28), "Quarterly", _NSA,
     ),
     SgSeries(
         "SINGSTAT_OFFICE_PRICES", "M210641", "2", "Price index of office space, Central Region",

@@ -997,14 +997,17 @@ reviewed records; `doctor` reports what is missing.
 
 ### Singapore, 24 Dec 2026
 
-- **Loaded (32 series, 33 with unemployment), all from the SingStat Table Builder:** the table and
+- **Loaded (33 series, 34 with unemployment), all from the SingStat Table Builder:** the table and
   row of each are in `app/data/sg_ids.py`; what the source offers, what is held, the searches and
   the terms are in `docs/intake-records.csv` (dates there are UTC). No period is missing in any.
 - **The source cuts long replies (found 24 Dec 2026):** at most 5,000 values come back, with no
   warning. Table M451002 read whole ends its oil exports in March 2012; read by row it runs to
   November 2026. The connector asks for one row and refuses a reply that reaches the limit.
 - **One source per pair (rules 16 and 38):** the IMF consumer price series (`IMF_CPI_SGP`, from
-  2006) is replaced by SingStat's (from 1961 at the source) and is out of the catalog. Its stored
+  2006) is replaced by SingStat's (from 1961 at the source) and is out of the catalog. The two
+  are not identical: over 249 shared months the IMF's 12-month rate equals the rate of SingStat's
+  unadjusted index (M213751) exactly, and differs from that of the seasonally adjusted index
+  stored (M213752, chosen under rule 29) by 0.09 points on average and 0.76 at most. Its stored
   copy waits for `prune-stale --yes`, the owner's decision.
 - **Late starts:** each has a note in `match_quality.py`. Services prices (2014), the investment
   position (2013 Q4) and the government balance (April 2011) have no older data at the same
@@ -1022,9 +1025,14 @@ reviewed records; `doctor` reports what is missing.
   quarterly changes), consumer credit (only a total that includes housing loans), corporate
   profits (only gross operating surplus), capital account (published only with the financial
   account), producer prices of all goods, housing starts and permits.
-- **Residential property prices:** SingStat's URA index (table M212261, from 1975 Q1 to 2026 Q3)
-  is longer and fresher than the BIS series held (from 1998, to 2026 Q2). The swap is the owner's
-  decision and was not made.
+- **Residential property prices, swapped on the owner's decision (24 Dec 2026):** the BIS series
+  (`BIS_SPP_SG`, 1998 Q1 to 2026 Q2) gives way to the Urban Redevelopment Authority's own index
+  (`SINGSTAT_HOME_PRICES`, table M212261, 1975 Q1 to 2026 Q3 at the source). They are the same
+  index: in all 114 shared quarters the BIS value is the Authority's times 0.75259 (another base
+  year). It covers private homes only, not public (HDB) homes. The BIS copy is retired and
+  kept (rule 16), so it is never deleted by `prune-stale`.
+- **Replacing a live series:** `publish` now retires the old series and makes the new one live in
+  one step, only where `app/data/source_baseline.py` names both. Before, each had to go first.
 
 ### Load checks and the intake gate, 23 Dec 2026 (v3.17)
 

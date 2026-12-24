@@ -304,10 +304,12 @@ ONS_COUNTRY = "GB"
 # covers that QuFin tracks. Russia is left out: the BIS stopped receiving official Russian data
 # in 2022 for its other series (see bis_ids.py). Japan is left out too: its latest quarter was
 # 2025 Q4 on 13 Nov 2026 while every other economy had 2026 Q2, so the release check failed it as
-# overdue (rule 1); add it when the BIS catches up. The euro area has no property price series.
+# overdue (rule 1); add it when the BIS catches up. Singapore is left out: the
+# producer's own copy of the same index is stored (SINGSTAT_HOME_PRICES, rules 16 and 38,
+# 24 Dec 2026). The euro area has no property price series.
 SPP_AREAS: tuple[str, ...] = (
     "AU", "BR", "CA", "CH", "CN", "CZ", "DE", "DK", "FR", "GB", "HK", "HU", "ID", "IN", "IT",
-    "KR", "MX", "NO", "NZ", "PL", "SE", "SG", "TR", "US", "ZA",
+    "KR", "MX", "NO", "NZ", "PL", "SE", "TR", "US", "ZA",
 )  # fmt: skip
 
 # Kuwait publishes a policy rate (the BIS carries it, current to October 2026); Qatar does not.

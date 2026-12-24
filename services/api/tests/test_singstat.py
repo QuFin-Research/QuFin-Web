@@ -20,8 +20,10 @@ from app.data.gap_ids import HISTORY_START, SINGSTAT_BY_ID
 from app.data.macro_catalog import BY_ID
 from app.data.national_calendar import singapore_quarterly_release
 from app.data.sg_ids import SG_BY_ID, SG_SERIES
-from app.jobs import ingest_national
-from app.stores.macro import MacroStore
+from app.jobs import ingest_national, publish
+from app.jobs.ingest_fred import stale_series
+from app.stores.macro import MacroSeriesRow, MacroStore, SeriesMeta
+from app.stores.source_decisions import SourceStore
 from tests.test_macro_api import db_session  # noqa: F401  (fixture)
 
 
@@ -179,3 +181,55 @@ def test_ingest_stores_quarters_dated_by_the_rule(db_session):
     seen = {v.period: v.realtime_start for v in store.as_of("SINGSTAT_UNE", date(2026, 11, 13))}
     assert seen[date(2026, 7, 1)] == date(2026, 10, 30)
     assert store.get_series("SINGSTAT_UNE").frequency == "Quarterly"
+
+
+def test_publishing_a_replacement_retires_the_old_series_and_keeps_its_history(
+    db_session, monkeypatch
+):
+    old = SeriesMeta(
+        id="BIS_SPP_SG",
+        source="bis",
+        title="Residential property prices",
+        units="Index, 2010=100",
+        frequency="Quarterly",
+        seasonal_adjustment="Not Seasonally Adjusted",
+        country="SG",
+        dimension="housing",
+        last_updated=None,
+    )
+    store = MacroStore(db_session)
+    store.record_latest(
+        old, [(date(2026, 4, 1), 165.0)], singapore_quarterly_release, date(2026, 12, 24)
+    )
+    db_session.get(MacroSeriesRow, "BIS_SPP_SG").lifecycle = "live"
+    db_session.get(
+        MacroSeriesRow, "BIS_SPP_SG"
+    ).canonical_code = "SGP.HOUSING.RESIDENTIAL_PROPERTY_PRICES.Q.NSA"
+    db_session.commit()
+    quarters = [
+        (f"{y} {q}Q", str(100 + y - 1990 + q / 10)) for y in range(1990, 2027) for q in (1, 2, 3, 4)
+    ]
+    client, _ = sg_client([row("1", *quarters[:-1])])
+    today = date(2026, 12, 24)
+    done = ingest_national.ingest_singstat(
+        client, db_session, ["SINGSTAT_HOME_PRICES"], today=today, sleep=lambda _s: None
+    )
+    assert done[0].error is None
+
+    with monkeypatch.context() as patch:  # no reviewed decision: the old series is not touched
+        patch.setattr(publish, "BASELINE", ())
+        refused = publish.publish(db_session, "SINGSTAT_HOME_PRICES", today)
+        assert any("BIS_SPP_SG" in p or "holds the code" in p for p in refused.problems)
+        assert db_session.get(MacroSeriesRow, "BIS_SPP_SG").lifecycle == "live"
+
+    assert publish.publish(db_session, "SINGSTAT_HOME_PRICES", today).problems == []
+    db_session.expire_all()
+    before = db_session.get(MacroSeriesRow, "BIS_SPP_SG")
+    after = db_session.get(MacroSeriesRow, "SINGSTAT_HOME_PRICES")
+    assert (before.lifecycle, before.canonical_code, before.retired_on) == ("retired", None, today)
+    assert after.lifecycle == "live"
+    assert after.canonical_code == "SGP.HOUSING.RESIDENTIAL_PROPERTY_PRICES.Q.NSA"
+    assert len(store.as_of("BIS_SPP_SG", today)) == 1  # kept, not deleted
+    assert "BIS_SPP_SG" not in stale_series(store)  # and never pruned
+    history = SourceStore(db_session).history("SG", "residential_property_prices")
+    assert [d.series_id for d in history] == ["BIS_SPP_SG", "SINGSTAT_HOME_PRICES"]

@@ -62,6 +62,13 @@ BREAKS: tuple[Break, ...] = (
         "method introduced in 2010.",
     ),
     Break(
+        "SINGSTAT_HOME_PRICES",
+        date(2015, 1, 1),
+        "method change",
+        "Urban Redevelopment Authority, SingStat table M212261, table note",
+        "From 2015 Q1 a stratified hedonic regression with 5-quarter fixed weights.",
+    ),
+    Break(
         "SINGSTAT_OFFICE_PRICES",
         date(1998, 10, 1),
         "method change",

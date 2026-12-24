@@ -1144,3 +1144,4 @@ SINGSTAT_YIELD_10Y,1998-06-01,2026-11-01,Monthly,2026-12-23,docs/intake-records.
 SINGSTAT_BUDGET_BALANCE,2011-04-01,2026-10-01,Monthly,2026-12-23,docs/intake-records.csv: rule 45 intake record
 SINGSTAT_GOVERNMENT_DEBT,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
 SINGSTAT_OFFICE_PRICES,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
+SINGSTAT_HOME_PRICES,1990-01-01,2026-07-01,Quarterly,2026-12-24,docs/intake-records.csv: rule 45 intake record
