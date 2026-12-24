@@ -158,14 +158,14 @@ BREAKS: tuple[Break, ...] = (
         date(2017, 1, 1),
         "table boundary",
         f"{_SC} table 20-10-0008-01 (to 2016-12) then 20-10-0067-01",
-        "Level +3.8% at the join (a revision); the change in 2017-01 is a break.",
+        "Level 3.7 to 6.7% higher in the shared years 2017 to 2022; 2017-01 is a break.",
     ),
     Break(
         "STATCAN_BUILDING_PERMITS",
         date(2017, 1, 1),
         "table boundary",
         f"{_SC} table 34-10-0008-01 (to 2016-12) then 34-10-0285-01",
-        "Same measure; levels at the join not compared.",
+        "Same measure; levels within 8.4% of each other over the 12 shared months of 2017.",
     ),
     Break(
         "STATCAN_BUILDING_PERMITS",
@@ -179,14 +179,14 @@ BREAKS: tuple[Break, ...] = (
         date(1992, 1, 1),
         "table boundary",
         f"{_SC} table 16-10-0077-01 (SIC-80 basis, to 1991-12) then the current table",
-        "Levels differ by 0.6 to 4% where both exist (1992 to 1997).",
+        "Levels differ by up to 6.3% where both exist (1992 to 1997).",
     ),
     Break(
         "STATCAN_WHOLESALE_SALES",
         date(1993, 1, 1),
         "table boundary",
         f"{_SC} table 20-10-0044-01 (SIC-80 basis, to 1992-12) then the current table",
-        "Levels differ by 2 to 4% where both exist.",
+        "Levels differ by up to 6.2% where both exist (1993 to 2004).",
     ),
     Break(
         "BOC_YIELD_10Y",

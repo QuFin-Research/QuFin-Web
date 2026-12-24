@@ -182,23 +182,25 @@ PROXY_FOR["ABS_COMPENSATION_OF_EMPLOYEES"] = ("AU", "personal_income")
 HISTORY_NOTES: dict[str, str] = {
     # Checked at the producer on 19 Dec 2026 (rule 40); sources in docs/assumptions-register.md.
     "STATCAN_RETAIL_SALES": (
-        "From 1991 by joining archived table 20-10-0008-01 to the current 20-10-0067-01 at "
-        "January 2017. The tables differ in level at the join (about +3.8% in 2017-01, a "
-        "revision), so the change in that month is a break, not a movement."
+        "From 1991 by joining archived table 20-10-0008-01 to the current 20-10-0067-01 at January "
+        "2017. The current table is 3.7 to 6.7% higher where both exist (2017 to 2022) and moves "
+        "the same way (yearly changes within 0.6 points), so only the change in 2017-01 is a break."
     ),
     "STATCAN_BUILDING_PERMITS": (
-        "From 1990 by joining archived tables 34-10-0008-01 (to 2017) and 34-10-0285-01 to the "
-        "current 34-10-0292-01. Statistics Canada flags a processing change from January 2018, "
-        "so levels either side of it are not strictly comparable."
+        "From 1990 by joining archived tables 34-10-0008-01 (to 2016) and 34-10-0285-01 (2017) to "
+        "the current 34-10-0292-01. Levels are equal or within 3.5% at the 2018 join (yearly "
+        "changes within 0.4 points) and within 8.4% at the 2017 join, so those two months' changes "
+        "are breaks."
     ),
     "STATCAN_FACTORY_ORDERS": (
-        "From 1990 by joining archived table 16-10-0077-01 (SIC-80 basis, to 1997) to the current "
-        "table. Levels differ by 0.6 to 4% where both exist (1992 to 1997), so the join "
-        "month's change is a break."
+        "From 1990 by joining archived table 16-10-0077-01 (SIC-80 basis) to the current table at "
+        "January 1992. Levels differ by up to 6.3% where both exist (1992 to 1997) and yearly "
+        "changes by 1.4 points on average, so the change in 1992-01 is a break."
     ),
     "STATCAN_WHOLESALE_SALES": (
-        "From 1990 by joining archived table 20-10-0044-01 (SIC-80 basis, to 2004) to the current "
-        "table. Levels differ by 2 to 4% where both exist, so the join month's change is a break."
+        "From 1990 by joining archived table 20-10-0044-01 (SIC-80 basis) to the current table at "
+        "January 1993. Levels differ by up to 6.2% where both exist (1993 to 2004) and yearly "
+        "changes by 0.9 points on average, so the change in 1993-01 is a break."
     ),
     "BOC_YIELD_10Y": (
         "From 1990 by joining the Bank of Canada's own daily series in Statistics Canada table "
@@ -395,24 +397,9 @@ HISTORY_NOTES.update({
 
 # Owner declarations: a history that is held but whose treatment is still to be decided. Shown
 # beside the indicator in the admin dashboard until the owner settles it (rules 16, 36, 40, 42).
-_CANADA_JOIN = (
-    "OPEN DECISION (declared 19 Dec 2026, to be settled later): the older history comes from an "
-    "archived table of the same producer, joined as published with a registered break. Whether "
-    "to keep the join or to cut the series back to the current table (rules 16, 36) is not "
-    "decided; until it is, treat the change at the join as a break."
-)
-OPEN_DECISIONS: dict[str, str] = {
-    sid: _CANADA_JOIN
-    for sid in (
-        "STATCAN_RETAIL_SALES",
-        "STATCAN_BUILDING_PERMITS",
-        "STATCAN_FACTORY_ORDERS",
-        "STATCAN_WHOLESALE_SALES",
-        "BOC_YIELD_10Y",
-        "BOC_YIELD_2Y",
-        "BOC_TBILL_3M",
-    )
-}
+# None is open: the seven Canadian joins were settled on 24 Dec 2026 (kept; the numbers are in
+# HISTORY_NOTES and docs/assumptions-register.md).
+OPEN_DECISIONS: dict[str, str] = {}
 
 
 MATCHES.update(

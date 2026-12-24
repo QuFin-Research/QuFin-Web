@@ -872,7 +872,8 @@ reviewed records; `doctor` reports what is missing.
 - **Canada joins: open decision.** The owner has not decided whether to keep the older Statistics
   Canada tables joined to the current ones or to cut the seven series back (rules 16, 36). They stay
   as loaded, each join is a registered break, and the admin dashboard marks every one "OPEN
-  DECISION" beside the indicator until the owner settles it (`OPEN_DECISIONS`).
+  DECISION" beside the indicator until the owner settles it (`OPEN_DECISIONS`). *Settled 24 Dec 2026: kept,
+  see* Canada's joined history *below.*
 - **US construction spending:** four series read Census's own seasonally adjusted history
   workbooks for 1993 to 2001; they equal the API to the last digit over the 298 shared months, so
   no break. Pre-1993 monthly data was not found on the history page.
@@ -1102,3 +1103,24 @@ reviewed records; `doctor` reports what is missing.
   service (New Zealand), debt securities of companies and of banks, commercial property prices
   (both). These gaps need another source.
 - **Suspect step:** India's debt securities fall 5.8% in rupees in 2015 Q2. Registered.
+
+### Canada's joined history, settled 24 Dec 2026
+
+The seven joins marked "OPEN DECISION" on 19 Dec 2026 are kept. Rule 40 asks for the same producer's
+archived tables before a shorter history is accepted, and rule 42 for each join to be a registered
+break. Every shared month or day of the old and new tables was compared at the source:
+
+| Series | Join | Shared | Level gap | Yearly changes: correlation, mean difference |
+|---|---|---|---|---|
+| Retail sales | 2017-01 | 72 months | +3.7 to +6.7% | 0.999, 0.6 points |
+| Building permits | 2018-01 | 87 months | -3.5 to +2.7% | 0.999, 0.4 points |
+| Building permits | 2017-01 | 12 months | -3.0 to +8.4% | too short; monthly changes 0.83 |
+| Factory orders | 1992-01 | 72 months | -6.3 to +3.2% | 0.958, 1.4 points |
+| Wholesale sales | 1993-01 | 135 months | -6.2 to +0.8% | 0.963, 0.9 points |
+| 10-year, 2-year yields | 2001-01 | about 6,490 days | one day differs, by 0.01 (2026) | - |
+| 3-month yield | 2001-01 | 6,493 days | 25 days differ, by 0.01 (2024 to 2026) | - |
+
+- **Corrected:** the notes of 19 Dec 2026 gave smaller gaps (up to 4%).
+- **Weakest joins:** factory orders and wholesale sales, whose older tables use the 1980 industry
+  classification; their monthly changes before the join are a rougher guide (correlation 0.7).
+- Values stay as published, never rescaled. The change in each join month is a break, not a movement.
