@@ -307,7 +307,7 @@ def test_the_baseline_switches_every_eurostat_pair_once_and_keeps_the_old_series
     # Eurostat pairs), batch D (17 OECD pairs), batch E (24 Eurostat trade), batch F (20 HPI),
     # the Euro Area source changes (2), the 11 euro-area analogues (batches H and I) and the 45
     # Commission surveys (batch J); Kosovo, US property and new unemployment have no predecessor.
-    assert len(BASELINE) == 364 and len(PREDECESSORS) == 38  # 362, 36 and Singapore's 2
+    assert len(BASELINE) == 365 and len(PREDECESSORS) == 39  # 362, 36, Singapore's 2, Hong Kong
 
     put(db_session, "IMF_CPI_DEU", months(date(2020, 1, 1), 60), source="imf")
     put(db_session, "ESTAT_HICP_DE", months(date(2020, 1, 1), 62), source="eurostat")
@@ -315,8 +315,8 @@ def test_the_baseline_switches_every_eurostat_pair_once_and_keeps_the_old_series
     assert cli.main(["source-decision", "--baseline"]) == 0
     assert cli.main(["source-decision", "--baseline"]) == 0
     out = capsys.readouterr().out
-    assert "baseline: 364 decisions recorded, 0 already there" in out
-    assert "baseline: 0 decisions recorded, 364 already there" in out
+    assert "baseline: 365 decisions recorded, 0 already there" in out
+    assert "baseline: 0 decisions recorded, 365 already there" in out
 
     old, new = SourceStore(db_session).history("DE", "consumer_prices")
     assert old.series_id == "IMF_CPI_DEU" and old.effective_to == new.effective_from

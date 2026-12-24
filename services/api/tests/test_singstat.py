@@ -199,7 +199,15 @@ def test_publishing_a_replacement_retires_the_old_series_and_keeps_its_history(
     )
     store = MacroStore(db_session)
     store.record_latest(
-        old, [(date(2026, 4, 1), 165.0)], singapore_quarterly_release, date(2026, 12, 24)
+        old,
+        [  # the same index on another base, from 1998 to 2026 Q2, as the BIS serves it
+            (date(y, 3 * q - 2, 1), (100 + y - 1990 + q / 10) * 0.75259)
+            for y in range(1998, 2027)
+            for q in (1, 2, 3, 4)
+            if (y, q) <= (2026, 2)
+        ],
+        singapore_quarterly_release,
+        date(2026, 12, 24),
     )
     db_session.get(MacroSeriesRow, "BIS_SPP_SG").lifecycle = "live"
     db_session.get(
@@ -229,7 +237,7 @@ def test_publishing_a_replacement_retires_the_old_series_and_keeps_its_history(
     assert (before.lifecycle, before.canonical_code, before.retired_on) == ("retired", None, today)
     assert after.lifecycle == "live"
     assert after.canonical_code == "SGP.HOUSING.RESIDENTIAL_PROPERTY_PRICES.Q.NSA"
-    assert len(store.as_of("BIS_SPP_SG", today)) == 1  # kept, not deleted
+    assert len(store.as_of("BIS_SPP_SG", today)) == 114  # kept, not deleted
     assert "BIS_SPP_SG" not in stale_series(store)  # and never pruned
     history = SourceStore(db_session).history("SG", "residential_property_prices")
     assert [d.series_id for d in history] == ["BIS_SPP_SG", "SINGSTAT_HOME_PRICES"]

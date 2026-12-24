@@ -39,7 +39,7 @@ from app.domain import contract
 from app.domain.harmonize import adjustment_tag
 from app.jobs import intake_check
 from app.jobs.check_data import LAG_WINDOW, macro_status
-from app.jobs.ingest_fred import stale_series
+from app.jobs.ingest_fred import replaced_series, stale_series
 from app.jobs.publish import waiting
 from app.stores.db import as_utc
 from app.stores.held_loads import HeartbeatRow, HeldLoadStore
@@ -291,7 +291,15 @@ class _Run:
     def catalog(self) -> None:
         store = MacroStore(self.session)
         stored = {s.meta.id for s in store.list_series()}
-        extra = sorted(stale_series(store))
+        replaced = replaced_series(self.session)
+        for old, new in sorted(replaced.items()):
+            self.add(
+                "replaced series",
+                "warning",
+                old,
+                f"{new} serves its pair: compare the two and retire it, do not delete it (rule 16)",
+            )
+        extra = sorted(i for i in stale_series(store) if i not in replaced)
         if extra:
             self.add(
                 "stale series",
