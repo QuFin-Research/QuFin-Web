@@ -192,7 +192,7 @@ _SOURCES: tuple[CountrySources, ...] = (
         ),
     ),
     # Neither site answered from this machine on 24 Dec 2026 (rbi.org.in: 403), so India is
-    # served from the OECD, the IMF and FRED (`in_ids.py`). Retry before any India change.
+    # served from the OECD, the IMF and FRED (`imf_flow_ids.py`). Retry before any India change.
     CountrySources(
         "IND",
         _p("MoSPI", "https://mospi.gov.in", "bulk_file"),
@@ -260,7 +260,9 @@ _SOURCES: tuple[CountrySources, ...] = (
     ),
     CountrySources(
         "NZL",
-        _p("Stats NZ", "https://api.stats.govt.nz", "free_key", "QUFIN_STATSNZ_API_KEY"),
+        _p("Stats NZ", "https://www.stats.govt.nz", "bulk_file"),  # CSV files, connected
+        # robots.txt bars AI agents by name (read 24 Dec 2026), so it was not read for this
+        # project; an ordinary program is allowed, which is the owner's decision to make.
         _p("Reserve Bank of New Zealand", "https://www.rbnz.govt.nz/statistics", "bulk_file"),
     ),
     CountrySources(

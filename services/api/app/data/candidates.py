@@ -348,7 +348,6 @@ _OECD_FLOWS = {
     "merchandise_trade_balance": {
         "US": "USA",
         "EA": "EA",
-        "NZ": "NZL",
         "CH": "CHE",
         "NO": "NOR",
         "CN": "CHN",
@@ -369,7 +368,6 @@ _OECD_FLOWS = {
         "JP": "JPN",
         "CA": "CAN",
         "AU": "AUS",
-        "NZ": "NZL",
         "CN": "CHN",
         "MX": "MEX",
         "BR": "BRA",
@@ -682,7 +680,7 @@ CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
 # `MFS166` is "Monetary policy-related, Rate". The IMF's terms limit some commercial reuse
 # (`docs/licence-register.md`), so none of these is served until the IMF has answered.
 _IMF_NAME = "IMF.STA"
-_IMF_UNEMPLOYMENT = {"RUS": "M", "NZL": "Q"}  # New Zealand reports quarterly
+_IMF_UNEMPLOYMENT = {"RUS": "M"}  # New Zealand is served by Stats NZ
 _IMF_REAL_GDP = ("AUS", "MEX", "ZAF", "KOR", "ARG", "IDN", "CHL")
 _IMF_POLICY_RATE = ("QAT", "ARM", "AZE", "BLR", "MDA", "GHA")
 _IMF_CPI = ("KWT",)  # latest month July 2026: staged to watch it catch up

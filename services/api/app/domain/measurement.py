@@ -36,6 +36,7 @@ ORIGINAL_PRODUCERS = frozenset(
         "ons",
         "bcb",
         "singstat",
+        "statsnz",
         "cftc",
         "mof",
         "estat",

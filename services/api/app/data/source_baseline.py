@@ -433,6 +433,26 @@ BASELINE: tuple[BaselineDecision, ...] = (
         "and 2020.",
     ),
     BaselineDecision(
+        "NZ",
+        "real_gdp",
+        "STATSNZ_REAL_GDP",
+        "statsnz",
+        date(2026, 12, 24),
+        "confirmed",
+        "Original producer first (rule 38), by the owner's rule of 24 Dec 2026: Stats NZ held "
+        "2026 Q3 when the OECD copy held 2026 Q2, and its file starts in 1987 Q2.",
+        Predecessor(
+            "OECD_GDP_NZL",
+            "oecd",
+            date(2026, 11, 22),
+            "A new pair on 22 Nov 2026: the OECD was the only source probed (batch D).",
+        ),
+        difference="Same measure, expenditure-based GDP, chain volume, seasonally adjusted, New "
+        "Zealand dollars. Stats NZ has revised its figures since the OECD's copy: over 146 shared "
+        "quarters the level differs by 0.10% on average and 0.98% at most, the latest quarters "
+        "most.",
+    ),
+    BaselineDecision(
         "SG",
         "residential_property_prices",
         "SINGSTAT_HOME_PRICES",

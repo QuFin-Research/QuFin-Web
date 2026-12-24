@@ -103,7 +103,7 @@ def publish(
         for p in static_problems(mine, today=today) + stored_problems(session, mine)
         if p.series_id == series_id
     ]
-    if row.frequency != rec.frequency:
+    if row.frequency.split(",")[0] != rec.frequency:  # FRED adds "End of Quarter" and the like
         problems.append(f"stored as {row.frequency}, the source offers {rec.frequency}")
     if HeldLoadStore(session).latest(series_id, HELD) is not None:
         problems.append("a load of it is held for review")

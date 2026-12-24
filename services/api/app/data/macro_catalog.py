@@ -40,10 +40,11 @@ from app.data.gap_ids import (
     SINGSTAT_SERIES,
 )
 from app.data.hk_ids import HK_COUNTRY, HK_SERIES
-from app.data.in_ids import IMF_IIP_SERIES, IN_COUNTRY
+from app.data.imf_flow_ids import IMF_FLOW_SERIES
 from app.data.macro_ids import IMF_CPI, MACRO_COUNTRY, OECD_MACRO
 from app.data.mlit_ids import MLIT_COUNTRY, MLIT_SERIES
 from app.data.mof_ids import MOF_COUNTRY, MOF_SERIES
+from app.data.nz_ids import NZ_COUNTRY, NZ_SERIES
 from app.data.reserves_ids import FRED_RESERVES, RESERVES
 from app.data.sg_ids import SG_COUNTRY, SG_SERIES
 from app.data.snb_ids import SNB_COUNTRY, SNB_SERIES
@@ -102,6 +103,7 @@ class CatalogSeries:
         "worldbank",
         "bcb",
         "singstat",
+        "statsnz",
         "fso",
         "snb",
         "censtatd",
@@ -669,6 +671,7 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             a.dimension,
             a.cycle,
             change=a.change,
+            published_as_change=a.published_as_change,
             history_start=HISTORY_START,
         )
         for a in FRED_ADDITIONS
@@ -751,13 +754,25 @@ _DECLARED: tuple[CatalogSeries, ...] = (
         CatalogSeries(
             p.id,
             "imf",
-            IN_COUNTRY,
-            "external",
-            "lagging",
+            p.country,
+            p.dimension,
+            p.cycle,
             change=p.change,
             history_start=HISTORY_START,
         )
-        for p in IMF_IIP_SERIES
+        for p in IMF_FLOW_SERIES
+    ),
+    *(
+        CatalogSeries(
+            n.id,
+            "statsnz",
+            NZ_COUNTRY,
+            n.dimension,
+            n.cycle,
+            change=n.change,
+            history_start=HISTORY_START,
+        )
+        for n in NZ_SERIES
     ),
     *(
         CatalogSeries(

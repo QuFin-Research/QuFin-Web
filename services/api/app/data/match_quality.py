@@ -540,3 +540,62 @@ def usable_across_countries(qualities: list[MatchQuality], allow_close: bool = F
     """
     allowed = {"DIRECT", "CLOSE_PROXY"} if allow_close else {"DIRECT"}
     return all(q in allowed for q in qualities)
+
+
+# New Zealand, checked 24 Dec 2026 (docs/intake-records.csv holds each place searched).
+_NZ_IIP = (
+    "Starts 2000 Q2: checked 24 Dec 2026, the IMF's annual figures begin in 2000 too, and Stats "
+    "NZ's own ratio of the position to GDP starts in the same quarter. Open: find the reason."
+)
+HISTORY_NOTES.update(
+    {
+        "STATSNZ_LABOUR_COST": (
+            "Starts December 1992, the index's first quarter; hourly earnings run from 1989 but "
+            "are a different measure."
+        ),
+        "STATSNZ_MANUFACTURING_PRICES": (
+            "Starts June 1994: the OECD's copy goes back to 1960 but falls 6.3% where Stats NZ's "
+            "series begins, so it is another series and is not joined. Open: find the reason."
+        ),
+        "STATSNZ_RETAIL_VOLUME": (
+            "Starts September 1995: an OECD series runs from 1963, but its quarterly growth "
+            "differs by 1.9 points on average, so it is not joined. Open: find the reason."
+        ),
+        "STATSNZ_RETAIL_SALES": (
+            "From June 1990 by joining the OECD's copy of the same figures (FRED SLRTTO02NZQ189S) "
+            "to Stats NZ's file at September 1995; the two are equal to June 2017, after which "
+            "Stats NZ revised its own. Nothing older was found."
+        ),
+        "STATSNZ_WHOLESALE_SALES": (
+            "Starts March 1995: Stats NZ's file and FRED hold nothing older. Open: find the reason."
+        ),
+        "IMF_BROAD_MONEY_NZL": (
+            "From 1990 by joining the OECD's copy (FRED MABMM301NZM189N) to the IMF's series at "
+            "January 2013; the two are equal in all 131 shared months."
+        ),
+        **dict.fromkeys(
+            ("IMF_IIP_NET_NZL", "IMF_IIP_ASSETS_NZL", "IMF_IIP_LIABILITIES_NZL"), _NZ_IIP
+        ),
+    }
+)
+_BIS_NOMINAL = "Nominal value; the US series is at market value. Read from FRED's copy of the BIS."
+MATCHES.update(
+    {
+        "STATSNZ_MANUFACTURING_OUTPUT": _close(
+            "Manufacturing part of GDP, quarterly; the US series adds mining and utilities."
+        ),
+        "STATSNZ_LABOUR_COST": _close(
+            "Salary and wage rates only; the US index also counts benefits."
+        ),
+        "STATSNZ_RETAIL_VOLUME": _close("Includes cars, fuel, accommodation and food services."),
+        "STATSNZ_CAR_REGISTRATIONS": _close(
+            "Number of cars first registered, used imports included; the US series is dealer sales."
+        ),
+        "STATSNZ_DWELLING_CONSENTS": _close("Monthly number, not seasonally adjusted."),
+        "IR3TIB01NZM156N": _close("90-day bank bill rate; the US series is a Treasury bill."),
+        "IMF_BROAD_MONEY_NZL": _close("The Reserve Bank's broad money; the US series is M2."),
+        "ULQEUL01NZQ659S": _close("Whole economy, yearly growth; the US series is manufacturing."),
+        "QNZGAN770A": _close(_BIS_NOMINAL),
+        "QINGAN770A": _close(_BIS_NOMINAL),
+    }
+)

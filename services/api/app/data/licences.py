@@ -53,6 +53,10 @@ COMMERCIAL_CONDITIONS: dict[str, str] = {
         "Commercial use allowed. Name the source, link the Singapore Open Data Licence, and "
         "suggest no endorsement."
     ),
+    "Stats NZ": (
+        "Commercial use allowed under CC BY 4.0. Name Stats NZ, link the licence and say when "
+        "the data were adapted."
+    ),
     "BCB": (
         "Trade balance: commercial use allowed under the Open Database License (ODbL), with a "
         "notice; a database adapted from it and shown publicly must be offered under the ODbL "

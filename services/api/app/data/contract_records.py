@@ -63,6 +63,38 @@ BREAKS: tuple[Break, ...] = (
         "confirmed at the Reserve Bank, whose database did not answer. Kept as published.",
     ),
     Break(
+        "STATSNZ_EMPLOYMENT",
+        date(2016, 4, 1),
+        "method change",
+        "Stats NZ Household Labour Force Survey, redesigned from the June 2016 quarter",
+        "New questions on paid work and self-employment, and the armed forces are counted. The "
+        "level rises 2.6% in that quarter; the change is a break, not a movement.",
+    ),
+    *(
+        Break(
+            series_id,
+            date(2017, 7, 1),
+            "method change",
+            "Stats NZ Retail Trade Survey, new design from the September 2017 quarter",
+            "Tax records replace the survey for all but the largest businesses; no step is seen.",
+        )
+        for series_id in ("STATSNZ_RETAIL_SALES", "STATSNZ_RETAIL_VOLUME")
+    ),
+    Break(
+        "STATSNZ_RETAIL_SALES",
+        date(1995, 7, 1),
+        "table boundary",
+        "OECD copy (FRED SLRTTO02NZQ189S) to 1995 Q2, then Stats NZ's retail trade file",
+        "Equal in every quarter from 1995 Q3 to 2017 Q2, so there is no step.",
+    ),
+    Break(
+        "IMF_BROAD_MONEY_NZL",
+        date(2013, 1, 1),
+        "table boundary",
+        "OECD copy (FRED MABMM301NZM189N) to 2012-12, then the IMF's series",
+        "Equal in all 131 shared months, so there is no step.",
+    ),
+    Break(
         "SINGSTAT_M3",
         date(2021, 7, 1),
         "table boundary",
