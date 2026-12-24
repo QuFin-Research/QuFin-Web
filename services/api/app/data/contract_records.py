@@ -62,6 +62,21 @@ BREAKS: tuple[Break, ...] = (
         "5.80 and 5.51 percent in January and February 2016 between 7.20 and 7.26 percent; not "
         "confirmed at the Reserve Bank, whose database did not answer. Kept as published.",
     ),
+    *(
+        Break(
+            series_id,
+            date(2016, 1, 1),
+            "method change",
+            "BIS, Credit to the non-financial sector: changes to the data set, December 2026",
+            "The BIS uses Indonesia's financial accounts, which cover every lender, from 2016 Q1 "
+            f"and adjusts the earlier years to them. {effect}",
+        )
+        for series_id, effect in (
+            ("BIS_CREDIT_ID", "Up 19% before 2016 and by up to 27% since."),
+            ("BIS_CREDGAP_ID", "Computed from the revised ratio."),
+            ("BIS_TCHH_ID", "2026 Q1 goes from 15.2 to 19.1% of GDP."),
+        )
+    ),
     Break(
         "BIS_DSSCG_IN",
         date(2015, 4, 1),
