@@ -49,6 +49,10 @@ class BisClient(SdmxClient):
         path = f"/data/dataflow/BIS/{flow}/{version}/{key}"
         return self.get_json(path, params, name)
 
+    def as_of(self, flow: str) -> datetime | None:
+        """When the answer was written, if it is a file rather than the live service."""
+        return None
+
     def many(
         self, flow: str, key: str, start: date | None = None, version: str = DATAFLOW_VERSION
     ) -> list[SdmxSeries]:

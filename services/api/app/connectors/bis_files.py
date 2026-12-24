@@ -4,7 +4,8 @@ The portal offers every dataset as a zipped CSV at `/static/bulk/<flow>_csv_flat
 robots.txt allows the path (read 24 Dec 2026). On that day the API answered 503, "Application is
 not available", to every request while the files, dated 22 Dec 2026, were served. They hold the same
 series under the same codes. The API stays the normal route: a file is large (the debt securities
-are 64 MB, 3.6 GB unpacked), so this client is chosen by `--files` and never by itself.
+are 64 MB, 3.6 GB unpacked). `BisOutageClient` turns to the files only when the API is down, never
+when it refuses us (rule 28); `ingest-bis --files` reads them without asking the API.
 
 `many` answers a key as `BisClient.many` does, so units, completeness and the load gate are checked
 the same way. Every coded cell reads `CODE: Label`; the header separates names by a comma with no
@@ -17,7 +18,8 @@ import re
 import tempfile
 import zipfile
 from collections.abc import Iterator
-from datetime import date
+from datetime import date, datetime
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import IO, Any
 
@@ -27,6 +29,8 @@ from app.connectors.sdmx import SdmxError, SdmxSeries, _check_identifier, parse_
 FILES_URL = "https://data.bis.org"
 AREA_DIMENSIONS = frozenset({"REF_AREA", "BORROWERS_CTY", "ISSUER_RES"})
 _CHUNK = 1 << 25
+# The service is down or unreachable. A 403 or 429 is a refusal, which the files must not get round.
+OUTAGE = re.compile(r"returned 5\d\d\b|request failed|kept failing")
 
 
 def _code(cell: str) -> str:
@@ -114,6 +118,7 @@ class BisFileClient(BisClient):
         kwargs.setdefault("timeout", 300.0)
         kwargs.pop("raw", None)  # the BIS keeps these files; tens of megabytes are not archived
         super().__init__(base_url, **kwargs)
+        self.modified: dict[str, datetime] = {}  # when the BIS last wrote each file read
         self._folder = tempfile.TemporaryDirectory(prefix="qufin-bis-", ignore_cleanup_errors=True)
 
     def close(self) -> None:
@@ -124,7 +129,10 @@ class BisFileClient(BisClient):
         _check_identifier(flow, "_")
         path = Path(self._folder.name) / f"{flow}.zip"
         if not path.exists():
-            path.write_bytes(self.get(f"/static/bulk/{flow}_csv_flat.zip", {}).content)
+            res = self.get(f"/static/bulk/{flow}_csv_flat.zip", {})
+            path.write_bytes(res.content)
+            if stamp := res.headers.get("last-modified"):
+                self.modified[flow] = parsedate_to_datetime(stamp)
         return path
 
     def many(
@@ -138,3 +146,31 @@ class BisFileClient(BisClient):
                     return read_file(source, flow, key, start)
         except (zipfile.BadZipFile, ValueError) as exc:
             raise SdmxError(f"{flow}: the BIS file could not be read ({exc})") from None
+
+
+class BisOutageClient(BisClient):
+    """The API, and the download files for the rest of the run once the API is found to be down."""
+
+    def __init__(self, *, files: BisFileClient | None = None, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self._files = files or BisFileClient()
+        self.outage: str | None = None  # the API's own error, once the files have taken over
+
+    def close(self) -> None:
+        super().close()
+        self._files.close()
+
+    def as_of(self, flow: str) -> datetime | None:
+        return self._files.modified.get(flow) if self.outage else None
+
+    def many(
+        self, flow: str, key: str, start: date | None = None, version: str = DATAFLOW_VERSION
+    ) -> list[SdmxSeries]:
+        if self.outage is None:
+            try:
+                return super().many(flow, key, start, version)
+            except SdmxError as exc:
+                if not OUTAGE.search(str(exc)):
+                    raise
+                self.outage = str(exc)
+        return self._files.many(flow, key, start, version)

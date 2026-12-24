@@ -78,7 +78,7 @@ from app.connectors.abs_gfs import GfsClient
 from app.connectors.bcb import BcbClient
 from app.connectors.bea import BeaCalendarClient, BeaClient
 from app.connectors.bis import BisCalendarClient, BisClient
-from app.connectors.bis_files import BisFileClient
+from app.connectors.bis_files import BisFileClient, BisOutageClient
 from app.connectors.bls import BlsClient
 from app.connectors.boc import BocClient
 from app.connectors.boe import BoeClient
@@ -963,13 +963,15 @@ def _ingest_statsnz(args: argparse.Namespace) -> int:
 def _ingest_bis(args: argparse.Namespace) -> int:
     upgrade_to_head(get_engine())
     series_ids = args.series or [s.id for s in CATALOG if s.source == "bis"]
-    source = BisFileClient if args.files else BisClient
+    source = BisFileClient if args.files else BisOutageClient
     with source(raw=_raw_zone()) as client, session_scope() as session:
         results = ingest_bis.ingest(client, session, series_ids, args.start)
         checks = _release_check(session)
     for r in results:
         status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
         print(f"{r.series_id:<22} {status}")
+    if isinstance(client, BisOutageClient) and client.outage:
+        print("NOTE: the BIS service is down; its download files were read instead")
     _finish_report(checks)
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
 
@@ -1692,7 +1694,7 @@ def main(argv: list[str] | None = None) -> int:
     bis.add_argument(
         "--files",
         action="store_true",
-        help="read the BIS's download files, for when its API is down (large: name the series)",
+        help="read the BIS's download files without asking its API (an outage does it too)",
     )
     bis.set_defaults(func=_ingest_bis)
 

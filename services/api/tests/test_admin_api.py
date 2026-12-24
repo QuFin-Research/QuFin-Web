@@ -470,6 +470,12 @@ def test_ingest_steps_defer_the_release_check_and_the_final_step_runs_it(monkeyp
     assert result.status == "overdue" and "1000 of 1016" in result.detail
 
 
+def test_a_step_that_read_the_download_files_says_so(monkeypatch):
+    step = refresh.Step("ingest-bis", "bis", ("A",))
+    result, _ = _run_with(monkeypatch, 0, "A  3 new\nNOTE: the BIS service is down\n", step)
+    assert result == refresh.StepResult("ok", "1 of 1 series loaded; the BIS service is down")
+
+
 def test_an_ingest_that_cannot_load_a_series_is_a_failed_step(monkeypatch):
     step = refresh.Step("ingest-ecb", "ecb", ("A", "B"))
     result, _ = _run_with(monkeypatch, 1, "A  3 new\nB  FAILED: the ECB returned 500\n", step)

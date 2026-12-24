@@ -305,6 +305,9 @@ class FakeBis:
     def __init__(self, series=None, error=None):
         self.series, self.error, self.calls = series or {}, error, []
 
+    def as_of(self, flow):
+        return None  # the live service
+
     def many(self, flow, key, start=None, version="1.0"):
         self.calls.append((flow, key, start))
         if self.error:
