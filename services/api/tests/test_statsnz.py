@@ -18,6 +18,7 @@ from app.data.match_quality import HISTORY_NOTES
 from app.data.nz_ids import NZ_BY_ID, NZ_SERIES
 from app.data.series_units import SERIES_UNITS
 from app.domain.intake import load_records
+from app.domain.units import classify
 from app.jobs import ingest_national, older_history
 from app.jobs.probe import PROBE_SOURCES, probe, source_of
 from app.stores.macro import MacroStore
@@ -153,3 +154,9 @@ def test_probe_reads_stats_nz() -> None:
 
 def test_stats_nz_needs_no_commercial_licence() -> None:
     assert licence_reason("STATSNZ_REAL_GDP", "Stats NZ", "Stats NZ") is None
+
+
+def test_units_as_fred_words_them() -> None:
+    share = classify("Percentage of GDP", "NZ", "fred")
+    assert share == classify("Percent of GDP", "NZ", "bis")
+    assert classify("Growth rate same period previous year", "NZ").kind == "rate_percent"
