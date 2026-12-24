@@ -365,6 +365,11 @@ class MacroStore:
         self.session.commit()
         return written
 
+    def ingested_at(self, series_id: str) -> datetime | None:
+        """When the series was last loaded (UTC); None when it is not stored."""
+        row = self.session.get(MacroSeriesRow, series_id)
+        return None if row is None else as_utc(row.ingested_at)
+
     def lifecycle_of(self, series_id: str) -> str | None:
         """live, retired or staged; None when the series is not stored. An alias is as live as
         the series it reads."""

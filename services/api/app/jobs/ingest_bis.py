@@ -115,7 +115,10 @@ def ingest(
     today: date | None = None,
     sleep: Callable[[float], None] = time.sleep,
 ) -> list[IngestResult]:
-    """One request per measure (all its economies at once); each series in its own commit."""
+    """One request per measure (all its economies at once); each series in its own commit.
+
+    When the client answered from a file (an outage), a series loaded since that file was written
+    is left alone: the file has nothing newer and could undo a revision."""
     today = today or datetime.now(UTC).date()
     wanted = list(series_ids)
     results = [
@@ -154,7 +157,12 @@ def ingest(
         release_of = RELEASE_RULES[
             measure.release or ("monthly" if measure.frequency == "Monthly" else "quarterly")
         ]
+        written = client.as_of(measure.flow)
         for series_id in ids:
+            loaded = store.ingested_at(series_id) if written is not None else None
+            if written is not None and loaded is not None and loaded >= written:
+                results.append(IngestResult(series_id, 0))
+                continue
             area = BIS_SERIES[series_id][1]
             try:
                 series = fetched.get(area)

@@ -350,6 +350,8 @@ def subprocess_executor(step: Step, timeout: int) -> StepResult:
         detail = f"{loaded} of {len(step.series_ids)} series loaded"
         if deferred:
             detail += f"; {len(deferred)} left for the next run (request budget spent)"
+        for note in (ln for ln in lines if ln.startswith("NOTE: ")):
+            detail += f"; {note.removeprefix('NOTE: ')}"
         if done.returncode == 0:
             return StepResult("ok", detail)
         detail += f"; {failed[0][:150]}" if failed else ""

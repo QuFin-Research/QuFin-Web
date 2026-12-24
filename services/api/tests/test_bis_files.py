@@ -2,17 +2,20 @@
 
 import io
 import zipfile
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 
 import httpx
 import pytest
 
-from app.connectors.bis_files import BisFileClient
+from app.connectors.bis_files import BisFileClient, BisOutageClient
 from app.connectors.sdmx import SdmxError
 from app.data.bis_ids import MEASURES
 from app.data.indicator_concepts import SERIES_CONCEPTS
 from app.data.match_quality import match_of
+from app.jobs import ingest_bis
 from app.jobs.probe import probe
+from app.stores.macro import MacroSeriesRow, MacroStore
+from tests.test_macro_api import db_session  # noqa: F401  (fixture)
 
 HEADER = (
     "STRUCTURE,STRUCTURE_ID,ACTION,FREQ:Frequency,REF_AREA:Reference area,"
@@ -98,3 +101,77 @@ def test_central_government_securities_are_wired_and_probed(
         assert match_of(f"BIS_DSSCG_{area}").quality == "CLOSE_PROXY"
         assert probe(f"BIS_DSSCG_{area}", client).last == date(2026, 4, 1)
     assert keys[1].endswith("USD._T.N.V.N.C01")  # New Zealand's domestic market
+
+
+def outage_client(status: int | None, files: BisFileClient, asked: list[str]) -> BisOutageClient:
+    """An API that answers `status` to everything, or cannot be reached at all when None."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url.path)
+        if status is None:
+            raise httpx.ConnectTimeout("no answer")
+        return httpx.Response(status, text="Application is not available")
+
+    return BisOutageClient(
+        files=files, transport=httpx.MockTransport(handler), sleep=lambda _s: None, max_retries=0
+    )
+
+
+@pytest.mark.parametrize("status", [503, 500, None])
+def test_an_outage_turns_to_the_files_for_the_rest_of_the_run(status: int | None) -> None:
+    asked: list[str] = []
+    with outage_client(status, client_for(HEADER + ROWS), asked) as client:
+        for _ in range(2):
+            [india] = client.many("WS_X", "Q.IN.LE")
+            assert india.observations[-1] == (date(2026, 4, 1), 1397.8)
+        assert client.outage
+    assert len(asked) == 1  # the API is not asked again
+
+
+@pytest.mark.parametrize("status", [403, 404, 429])
+def test_a_refusal_or_a_wrong_request_never_turns_to_the_files(status: int) -> None:
+    files_asked: list[str] = []
+    files = client_for(HEADER + ROWS, files_asked)
+    with (
+        outage_client(status, files, []) as client,
+        pytest.raises(SdmxError, match=f"returned {status}"),
+    ):
+        client.many("WS_X", "Q.IN.LE")
+    assert files_asked == [] and client.outage is None
+
+
+def test_a_file_older_than_the_last_load_changes_nothing(db_session) -> None:  # noqa: F811
+    header = (
+        "STRUCTURE,STRUCTURE_ID,ACTION,FREQ:Frequency,REF_AREA:Reference area,"
+        "TIME_PERIOD:Time period,OBS_VALUE:Observation value,UNIT_MEASURE:Unit\n"
+    )
+    unit = MEASURES["CBPOL"].unit_measure or "Per cent per year"
+
+    def run(last: float, written: datetime) -> int | None:
+        rows = "".join(
+            f"dataflow,X,I,M: Monthly,IN: India,{y}-{m:02d},"
+            f"{last if (y, m) == (2025, 12) else 5.0},1: {unit}\n"
+            for y in range(2020, 2026)
+            for m in range(1, 13)
+        )
+        files = client_for(header + rows)
+        with outage_client(503, files, []) as client:
+            files._file("WS_CBPOL")
+            files.modified["WS_CBPOL"] = written
+            [result] = ingest_bis.ingest(
+                client, db_session, ["BIS_CBPOL_IN"], today=date(2026, 1, 20), sleep=lambda _s: None
+            )
+        assert result.error is None
+        return result.rows
+
+    def held() -> float | None:
+        rows = MacroStore(db_session).session.get(MacroSeriesRow, "BIS_CBPOL_IN")
+        assert rows is not None
+        return rows.vintage_rows
+
+    now = datetime.now(UTC)
+    assert run(5.0, now - timedelta(days=2)) == 72  # nothing stored yet: the file loads
+    before = held()
+    assert run(5.1, now - timedelta(days=2)) == 0  # written before our last load: left alone
+    assert held() == before
+    assert run(5.1, now + timedelta(days=1)) == 1  # written since: its revision loads
