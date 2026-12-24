@@ -29,7 +29,7 @@ confirm.
 | Japan | Statistics Bureau, Bank of Japan | e-Stat release schedule; BoJ meeting schedule | To confirm |
 | Canada | Statistics Canada, Bank of Canada | The Daily release schedule; BoC rate announcement dates | To confirm |
 | Australia | ABS, RBA | ABS release calendar; RBA board meeting dates | To confirm |
-| New Zealand | Stats NZ, RBNZ | Stats NZ release calendar; MPS dates | To confirm |
+| New Zealand | Stats NZ (read direct since 24 Dec 2026), RBNZ (not read) | Stats NZ release calendar; MPS dates | Dates in `nz_ids.py` are set late from the releases on the download page; the calendar itself is to confirm |
 | Switzerland, Norway, Sweden, Denmark | SNB, Norges Bank, Riksbank, Danmarks Nationalbank and statistics offices | Each publisher's release calendar | To confirm |
 | Czech Republic, Hungary, Poland | CNB, MNB, NBP and statistics offices | Each publisher's release calendar | To confirm |
 | China | NBS, PBoC | NBS release calendar | To confirm |

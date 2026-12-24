@@ -60,6 +60,13 @@ def _currency(text: str, country: str, source: str = "") -> str | None:
     return None
 
 
+_RATES = {
+    "percent",
+    "percent per annum",
+    "percentage change",
+    "rate",
+    "growth rate same period previous year",  # FRED's wording for the OECD's yearly change
+}
 _AMOUNT_OF = re.compile(r"^(millions?|billions?|trillions?|thousands?) of ")
 _POUNDS = re.compile(r"^(millions?|billions?|trillions?|thousands?) of pounds")
 
@@ -80,6 +87,8 @@ def _national_amount(text: str, country: str) -> str | None:
 
 def classify(units: str, country: str, source: str = "") -> UnitInfo:
     text = units.strip().lower()
+    if text.startswith("percentage of "):  # the same unit as "Percent of GDP"
+        text = text.replace("percentage", "percent", 1)
     basis = _SCALE.sub("", text).replace("u.s. dollars", "dollars")
     if m := _FX.match(text):  # "Canadian Dollars to One U.S. Dollar": CAD per USD
         price, per = _currency(m[1], ""), _currency(m[2], "")
@@ -90,7 +99,7 @@ def classify(units: str, country: str, source: str = "") -> UnitInfo:
         return UnitInfo("index", None, basis)
     if text == "pure number":  # the ECB's unit for a dimensionless indicator (CISS)
         return UnitInfo("index", None, "index (pure number)")
-    if text in {"percent", "percent per annum", "percentage change", "rate"}:
+    if text in _RATES:
         return UnitInfo("rate_percent", None, "percent")
     if text.startswith("percent of "):
         return UnitInfo("ratio", None, basis)

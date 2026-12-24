@@ -58,6 +58,12 @@ CREDITS: dict[str, Credit] = {
         "Made available under the terms of the Singapore Open Data Licence version 1.0 "
         "(https://data.gov.sg/open-data-licence).",
     ),
+    "Stats NZ": Credit(
+        "Stats NZ",
+        "https://www.stats.govt.nz",
+        "This work includes Stats NZ's data which are licensed by Stats NZ for reuse under the "
+        "Creative Commons Attribution 4.0 International licence.",
+    ),
     "Census and Statistics Department (C&SD)": Credit("C&SD", "https://www.censtatd.gov.hk"),
     "Hong Kong Monetary Authority (HKMA)": Credit("HKMA", "https://apidocs.hkma.gov.hk"),
     "Reserve Bank of Australia": Credit("RBA", "https://www.rba.gov.au"),

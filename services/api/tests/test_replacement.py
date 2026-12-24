@@ -51,7 +51,7 @@ def test_a_replacement_must_be_fresher_and_lose_nothing():
 
 def test_a_difference_is_stated_for_every_replacement_that_is_not_identical():
     stated = {b.series_id: b.difference for b in BASELINE if b.difference}
-    assert set(stated) == {"SINGSTAT_CPI", "CSD_CPI"}
+    assert set(stated) == {"SINGSTAT_CPI", "CSD_CPI", "STATSNZ_REAL_GDP"}
 
 
 def store_one(session, series_id, code, lifecycle="live", adjustment="Not Seasonally Adjusted"):

@@ -92,7 +92,8 @@ def coverage_defects(session: Session) -> list[Defect]:
                     f"stored to {row.last_period}, the source offers to {row.declared_last}",
                 )
             )
-        if row.declared_frequency != row.frequency:
+        # FRED adds "End of Quarter" and the like to the stored word; that is not a difference.
+        if row.declared_frequency.split(",")[0] != row.frequency.split(",")[0]:
             out.append(
                 Defect(
                     "41",

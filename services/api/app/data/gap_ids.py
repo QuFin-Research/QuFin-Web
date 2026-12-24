@@ -29,13 +29,14 @@ HISTORY_START = date(1990, 1, 1)  # Rule 33: the training horizon for every seri
 class FredAddition:
     id: str
     country: str  # ISO2
-    dimension: Literal["growth", "external", "labour", "inflation"]
+    dimension: Literal["growth", "external", "labour", "inflation", "markets", "fiscal"]
     concept: str
     unit_kind: str
     currency: str | None
     cycle: Literal["leading", "coincident", "lagging"]
     cycle_reason: str
     change: Literal["pct", "diff"]
+    published_as_change: bool = False  # already a growth rate: never changed again
 
 
 _GDP_REASON = "Output is the cycle itself: real GDP moves with it."
@@ -84,6 +85,7 @@ FRED_ADDITIONS: tuple[FredAddition, ...] = (
             "CA",
             "AU",
             "IN",
+            "NZ",
         )  # US dollars, exchange rate converted
     ),
 )
@@ -104,6 +106,33 @@ FRED_ADDITIONS = (
 )
 # Portugal's consumer prices were FRED's copy of Eurostat's HICP (CP0000PTM086NEST) from 18 Nov
 # 2026; from 19 Nov 2026 they come from Eurostat itself (HICP_GEO below, rule 38).
+#
+# 24 Dec 2026. New Zealand's rates and labour cost are the OECD's, which FRED republishes; its
+# Reserve Bank's site was not read (nz_ids.py). Government credit is the BIS's, at nominal value,
+# read from FRED because the BIS service answered 503 that day; FRED has no market-value series
+# for either economy.
+FRED_ADDITIONS = (
+    *FRED_ADDITIONS,
+    FredAddition(
+        "IRLTLT01NZM156N", "NZ", "markets", "yield_10y", "rate_percent", None, "leading",
+        "Bond yields price expected growth and policy before they show in the data.", "diff",
+    ),
+    FredAddition(
+        "IR3TIB01NZM156N", "NZ", "markets", "yield_3m", "rate_percent", None, "leading",
+        "Short rates follow policy, which moves ahead of growth.", "diff",
+    ),
+    FredAddition(
+        "ULQEUL01NZQ659S", "NZ", "labour", "unit_labour_costs", "rate_percent", None, "lagging",
+        "Pay adjusts after output has turned.", "diff", published_as_change=True,
+    ),
+    *(
+        FredAddition(
+            f"Q{iso2}GAN770A", iso2, "fiscal", "government_credit_to_gdp", "ratio", None,
+            "lagging", "Government debt rises in a downturn and falls slowly after.", "diff",
+        )
+        for iso2 in ("NZ", "IN")
+    ),
+)  # fmt: skip
 FRED_ADDITION_BY_ID = {a.id: a for a in FRED_ADDITIONS}
 
 
@@ -916,7 +945,7 @@ class OecdFlowSeries:
 _QNA_FLOW = "OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_NATIO_CURR,"
 _BOP_FLOW = "OECD.SDD.TPS,DSD_BOP@DF_BOP,"
 BATCH_C_OECD_GDP: dict[str, tuple[str, str]] = {  # area -> (ISO2, currency)
-    "NZL": ("NZ", "NZD"), "BRA": ("BR", "BRL"), "SAU": ("SA", "SAR"),
+    "BRA": ("BR", "BRL"), "SAU": ("SA", "SAR"),
     "COL": ("CO", "COP"),
 }  # fmt: skip
 BATCH_C_OECD_CA: dict[str, str] = {

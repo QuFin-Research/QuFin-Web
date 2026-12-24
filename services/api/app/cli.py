@@ -19,6 +19,7 @@ uv run python -m app.cli ingest-eurostat             # Eurostat: industrial prod
 uv run python -m app.cli ingest-worldbank           # World Bank annual indicators (new economies)
 uv run python -m app.cli ingest-bcb                  # Brazil: unemployment, goods trade balance
 uv run python -m app.cli ingest-singstat             # Singapore: every SingStat series
+uv run python -m app.cli ingest-statsnz              # New Zealand: every Stats NZ series
 uv run python -m app.cli ingest-census               # US Census: retail, orders, housing
 uv run python -m app.cli ingest-bea                  # US international accounts (BEA)
 uv run python -m app.cli ingest-ons                  # UK ONS: unemployment, real GDP, core CPI
@@ -101,6 +102,7 @@ from app.connectors.rba_csv import RbaCsvClient
 from app.connectors.singstat import SingStatClient
 from app.connectors.snb import SnbClient
 from app.connectors.statcan import StatcanClient
+from app.connectors.statsnz import StatsNzClient
 from app.connectors.treasury import TreasuryClient
 from app.connectors.worldbank import WorldBankClient
 from app.core.config import get_settings
@@ -678,6 +680,7 @@ def _probe_client(source: str) -> Any:
         "imf": ImfClient,
         "oecd": OecdClient,
         "singstat": SingStatClient,
+        "statsnz": StatsNzClient,
         "snb": SnbClient,
     }
     return clients[source](raw=_raw_zone())
@@ -934,6 +937,19 @@ def _ingest_singstat(args: argparse.Namespace) -> int:
     series_ids = args.series or [s.id for s in CATALOG if s.source == "singstat"]
     with SingStatClient(raw=_raw_zone()) as client, session_scope() as session:
         results = ingest_national.ingest_singstat(client, session, series_ids, args.start)
+        checks = _release_check(session)
+    for r in results:
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
+        print(f"{r.series_id:<14} {status}")
+    _finish_report(checks)
+    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _ingest_statsnz(args: argparse.Namespace) -> int:
+    upgrade_to_head(get_engine())
+    series_ids = args.series or [s.id for s in CATALOG if s.source == "statsnz"]
+    with StatsNzClient(raw=_raw_zone()) as client, session_scope() as session:
+        results = ingest_national.ingest_statsnz(client, session, series_ids, args.start)
         checks = _release_check(session)
     for r in results:
         status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
@@ -1706,6 +1722,7 @@ def main(argv: list[str] | None = None) -> int:
     for name, func, label in (
         ("ingest-bcb", _ingest_bcb, "Brazil: unemployment and goods trade balance (BCB SGS)"),
         ("ingest-singstat", _ingest_singstat, "Singapore: every SingStat series"),
+        ("ingest-statsnz", _ingest_statsnz, "New Zealand: every Stats NZ series"),
     ):
         nat = sub.add_parser(name, help=f"ingest {label}")
         nat.add_argument(

@@ -599,8 +599,9 @@ def test_the_trade_current_account_and_gdp_candidates_describe_themselves_and_re
     gaps = FLOW_GAP_CANDIDATES
     # 37 remain staged: Turkey's current account (a quarter behind) and the OECD balances.
     # Eurostat's 24 goods balances are served live (batch E) and no longer candidates.
-    # 37 before the UK moved to ONS_IKBJ, 36 before India was served (24 Dec 2026).
-    assert len(gaps) == 34 and len({c.id for c in gaps}) == 34
+    # 37 before the UK moved to ONS_IKBJ, 36 before India and New Zealand were served
+    # (24 Dec 2026).
+    assert len(gaps) == 32 and len({c.id for c in gaps}) == 32
     held = {
         (country, concept) for (country, sid), concept in SERIES_CONCEPTS.items() if sid in BY_ID
     }
@@ -672,7 +673,7 @@ def test_batch_c_series_are_in_the_catalog_with_a_unit_a_cycle_a_concept_and_a_d
         and s.frequency == "Quarterly"
         and s not in INDIA_FLOWS  # tests/test_india.py
     ]
-    assert len(new) == 18 and len(flows) == 19
+    assert len(new) == 18 and len(flows) == 18  # New Zealand's GDP left on 24 Dec 2026
     for s in [*new, *flows]:
         assert s.frequency == "Quarterly" and s.id in BY_ID
         assert SERIES_CONCEPTS[(s.country, s.id)] == s.concept

@@ -28,10 +28,11 @@ from app.data.gap_ids import (
     ONS_SERIES,
 )
 from app.data.hk_ids import HK_SERIES
-from app.data.in_ids import IIP_REASON, IMF_IIP_SERIES
+from app.data.imf_flow_ids import IMF_FLOW_SERIES
 from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
+from app.data.nz_ids import NZ_SERIES
 from app.data.reserves_ids import RESERVES
 from app.data.sg_ids import SG_SERIES
 from app.data.snb_ids import SNB_SERIES
@@ -149,7 +150,8 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     **{s.id: (s.cycle, s.cycle_reason) for s in SNB_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in HK_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in SG_SERIES},
-    **{p.id: ("lagging", IIP_REASON) for p in IMF_IIP_SERIES},
+    **{p.id: (p.cycle, p.cycle_reason) for p in IMF_FLOW_SERIES},
+    **{n.id: (n.cycle, n.cycle_reason) for n in NZ_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in BOC_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in ABS_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in RBA_SERIES},

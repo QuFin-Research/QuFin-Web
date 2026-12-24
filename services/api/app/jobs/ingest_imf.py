@@ -7,15 +7,17 @@ from datetime import UTC, date, datetime
 
 from sqlalchemy.orm import Session
 
+from app.connectors.base import SourceError
 from app.connectors.imf import IL_FLOW, ImfClient
 from app.connectors.sdmx import SdmxError
 from app.data.imf_calendar import imf_quarterly_release, imf_release
-from app.data.in_ids import IMF_IIP_BY_ID, IMF_IIP_FLOW, IMF_IIP_RELEASE
+from app.data.imf_flow_ids import IMF_FLOW_BY_ID
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.macro_ids import IMF_CPI, IMF_CPI_FLOW, IMF_CPI_KEY
 from app.data.reserves_ids import IMF_RESERVES
 from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
+from app.jobs.older_history import Older, older_from_fred
 from app.stores.macro import MacroStore, SeriesMeta
 
 log = logging.getLogger(__name__)
@@ -32,27 +34,34 @@ UNITS = {"USD": "U.S. Dollars"}
 PAUSE_SECONDS = 1.0
 
 
-def _ingest_iip(
-    client: ImfClient, store: MacroStore, series_id: str, start: date, today: date
+def _ingest_flow(
+    client: ImfClient,
+    store: MacroStore,
+    series_id: str,
+    start: date,
+    today: date,
+    older: Older,
 ) -> int:
-    spec, entry = IMF_IIP_BY_ID[series_id], BY_ID[series_id]
-    fetched = client.series(IMF_IIP_FLOW, spec.key, start)
+    spec, entry = IMF_FLOW_BY_ID[series_id], BY_ID[series_id]
+    fetched = client.series(spec.flow, spec.key, start)
     meta = SeriesMeta(
         id=series_id,
         source="imf",
         title=spec.title,
-        units=UNITS["USD"],
-        frequency="Quarterly",
+        units=spec.units,
+        frequency=spec.frequency,
         seasonal_adjustment="Not Seasonally Adjusted",
         country=entry.country,
         dimension=entry.dimension,
         last_updated=None,
         cycle=entry.cycle,
         source_name=PUBLISHER,
-        release_name=IMF_IIP_RELEASE,
+        release_name=spec.release,
     )
-    observations = [(p, v) for p, v in fetched.observations if v is not None]
-    return store.record_latest(meta, observations, imf_quarterly_release, today)
+    observations = older(series_id, start)
+    observations += [(p, v) for p, v in fetched.observations if v is not None]
+    rule = imf_quarterly_release if spec.frequency == "Quarterly" else imf_release
+    return store.record_latest(meta, observations, rule, today)
 
 
 def ingest(
@@ -62,6 +71,7 @@ def ingest(
     start: date = DEFAULT_OBSERVATION_START,
     today: date | None = None,
     sleep: Callable[[float], None] = time.sleep,
+    older: Older = older_from_fred,
 ) -> list[IngestResult]:
     """Each series in its own request and transaction; one failure does not stop the rest."""
     today = today or datetime.now(UTC).date()
@@ -69,12 +79,14 @@ def ingest(
     results = []
     for i, series_id in enumerate(series_ids):
         entry = BY_ID.get(series_id)
-        if entry is not None and series_id in IMF_IIP_BY_ID:
+        if entry is not None and series_id in IMF_FLOW_BY_ID:
             sleep(PAUSE_SECONDS)
             try:
-                rows = _ingest_iip(client, store, series_id, start_for(series_id, start), today)
+                rows = _ingest_flow(
+                    client, store, series_id, start_for(series_id, start), today, older
+                )
                 results.append(IngestResult(series_id, rows))
-            except (SdmxError, LoadHeld) as exc:
+            except (SourceError, LoadHeld) as exc:
                 session.rollback()
                 results.append(IngestResult(series_id, None, str(exc)))
             continue

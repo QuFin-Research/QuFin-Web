@@ -1053,7 +1053,8 @@ reviewed records; `doctor` reports what is missing.
   maturity and differs from the 10-year yield by up to 0.45 points.
 - **Not loaded because out of date or too rare:** wholesale prices (IMF, ends October 2025),
   monthly business confidence (OECD, ends May 2026), unemployment (IMF, annual only).
-- **Not checked:** BIS debt service, government credit and debt securities for India. The BIS
+- **Not checked:** BIS debt service and debt securities for India (government credit was added the
+  same day from FRED's copy, `QINGAN770A`, at nominal value). The BIS
   service answered 503 to every request on 24 Dec 2026. Open: retry.
 
 ### Load checks and the intake gate, 23 Dec 2026 (v3.17)
@@ -1065,3 +1066,26 @@ reviewed records; `doctor` reports what is missing.
 | A new value is an outlier at 20 times the largest ever stored | Design choice | Wide on purpose: a real shock (US initial claims in spring 2020 reached 10 times their earlier record) must not be held; a slip of three decimals must |
 | Candidates timed under rule 38 are not held | Design choice | They are measured, never served or relied on (rule 2) |
 | One period behind the source is not a failure of `verify-coverage` | Design choice | The next refresh collects it; rule 2 times it |
+
+### New Zealand, 24 Dec 2026
+
+- **Source:** Stats NZ's release files, 16 series. The Reserve Bank of New Zealand's robots.txt bars
+  AI agents by name, so only that file was read; money and rates come from the IMF and the OECD.
+  Open: the owner decides whether the Reserve Bank is to be read, and how.
+- **Real GDP replaced (rule 16):** Stats NZ's own expenditure measure replaces the OECD copy. It held
+  2026 Q3 against 2026 Q2. Over 146 shared quarters the level differs by 0.10% on average and 0.98%
+  at most, because Stats NZ has revised its figures since.
+- **Payments codes:** Stats NZ's file names its rows by code only. The codes were confirmed by adding
+  them up (goods plus services plus income balances equal the current account, 2026 Q3).
+- **Not replaced:** the OECD's exports, imports and income balances are unadjusted US dollars, as for
+  18 other economies; Stats NZ's are New Zealand dollars. They are not the same series, although
+  Stats NZ's hold one more quarter. Consumer prices stay with the BIS: Stats NZ's 12-month rate is
+  the same number (0.0006 points at most) and ends in the same quarter, so it is not fresher.
+- **Joined:** retail sales from June 1990 and broad money from 1990, each to a copy equal in every
+  shared period before revisions. **Not joined:** older factory prices (6.3% step) and retail volume
+  (growth differs by 1.9 points on average).
+- **Employment break:** the survey was redesigned in June 2016 (press reports; Stats NZ's own method
+  paper was not read). Registered.
+- **Not loaded, too rare:** government balance, debt and interest (annual only at Stats NZ).
+- **Not checked:** BIS debt service, debt securities and commercial property prices for New Zealand;
+  the BIS service answered 503. Open: retry.
