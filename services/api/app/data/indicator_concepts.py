@@ -709,7 +709,6 @@ US_SERIES_CONCEPTS: dict[str, str] = {
     "BAA10Y": "corporate_credit_spread",
     "DTWEXBGS": "trade_weighted_currency",
     "BOPGSTB": "trade_balance",
-    "IEABC": "current_account",
     "MTSDS133FMS": "budget_balance",
     "GFDEGDQ188S": "government_debt_to_gdp",
     "TREAS_DEBT_TOTAL": "government_debt_outstanding",

@@ -90,7 +90,6 @@ SERIES_UNITS: dict[str, tuple[str, str | None]] = {
     "M2SL": ("amount_currency", "USD"),  # Billions of Dollars
     "BAA10Y": ("rate_percent", None),  # Percent
     "BOPGSTB": ("amount_currency", "USD"),  # Millions of Dollars
-    "IEABC": ("amount_currency", "USD"),  # Millions of Dollars
     "MTSDS133FMS": ("amount_currency", "USD"),  # Millions of Dollars
     "GFDEGDQ188S": ("ratio", None),  # Percent of GDP
     "TREAS_DEBT_TOTAL": ("amount_currency", "USD"),  # Dollars

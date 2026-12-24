@@ -120,7 +120,7 @@ def test_a_quarter_is_dated_by_the_last_weekday_of_the_sixth_month_from_its_star
 def test_every_bea_series_is_in_the_catalog_with_a_concept_and_a_unit():
     from app.data.series_units import SERIES_UNITS
 
-    assert len(BEA_SERIES) == 12
+    assert len(BEA_SERIES) == 13
     for spec in BEA_SERIES:
         assert BY_ID[spec.id].source == "bea" and BY_ID[spec.id].country == "US"
         assert spec.concept in CONCEPTS
@@ -134,7 +134,7 @@ def test_ingest_stores_the_series_with_bea_as_its_publisher(db_session):
         )
 
     results = ingest_bea.ingest(
-        client_for(handler), db_session, ["BEA_ITA_BALGDS", "IEABC"], today=date(2026, 12, 9)
+        client_for(handler), db_session, ["BEA_ITA_BALGDS", "BOPGSTB"], today=date(2026, 12, 9)
     )
     assert results[0].error is None and results[0].rows == 2
     assert results[1].error == "not a BEA series in the catalog"  # FRED serves it
