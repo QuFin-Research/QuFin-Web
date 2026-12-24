@@ -1173,3 +1173,48 @@ each it gives QuFin's first date, the publisher's own first date, and what is kn
   1 million dollars in every quarter read from BEA (1989 to 1992 and 2024 to 2026).
 - **Stopped by the load gate:** 1991 Q2 (+2,525) is small beside the values stored since 1999. It is
   real: secondary income was in surplus in 1991 Q1 and Q2.
+
+## Search for older tables behind the late starts, 25 Dec 2026
+
+The owner asked for every late start to be checked, not only within the table it is loaded from.
+`docs/actual-start-dates.csv` holds the result for each series; it replaces the counts of the first
+check above (`IEABC` has left the list, as it now starts in 1990).
+
+| Finding | Series |
+|---|---|
+| Older tables searched, nothing earlier for the same measure | 948 |
+| A reason is recorded | 73 |
+| An older or different version exists; using it needs the owner's decision | 228 |
+| Older tables not searched yet | 81 |
+| The publisher was not reached in this check | 114 |
+
+**Older data found that was not known before (81 series):**
+
+- **Sweden, retail sales volume** (`ESTAT_RETAIL_SE`): the same Eurostat table holds 1991 to 2023 on the
+  2015 base; the 2021 base, which is loaded, starts in 2023.
+- **Industrial production, 18 economies:** Eurostat's archive of past releases goes back to between 1980
+  and 1999. Yearly changes differ from ours by 0.1 (Germany) to 5.4 points (Slovakia) on average.
+- **Unemployment, Austria and Estonia:** the same archive has 1993 and 1997.
+- **Japan, balance of payments (10 series):** the note that only annual data exist before 1996 was wrong.
+  The Bank of Japan's discontinued monthly table runs from January 1985 to December 2001.
+- **Japan, investment position (3):** the Bank of Japan holds 2014 as well; 47 shared quarters are equal.
+- **United States, Federal Reserve total assets** (`WALCL`): the weekly releases show the same line before
+  December 2002 (read back to January 1997).
+- **Euro area, monthly balance of payments (8):** Eurostat holds the 19-member area from 1999.
+- **BIS debt securities (33):** the same file holds older figures at market value, in national currency or
+  from an older compilation (the United Kingdom's government debt from 1963, ours from 2020).
+- **Five others:** `BIS_CPP_SA`, `ECIALLCIV`, `JPNRGDPEXP`, `ONS_BOKI` and `ONS_IKBJ`.
+
+**How each source was searched**
+
+- **Eurostat:** every unit and adjustment in the same table, the whole catalogue and the archives of past
+  releases (industrial production and unemployment).
+- **BIS:** every version of the same series in the full data files.
+- **World Bank, IMF prices:** sister indicators; an annual rate starts 12 months after its index.
+- **FRED (22 series besides `IEABC`):** 10 settled at the publisher, 7 with an older version, 2 on the
+  reason already recorded, 3 open (`DHHNGSP`, `LRUNTTTTZAQ156S`, `WEI`).
+
+**Limits:** two recorded reasons (`IEABC` and Japan's balance of payments) proved wrong, so the reasons
+recorded before 25 Dec 2026 are to be read again at the publisher. The Reserve Bank of Australia (403), the
+Bureau of Labor Statistics and the Energy Information Administration refuse our program; the Australian
+Bureau of Statistics answered 503. Nothing was loaded or joined in this check.

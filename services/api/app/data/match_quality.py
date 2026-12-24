@@ -259,9 +259,10 @@ HISTORY_NOTES: dict[str, str] = {
 _NAICS = "Starts 1992: Census's NAICS-based series begins in 1992; the earlier data are on the SIC "
 _NAICS += "classification, a different definition (rule 16)."
 _BOP_JP = (
-    "Starts 1996 Q1, as the Bank of Japan's balance of payments does (1985 to 1995 is annual only)."
+    "Starts 1996 Q1 in the OECD's table. Checked 25 Dec 2026: the Bank of Japan's discontinued "
+    "monthly table (to December 2001) starts in January 1985. Open: compare it in full and join it."
 )
-_BOP_CN = "Starts 1998 Q1: China's SAFE compiles quarterly balance of p ayments only from 1998."
+_BOP_CN = "Starts 1998 Q1: China's SAFE compiles quarterly balance of payments only from 1998."
 _HICP = (
     "Starts 1997-01: the ECB index begins in January 1996, so the annual rate begins a year later."
 )
