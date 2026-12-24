@@ -167,7 +167,7 @@ def test_every_bis_series_is_in_the_catalog_with_a_unit_a_cycle_and_a_name():
     # 17 Nov 2026 (each economy checked live for a current, complete series).
     # 539 until the 98 economies of batch A (22 Nov 2026) were added; 540 before Malta and Serbia
     # moved to Eurostat, then US property.
-    assert len(BIS_SERIES) == 654  # 637 and the 13 US measures of 14 Dec 2026
+    assert len(BIS_SERIES) == 653  # 654 until Singapore property moved to SingStat, 24 Dec 2026
     for series_id, (code, _area) in BIS_SERIES.items():
         entry = BY_ID[series_id]
         assert entry.source == "bis"

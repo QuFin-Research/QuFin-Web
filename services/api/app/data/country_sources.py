@@ -212,8 +212,10 @@ _SOURCES: tuple[CountrySources, ...] = (
             "SingStat Table Builder",
             "https://tablebuilder.singstat.gov.sg",
             "keyless",
+            terms=date(2026, 12, 24),
             verified=_CHECKED,
-            note="in use: unemployment (table M182342); terms not read",
+            note="connector `singstat`; Singapore Open Data Licence v1.0 read 24 Dec 2026, "
+            "commercial use allowed; in use: 34 series (app/data/sg_ids.py and unemployment)",
         ),
         _p(
             "Monetary Authority of Singapore",

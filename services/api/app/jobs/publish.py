@@ -13,12 +13,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.data.indicator_concepts import SERIES_CONCEPTS
+from app.data.source_baseline import BASELINE, BaselineDecision
 from app.data.taxonomy import TaxonomyError, canonical_code
 from app.domain.admission import needs_record
 from app.domain.intake import DEFAULT_START, IntakeRecord, load_records, missing_periods
 from app.jobs.intake_check import static_problems, stored_periods, stored_problems
 from app.stores.held_loads import HELD, HeldLoadStore
 from app.stores.macro import MacroSeriesRow
+from app.stores.source_decisions import SourceStore
 
 
 @dataclass(frozen=True)
@@ -40,6 +42,41 @@ def with_held(session: Session, rec: IntakeRecord) -> IntakeRecord:
     if rec.held_first or not periods:
         return rec
     return replace(rec, held_first=periods[0].isoformat(), held_last=periods[-1].isoformat())
+
+
+def _replaces(session: Session, series_id: str) -> BaselineDecision | None:
+    """The reviewed decision by which this series replaces one that still serves the pair."""
+    for b in BASELINE:
+        if b.series_id == series_id and b.predecessor is not None:
+            old = session.get(MacroSeriesRow, b.predecessor.series_id)
+            if old is not None and old.lifecycle == "live":
+                return b
+    return None
+
+
+def _hand_over(session: Session, decision: BaselineDecision) -> None:
+    """Record both decisions: the old series is retired and kept, the new one serves (rule 16)."""
+    sources, before = SourceStore(session), decision.predecessor
+    if before is not None and not sources.history(decision.country, decision.concept):
+        sources.decide(
+            decision.country,
+            decision.concept,
+            before.series_id,
+            before.source,
+            before.effective_from,
+            reason=before.reason,
+            commit=False,
+        )
+    sources.decide(
+        decision.country,
+        decision.concept,
+        decision.series_id,
+        decision.source,
+        decision.effective_from,
+        reason=decision.reason,
+        status=decision.status,
+        commit=False,
+    )
 
 
 def publish(
@@ -66,6 +103,8 @@ def publish(
     if HeldLoadStore(session).latest(series_id, HELD) is not None:
         problems.append("a load of it is held for review")
     concept = SERIES_CONCEPTS.get((row.country, series_id))
+    replaces = _replaces(session, series_id)
+    old_id = replaces.predecessor.series_id if replaces and replaces.predecessor else None
     rivals = [
         other
         for other in session.scalars(
@@ -73,7 +112,7 @@ def publish(
                 MacroSeriesRow.country == row.country, MacroSeriesRow.lifecycle == "live"
             )
         )
-        if concept and SERIES_CONCEPTS.get((row.country, other)) == concept
+        if concept and other != old_id and SERIES_CONCEPTS.get((row.country, other)) == concept
     ]
     if rivals:
         problems.append(f"{', '.join(rivals)} already serves {row.country} {concept} (rule 16)")
@@ -82,13 +121,16 @@ def publish(
     except TaxonomyError as exc:
         code = None
         problems.append(str(exc))
-    if code and session.scalar(
-        select(MacroSeriesRow.id).where(MacroSeriesRow.canonical_code == code)
-    ):
+    holder = session.scalar(select(MacroSeriesRow.id).where(MacroSeriesRow.canonical_code == code))
+    if code and holder is not None and holder != old_id:
         problems.append(f"another series holds the code {code}")
     if problems:
         return Published(series_id, problems)
-    row.lifecycle, row.canonical_code = "live", code
+    row.lifecycle = "live"
+    if replaces is not None:
+        session.flush()
+        _hand_over(session, replaces)  # frees the canonical code
+    row.canonical_code = code
     session.commit()
     return Published(series_id, [], rec)
 

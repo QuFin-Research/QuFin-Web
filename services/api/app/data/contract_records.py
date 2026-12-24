@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from app.data.au_ids import ABS_SERIES, RBA_SERIES
+from app.data.sg_ids import SG_SERIES
 from app.data.statcan_ids import BOC_EARLIER, EARLIER
 
 REGISTERED_ON = date(2026, 12, 19)
@@ -37,6 +38,57 @@ class Remediation:
 
 _SC = "Statistics Canada"
 BREAKS: tuple[Break, ...] = (
+    Break(
+        "SINGSTAT_M3",
+        date(2021, 7, 1),
+        "table boundary",
+        "MAS money supply, SingStat table M920281 (to 2021-06) then M701111",
+        "From July 2021 only Singapore-dollar business is counted; before, it was mostly so. "
+        "Level -2.7% at the join (743,277 to 723,231 million); the change in 2021-07 is a break.",
+    ),
+    Break(
+        "SINGSTAT_BUDGET_BALANCE",
+        date(2015, 4, 1),
+        "method change",
+        "Accountant-General's Department, SingStat table M130621, table note",
+        "IMF Government Finance Statistics Manual 2001 before April 2015, the 2014 manual after.",
+    ),
+    Break(
+        "SINGSTAT_JOB_VACANCIES",
+        date(2006, 1, 1),
+        "coverage change",
+        "Ministry of Manpower, SingStat table M184071, table note",
+        "Private sector only before 2006; the public sector is included from 2006, on the "
+        "method introduced in 2010.",
+    ),
+    Break(
+        "SINGSTAT_HOME_PRICES",
+        date(2015, 1, 1),
+        "method change",
+        "Urban Redevelopment Authority, SingStat table M212261, table note",
+        "From 2015 Q1 a stratified hedonic regression with 5-quarter fixed weights.",
+    ),
+    Break(
+        "SINGSTAT_OFFICE_PRICES",
+        date(1998, 10, 1),
+        "method change",
+        "Urban Redevelopment Authority, SingStat table M210641, table note",
+        "Fixed weights before 1998 Q4; weights updated every quarter from then.",
+    ),
+    Break(
+        "SINGSTAT_YIELD_2Y",
+        date(2000, 1, 1),
+        "method change",
+        "MAS, SingStat table M700071, row note",
+        "Before 2000 the most common closing bid quoted by dealers; after 2000 the average.",
+    ),
+    Break(
+        "SINGSTAT_YIELD_10Y",
+        date(2000, 1, 1),
+        "method change",
+        "MAS, SingStat table M700071, row note",
+        "Before 2000 the most common closing bid quoted by dealers; after 2000 the average.",
+    ),
     Break(
         "STATCAN_RETAIL_SALES",
         date(2017, 1, 1),
@@ -248,5 +300,8 @@ def expected_break_series() -> dict[str, str]:
     for rba in RBA_SERIES:
         if rba.history:
             joined[rba.id] = "joined to a retired RBA history file"
+    for sg in SG_SERIES:
+        if sg.earlier:
+            joined[sg.id] = "joined to a discontinued SingStat table"
     joined["ABS_GFS_INTEREST_EXPENSE"] = "an ABS row renamed in 2017-18"
     return joined

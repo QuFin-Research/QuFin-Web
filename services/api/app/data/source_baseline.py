@@ -386,6 +386,43 @@ BASELINE: tuple[BaselineDecision, ...] = (
     ),
     *(_ea_analogue(sid, concept) for sid, concept in _EA_ANALOGUES),
     *(_ecb_new(sid, concept) for sid, concept in _ECB_NEW),
+    BaselineDecision(
+        "SG",
+        CONCEPT,
+        "SINGSTAT_CPI",
+        "singstat",
+        date(2026, 12, 24),
+        "confirmed",
+        "Original producer first (rule 38); the owner agreed on 24 Dec 2026 to retire the IMF "
+        "copy. Not identical: the IMF's 12-month rate equals that of SingStat's unadjusted index; "
+        "the index stored is seasonally adjusted (rule 29) and differs by 0.09 points on average, "
+        "0.76 at most. SingStat starts 1961 and held November 2026; the IMF copy started 2006 and "
+        "held September 2026.",
+        Predecessor(
+            "IMF_CPI_SGP",
+            "imf",
+            FIRST_DATE,
+            "The IMF served the pair from its first load; recorded when it was replaced.",
+        ),
+    ),
+    BaselineDecision(
+        "SG",
+        "residential_property_prices",
+        "SINGSTAT_HOME_PRICES",
+        "singstat",
+        date(2026, 12, 24),
+        "confirmed",
+        "Owner's decision, 24 Dec 2026: the Urban Redevelopment Authority's own index replaces the "
+        "BIS copy of it. Same index: the BIS value is the Authority's times 0.75259 in all 114 "
+        "shared quarters. The Authority's starts 1975 and holds 2026 Q3; the BIS starts 1998 and "
+        "holds 2026 Q2.",
+        Predecessor(
+            "BIS_SPP_SG",
+            "bis",
+            FIRST_DATE,
+            "The BIS served the pair from its first load; recorded when it was replaced.",
+        ),
+    ),
 )
 
 # Series kept although they are no longer in the catalog: the pair's history stays readable as of

@@ -10,12 +10,15 @@ from datetime import date
 
 from app.connectors.censtatd import CensTatdClient
 from app.connectors.hkma import HkmaClient
+from app.connectors.singstat import SingStatClient
 from app.connectors.snb import SnbClient
 from app.data.hk_ids import HK_BY_ID
+from app.data.sg_ids import SG_BY_ID
 from app.data.snb_ids import SNB_BY_ID
 from app.domain.intake import DEFAULT_START, missing_periods
+from app.jobs.ingest_national import singapore_observations
 
-PROBE_SOURCES = ("censtatd", "hkma", "snb")
+PROBE_SOURCES = ("censtatd", "hkma", "singstat", "snb")
 _EARLIEST = date(1, 1, 1)
 
 
@@ -49,10 +52,14 @@ def source_of(series_id: str) -> str | None:
         return HK_BY_ID[series_id].source
     if series_id in SNB_BY_ID:
         return "snb"
+    if series_id in SG_BY_ID:
+        return "singstat"
     return None
 
 
-def probe(series_id: str, client: CensTatdClient | HkmaClient | SnbClient) -> Offered:
+def probe(
+    series_id: str, client: CensTatdClient | HkmaClient | SingStatClient | SnbClient
+) -> Offered:
     if isinstance(client, CensTatdClient) and series_id in HK_BY_ID:
         hk = HK_BY_ID[series_id]
         obs = client.series(hk.locator, hk.freq, hk.sv, hk.sv_desc, hk.extra, _EARLIEST)
@@ -63,4 +70,7 @@ def probe(series_id: str, client: CensTatdClient | HkmaClient | SnbClient) -> Of
     if isinstance(client, SnbClient) and series_id in SNB_BY_ID:
         sn = SNB_BY_ID[series_id]
         return summarise(client.series(sn.cube, sn.codes, _EARLIEST), sn.frequency)
+    if isinstance(client, SingStatClient) and series_id in SG_BY_ID:
+        sg = SG_BY_ID[series_id]
+        return summarise(singapore_observations(client, sg), sg.frequency)
     raise ValueError(f"no probe for {series_id} with this client")

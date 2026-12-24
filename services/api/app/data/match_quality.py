@@ -415,6 +415,72 @@ OPEN_DECISIONS: dict[str, str] = {
 }
 
 
+MATCHES.update(
+    {
+        "SINGSTAT_CORE_CPI": _close(
+            "Excludes accommodation and private transport, not food and energy."
+        ),
+        "SINGSTAT_SERVICES_CPI": _close(
+            "MAS's services measure, a part of its core measure; it leaves out accommodation."
+        ),
+        "SINGSTAT_PRODUCER_PRICES": _close("Goods made in Singapore, exports included."),
+        "SINGSTAT_INDUSTRIAL_PRODUCTION": _close("Manufacturing only; no mines or utilities."),
+        "SINGSTAT_RETAIL_SALES": _close("An index of retail trade; food services are separate."),
+        "SINGSTAT_JOB_VACANCIES": _close(
+            "Before 2006 private establishments with at least 25 employees only; the US series "
+            "covers all sizes."
+        ),
+        "SINGSTAT_UNIT_LABOUR_COST": _close("Whole economy; the US series is manufacturing only."),
+        "SINGSTAT_BUSINESS_EXPECTATIONS": _close(
+            "Net balance of manufacturers' 6-month outlook; the shared series is an index "
+            "around 100."
+        ),
+        "SINGSTAT_BUSINESS_LOANS": _close("All bank loans to resident businesses, not C&I."),
+        "SINGSTAT_OFFICE_PRICES": _close("Offices in the Central Region only."),
+        "SINGSTAT_BUDGET_BALANCE": _close(
+            "Cash basis, and it includes land sales and capital receipts."
+        ),
+    }
+)
+HISTORY_NOTES.update(
+    {
+        "SINGSTAT_M3": (
+            "Starts January 1991: checked 24 Dec 2026, the Monetary Authority's historical table "
+            "(M920281) begins in January 1991 and the current one (M701111) in July 2021. Older "
+            "figures on the Authority's own site were not read. Open: read them."
+        ),
+        "SINGSTAT_BUSINESS_LOANS": (
+            "Starts July 2021: checked 24 Dec 2026, the tables' note says the data were revised "
+            "from July 2021 after changes to MAS Notices 610 and 1003, and that the previous "
+            "series was discontinued and is on the Authority's own site. That file was not read. "
+            "Open: read it."
+        ),
+        "SINGSTAT_YIELD_10Y": (
+            "Starts June 1998: checked 24 Dec 2026, table M700071 holds the 2-year and 5-year "
+            "yields from January 1988 and the 10-year yield from June 1998. The table gives no "
+            "reason; the Authority's own site was not read. Open: confirm when the 10-year bond "
+            "was first quoted."
+        ),
+        "SINGSTAT_BUDGET_BALANCE": (
+            "Starts April 2011: checked 24 Dec 2026, the monthly table (M130621) begins then; the "
+            "annual tables (M130611, M130601) begin in 2005 and are a lower frequency, so they "
+            "are not joined (rule 16)."
+        ),
+        "SINGSTAT_SERVICES_CPI": (
+            "Starts January 2014: checked 24 Dec 2026, table M213891 holds the services measure "
+            "from January 2014 and MAS core inflation from January 1990; the annual table "
+            "(M213901) holds the same measures. No older services measure was found."
+        ),
+        **dict.fromkeys(
+            ("SINGSTAT_NIIP", "SINGSTAT_EXTERNAL_ASSETS", "SINGSTAT_EXTERNAL_LIABILITIES"),
+            "Starts 2013 Q4: checked 24 Dec 2026, the quarterly table (M060241) begins then; the "
+            "annual table (M060231) goes back to 2001 and is a lower frequency, so it is not "
+            "joined (rule 16).",
+        ),
+    }
+)
+
+
 def match_of(series_id: str) -> Match:
     """The match of a series; DIRECT when no decision says otherwise."""
     return MATCHES.get(series_id, DIRECT_MATCH)

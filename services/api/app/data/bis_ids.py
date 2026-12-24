@@ -1026,6 +1026,9 @@ NOT_PUBLISHED_FOR: dict[str, frozenset[str]] = {
     c: frozenset({"EA"})
     for c in ("debt_service_ratio", "household_debt_service_ratio", "corporate_debt_service_ratio")
 }
+# The Monetary Authority of Singapore steers the exchange rate and sets no policy interest rate
+# (mas.gov.sg, "Singapore's Monetary Policy Framework", checked 24 Dec 2026).
+NOT_PUBLISHED_FOR["policy_rate"] = frozenset({"SG"})
 
 BATCH_US: dict[str, tuple[str, ...]] = {
     code: ("US",)
