@@ -5,13 +5,14 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.connectors.fred import FredClient, FredError
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, CatalogSeries, start_for
 from app.data.source_baseline import PREDECESSORS
 from app.domain.load_checks import LoadHeld
-from app.stores.macro import MacroStore, SeriesMeta, Vintage
+from app.stores.macro import MacroSeriesRow, MacroStore, SeriesMeta, Vintage
 
 log = logging.getLogger(__name__)
 
@@ -117,10 +118,30 @@ def stale_series(store: MacroStore) -> list[str]:
     ]
 
 
+def replaced_series(session: Session) -> dict[str, str]:
+    """Stale series whose country and indicator another live series now serves: old id to new id.
+    These were replaced, so they are retired with their history and never deleted (rule 16)."""
+    codes = {
+        series_id: code.rsplit(".", 2)[0]  # without the frequency and the adjustment
+        for series_id, code in session.execute(
+            select(MacroSeriesRow.id, MacroSeriesRow.canonical_code).where(
+                MacroSeriesRow.lifecycle == "live"
+            )
+        )
+        if code
+    }
+    serving = {pair: i for i, pair in codes.items() if i in BY_ID}
+    return {
+        i: serving[codes[i]] for i in stale_series(MacroStore(session)) if codes.get(i) in serving
+    }
+
+
 def prune(session: Session) -> list[str]:
-    """Delete stored series that are no longer in the catalog; returns their ids."""
+    """Delete stored series that are no longer in the catalog and that nothing replaced; returns
+    their ids."""
     store = MacroStore(session)
-    removed = stale_series(store)
+    kept = replaced_series(session)
+    removed = [i for i in stale_series(store) if i not in kept]
     for series_id in removed:
         store.delete_series(series_id)
         log.info("Removed %s: no longer in the catalog", series_id)

@@ -54,6 +54,8 @@ class BaselineDecision:
     status: str
     reason: str
     predecessor: Predecessor | None = None
+    # How the two series differ, when the numbers are not the same (rule 16, v3.18).
+    difference: str = ""
 
 
 # The month the series serving each pair stopped at, at the 19 Nov 2026 probe. Eurostat had
@@ -404,6 +406,30 @@ BASELINE: tuple[BaselineDecision, ...] = (
             FIRST_DATE,
             "The IMF served the pair from its first load; recorded when it was replaced.",
         ),
+        difference="Same measure, all items; the IMF rate is of the unadjusted index, the index "
+        "stored is seasonally adjusted (0.09 points on average, 0.76 at most).",
+    ),
+    BaselineDecision(
+        "HK",
+        CONCEPT,
+        "CSD_CPI",
+        "censtatd",
+        date(2026, 12, 23),
+        "confirmed",
+        "Original producer first (rule 38): the Census and Statistics Department's composite CPI "
+        "runs from 1981 at the source and held November 2026; the IMF copy started October 2005 "
+        "and held October 2026.",
+        Predecessor(
+            "IMF_CPI_HKG",
+            "imf",
+            FIRST_DATE,
+            "The IMF served the pair from its first load. Deleted on 23 Dec 2026 against rule 16 "
+            "and restored on 24 Dec 2026 from that day's backup, with its original load dates.",
+        ),
+        difference="Same measure, composite CPI, all items, unadjusted, 12-month rate. The IMF "
+        "computes the rate itself; the Department publishes it to one decimal. Over 253 shared "
+        "months they differ by 0.07 points on average and 0.75 at most, the most in 2009-10 "
+        "and 2020.",
     ),
     BaselineDecision(
         "SG",

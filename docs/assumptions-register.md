@@ -951,7 +951,10 @@ reviewed records; `doctor` reports what is missing.
   3-month interbank rate, end of month (from July 1996). Read keyless with `ingest-censtatd` and
   `ingest-hkma`, one request a second, plain client name. Table rows verified on 23 Dec 2026.
 - **One source per pair (rule 16, rule 38):** the IMF consumer price series for Hong Kong
-  (`IMF_CPI_HKG`) was replaced by the C&SD series and removed with `prune-stale`.
+  (`IMF_CPI_HKG`) was replaced by the C&SD series. It had been deleted with `prune-stale`, against
+  rule 16; on 24 Dec 2026 it was restored from the backup of 23 Dec (253 months, October 2005 to
+  October 2026, original load dates) and retired. Same measure, but not identical: 0.07 points
+  apart on average, 0.75 at most, the most in 2009-10 and 2020; the reason was not confirmed.
 - **Terms and tag:** HKMA: the API is free, commercial use is allowed with the HKMA named
   (apidocs.hkma.gov.hk and its terms page, read 23 Dec 2026). C&SD: no terms page was found for
   the web table API (the site's footer and notice pages were not reachable by link); the series
@@ -1031,8 +1034,10 @@ reviewed records; `doctor` reports what is missing.
   index: in all 114 shared quarters the BIS value is the Authority's times 0.75259 (another base
   year). It covers private homes only, not public (HDB) homes. The BIS copy is retired and
   kept (rule 16), so it is never deleted by `prune-stale`.
-- **Replacing a live series:** `publish` now retires the old series and makes the new one live in
-  one step, only where `app/data/source_baseline.py` names both. Before, each had to go first.
+- **Replacing a live series (rule 16, v3.18):** `publish` compares the two number by number
+  (`app/domain/replacement.py`), then retires the old and serves the new in one step, only where
+  `app/data/source_baseline.py` names both. Design choices: 12 shared periods at least, one
+  constant factor within 0.01%, a 12-month rate within 0.051 points.
 
 ### Load checks and the intake gate, 23 Dec 2026 (v3.17)
 

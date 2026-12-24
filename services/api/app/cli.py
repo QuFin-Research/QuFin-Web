@@ -150,7 +150,7 @@ from app.jobs import (
 )
 from app.jobs import source_health as source_health_job
 from app.jobs.check_data import DataCheck, check_all, check_macro, check_positioning, format_report
-from app.jobs.ingest_fred import ingest, prune, stale_series
+from app.jobs.ingest_fred import ingest, prune, replaced_series, stale_series
 from app.jobs.scorecard import bias_backtest, format_bias_report
 from app.jobs.verify_coverage import verify_coverage
 from app.stores.candidates import CandidateStore
@@ -1019,7 +1019,10 @@ def _prune_stale(args: argparse.Namespace) -> int:
     (rule 36); removing data is a decision, so it needs --yes."""
     upgrade_to_head(get_engine())
     with session_scope() as session:
-        stale = stale_series(MacroStore(session))
+        replaced = replaced_series(session)
+        for old, new in sorted(replaced.items()):
+            print(f"kept {old}: {new} replaced it, so it is retired, not deleted (rule 16)")
+        stale = [i for i in stale_series(MacroStore(session)) if i not in replaced]
         if not stale:
             print("no stale series")
             return 0

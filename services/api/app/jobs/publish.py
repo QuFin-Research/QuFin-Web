@@ -17,9 +17,10 @@ from app.data.source_baseline import BASELINE, BaselineDecision
 from app.data.taxonomy import TaxonomyError, canonical_code
 from app.domain.admission import needs_record
 from app.domain.intake import DEFAULT_START, IntakeRecord, load_records, missing_periods
+from app.domain.replacement import replacement_problems
 from app.jobs.intake_check import static_problems, stored_periods, stored_problems
 from app.stores.held_loads import HELD, HeldLoadStore
-from app.stores.macro import MacroSeriesRow
+from app.stores.macro import MacroSeriesRow, MacroStore
 from app.stores.source_decisions import SourceStore
 
 
@@ -52,6 +53,10 @@ def _replaces(session: Session, series_id: str) -> BaselineDecision | None:
             if old is not None and old.lifecycle == "live":
                 return b
     return None
+
+
+def values_of(session: Session, series_id: str) -> dict[date, float]:
+    return {o.period: o.value for o in MacroStore(session).as_of(series_id) if o.value is not None}
 
 
 def _hand_over(session: Session, decision: BaselineDecision) -> None:
@@ -124,6 +129,10 @@ def publish(
     holder = session.scalar(select(MacroSeriesRow.id).where(MacroSeriesRow.canonical_code == code))
     if code and holder is not None and holder != old_id:
         problems.append(f"another series holds the code {code}")
+    if replaces is not None and old_id is not None:  # apples to apples, fresher, fuller (rule 16)
+        problems += replacement_problems(
+            values_of(session, old_id), values_of(session, series_id), replaces.difference
+        )
     if problems:
         return Published(series_id, problems)
     row.lifecycle = "live"
