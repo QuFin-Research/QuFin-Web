@@ -1,9 +1,10 @@
 """US international transactions and investment position from the BEA Data API (rule 38: the
 publisher itself, for what FRED does not carry as separate series).
 
-FRED carries the headline balances (`BOPGSTB`, `IEABC`). These are the components BEA's
-international accounts page lists: the goods, services, primary-income, secondary-income and
-capital-account balances, exports and imports of goods and of services (quarterly, seasonally
+FRED carries the monthly trade balance (`BOPGSTB`). The current account keeps its FRED id `IEABC`
+but is read here since 25 Dec 2026: FRED's copy starts in 1999, BEA's own in 1960 (rule 40). The
+others are the components BEA's international accounts page lists: the goods, services,
+primary-income, secondary-income and capital-account balances, exports and imports of goods and of services (quarterly, seasonally
 adjusted, millions of dollars, not annualised), and the international investment position at
 the end of each quarter (net, assets and liabilities). Left for later: the annual tables (direct
 investment by country and industry, multinational enterprises, services by type and country).
@@ -28,7 +29,7 @@ Change = Literal["pct", "diff"]
 
 @dataclass(frozen=True)
 class BeaSeries:
-    id: str  # QuFin id: BEA_<dataset>_<code>
+    id: str  # QuFin id: BEA_<dataset>_<code>, or the id the series was first held under
     dataset: Literal["ITA", "IIP"]
     code: str  # the indicator (ITA) or type of investment (IIP)
     concept: str
@@ -46,6 +47,7 @@ def _iip(code: str, concept: str) -> BeaSeries:
 
 
 BEA_SERIES: tuple[BeaSeries, ...] = (
+    BeaSeries("IEABC", "ITA", "BalCurrAcct", "current_account", "lagging", _BALANCE, "diff"),
     _ita("BalGds", "merchandise_trade_balance", "lagging", _BALANCE, "diff"),
     _ita("BalServ", "services_balance", "lagging", _BALANCE, "diff"),
     _ita("BalPrimInc", "primary_income_balance", "lagging", _BALANCE, "diff"),

@@ -376,10 +376,6 @@ HISTORY_NOTES.update({
         "Starts 2001 Q1: BLS's NAICS-based index begins in March 2001; the "
         "SIC-based series (1975) was frozen in March 2022."
     ),
-    "IEABC": (
-        "Starts 1999 because the FRED copy does. Checked 25 Dec 2026: the Bureau of Economic "
-        "Analysis publishes the same adjusted series from 1960. Open: load it from there."
-    ),
     "FM.D.U2.EUR.4F.KR.DFR.LEV": (
         "Starts 1999-01-01, the euro launch: there is no euro-area deposit facility "
         "rate before it."

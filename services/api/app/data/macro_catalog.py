@@ -477,7 +477,6 @@ _DECLARED: tuple[CatalogSeries, ...] = (
     ),  # Baa credit spread
     # --- External and fiscal: mandatory to gauge a currency; scored with eight pillars ------
     _us("BOPGSTB", "external"),  # Trade balance, goods and services
-    _us("IEABC", "external"),  # Current account balance, quarterly
     _us("MTSDS133FMS", "fiscal"),  # Federal surplus or deficit, monthly
     _us("GFDEGDQ188S", "fiscal"),  # Federal debt as % of GDP, quarterly
     _treasury("TREAS_DEBT_TOTAL"),  # Debt to the Penny: total public debt, daily

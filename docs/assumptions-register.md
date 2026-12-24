@@ -1162,3 +1162,14 @@ each it gives QuFin's first date, the publisher's own first date, and what is kn
   earlier (11 years on average). No earlier monthly figures were found.
 - **Not reached:** the OECD (115, hourly request limit), the ECB (8, slow to answer), the BIS (8),
   the Australian Bureau of Statistics (7, its site answered 503) and Stats NZ (5).
+
+### US current account read from BEA, 25 Dec 2026
+
+- **Change:** `IEABC` keeps its id and its stored vintages, but is read from the Bureau of Economic
+  Analysis (international transactions, `BalCurrAcct`) instead of FRED's copy, from 1990 (rule 33).
+- **Same series:** 109 of the 110 quarters both hold are equal; 2026 Q2 is a revision (-246,023 to
+  -259,961 million dollars). It adds 36 quarters (1990 to 1998) and 2026 Q3.
+- **Checked:** the goods, services, primary and secondary income balances add up to it within
+  1 million dollars in every quarter read from BEA (1989 to 1992 and 2024 to 2026).
+- **Stopped by the load gate:** 1991 Q2 (+2,525) is small beside the values stored since 1999. It is
+  real: secondary income was in surplus in 1991 Q1 and Q2.

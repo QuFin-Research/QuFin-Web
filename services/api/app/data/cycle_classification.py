@@ -107,7 +107,6 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
         )
         for series_id in RESERVES
     },
-    "IEABC": ("lagging", "The current account adjusts after the cycle has turned."),
     "MTSDS133FMS": ("lagging", _FISCAL),
     "GFDEGDQ188S": ("lagging", _FISCAL),
     "TREAS_DEBT_TOTAL": ("lagging", _FISCAL),

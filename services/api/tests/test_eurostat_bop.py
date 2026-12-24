@@ -10,7 +10,8 @@ BOP = [s for s in EUROSTAT_SERIES if s.id.startswith(("ESTAT_BOP_", "ESTAT_BOPM_
 
 
 def test_each_us_balance_of_payments_concept_has_one_eurostat_series_for_every_economy():
-    us = {s.concept for s in BEA_SERIES} - {"merchandise_trade_balance"}  # goods: monthly series
+    # Goods have a monthly series; the current account has its own Eurostat list.
+    us = {s.concept for s in BEA_SERIES} - {"merchandise_trade_balance", "current_account"}
     assert {s.concept for s in BOP} == us
     for concept in us:
         countries = [s.country for s in BOP if s.concept == concept]
