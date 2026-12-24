@@ -76,7 +76,15 @@ FRED_ADDITIONS: tuple[FredAddition, ...] = (
             _TRADE_REASON,
             "diff",
         )
-        for iso2 in ("DE", "FR", "IT", "JP", "CA", "AU")  # US dollars, exchange rate converted
+        for iso2 in (
+            "DE",
+            "FR",
+            "IT",
+            "JP",
+            "CA",
+            "AU",
+            "IN",
+        )  # US dollars, exchange rate converted
     ),
 )
 FRED_ADDITIONS = (
@@ -1072,8 +1080,82 @@ _BOP_OECD_ITEMS: tuple[tuple[str, str, str, str, str, str, str, str], ...] = (
     ("SDEB", "S", "D", "Imports of services", "services_imports", "coincident",
      _FLOW_REASON, "pct"),
 )  # fmt: skip
+_STES = "OECD.SDD.STES,DSD_STES@"
+_NSA, _SA = "Not Seasonally Adjusted", "Seasonally Adjusted"
+_YIELD_REASON = "Bond yields price expected growth and policy before they show in the data."
+_RATE_REASON = "Short rates follow policy, which moves ahead of growth."
+# India, 24 Dec 2026: the national sources cannot be read from here (app/data/in_ids.py), so the
+# OECD serves these pairs. Every key was read in full on that day.
+INDIA_FLOWS: tuple[OecdFlowSeries, ...] = (
+    OecdFlowSeries(
+        "OECD_GDP_IND", "IN", "OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA,",
+        "Q.Y.IND.S1.S1.B1GQ._Z._Z._Z.XDC.LR.LA.T0102",
+        "Real GDP, chained volumes (2020), annual level, seasonally adjusted, IND",
+        "Millions of national currency units, chained volumes, annual level", _SA, "real_gdp",
+        "growth", "amount_currency", "INR", "coincident",
+        "Output is the cycle itself: real GDP moves with it.", "pct",
+        "OECD Quarterly national accounts",
+    ),
+    OecdFlowSeries(
+        "OECD_HHCONS_IND", "IN", "OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA,",
+        "Q.Y.IND.S1M.S1.P3._Z._Z._T.XDC.LR.LA.T0102",
+        "Household consumption, chained volumes (2020), annual level, seasonally adjusted, IND",
+        "Millions of national currency units, chained volumes, annual level", _SA,
+        "real_consumer_spending",
+        "growth", "amount_currency", "INR", "coincident",
+        "Households spend as the cycle runs.", "pct", "OECD Quarterly national accounts",
+    ),
+    OecdFlowSeries(
+        "OECD_CURRENT_ACCOUNT_IND", "IN", _BOP_FLOW, "IND.WXD.CA.B.T.Q.USD_EXC.N",
+        "Current account balance, US dollars at exchange rates, IND",
+        "Millions of US dollars, exchange-rate converted", _NSA, "current_account", "external",
+        "amount_currency", "USD", "lagging", _BALANCE_REASON, "diff",
+        "OECD Balance of payments",
+    ),
+    OecdFlowSeries(
+        "OECD_TRADE_BALANCE_IND", "IN", _BOP_FLOW, "IND.WXD.G_S.B.T.Q.USD_EXC.N",
+        "Balance on goods and services, US dollars at exchange rates, IND",
+        "Millions of US dollars, exchange-rate converted", _NSA, "trade_balance", "external",
+        "amount_currency", "USD", "lagging", _BALANCE_REASON, "diff",
+        "OECD Balance of payments",
+    ),
+    OecdFlowSeries(
+        "OECD_IP_IND", "IN", f"{_STES}DF_INDSERV,", "IND.M.PRVM.IX.BTE.Y._Z._Z.N",
+        "Production volume, industry excluding construction, seasonally adjusted, IND",
+        "Index, 2015=100", _SA, "industrial_production", "growth", "index", None, "coincident",
+        "Output is the cycle itself: production moves with it.", "pct",
+        "OECD Short-term statistics: production and sales", "Monthly",
+    ),
+    OecdFlowSeries(
+        "OECD_M3_IND", "IN", f"{_STES}DF_MONAGG,", "IND.M.MABM.XDC._Z.N._Z._Z.N",
+        "Broad money (M3), national currency, end of period, IND",
+        "Millions of national currency units", _NSA, "money_supply", "policy",
+        "amount_currency", "INR", "leading", "Money growth feeds spending and prices with a lag.",
+        "pct", "OECD Short-term statistics: monetary aggregates", "Monthly",
+    ),
+    OecdFlowSeries(
+        "OECD_IRLT_IND", "IN", f"{_STES}DF_FINMARK,", "IND.M.IRLT.PA._Z._Z._Z._Z.N",
+        "Long-term interest rate, 10-year government bond yield, IND", "Percent per annum", _NSA,
+        "yield_10y", "markets", "rate_percent", None, "leading", _YIELD_REASON, "diff",
+        "OECD Short-term statistics: financial market indicators", "Monthly",
+    ),
+    OecdFlowSeries(
+        "OECD_IR3_IND", "IN", f"{_STES}DF_FINMARK,", "IND.M.IR3TIB.PA._Z._Z._Z._Z.N",
+        "Short-term interest rate, 3-month, IND", "Percent per annum", _NSA, "yield_3m",
+        "markets", "rate_percent", None, "leading", _RATE_REASON, "diff",
+        "OECD Short-term statistics: financial market indicators", "Monthly",
+    ),
+    OecdFlowSeries(
+        "OECD_LEADING_IND", "IN", f"{_STES}DF_CLI,", "IND.M.LI.IX._Z.AA.IX._Z.H",
+        "Composite leading indicator (amplitude adjusted), IND", "Index, long-term average = 100",
+        "Amplitude Adjusted (OECD)", "leading_index", "growth", "index", None, "leading",
+        "Built from series that turn before output.", "diff",
+        "OECD Composite leading indicators", "Monthly",
+    ),
+)  # fmt: skip
 OECD_FLOW_SERIES: tuple[OecdFlowSeries, ...] = (
     *_OECD_FLOW_READY,
+    *INDIA_FLOWS,
     *(
         OecdFlowSeries(
             f"OECD_BOP_{part}_{area}",

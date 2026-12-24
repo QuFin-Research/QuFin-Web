@@ -9,16 +9,24 @@ from dataclasses import dataclass
 from datetime import date
 
 from app.connectors.censtatd import CensTatdClient
+from app.connectors.fred import FredClient
 from app.connectors.hkma import HkmaClient
+from app.connectors.imf import ImfClient
+from app.connectors.oecd import OecdClient
 from app.connectors.singstat import SingStatClient
 from app.connectors.snb import SnbClient
+from app.data.gap_ids import FRED_ADDITION_BY_ID, OECD_FLOW_BY_ID
 from app.data.hk_ids import HK_BY_ID
+from app.data.in_ids import IMF_IIP_BY_ID, IMF_IIP_FLOW
 from app.data.sg_ids import SG_BY_ID
 from app.data.snb_ids import SNB_BY_ID
 from app.domain.intake import DEFAULT_START, missing_periods
 from app.jobs.ingest_national import singapore_observations
 
-PROBE_SOURCES = ("censtatd", "hkma", "singstat", "snb")
+PROBE_SOURCES = ("censtatd", "fred", "hkma", "imf", "oecd", "singstat", "snb")
+type ProbeClient = (
+    CensTatdClient | FredClient | HkmaClient | ImfClient | OecdClient | SingStatClient | SnbClient
+)
 _EARLIEST = date(1, 1, 1)
 
 
@@ -54,12 +62,16 @@ def source_of(series_id: str) -> str | None:
         return "snb"
     if series_id in SG_BY_ID:
         return "singstat"
+    if series_id in OECD_FLOW_BY_ID:
+        return "oecd"
+    if series_id in IMF_IIP_BY_ID:
+        return "imf"
+    if series_id in FRED_ADDITION_BY_ID:
+        return "fred"
     return None
 
 
-def probe(
-    series_id: str, client: CensTatdClient | HkmaClient | SingStatClient | SnbClient
-) -> Offered:
+def probe(series_id: str, client: ProbeClient) -> Offered:
     if isinstance(client, CensTatdClient) and series_id in HK_BY_ID:
         hk = HK_BY_ID[series_id]
         obs = client.series(hk.locator, hk.freq, hk.sv, hk.sv_desc, hk.extra, _EARLIEST)
@@ -73,4 +85,14 @@ def probe(
     if isinstance(client, SingStatClient) and series_id in SG_BY_ID:
         sg = SG_BY_ID[series_id]
         return summarise(singapore_observations(client, sg), sg.frequency)
+    if isinstance(client, OecdClient) and series_id in OECD_FLOW_BY_ID:
+        flow = OECD_FLOW_BY_ID[series_id]
+        found = client.series(flow.flow, flow.key).observations
+        return summarise([(p, v) for p, v in found if v is not None], flow.frequency)
+    if isinstance(client, ImfClient) and series_id in IMF_IIP_BY_ID:
+        found = client.series(IMF_IIP_FLOW, IMF_IIP_BY_ID[series_id].key).observations
+        return summarise([(p, v) for p, v in found if v is not None], "Quarterly")
+    if isinstance(client, FredClient) and series_id in FRED_ADDITION_BY_ID:
+        latest = {v.period: v.value for v in client.vintages(series_id) if v.value is not None}
+        return summarise(sorted(latest.items()), client.series(series_id).frequency)
     raise ValueError(f"no probe for {series_id} with this client")

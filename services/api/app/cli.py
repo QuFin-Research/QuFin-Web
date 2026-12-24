@@ -665,9 +665,18 @@ def _intake_check(args: argparse.Namespace) -> int:
 def _probe_client(source: str) -> Any:
     from app.connectors.snb import SnbClient
 
-    clients = {
+    if source == "fred":
+        settings = get_settings()
+        if settings.fred_api_key is None:
+            raise SystemExit("QUFIN_FRED_API_KEY is not set")
+        return FredClient(
+            settings.fred_api_key.get_secret_value(), settings.fred_base_url, raw=_raw_zone()
+        )
+    clients: dict[str, Any] = {
         "censtatd": CensTatdClient,
         "hkma": HkmaClient,
+        "imf": ImfClient,
+        "oecd": OecdClient,
         "singstat": SingStatClient,
         "snb": SnbClient,
     }

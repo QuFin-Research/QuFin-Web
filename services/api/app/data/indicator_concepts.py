@@ -36,6 +36,7 @@ from app.data.gap_ids import (
     SINGSTAT_SERIES,
 )
 from app.data.hk_ids import HK_SERIES
+from app.data.in_ids import IMF_IIP_SERIES
 from app.data.macro_catalog import BY_ID, OECD_SERIES
 from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
@@ -892,6 +893,7 @@ SERIES_CONCEPTS |= {("CH", s.id): s.concept for s in FSO_SERIES}
 SERIES_CONCEPTS |= {("CH", s.id): s.concept for s in SNB_SERIES}
 SERIES_CONCEPTS |= {("HK", s.id): s.concept for s in HK_SERIES}
 SERIES_CONCEPTS |= {("SG", s.id): s.concept for s in SG_SERIES}
+SERIES_CONCEPTS |= {("IN", p.id): p.concept for p in IMF_IIP_SERIES}
 SERIES_CONCEPTS |= {("CA", s.id): s.concept for s in BOC_SERIES}
 SERIES_CONCEPTS |= {("AU", s.id): s.concept for s in ABS_SERIES}
 SERIES_CONCEPTS |= {("AU", s.id): s.concept for s in RBA_SERIES}

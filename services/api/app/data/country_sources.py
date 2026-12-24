@@ -191,6 +191,8 @@ _SOURCES: tuple[CountrySources, ...] = (
             note="in use: unemployment (24369) and goods trade balance (22707); terms not read",
         ),
     ),
+    # Neither site answered from this machine on 24 Dec 2026 (rbi.org.in: 403), so India is
+    # served from the OECD, the IMF and FRED (`in_ids.py`). Retry before any India change.
     CountrySources(
         "IND",
         _p("MoSPI", "https://mospi.gov.in", "bulk_file"),

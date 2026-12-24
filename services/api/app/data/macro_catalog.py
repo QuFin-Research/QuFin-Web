@@ -40,6 +40,7 @@ from app.data.gap_ids import (
     SINGSTAT_SERIES,
 )
 from app.data.hk_ids import HK_COUNTRY, HK_SERIES
+from app.data.in_ids import IMF_IIP_SERIES, IN_COUNTRY
 from app.data.macro_ids import IMF_CPI, MACRO_COUNTRY, OECD_MACRO
 from app.data.mlit_ids import MLIT_COUNTRY, MLIT_SERIES
 from app.data.mof_ids import MOF_COUNTRY, MOF_SERIES
@@ -745,6 +746,18 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for o in OECD_FLOW_SERIES
+    ),
+    *(
+        CatalogSeries(
+            p.id,
+            "imf",
+            IN_COUNTRY,
+            "external",
+            "lagging",
+            change=p.change,
+            history_start=HISTORY_START,
+        )
+        for p in IMF_IIP_SERIES
     ),
     *(
         CatalogSeries(

@@ -33,7 +33,7 @@ confirm.
 | Switzerland, Norway, Sweden, Denmark | SNB, Norges Bank, Riksbank, Danmarks Nationalbank and statistics offices | Each publisher's release calendar | To confirm |
 | Czech Republic, Hungary, Poland | CNB, MNB, NBP and statistics offices | Each publisher's release calendar | To confirm |
 | China | NBS, PBoC | NBS release calendar | To confirm |
-| India | MoSPI, RBI | MoSPI advance release calendar; MPC dates | To confirm |
+| India | MoSPI, RBI (read through the OECD, the IMF and FRED since 24 Dec 2026) | MoSPI advance release calendar; MPC dates | Not read: neither site answered on 24 Dec 2026. Dates follow the OECD and IMF rules |
 | Mexico, Brazil | INEGI, Banxico, IBGE, BCB | Each publisher's release calendar (Banxico SIE and BCB SGS APIs for data) | To confirm |
 | Turkey, South Africa | TurkStat, TCMB, Stats SA, SARB | Each publisher's release calendar (TCMB EVDS API for data) | To confirm |
 | Singapore, Hong Kong, South Korea | SingStat, MAS, C&SD, HKMA, KOSTAT, Bank of Korea | Each publisher's release calendar | To confirm |

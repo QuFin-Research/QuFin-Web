@@ -1039,6 +1039,23 @@ reviewed records; `doctor` reports what is missing.
   `app/data/source_baseline.py` names both. Design choices: 12 shared periods at least, one
   constant factor within 0.01%, a 12-month rate within 0.051 points.
 
+### India, 24 Dec 2026
+
+- **Source:** the statistics ministry, the Reserve Bank's database and the industry ministry timed
+  out, rbi.org.in returned 403 and data.gov.in's robots.txt forbids automated access. None was
+  worked around. India is served from the OECD, the IMF and FRED until the producers can be read;
+  the swap then follows rule 16, *Replacing a series*.
+- **Consumption, suspect quarter:** the OECD's adjusted volume rises 8.5% in 2019 Q2 and falls 6.8%
+  in Q3; the unadjusted figures do not. The IMF's copy has the same values. Kept as published.
+- **3-month rate, suspect months:** January and February 2016 are about 1.5 points below their
+  neighbours. Not confirmed at the Reserve Bank. Kept as published.
+- **Not joined:** the IMF's older bond yield (FRED `INTGSBINM193N`, 2005-01 to 2017-05) states no
+  maturity and differs from the 10-year yield by up to 0.45 points.
+- **Not loaded because out of date or too rare:** wholesale prices (IMF, ends October 2025),
+  monthly business confidence (OECD, ends May 2026), unemployment (IMF, annual only).
+- **Not checked:** BIS debt service, government credit and debt securities for India. The BIS
+  service answered 503 to every request on 24 Dec 2026. Open: retry.
+
 ### Load checks and the intake gate, 23 Dec 2026 (v3.17)
 
 | Judgement | Status | Basis |

@@ -357,7 +357,7 @@ def _gaps():
 
 def test_the_gap_candidates_are_the_probes_findings_and_describe_themselves():
     gaps = _gaps()
-    assert len(gaps) == 12 and len({c.id for c in gaps}) == 12  # Canada, Australia moved
+    assert len(gaps) == 11 and len({c.id for c in gaps}) == 11  # India served, 24 Dec 2026
     by = {}
     for c in gaps:
         by.setdefault((c.concept, c.source), []).append(c)
@@ -365,7 +365,7 @@ def test_the_gap_candidates_are_the_probes_findings_and_describe_themselves():
         assert c.title and c.units and c.adjustment and c.dimension and c.cycle
     assert {k: len(v) for k, v in by.items()} == {
         ("industrial_production", "eurostat"): 1,  # Belgium: a month behind the rest
-        ("industrial_production", "oecd"): 4,  # Canada moved to Statistics Canada
+        ("industrial_production", "oecd"): 3,  # Canada moved; India served
         ("money_supply", "oecd"): 7,  # Canada, Australia moved
     }
     belgium = next(c for c in gaps if c.id == "CAND_ESTAT_IP_BE")
@@ -599,7 +599,8 @@ def test_the_trade_current_account_and_gdp_candidates_describe_themselves_and_re
     gaps = FLOW_GAP_CANDIDATES
     # 37 remain staged: Turkey's current account (a quarter behind) and the OECD balances.
     # Eurostat's 24 goods balances are served live (batch E) and no longer candidates.
-    assert len(gaps) == 36 and len({c.id for c in gaps}) == 36  # 37 before the UK moved to ONS_IKBJ
+    # 37 before the UK moved to ONS_IKBJ, 36 before India was served (24 Dec 2026).
+    assert len(gaps) == 34 and len({c.id for c in gaps}) == 34
     held = {
         (country, concept) for (country, sid), concept in SERIES_CONCEPTS.items() if sid in BY_ID
     }
@@ -654,7 +655,7 @@ def test_oecd_goods_trade_candidate_keeps_the_usd_million_scale():
 
 
 def test_batch_c_series_are_in_the_catalog_with_a_unit_a_cycle_a_concept_and_a_decision():
-    from app.data.gap_ids import EUROSTAT_SERIES, OECD_FLOW_SERIES
+    from app.data.gap_ids import EUROSTAT_SERIES, INDIA_FLOWS, OECD_FLOW_SERIES
     from app.data.indicator_concepts import SERIES_CONCEPTS
     from app.data.series_units import SERIES_UNITS
     from app.data.source_baseline import BASELINE
@@ -667,7 +668,9 @@ def test_batch_c_series_are_in_the_catalog_with_a_unit_a_cycle_a_concept_and_a_d
     flows = [
         s
         for s in OECD_FLOW_SERIES
-        if not s.id.startswith("OECD_BOP_") and s.frequency == "Quarterly"
+        if not s.id.startswith("OECD_BOP_")
+        and s.frequency == "Quarterly"
+        and s not in INDIA_FLOWS  # tests/test_india.py
     ]
     assert len(new) == 18 and len(flows) == 19
     for s in [*new, *flows]:
