@@ -956,9 +956,39 @@ reviewed records; `doctor` reports what is missing.
   (apidocs.hkma.gov.hk and its terms page, read 23 Dec 2026). C&SD: no terms page was found for
   the web table API (the site's footer and notice pages were not reachable by link); the series
   are tagged "License" until the Department's terms are read (docs/licence-register.md).
-- **Design choice:** the interest rate is the month-end value (the HKMA's monthly table); the
-  daily endpoint offers only overnight and 1-month rates. Unemployment and employment are the
-  Department's 3-month moving averages, dated by the last month of the window.
+- **Design choice:** the interest rate is the month-end value, from the HKMA's end-of-period
+  table (`hk-interbank-ir-endperiod`). The HKMA also publishes a period-average table and a daily
+  table (both carry the 3-month rate, both from July 1996); the earlier note here that the daily
+  endpoint offers only overnight and 1-month rates was wrong (it was a different, liquidity
+  endpoint) and is withdrawn. Unemployment and employment are the Department's 3-month moving
+  averages, dated by the last month of the window.
+- **Both ends (rule 40.3), checked 23 Dec 2026.** "Offered" is the first and last non-empty
+  period in the source table; "held" is what is stored (1990-01-01 is the default start, rule 33).
+
+  | Series | Held first | Held last | Offered first | Offered last |
+  |---|---|---|---|---|
+  | CSD_REAL_GDP | 1990-Q1 | 2026-Q3 | 1973-Q1 | 2026-Q3 |
+  | CSD_CPI | 1990-01 | 2026-11 | 1981-10 | 2026-11 |
+  | CSD_CORE_CPI | 2007-01 | 2026-11 | 2007-01 | 2026-11 |
+  | CSD_UNEMPLOYMENT_RATE | 1990-03 | 2026-11 | 1985-03 | 2026-11 |
+  | CSD_EMPLOYMENT | 1990-03 | 2026-11 | 1985-03 | 2026-11 |
+  | CSD_RETAIL_VOLUME | 2004-10 | 2026-10 | 2004-10 | 2026-10 |
+  | CSD_RETAIL_VALUE | 2004-10 | 2026-10 | 2004-10 | 2026-10 |
+  | HKMA_HIBOR_3M | 1996-07 | 2026-11 | 1996-07 | 2026-11 |
+
+- **Search for older data (rule 40.1), 23 Dec 2026:**
+  - Underlying CPI (2007): the table notes explain it (relief measures began in 2007). Nothing
+    older exists for this measure.
+  - Retail sales (October 2004): every retail table found (620-67001, -67002, -67003, -67011,
+    -67012) starts in 2004. The table note says past statistics on the previous classification
+    (HSIC 1.1) can be downloaded; the file could not be found (download links load by script).
+    **Open item:** locate it; it would be a different classification, not spliced in.
+  - HIBOR (July 1996): the HKMA's end-of-period, period-average and daily tables all start in
+    July 1996. Earlier HIBOR comes from the Hong Kong Association of Banks, another producer: not
+    read, not spliced in.
+  - Unemployment and employment: the first value from 1990 is March 1990, then 24 months are empty inside the series
+    until February 1993 (only quarter-end windows are published before 1993); no reason in the
+    table's notes. Recorded, not filled.
 - **Not loaded:** money supply and exchange-rate series (the HKMA endpoint names were not found
   in the documentation), merchandise trade and visitor arrivals (no matching C&SD table id was
   found; visitor arrivals have no concept yet), nominal GDP, GDP deflator, labour force (no

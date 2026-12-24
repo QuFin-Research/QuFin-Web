@@ -92,4 +92,15 @@ DEFECTS: tuple[Defect, ...] = (
         "create the scheduled task)",
         "open",
     ),
+    Defect(
+        "D-2026-12-23-01",
+        date(2026, 12, 23),
+        "Late starts accepted and described as the source's own without the search for older "
+        "data; holes inside a series not found; no per-series held-versus-offered record",
+        "Hong Kong consumer prices (underlying), retail sales, HIBOR, unemployment, employment",
+        "The rules were prose: nothing stopped a load that skipped them, and the doctor compared "
+        "the stored series with a declaration the analyst typed, never with the source (rule 45).",
+        "doctor:intake_gate",
+        "resolved",
+    ),
 )

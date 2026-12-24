@@ -37,6 +37,7 @@ from app.data.macro_catalog import BY_ID
 from app.data.taxonomy import COUNTRIES, COUNTRY_BY_ISO2, TaxonomyError, canonical_code
 from app.domain import contract
 from app.domain.harmonize import adjustment_tag
+from app.jobs import intake_check
 from app.jobs.check_data import LAG_WINDOW, macro_status
 from app.jobs.ingest_fred import stale_series
 from app.stores.macro import MacroStore
@@ -327,6 +328,12 @@ class _Run:
                     f"{kind}: " + ", ".join(sorted(ids)),
                 )
 
+    def intake_gate(self) -> None:
+        """Rule 45 (rule 36 j): the intake record of every new series, against the files and the
+        stored series. Always an error: Appendix D does not apply."""
+        for p in intake_check.static_problems() + intake_check.stored_problems(self.session):
+            self.add("rule45", "error", p.series_id, p.detail)
+
     def defect_records(self) -> None:
         """Rule 44: a governance failure is not closed until its detector exists."""
         open_ones = [d for d in DEFECTS if d.status == "open"]
@@ -393,6 +400,7 @@ CHECKS: Sequence[str] = (
     "countries",
     "gaps",
     "contract_rules",
+    "intake_gate",
     "defect_records",
 )
 

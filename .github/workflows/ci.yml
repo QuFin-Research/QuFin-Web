@@ -32,6 +32,8 @@ jobs:
       # Includes the data-integrity tests: provenance on every endpoint, release calendars,
       # scorecard bias mechanism, query plans that must use indexes.
       - run: uv run pytest -q
+      # Rule 45: every series added after 23 Dec 2026 has a verified intake record.
+      - run: uv run python -m app.cli intake-check
 
   web:
     name: Web (types, lint, tests)
