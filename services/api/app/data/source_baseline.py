@@ -388,6 +388,25 @@ BASELINE: tuple[BaselineDecision, ...] = (
     *(_ecb_new(sid, concept) for sid, concept in _ECB_NEW),
     BaselineDecision(
         "SG",
+        CONCEPT,
+        "SINGSTAT_CPI",
+        "singstat",
+        date(2026, 12, 24),
+        "confirmed",
+        "Original producer first (rule 38); the owner agreed on 24 Dec 2026 to retire the IMF "
+        "copy. Not identical: the IMF's 12-month rate equals that of SingStat's unadjusted index; "
+        "the index stored is seasonally adjusted (rule 29) and differs by 0.09 points on average, "
+        "0.76 at most. SingStat starts 1961 and held November 2026; the IMF copy started 2006 and "
+        "held September 2026.",
+        Predecessor(
+            "IMF_CPI_SGP",
+            "imf",
+            FIRST_DATE,
+            "The IMF served the pair from its first load; recorded when it was replaced.",
+        ),
+    ),
+    BaselineDecision(
+        "SG",
         "residential_property_prices",
         "SINGSTAT_HOME_PRICES",
         "singstat",

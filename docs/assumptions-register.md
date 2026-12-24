@@ -1007,8 +1007,8 @@ reviewed records; `doctor` reports what is missing.
   2006) is replaced by SingStat's (from 1961 at the source) and is out of the catalog. The two
   are not identical: over 249 shared months the IMF's 12-month rate equals the rate of SingStat's
   unadjusted index (M213751) exactly, and differs from that of the seasonally adjusted index
-  stored (M213752, chosen under rule 29) by 0.09 points on average and 0.76 at most. Its stored
-  copy waits for `prune-stale --yes`, the owner's decision.
+  stored (M213752, chosen under rule 29) by 0.09 points on average and 0.76 at most. The IMF
+  copy is retired and kept (rule 16, owner's decision of 24 Dec 2026).
 - **Late starts:** each has a note in `match_quality.py`. Services prices (2014), the investment
   position (2013 Q4) and the government balance (April 2011) have no older data at the same
   frequency at SingStat; the annual tables go further back and are not joined. **Open:** money
