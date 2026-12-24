@@ -1135,3 +1135,30 @@ break. Every shared month or day of the old and new tables was compared at the s
 - **Checked:** bank credit is unchanged (33.8% of GDP in 2026 Q1), so the rise from 39.8 to 50.1% is
   lending the old sum left out. Values before 2016 are the BIS's adjusted estimate.
 - **Break:** registered at 2016-01 for the three series. The earlier values stay as older vintages.
+
+## Series that start after 1990: the publishers' actual first dates, checked 25 Dec 2026
+
+`docs/actual-start-dates.csv` lists all 1,445 live series whose first value is later than 1990. For
+each it gives QuFin's first date, the publisher's own first date, and what is known about the gap.
+
+| Finding | Series |
+|---|---|
+| Earlier data exists in the publisher's own series and is missing here | 1 |
+| An older table exists; joining it needs the owner's decision | 147 |
+| The publisher's table starts late, and a reason is recorded | 51 |
+| The publisher's table starts late; its older tables have not been searched | 1,103 |
+| The publisher was not reached | 143 |
+
+- **How it was checked:** each publisher was asked again for everything from 1900. None of those that answered was cut
+  by a start limit of ours within the table it is loaded from.
+- **What that does not prove:** that no older table exists elsewhere at the same publisher (rule 40).
+- **The mistake found:** `IEABC`, the US current account. The recorded reason ("adjustment starts with
+  1999") was wrong. FRED's copy starts in 1999; the Bureau of Economic Analysis publishes the same
+  adjusted series from 1960, and 109 of the 110 shared quarters are equal (the other is a revision).
+  The same risk applies to the other series read from FRED: their original publishers were not asked.
+- **Older tables, compared by number:** Canada's industrial production (1981), core consumer prices
+  (1978), trade balance (1988) and retail volume (2004); five others are described in the file.
+- **138 monthly balance of payments series:** Eurostat has quarterly figures that start a year or more
+  earlier (11 years on average). No earlier monthly figures were found.
+- **Not reached:** the OECD (115, hourly request limit), the ECB (8, slow to answer), the BIS (8),
+  the Australian Bureau of Statistics (7, its site answered 503) and Stats NZ (5).
