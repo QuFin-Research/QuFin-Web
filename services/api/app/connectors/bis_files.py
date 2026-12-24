@@ -41,6 +41,21 @@ def _label(cell: str) -> str:
     return cell.split(": ", 1)[-1]
 
 
+def _row_pattern(wanted: list[frozenset[str] | None]) -> re.Pattern[bytes]:
+    """The dimension cells of a wanted row, side by side: a row fails at its first wrong cell and
+    is never parsed. A label that holds a comma is quoted, and its code with it. The frequency may
+    be empty, as on a row that only describes a series. `,I,` is the action before it."""
+
+    def cell(codes: frozenset[str] | None) -> bytes:
+        if codes is None:
+            return rb'(?:"[^"\n]*"|[^,"\n]*)'
+        either = b"(?:" + b"|".join(re.escape(c).encode() for c in sorted(codes)) + b"): "
+        return b'(?:"' + either + rb'[^"\n]*"|' + either + rb"[^,\n]*)"
+
+    first, *rest = (cell(w) for w in wanted)
+    return re.compile(b",I,(?:" + first + b")?" + b"".join(b"," + c for c in rest) + b",")
+
+
 def _lines_with(source: IO[bytes], pattern: re.Pattern[bytes]) -> Iterator[bytes]:
     """Whole lines that hold the pattern. Searching blocks is far faster than reading each line."""
     tail = b""
@@ -80,19 +95,23 @@ def read_file(source: IO[bytes], flow: str, key: str, start: date | None) -> lis
     )
     if not areas:
         raise SdmxError(f"{flow}/{key}: name the economies")
-    pattern = re.compile(b",(?:" + "|".join(sorted(areas)).encode() + b"): ")
-    # A cell every wanted row holds, checked before the row is parsed: most rows fail here.
-    needed = [b"," + next(iter(w)).encode() + b": " for w in wanted if w and len(w) == 1]
+    pattern = _row_pattern(wanted)
+    described: dict[tuple[str, ...], dict[str, str]] = {}  # codes without the frequency -> labels
     found: dict[str, tuple[dict[str, str], dict[str, str], dict[date, float | None]]] = {}
     for line in _lines_with(source, pattern):
-        if any(cell not in line for cell in needed):
-            continue
         row = next(csv.reader(io.StringIO(line.decode("utf-8"))))
         codes = [_code(c) for c in row[first:period_at]]
-        if any(w is not None and c not in w for c, w in zip(codes, wanted, strict=False)):
+        if any(w is not None and c not in w for c, w in zip(codes[1:], wanted[1:], strict=False)):
             continue
         if len(row) != len(names):
             raise SdmxError(f"{flow}/{key}: a row has {len(row)} cells, not {len(names)}")
+        if not row[period_at]:  # exchange rates: the unit is stated once, on a row of its own
+            described[tuple(codes[1:])] = {
+                n: _label(c) for n, c in zip(names, row, strict=True) if c and n not in dimensions
+            }
+            continue
+        if wanted[0] is not None and codes[0] not in wanted[0]:
+            continue
         period = parse_period(row[period_at])
         if start is not None and period < start:
             continue
@@ -105,8 +124,9 @@ def read_file(source: IO[bytes], flow: str, key: str, start: date | None) -> lis
         text = row[value_at]
         found[own][2][period] = None if text in {"", "NaN"} else float(text)
     return [
-        SdmxSeries(flow, own, attributes.get("TITLE", own), attributes, sorted(obs.items()), dims)
+        SdmxSeries(flow, own, stated.get("TITLE", own), stated, sorted(obs.items()), dims)
         for own, (dims, attributes, obs) in found.items()
+        for stated in [described.get(tuple(dims.values())[1:], {}) | attributes]
     ]
 
 

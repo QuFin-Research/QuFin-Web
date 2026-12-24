@@ -175,3 +175,19 @@ def test_a_file_older_than_the_last_load_changes_nothing(db_session) -> None:  #
     assert run(5.1, now - timedelta(days=2)) == 0  # written before our last load: left alone
     assert held() == before
     assert run(5.1, now + timedelta(days=1)) == 1  # written since: its revision loads
+
+
+def test_quoted_labels_and_a_unit_on_a_row_of_its_own_are_read() -> None:
+    header = (
+        "STRUCTURE,ACTION,FREQ:F,REF_AREA:A,BASKET:B,TIME_PERIOD:T,OBS_VALUE:V,UNIT_MEASURE:U\n"
+    )
+    rows = (
+        'dataflow,I,,"HK: Hong Kong SAR, China","B: Broad, all",,,"882: Index, 2020 = 100"\n'
+        'dataflow,I,M: Monthly,"HK: Hong Kong SAR, China","B: Broad, all",2026-10,101.5,\n'
+        'dataflow,I,D: Daily,"HK: Hong Kong SAR, China","B: Broad, all",2026-10-01,99,\n'
+        'dataflow,I,M: Monthly,"HK: Hong Kong SAR, China",N: Narrow,2026-10,88,\n'
+    )
+    with client_for(header + rows) as client:
+        [series] = client.many("WS_X", "M.HK.B")
+    assert series.observations == [(date(2026, 10, 1), 101.5)]
+    assert series.attributes["UNIT_MEASURE"] == "Index, 2020 = 100"
