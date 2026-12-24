@@ -599,3 +599,14 @@ MATCHES.update(
         "QINGAN770A": _close(_BIS_NOMINAL),
     }
 )
+HISTORY_NOTES["BIS_DSSCG_IN"] = (
+    "Starts 2011 Q1: checked 24 Dec 2026, the BIS holds India's long-term government securities "
+    "only from that quarter. Its older copy on FRED counts short-term bills alone before 2011, "
+    "and its annual figures from 1995 are a lower frequency, so neither is joined."
+)
+MATCHES.update(
+    {
+        "BIS_DSSCG_IN": _close("Central government only, at face value; states are left out."),
+        "BIS_DSSCG_NZ": _close("Central government only, securities issued in New Zealand."),
+    }
+)

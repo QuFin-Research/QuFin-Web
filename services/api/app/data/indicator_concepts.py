@@ -871,6 +871,7 @@ BIS_CONCEPT = {
     "CBTA": "central_bank_balance_sheet",
     "IDS": "international_debt_securities",
     "DSSGOV": "government_debt_securities",
+    "DSSCG": "government_debt_securities",
     "DSSNFC": "corporate_debt_securities",
     "DSSFIN": "financial_debt_securities",
     "CPP": "commercial_property_prices",

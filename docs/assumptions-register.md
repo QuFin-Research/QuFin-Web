@@ -1053,8 +1053,7 @@ reviewed records; `doctor` reports what is missing.
   maturity and differs from the 10-year yield by up to 0.45 points.
 - **Not loaded because out of date or too rare:** wholesale prices (IMF, ends October 2025),
   monthly business confidence (OECD, ends May 2026), unemployment (IMF, annual only).
-- **Not checked:** BIS debt service and debt securities for India (government credit was added the
-  same day from FRED's copy, `QINGAN770A`, at nominal value). The BIS
+- **BIS:** checked later the same day, see *BIS gaps* below. The BIS
   service answered 503 to every request on 24 Dec 2026. Open: retry.
 
 ### Load checks and the intake gate, 23 Dec 2026 (v3.17)
@@ -1087,5 +1086,19 @@ reviewed records; `doctor` reports what is missing.
 - **Employment break:** the survey was redesigned in June 2016 (press reports; Stats NZ's own method
   paper was not read). Registered.
 - **Not loaded, too rare:** government balance, debt and interest (annual only at Stats NZ).
-- **Not checked:** BIS debt service, debt securities and commercial property prices for New Zealand;
-  the BIS service answered 503. Open: retry.
+- **BIS:** checked later the same day, see *BIS gaps* below.
+
+### BIS gaps for India and New Zealand, 24 Dec 2026
+
+- **Route:** the BIS API still answered 503, "Application is not available". The BIS's own download
+  files (data.bis.org, allowed by its robots.txt, dated 22 Dec 2026) were read instead with
+  `ingest-bis --files`. Against 109 to 146 stored quarters of three series the values were equal.
+- **Added:** central government debt securities, India from 2011 Q1 and New Zealand from 1990 Q1
+  (`BIS_DSSCG_*`). General government, as other economies have it, is not published for either:
+  India's covers long-term securities only, from 2015 Q2.
+- **Confirmed:** `QINGAN770A` and `QNZGAN770A`, taken from FRED, equal the BIS's own values in all 146
+  quarters. The BIS has no market-value figure for either economy.
+- **Not published by the BIS:** household and corporate debt service (India and New Zealand), any debt
+  service (New Zealand), debt securities of companies and of banks, commercial property prices
+  (both). These gaps need another source.
+- **Suspect step:** India's debt securities fall 5.8% in rupees in 2015 Q2. Registered.

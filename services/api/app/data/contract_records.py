@@ -63,6 +63,14 @@ BREAKS: tuple[Break, ...] = (
         "confirmed at the Reserve Bank, whose database did not answer. Kept as published.",
     ),
     Break(
+        "BIS_DSSCG_IN",
+        date(2015, 4, 1),
+        "suspect value",
+        "BIS WS_NA_SEC_DSS, scanned on 2026-12-24",
+        "Falls 5.8% in rupees in the quarter in which the BIS begins a separate general government "
+        "series; no reason is stated. Kept as published.",
+    ),
+    Break(
         "STATSNZ_EMPLOYMENT",
         date(2016, 4, 1),
         "method change",

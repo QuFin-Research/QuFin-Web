@@ -1184,3 +1184,5 @@ QINGAN770A,1990-01-01,2026-04-01,Quarterly,2026-12-24,docs/intake-records.csv: r
 STATSNZ_REAL_GDP,1990-01-01,2026-07-01,Quarterly,2026-12-24,docs/intake-records.csv: rule 45 intake record
 STATSNZ_RETAIL_SALES,1990-04-01,2026-07-01,Quarterly,2026-12-24,docs/intake-records.csv: rule 45 intake record
 IMF_BROAD_MONEY_NZL,1990-01-01,2026-10-01,Monthly,2026-12-24,docs/intake-records.csv: rule 45 intake record
+BIS_DSSCG_IN,2011-01-01,2026-04-01,Quarterly,2026-12-24,docs/intake-records.csv: rule 45 intake record
+BIS_DSSCG_NZ,1990-01-01,2026-04-01,Quarterly,2026-12-24,docs/intake-records.csv: rule 45 intake record

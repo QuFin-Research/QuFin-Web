@@ -421,6 +421,8 @@ _IDS_AREAS = (
     "4U",
 )
 
+_DSSCG_PARTS = (("IN", "F.V.N._T"), ("NZ", "N.V.N.C01"))
+_DSSCG_AREAS = tuple(area for area, _part in _DSSCG_PARTS)
 _DSSGOV_AREAS = (
     "AR",
     "AT",
@@ -806,6 +808,25 @@ MEASURES: dict[str, BisMeasure] = {
             "pct",
             unit_mult="Billions",
         ),
+        # Central government only: the BIS holds no quarterly total for general government here.
+        # India at face value from 2011, New Zealand's domestic market at nominal value from 1990
+        # (series titles read in the BIS's download file, 24 Dec 2026).
+        BisMeasure(
+            "DSSCG",
+            "WS_NA_SEC_DSS",
+            "Q.N.{areas}.XW.S1311.S1.N.L.LE.F3.T._Z.USD._T.{part}",
+            "Quarterly",
+            "Debt securities issued by central government, outstanding",
+            "Billions of US dollars",
+            None,
+            _DSSCG_AREAS,
+            "fiscal",
+            "lagging",
+            _MARKET_DEBT,
+            "pct",
+            unit_mult="Billions",
+            parts=_DSSCG_PARTS,
+        ),
         BisMeasure(
             "DSSNFC",
             "WS_NA_SEC_DSS",
@@ -1055,7 +1076,7 @@ BIS_COUNTRIES: dict[str, str] = {
 # Measures added on 17 Nov 2026: their series load from 1990, or from the BIS's own first period.
 NEW_CODES: frozenset[str] = frozenset(
     {
-        "TCHH", "TCGOV", "DSRP", "DSRH", "DSRN", "GLIUSD", "CBTA", "IDS", "DSSGOV", "DSSNFC",
-        "DSSFIN", "CPP", "CPI",
+        "TCHH", "TCGOV", "DSRP", "DSRH", "DSRN", "GLIUSD", "CBTA", "IDS", "DSSGOV", "DSSCG",
+        "DSSNFC", "DSSFIN", "CPP", "CPI",
     }
 )  # fmt: skip
