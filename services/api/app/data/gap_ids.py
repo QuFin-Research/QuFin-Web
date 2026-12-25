@@ -1507,6 +1507,74 @@ EUROSTAT_SERIES = (
 )
 EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
 
+# Employment (`namq_10_pe`, domestic concept) and household consumption (`namq_10_gdp`, P31_S14,
+# chain linked volumes) of each country, extending the euro area's two series. Read 25 Dec 2026:
+# every one is current and has no gap. Six give employment without the calendar adjustment.
+# Switzerland's jobs come from its own office (FSO_EMPLOYMENT, rule 16). The table holds no
+# employment for Albania or Turkey. Bosnia is outside the licence.
+_EMP_SA_ONLY = {"CZ", "EL", "FR", "MT", "PL", "PT"}
+EMP_GEO: dict[str, str] = {
+    iso2: geo for iso2, geo in HICP_GEO.items() if iso2 not in {"AL", "CH", "TR", "XK"}
+}
+HHCONS_GEO: dict[str, str] = {
+    iso2: geo for iso2, geo in HICP_GEO.items() if iso2 not in {"CH", "XK"}
+}
+_OWN_CURRENCY = {
+    "AL": "ALL", "CZ": "CZK", "DK": "DKK", "HU": "HUF", "IS": "ISK", "MK": "MKD", "NO": "NOK",
+    "PL": "PLN", "RO": "RON", "RS": "RSD", "SE": "SEK", "TR": "TRY",
+}  # fmt: skip
+EUROSTAT_SERIES = (
+    *EUROSTAT_SERIES,
+    *(
+        EurostatSeries(
+            f"ESTAT_EMP_{geo}",
+            iso2,
+            "namq_10_pe",
+            {
+                "freq": "Q",
+                "unit": "THS_PER",
+                "s_adj": "SA" if geo in _EMP_SA_ONLY else "SCA",
+                "na_item": "EMP_DC",
+                "geo": geo,
+            },
+            f"Total employment, domestic concept, {geo}",
+            "Thousand persons",
+            "Seasonally Adjusted" if geo in _EMP_SA_ONLY else "Seasonally and Calendar Adjusted",
+            "employment",
+            "labour",
+            "count",
+            "coincident",
+            "Employment follows output with a short lag.",
+            "pct",
+            release="Eurostat National accounts: employment",
+            frequency="Quarterly",
+        )
+        for iso2, geo in EMP_GEO.items()
+    ),
+    *(
+        EurostatSeries(
+            f"ESTAT_HHCONS_{geo}",
+            iso2,
+            "namq_10_gdp",
+            {"freq": "Q", "unit": "CLV20_MNAC", "s_adj": "SCA", "na_item": "P31_S14", "geo": geo},
+            f"Household final consumption, chain linked volumes (2020), {geo}",
+            "Million national currency, chain linked volumes (2020)",
+            "Seasonally and Calendar Adjusted",
+            "real_consumer_spending",
+            "growth",
+            "amount_currency",
+            "coincident",
+            "Consumption is a large part of output and moves with it.",
+            "pct",
+            release="Eurostat National accounts",
+            frequency="Quarterly",
+            currency=_OWN_CURRENCY.get(iso2, "EUR"),
+        )
+        for iso2, geo in HHCONS_GEO.items()
+    ),
+)
+EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
+
 # The same table on its previous base year, for the periods before the current base begins. Values
 # stay as published, so the join is a base-year break (`contract_records.BREAKS`) and no change is
 # calculated across it. Sweden (25 Dec 2026): 2015 = 100 runs 1991-01 to 2023-12, 2021 = 100 from

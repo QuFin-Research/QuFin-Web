@@ -873,3 +873,130 @@ HISTORY_NOTES.update(
         },
     }
 )
+
+# Employment and household consumption by country (Eurostat), first quarter held.
+_ACCOUNTS_START: dict[str, tuple[str, ...]] = {
+    "1991 Q1": (
+        "EMP_DE",
+        "EMP_IS",
+        "HHCONS_DE",
+    ),
+    "1993 Q1": (
+        "EMP_SE",
+        "HHCONS_SE",
+    ),
+    "1995 Q1": (
+        "EMP_AT",
+        "EMP_BE",
+        "EMP_BG",
+        "EMP_CY",
+        "EMP_CZ",
+        "EMP_DK",
+        "EMP_EE",
+        "EMP_EL",
+        "EMP_ES",
+        "EMP_HR",
+        "EMP_HU",
+        "EMP_IE",
+        "EMP_IT",
+        "EMP_LT",
+        "EMP_LU",
+        "EMP_LV",
+        "EMP_MT",
+        "EMP_NL",
+        "EMP_NO",
+        "EMP_PL",
+        "EMP_PT",
+        "EMP_RO",
+        "EMP_RS",
+        "EMP_SI",
+        "EMP_SK",
+        "HHCONS_AL",
+        "HHCONS_AT",
+        "HHCONS_BE",
+        "HHCONS_CZ",
+        "HHCONS_EE",
+        "HHCONS_EL",
+        "HHCONS_ES",
+        "HHCONS_HR",
+        "HHCONS_HU",
+        "HHCONS_IE",
+        "HHCONS_IS",
+        "HHCONS_LT",
+        "HHCONS_LU",
+        "HHCONS_LV",
+        "HHCONS_PL",
+        "HHCONS_PT",
+        "HHCONS_RO",
+        "HHCONS_RS",
+        "HHCONS_SK",
+        "HHCONS_TR",
+    ),
+    "1996 Q1": (
+        "HHCONS_BG",
+        "HHCONS_CY",
+        "HHCONS_DK",
+        "HHCONS_IT",
+        "HHCONS_NL",
+        "HHCONS_SI",
+    ),
+    "2000 Q1": (
+        "EMP_MK",
+        "HHCONS_MK",
+        "HHCONS_MT",
+    ),
+    "2006 Q1": (
+        "EMP_ME",
+        "HHCONS_ME",
+    ),
+}
+# Older copies at FRED (from the OECD): first quarter, and how far, in percent, the gap to
+# Eurostat's figures moves over the shared quarters. Consumption there includes non-profit
+# institutions; employment is the labour force survey's. Other measures, so none is joined.
+_OLDER_CONSUMPTION: dict[str, tuple[str, float]] = {
+    "AT": ("1988 Q1", 2.7),
+    "DK": ("1991 Q1", 7.0),
+    "IT": ("1991 Q1", 3.1),
+    "NL": ("1988 Q1", 4.2),
+    "SI": ("1995 Q1", 2.4),
+}
+_OLDER_EMPLOYMENT: dict[str, tuple[str, float]] = {
+    "AT": ("1969 Q1", 11.8),
+    "BE": ("1983 Q2", 5.1),
+    "DE": ("1962 Q1", 5.8),
+    "DK": ("1990 Q1", 7.0),
+    "EL": ("1989 Q1", 23.0),
+    "IE": ("1989 Q1", 20.6),
+    "PL": ("1992 Q2", 3.1),
+    "SK": ("1993 Q2", 7.2),
+}
+
+# Consumption at current prices reaches further back than the volumes here.
+_PRICES_FROM_1995 = {"BG", "CY", "DK", "IT", "MT", "NL", "SI"}
+
+
+def _accounts_note(key: str, first: str) -> str:
+    kind, geo = key.split("_")
+    note = (
+        f"Starts {first}. Eurostat asks countries for national accounts from 1995 only (its "
+        "metadata, read 25 Dec 2026); "
+        + (
+            "current-price figures start in 1995 Q1 but are not volumes"
+            if kind == "HHCONS" and geo in _PRICES_FROM_1995
+            else "no other unit or adjustment in the table starts earlier"
+        )
+    )
+    found = (_OLDER_CONSUMPTION if kind == "HHCONS" else _OLDER_EMPLOYMENT).get(geo)
+    if found is None:
+        return note + "."
+    what = "consumption with non-profit bodies" if kind == "HHCONS" else "survey employment"
+    return f"{note}. An OECD copy of {what} runs from {found[0]}, another measure, not joined."
+
+
+HISTORY_NOTES.update(
+    {
+        f"ESTAT_{key}": _accounts_note(key, first)
+        for first, keys in _ACCOUNTS_START.items()
+        for key in keys
+    }
+)

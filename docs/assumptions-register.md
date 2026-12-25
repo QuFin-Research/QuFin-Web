@@ -1334,6 +1334,12 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
   them from January 1990). The ECB produces them; Eurostat's copy starts earlier for seven countries
   and agrees within 0.15 points (mostly 0.01). The 14 late starts were searched at the ECB, in
   the OECD archive and at FRED.
+- **Added: employment (32 countries) and household spending (34 countries)**, quarterly, from
+  Eurostat's national accounts (`namq_10_pe`, `namq_10_gdp`). Finland, France and Norway's spending
+  reach 1990; most others start in 1995, the first year Eurostat asks for. Older copies at the OECD
+  cover other measures and are not joined. Eleven quarters that Eurostat marks as breaks are
+  registered, with Romania 2002 (change of method) and North Macedonia 2022 (7% fall, cause not
+  confirmed).
 - **ECB data portal:** its robots.txt names and refuses several automated programs. QuFin's own daily
   load uses it. Open, the owner's decision; no other request is made to it until then.
 - **Open, owner's decision:** US factory series on the older classification (1958 to 2001) are 2 to

@@ -58,7 +58,46 @@ EURO_ENTRY: dict[str, date] = {
     }.items()
     for iso3 in members
 } | {"TRESEGESM052N": date(1999, 1, 1)}  # Spain
+# Quarters Eurostat itself marks as a break ("b") in employment and household consumption.
+EUROSTAT_FLAGGED: dict[str, tuple[date, ...]] = {
+    "ESTAT_EMP_BE": (date(2009, 1, 1),),
+    "ESTAT_EMP_BG": (date(2000, 1, 1),),
+    "ESTAT_EMP_HR": (date(2012, 1, 1),),
+    "ESTAT_EMP_PL": (date(2003, 1, 1), date(2010, 1, 1), date(2019, 1, 1)),
+    "ESTAT_EMP_RO": (date(2004, 1, 1),),
+    "ESTAT_HHCONS_AT": (date(2022, 1, 1),),
+    "ESTAT_HHCONS_BE": (date(2009, 1, 1),),
+    "ESTAT_HHCONS_BG": (date(2000, 1, 1),),
+    "ESTAT_HHCONS_IT": (date(2010, 1, 1),),
+}
 BREAKS: tuple[Break, ...] = (
+    *(
+        Break(
+            series_id,
+            quarter,
+            "method change",
+            "Eurostat, break flag in the table, read on 2026-12-25",
+            "The publisher marks a break in this quarter and does not describe it in the table.",
+        )
+        for series_id, quarters in EUROSTAT_FLAGGED.items()
+        for quarter in quarters
+    ),
+    Break(
+        "ESTAT_EMP_RO",
+        date(2002, 1, 1),
+        "method change",
+        "IZA World of Labor, The labour market in Romania (wol.iza.org), search text of 2026-12-25",
+        "Employment falls 11.3% in the quarter. IZA puts the 2002 fall mainly down to a change of "
+        "method; Eurostat does not flag it.",
+    ),
+    Break(
+        "ESTAT_EMP_MK",
+        date(2022, 1, 1),
+        "suspect value",
+        "Eurostat namq_10_pe, every quarterly change scanned on 2026-12-25",
+        "Employment falls 7.0% in the quarter with no flag. The 2021 census found fewer people, "
+        "which may be the cause; no source that says so was found.",
+    ),
     *(
         Break(
             series_id,
