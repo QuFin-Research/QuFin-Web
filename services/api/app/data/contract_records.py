@@ -13,6 +13,7 @@ from app.data.au_ids import ABS_SERIES, RBA_SERIES
 from app.data.gap_ids import EARLIER_BASE
 from app.data.mof_ids import MOF_SERIES
 from app.data.oecd_bop_archive import ARCHIVE, JOINS
+from app.data.producer_price_archive import JOINS as PPI_JOINS
 from app.data.sg_ids import SG_SERIES
 from app.data.statcan_ids import BOC_EARLIER, EARLIER
 
@@ -58,7 +59,69 @@ EURO_ENTRY: dict[str, date] = {
     }.items()
     for iso3 in members
 } | {"TRESEGESM052N": date(1999, 1, 1)}  # Spain
+# Quarters Eurostat itself marks as a break ("b") in employment and household consumption.
+EUROSTAT_FLAGGED: dict[str, tuple[date, ...]] = {
+    "ESTAT_EMP_BE": (date(2009, 1, 1),),
+    "ESTAT_EMP_BG": (date(2000, 1, 1),),
+    "ESTAT_EMP_HR": (date(2012, 1, 1),),
+    "ESTAT_EMP_PL": (date(2003, 1, 1), date(2010, 1, 1), date(2019, 1, 1)),
+    "ESTAT_EMP_RO": (date(2004, 1, 1),),
+    "ESTAT_HHCONS_AT": (date(2022, 1, 1),),
+    "ESTAT_HHCONS_BE": (date(2009, 1, 1),),
+    "ESTAT_HHCONS_BG": (date(2000, 1, 1),),
+    "ESTAT_HHCONS_IT": (date(2010, 1, 1),),
+}
 BREAKS: tuple[Break, ...] = (
+    *(
+        Break(
+            series_id,
+            quarter,
+            "method change",
+            "Eurostat, break flag in the table, read on 2026-12-25",
+            "The publisher marks a break in this quarter and does not describe it in the table.",
+        )
+        for series_id, quarters in EUROSTAT_FLAGGED.items()
+        for quarter in quarters
+    ),
+    *(
+        Break(
+            f"ESTAT_PPI_{geo}",
+            date(2000, 1, 1),
+            BASE_YEAR,
+            "Eurostat sts_inppd_m, 2010 = 100 to 1999-12 then 2021 = 100, read on 2026-12-25",
+            "The new base starts here. The two move together: their ratio changes by no more than "
+            "0.3% in the first 24 shared months. No change is calculated across it.",
+        )
+        for geo in ("AT", "BE", "EL", "IT", "LU", "NL", "SK")
+    ),
+    *(
+        Break(
+            series_id,
+            joined,
+            BASE_YEAR,
+            "OECD copy (PIEATI02, 2015 = 100, through FRED) then Eurostat sts_inppd_m, 2021 = 100, "
+            "read on 2026-12-25",
+            "Eurostat's table starts here. The two move together: their ratio changes by no more "
+            "than 0.7% in the first 60 shared months. No change is calculated across it.",
+        )
+        for series_id, joined in PPI_JOINS.items()
+    ),
+    Break(
+        "ESTAT_EMP_RO",
+        date(2002, 1, 1),
+        "method change",
+        "IZA World of Labor, The labour market in Romania (wol.iza.org), search text of 2026-12-25",
+        "Employment falls 11.3% in the quarter. IZA puts the 2002 fall mainly down to a change of "
+        "method; Eurostat does not flag it.",
+    ),
+    Break(
+        "ESTAT_EMP_MK",
+        date(2022, 1, 1),
+        "suspect value",
+        "Eurostat namq_10_pe, every quarterly change scanned on 2026-12-25",
+        "Employment falls 7.0% in the quarter with no flag. The 2021 census found fewer people, "
+        "which may be the cause; no source that says so was found.",
+    ),
     *(
         Break(
             series_id,
@@ -522,6 +585,8 @@ def expected_break_series() -> dict[str, str]:
     joined["WALCL"] = "joined to the Federal Reserve's own weekly releases before 2002-12-18"
     for sid in EARLIER_BASE:
         joined[sid] = "joined to the same table on its previous base year"
+    for sid in PPI_JOINS:
+        joined[sid] = "joined to the OECD's copy of the same measure"
     for mof in MOF_SERIES:
         if mof.earlier:
             joined[mof.id] = "joined to the Bank of Japan's series of the same measure"

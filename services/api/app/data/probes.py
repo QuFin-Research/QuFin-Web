@@ -255,7 +255,7 @@ _EA_ANALOGUES = (
     Probe(
         "producer_prices",
         "eurostat",
-        "Producer prices in industry, domestic market, 2021=100",
+        "Producer prices in industry, total, 2021=100",
         dataset="sts_inpp_m",
         filters={
             "freq": "M",

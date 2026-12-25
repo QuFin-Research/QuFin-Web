@@ -144,8 +144,7 @@ CONCEPTS: dict[str, Concept] = {
     ),
     "industrial_producer_prices": Concept(
         "Industrial Producer Prices",
-        "Prices that factories receive for the goods they sell at home; an early read on goods "
-        "inflation.",
+        "Prices that factories receive for the goods they sell; an early read on goods inflation.",
     ),
     "nonfarm_payrolls": Concept(
         "NFP – Nonfarm Payrolls",
@@ -1048,7 +1047,8 @@ COMPARED_AS: dict[str, str] = {
     ),
     "industrial_producer_prices": (
         "Year-on-year change: the euro area index is 2021=100 (Eurostat, industry excluding "
-        "construction, domestic market), the US index 1982=100 (BLS industrial commodities); "
+        "construction, home and export sales), each European country's is the domestic market "
+        "alone, the US index 1982=100 (BLS industrial commodities); "
         "neither is seasonally adjusted"
     ),
     "retail_trade_volume": (

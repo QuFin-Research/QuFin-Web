@@ -26,6 +26,7 @@ from app.data.nz_ids import NZ_BY_ID
 from app.data.sg_ids import SG_BY_ID
 from app.data.snb_ids import SNB_BY_ID
 from app.domain.intake import DEFAULT_START, missing_periods
+from app.jobs.ingest_eurostat import joined_series
 from app.jobs.ingest_national import singapore_observations
 from app.jobs.older_history import older_from_fred
 
@@ -137,7 +138,7 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
         return summarise(sorted(latest.items()), frequency)
     if isinstance(client, EurostatClient) and series_id in EUROSTAT_BY_ID:
         eu = EUROSTAT_BY_ID[series_id]
-        held = client.series(eu.dataset, eu.filters).observations
+        held = joined_series(client, eu, None)
         return summarise([(p, v) for p, v in held if v is not None], eu.frequency)
     if isinstance(client, BisClient) and series_id in BIS_SERIES:
         code, area = BIS_SERIES[series_id]

@@ -856,7 +856,7 @@ EUROSTAT_SERIES = (
             "freq": "M", "indic_bt": "PRC_PRR", "nace_r2": "B-E36", "s_adj": "NSA", "unit": "I21",
             "geo": "EA21",
         },
-        "Producer prices in industry, domestic market, euro area",
+        "Producer prices in industry, total (home and export sales), euro area",
         "Index, 2021=100",
         "Not Seasonally Adjusted",
         "industrial_producer_prices",
@@ -1507,13 +1507,122 @@ EUROSTAT_SERIES = (
 )
 EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
 
+# Employment (`namq_10_pe`, domestic concept) and household consumption (`namq_10_gdp`, P31_S14,
+# chain linked volumes) of each country, extending the euro area's two series. Read 25 Dec 2026:
+# every one is current and has no gap. Six give employment without the calendar adjustment.
+# Switzerland's jobs come from its own office (FSO_EMPLOYMENT, rule 16). The table holds no
+# employment for Albania or Turkey. Bosnia is outside the licence.
+_EMP_SA_ONLY = {"CZ", "EL", "FR", "MT", "PL", "PT"}
+EMP_GEO: dict[str, str] = {
+    iso2: geo for iso2, geo in HICP_GEO.items() if iso2 not in {"AL", "CH", "TR", "XK"}
+}
+HHCONS_GEO: dict[str, str] = {
+    iso2: geo for iso2, geo in HICP_GEO.items() if iso2 not in {"CH", "XK"}
+}
+_OWN_CURRENCY = {
+    "AL": "ALL", "CZ": "CZK", "DK": "DKK", "HU": "HUF", "IS": "ISK", "MK": "MKD", "NO": "NOK",
+    "PL": "PLN", "RO": "RON", "RS": "RSD", "SE": "SEK", "TR": "TRY",
+}  # fmt: skip
+EUROSTAT_SERIES = (
+    *EUROSTAT_SERIES,
+    *(
+        EurostatSeries(
+            f"ESTAT_EMP_{geo}",
+            iso2,
+            "namq_10_pe",
+            {
+                "freq": "Q",
+                "unit": "THS_PER",
+                "s_adj": "SA" if geo in _EMP_SA_ONLY else "SCA",
+                "na_item": "EMP_DC",
+                "geo": geo,
+            },
+            f"Total employment, domestic concept, {geo}",
+            "Thousand persons",
+            "Seasonally Adjusted" if geo in _EMP_SA_ONLY else "Seasonally and Calendar Adjusted",
+            "employment",
+            "labour",
+            "count",
+            "coincident",
+            "Employment follows output with a short lag.",
+            "pct",
+            release="Eurostat National accounts: employment",
+            frequency="Quarterly",
+        )
+        for iso2, geo in EMP_GEO.items()
+    ),
+    *(
+        EurostatSeries(
+            f"ESTAT_HHCONS_{geo}",
+            iso2,
+            "namq_10_gdp",
+            {"freq": "Q", "unit": "CLV20_MNAC", "s_adj": "SCA", "na_item": "P31_S14", "geo": geo},
+            f"Household final consumption, chain linked volumes (2020), {geo}",
+            "Million national currency, chain linked volumes (2020)",
+            "Seasonally and Calendar Adjusted",
+            "real_consumer_spending",
+            "growth",
+            "amount_currency",
+            "coincident",
+            "Consumption is a large part of output and moves with it.",
+            "pct",
+            release="Eurostat National accounts",
+            frequency="Quarterly",
+            currency=_OWN_CURRENCY.get(iso2, "EUR"),
+        )
+        for iso2, geo in HHCONS_GEO.items()
+    ),
+)
+EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
+
+# Producer prices in industry on the domestic market (`sts_inppd_m`, 2021 = 100) by country. Read
+# 25 Dec 2026: none has a gap. The domestic table is used, not the total (`sts_inpp_m`, the euro
+# area's series), because it reaches further back: 1990 against 2000 for Belgium, Czechia, Germany,
+# Greece, Spain, Italy, Luxembourg and the Netherlands. Switzerland waits for its own office
+# (rule 38). The tables hold nothing for Iceland or Kosovo.
+PPI_GEO: dict[str, str] = {
+    iso2: geo for iso2, geo in HICP_GEO.items() if iso2 not in {"CH", "IS", "XK"}
+}
+EUROSTAT_SERIES = (
+    *EUROSTAT_SERIES,
+    *(
+        EurostatSeries(
+            f"ESTAT_PPI_{geo}",
+            iso2,
+            "sts_inppd_m",
+            {
+                "freq": "M", "indic_bt": "PRC_PRR_DOM", "nace_r2": "B-E36", "s_adj": "NSA",
+                "unit": "I21", "geo": geo,
+            },
+            f"Producer prices in industry, domestic market, {geo}",
+            "Index, 2021=100",
+            "Not Seasonally Adjusted",
+            "industrial_producer_prices",
+            "inflation",
+            "index",
+            "coincident",
+            "Factory prices follow input costs and demand as the cycle runs.",
+            "pct",
+            release="Eurostat Short-term business statistics: producer prices",
+        )
+        for iso2, geo in PPI_GEO.items()
+    ),
+)  # fmt: skip
+EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
+
 # The same table on its previous base year, for the periods before the current base begins. Values
 # stay as published, so the join is a base-year break (`contract_records.BREAKS`) and no change is
 # calculated across it. Sweden (25 Dec 2026): 2015 = 100 runs 1991-01 to 2023-12, 2021 = 100 from
 # 2023-01; Statistics Sweden's own table has no total before 2023 on the new base either.
 # Ireland (25 Dec 2026): 2021 = 100 has 2000-01 to 2005-01 and then none to 2021-01; 2015 = 100
 # has every month from 2000-01 to 2023-12 and fills the 191 months between.
-EARLIER_BASE: dict[str, str] = {"ESTAT_RETAIL_SE": "I15", "ESTAT_RETAIL_IE": "I15"}
+# Domestic producer prices (25 Dec 2026): 2010 = 100 holds the years before 2000 for seven
+# countries; its ratio to 2021 = 100 moves by no more than 0.3% in the first 24 shared months.
+EARLIER_BASE: dict[str, str] = {
+    "ESTAT_RETAIL_SE": "I15",
+    "ESTAT_RETAIL_IE": "I15",
+    **{f"ESTAT_PPI_{geo}": "I10" for geo in ("AT", "BE", "EL", "IT", "LU", "NL", "SK")},
+}
 
 # Values a publisher files under a period they do not belong to; never stored (owner, 25 Dec 2026).
 # Turkey's balance of payments at the OECD opens with 1991 Q4, which holds the whole year 1991:
