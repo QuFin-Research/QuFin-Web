@@ -29,6 +29,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from app.data.aliases import ALIAS_BY_ID, ALIASES, Alias
+from app.data.placeholder_zeros import PLACEHOLDER_ZEROS, is_placeholder, without_placeholders
 from app.data.publishers import canonical_publisher
 from app.data.taxonomy import TaxonomyError, canonical_code, pillar_for, scale_of
 from app.domain.admission import admission_problems, needs_record
@@ -245,6 +246,20 @@ class MacroStore:
         held.settle(meta.id)
         return "staged" if gated and row is None else "live"
 
+    def _drop_placeholders(self, series_id: str) -> None:
+        """Remove zeros stored before they were known to mean "no figure". Part of the load: if
+        the load is held, nothing is removed."""
+        if series_id not in PLACEHOLDER_ZEROS:
+            return
+        first, last, _ = PLACEHOLDER_ZEROS[series_id]
+        self.session.execute(
+            delete(MacroObservationRow).where(
+                MacroObservationRow.series_id == series_id,
+                MacroObservationRow.period.between(first, last),
+                MacroObservationRow.value == 0,
+            )
+        )
+
     def delete_series(self, series_id: str) -> None:
         """Remove a series and all its vintages (e.g. dropped from the catalog as redundant)."""
         self.session.execute(
@@ -263,7 +278,7 @@ class MacroStore:
         ALFRED returns the complete history on every fetch, so a replace inside one
         transaction is both simple and idempotent. Returns the number of vintage rows.
         """
-        vintages = list(vintages)
+        vintages = [v for v in vintages if not is_placeholder(meta.id, v.period, v.value)]
         lifecycle = self._admit(
             meta,
             {v.period: v.value for v in vintages if v.realtime_end == OPEN_END},
@@ -313,7 +328,8 @@ class MacroStore:
         `since` is the first period asked for, when that is later than the usual start. A load
         that fails the gate raises LoadHeld and changes nothing (rules 41 and 45).
         """
-        observations = list(observations)
+        observations = without_placeholders(meta.id, observations)
+        self._drop_placeholders(meta.id)
         if lifecycle == "live":  # a timed candidate is measured, not relied on (rule 2)
             lifecycle = self._admit(meta, dict(observations), today, since)
         series = self._upsert_meta(meta, lifecycle)

@@ -366,7 +366,9 @@ class EurostatSeries:
     units: str
     adjustment: str
     concept: str
-    dimension: Literal["growth", "inflation", "labour", "external", "housing", "sentiment"]
+    dimension: Literal[
+        "growth", "inflation", "labour", "external", "housing", "sentiment", "policy"
+    ]
     unit_kind: str
     cycle: Literal["leading", "coincident", "lagging"]
     cycle_reason: str
@@ -1467,6 +1469,40 @@ EUROSTAT_SERIES = (
         )
         for iso2, geo in HICP_GEO.items()
         if iso2 not in _NO_RETAIL
+    ),
+)
+EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
+
+# Ten-year government bond yields of the EU countries (`irt_lt_mcby_m`, monthly averages in percent,
+# the yields used for the euro convergence criterion). The ECB produces them; read 25 Dec 2026, its
+# own table (IRS) holds the same numbers (mostly within 0.01, rounding) and starts up to four years
+# later for Austria, Spain, Finland, Ireland, Italy, Luxembourg and Portugal, so Eurostat's copy is
+# used. The United Kingdom's ended in April 2025 and is left out.
+LTY_GEO: dict[str, str] = {
+    iso2: geo
+    for iso2, geo in HICP_GEO.items()
+    if iso2 not in {"AL", "BA", "CH", "IS", "ME", "MK", "NO", "RS", "TR", "XK"}
+}
+EUROSTAT_SERIES = (
+    *EUROSTAT_SERIES,
+    *(
+        EurostatSeries(
+            f"ESTAT_LTY_{geo}",
+            iso2,
+            "irt_lt_mcby_m",
+            {"freq": "M", "int_rt": "MCBY", "geo": geo},
+            f"Government bond yield, about 10 years, monthly average, {geo}",
+            "Percent per annum",
+            "Not Seasonally Adjusted",
+            "yield_10y",
+            "policy",
+            "rate_percent",
+            "leading",
+            "Bond yields move ahead of the cycle with expected policy rates and inflation.",
+            "diff",
+            release="Eurostat Long-term interest rates (EMU convergence criterion)",
+        )
+        for iso2, geo in LTY_GEO.items()
     ),
 )
 EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}

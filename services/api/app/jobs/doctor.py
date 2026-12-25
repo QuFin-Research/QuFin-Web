@@ -35,6 +35,7 @@ from app.data.defects import DEFECTS
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID
 from app.data.match_quality import HISTORY_NOTES
+from app.data.placeholder_zeros import ZEROS_KEPT
 from app.data.publisher_schedules import late_note
 from app.data.taxonomy import COUNTRIES, COUNTRY_BY_ISO2, TaxonomyError, canonical_code
 from app.domain import contract
@@ -431,6 +432,35 @@ class _Run:
                     f"{missing} periods missing between {a} and {b}, no reason recorded",
                 )
 
+    def zeros(self) -> None:
+        """Series that open with zeros, or are mostly zeros, and were never checked: a publisher's
+        0 may mean "no figure" (rule 12)."""
+        rows = self.session.execute(
+            text(
+                "SELECT o.series_id, COUNT(*), SUM(o.value = 0), "
+                "MIN(CASE WHEN o.value <> 0 THEN o.period END) "
+                "FROM macro_observations o JOIN macro_series s ON s.id = o.series_id "
+                "WHERE s.lifecycle = 'live' AND o.realtime_end = '9999-12-31' "
+                "AND o.value IS NOT NULL GROUP BY o.series_id HAVING SUM(o.value = 0) > 3"
+            )
+        ).all()
+        for series_id, count, zero, first_figure in rows:
+            leading = self.session.execute(
+                text(
+                    "SELECT COUNT(*) FROM macro_observations WHERE series_id = :s "
+                    "AND realtime_end = '9999-12-31' AND value = 0 AND period < :p"
+                ),
+                {"s": series_id, "p": first_figure or "9999-12-31"},
+            ).scalar_one()
+            if series_id in ZEROS_KEPT or (zero < 0.2 * count and leading < 4):
+                continue
+            self.add(
+                "unexplained zeros",
+                "error",
+                series_id,
+                f"{zero} of {count} values are 0, {leading} at the start: real, or no figure?",
+            )
+
     def countries(self) -> None:
         if len(COUNTRIES) != EXPECTED_COUNTRIES:
             self.add(
@@ -462,6 +492,7 @@ CHECKS: Sequence[str] = (
     "catalog",
     "frozen",
     "holes",
+    "zeros",
     "countries",
     "gaps",
     "contract_rules",

@@ -72,6 +72,15 @@ BREAKS: tuple[Break, ...] = (
         for series_id, joined in EURO_ENTRY.items()
     ),
     Break(
+        "RAS.XGOLD.USD",
+        date(2014, 1, 1),
+        "suspect value",
+        "ECB RAS table against the ECB's monthly reserve template, compared on 2026-12-25",
+        "In all twelve months of 2013 the table is 18 to 20% below the ECB's own template; from "
+        "January 2014 they agree within 0.4%. The rise of 60 billion dollars in that month is the "
+        "end of the fault, not a rise in reserves. Kept as published.",
+    ),
+    Break(
         "BIS_DSSNFC_GR",
         date(2010, 4, 1),
         "method change",

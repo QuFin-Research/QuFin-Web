@@ -721,8 +721,8 @@ CENSUS_RESSALES_MEDIAN_SOLD,1990-01-01,2026-10-01,Monthly,2026-12-25,"docs/assum
 CENSUS_RESSALES_MONSUP_FORSALE,1990-01-01,2026-10-01,Monthly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 CENSUS_RESSALES_TOTAL_FORSALE,1990-01-01,2026-10-01,Monthly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 CENSUS_VIP_P_AXXXX,1993-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, reason found at the producer (HISTORY_NOTES)"
-CENSUS_VIP_T_A00XX,1993-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, reason found at the producer (HISTORY_NOTES)"
-CENSUS_VIP_T_ANRXX,1993-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, reason found at the producer (HISTORY_NOTES)"
+CENSUS_VIP_T_A00XX,2002-01-01,2026-10-01,Monthly,2026-12-25,"docs/assumptions-register.md: Zeros that mean no figure, 25 Dec 2026"
+CENSUS_VIP_T_ANRXX,2002-01-01,2026-10-01,Monthly,2026-12-25,"docs/assumptions-register.md: Zeros that mean no figure, 25 Dec 2026"
 CENSUS_VIP_V_AXXXX,1993-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, reason found at the producer (HISTORY_NOTES)"
 CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX,1990-01-01,2026-12-18,Daily,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 CLVMNACSCAB1GQFR,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
@@ -1007,7 +1007,7 @@ ESTAT_BOP_IIPA_HU,1995-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-r
 ESTAT_BOP_IIPA_IE,2002-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_BOP_IIPA_IS,1995-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_BOP_IIPA_IT,1998-10-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
-ESTAT_BOP_IIPA_LT,1995-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
+ESTAT_BOP_IIPA_LT,1997-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Zeros that mean no figure, 25 Dec 2026"
 ESTAT_BOP_IIPA_LU,2002-10-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_BOP_IIPA_LV,2000-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_BOP_IIPA_ME,2010-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
@@ -1042,7 +1042,7 @@ ESTAT_BOP_IIPL_HU,1995-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-r
 ESTAT_BOP_IIPL_IE,2002-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_BOP_IIPL_IS,1995-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_BOP_IIPL_IT,1998-10-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
-ESTAT_BOP_IIPL_LT,1995-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
+ESTAT_BOP_IIPL_LT,1997-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Zeros that mean no figure, 25 Dec 2026"
 ESTAT_BOP_IIPL_LU,2002-10-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_BOP_IIPL_LV,2000-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_BOP_IIPL_ME,2010-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
@@ -1077,7 +1077,7 @@ ESTAT_BOP_IIPN_HU,1995-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-r
 ESTAT_BOP_IIPN_IE,2002-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_BOP_IIPN_IS,1995-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_BOP_IIPN_IT,1998-10-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
-ESTAT_BOP_IIPN_LT,1995-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
+ESTAT_BOP_IIPN_LT,1997-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Zeros that mean no figure, 25 Dec 2026"
 ESTAT_BOP_IIPN_LU,2002-10-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_BOP_IIPN_LV,2000-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_BOP_IIPN_ME,2010-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
@@ -1776,7 +1776,7 @@ SINGSTAT_TRADE_BALANCE,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-re
 SINGSTAT_UNIT_LABOUR_COST,1990-01-01,2026-07-01,Quarterly,2026-12-23,docs/intake-records.csv: rule 45 intake record
 SINGSTAT_YIELD_10Y,1998-06-01,2026-11-01,Monthly,2026-12-23,docs/intake-records.csv: rule 45 intake record
 SINGSTAT_YIELD_2Y,1990-01-01,2026-11-01,Monthly,2026-12-23,docs/intake-records.csv: rule 45 intake record
-SNB_BILL_3M,1992-01-01,2026-11-01,Monthly,2026-12-23,"docs/assumptions-register.md: Switzerland round two, 23 Dec 2026 (HISTORY_NOTES)"
+SNB_BILL_3M,1990-01-01,2026-11-01,Monthly,2026-12-25,"docs/assumptions-register.md: Zeros that mean no figure, 25 Dec 2026"
 SNB_CURRENT_ACCOUNT,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 SNB_GOODS_BALANCE,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 SNB_M3,1990-01-01,2026-11-01,Monthly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
@@ -2024,3 +2024,30 @@ XTNTVA01INM667S,1990-01-01,2026-10-01,Monthly,2026-12-24,docs/intake-records.csv
 XTNTVA01ITM667S,1990-01-01,2026-09-01,Monthly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 XTNTVA01JPM667S,1990-01-01,2026-10-01,Monthly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 XTNTVA01NZM667S,1990-01-01,2026-10-01,Monthly,2026-12-24,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_AT,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_BE,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_BG,2003-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_CY,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_CZ,2000-04-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_DE,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_DK,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_EE,2020-06-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_ES,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_FI,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_FR,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_EL,1992-09-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_HR,2005-12-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_HU,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_IE,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_IT,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_LT,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_LU,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_LV,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_MT,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_NL,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_PL,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_PT,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_RO,2005-04-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_SE,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_SI,2002-03-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_SK,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record

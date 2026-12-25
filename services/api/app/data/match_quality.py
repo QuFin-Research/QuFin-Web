@@ -781,3 +781,95 @@ HISTORY_NOTES.update(
         ),
     }
 )
+
+# Ten-year yields from Eurostat: first month held by Eurostat and by the ECB, which produces them.
+_LTY_LATE = {
+    "BG": "January 2003",
+    "CY": "January 2001",
+    "CZ": "April 2000",
+    "EE": "June 2020",
+    "EL": "September 1992",
+    "HR": "December 2005",
+    "HU": "January 2001",
+    "LT": "January 2001",
+    "LV": "January 2001",
+    "MT": "January 2001",
+    "PL": "January 2001",
+    "RO": "April 2005",
+    "SI": "March 2002",
+    "SK": "January 2001",
+}
+_LTY_OLDER = {
+    "HU": " The OECD has 23 earlier months, up to 0.55 points apart, so they are not joined.",
+    "SK": " The OECD has 4 earlier months (from September 2000), another producer, not joined.",
+}
+HISTORY_NOTES.update(
+    {
+        f"ESTAT_LTY_{geo}": (
+            f"Starts {first}: neither Eurostat nor the ECB, the producer, holds an earlier month "
+            f"(checked 25 Dec 2026).{_LTY_OLDER.get(geo, '')}"
+        )
+        for geo, first in _LTY_LATE.items()
+    }
+)
+
+# Reasons corrected on 25 Dec 2026 after each was read again at the publisher. These replace what
+# stands above for the same series.
+_VIP_OLDER = (
+    " Census also has monthly figures for 1964 to 2002 on the classification it dropped in August "
+    "2003: private is 3.9% higher on average and public 2.9% lower, so they are not joined."
+)
+_VIP_EMPTY = (
+    "Starts January 2002: Census's history workbook shows 0 for this line in every month from 1993 "
+    "to 2001, which means no figure; those zeros are not stored."
+)
+_SIC = {
+    "CENSUS_M3_NO_MTM": "6.0% higher on average, 14.1% at most",
+    "CENSUS_M3_TI_MTM": "2.1% higher on average, 4.2% at most",
+    "CENSUS_M3_UO_MTM": "7.1% higher on average, 10.5% at most",
+    "CENSUS_M3_VS_MTM": "4.2% higher on average, 9.9% at most",
+    "CENSUS_ADVM3_NO_MDM": "5.7% higher on average, 17.4% at most",
+}
+HISTORY_NOTES.update(
+    {
+        "CENSUS_VIP_V_AXXXX": _VIP + _VIP_OLDER,
+        "CENSUS_VIP_P_AXXXX": _VIP + _VIP_OLDER,
+        "CENSUS_VIP_T_A00XX": _VIP_EMPTY,
+        "CENSUS_VIP_T_ANRXX": _VIP_EMPTY,
+        **{
+            series_id: (
+                "Starts 1992 on today's industry classification (NAICS). Census also has 1958 to "
+                f"March 2001 on the older one (SIC), {gap}; not joined, the owner's decision."
+            )
+            for series_id, gap in _SIC.items()
+        },
+        "SNB_BILL_3M": (
+            "The Swiss National Bank's portal starts January 1992. 1990 and 1991 are from its own "
+            "historical workbook, equal in all 184 shared months."
+        ),
+        "TREAS_DEBT_TOTAL": (
+            "Starts April 1993, the first daily figure. Month-end totals for 1990 to 1993 exist in "
+            "the Treasury's scanned Monthly Statement of the Public Debt: another frequency, not "
+            "joined."
+        ),
+        **{
+            f"MOF_IIP_{k}": (
+                "Starts 2014 Q1, the first quarter on the current manual. Quarterly figures from "
+                "2003 Q1 exist on the previous manual, but the Ministry says they are not "
+                "continuous with these, and they give no totals, so they are not joined."
+            )
+            for k in ("NET", "ASSETS", "LIAB")
+        },
+        "WB_TRD_VEN": (
+            "1991 to 2011 are missing: the World Bank shows Venezuela's exports and imports both "
+            "as 0 in those years, which means no figure; the zeros are not stored."
+        ),
+        **{
+            f"ESTAT_BOP_IIP{side}_LT": (
+                "Starts 1997 Q1: Eurostat shows Lithuania's assets, liabilities and net position "
+                "all as 0 for 1995 and 1996, which means no figure; the zeros are not stored."
+            )
+            for side in "ALN"
+        },
+    }
+)

@@ -1308,7 +1308,7 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
   month. Ten balance of payments series of Brazil, Israel, Mexico and Turkey are equal to it for the
   first 24 to 60 shared quarters and are joined back to 1990. Others differ from the first
   shared quarter and are not joined. Turkey's 1991 Q4 now holds the quarter, not the whole year.
-- **History check (`verify-coverage`):** completed for 74 series at 7 publishers with no difference.
+- **History check (`verify-coverage`):** completed for 73 series at 7 publishers with no difference.
 - **Late-start reasons, Asia and Pacific:** 32 re-read. One was wrong: Hong Kong's retail survey is
   online from 1981 as scanned monthly reports, still to be read. Reasons that rest on search text
   only say so.
@@ -1316,3 +1316,25 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
   still open.
 - **Open, owner's decision:** 137 monthly balance of payments series replaced quarterly ones that
   start up to 14 years earlier, so older years were lost in the swap of 9 Dec 2026.
+- **Zeros that mean no figure:** Census writes 0 for total residential and nonresidential
+  construction in 1993 to 2001, the World Bank for Venezuela's trade in 1991 to 2011, and Eurostat for
+  Lithuania's external assets, liabilities and net position in 1995 and 1996. QuFin had stored them
+  as data. They are now dropped at every load (`app/data/placeholder_zeros.py`), and the doctor
+  reports any new series that opens with zeros or is mostly zeros. Nine others were looked at and
+  kept as published; for seven capital accounts the publisher does not say what 0 means.
+- **ECB reserves excluding gold, 2013:** the ECB's table is 18 to 20% below the ECB's own monthly
+  template in all of 2013 and equal within 0.4% from January 2014. Kept as published, registered as
+  a suspect value.
+- **Swiss 3-month bill yield:** 1990 and 1991 joined from the Swiss National Bank's own workbook,
+  equal in all 184 shared months.
+- **Late-start reasons, Europe, America and other older tables:** 95 more series re-read. Wrong
+  reasons were corrected for the US public debt, Japan's investment position and US construction.
+- **Added: 10-year government bond yields for 27 EU countries** (Eurostat `irt_lt_mcby_m`, 13 of
+  them from January 1990). The ECB produces them; Eurostat's copy starts earlier for seven countries
+  and agrees within 0.15 points (mostly 0.01). The 14 late starts were searched at the ECB, in
+  the OECD archive and at FRED.
+- **ECB data portal:** its robots.txt names and refuses several automated programs. QuFin's own daily
+  load uses it. Open, the owner's decision; no other request is made to it until then.
+- **Open, owner's decision:** US factory series on the older classification (1958 to 2001) are 2 to
+  7% higher than today's. Canada's older tables were joined with gaps of up to 6.3%; one rule should
+  apply to both.

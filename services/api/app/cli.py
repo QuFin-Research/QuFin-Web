@@ -680,6 +680,7 @@ def _probe_client(source: str) -> Any:
     clients: dict[str, Any] = {
         "bis": BisFileClient,  # the whole history in one file; answers while the API is down
         "censtatd": CensTatdClient,
+        "eurostat": EurostatClient,
         "hkma": HkmaClient,
         "imf": ImfClient,
         "oecd": OecdClient,
