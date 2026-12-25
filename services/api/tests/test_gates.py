@@ -91,4 +91,7 @@ def test_the_daily_check_alerts_once_and_notices_a_missing_refresh(db_session, m
     first = daily_check.run(db_session, TODAY, lambda _s: None)
     second = daily_check.run(db_session, TODAY, lambda _s: None)
     assert len(first.alerts) > 1
-    assert second.errors == first.errors and second.alerts == ["schedule: refresh"]
+    assert second.errors == first.errors and second.alerts == [
+        "schedule: refresh-watch",
+        "schedule: backup",
+    ]

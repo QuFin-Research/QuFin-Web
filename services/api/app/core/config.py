@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     # When each supplier was last asked, kept between runs for suppliers that cap requests per
     # hour (rule 28). Unset disables the budget (tests).
     request_ledger_path: Path | None = Path("request_ledger.json")
+    # The daily backup: a copy here, and a second one in a folder on another machine or in the
+    # cloud when one is named (a copy on the same disk is lost with the disk).
+    backup_local_dir: Path = Path("backups")
+    backup_dir: Path | None = None
 
     # Sign-in sessions: an opaque token in an httpOnly cookie, stored server-side as a hash.
     session_cookie_name: str = "qufin_session"
@@ -74,6 +78,11 @@ class Settings(BaseSettings):
     )
     @classmethod
     def blank_key_is_unset(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @field_validator("backup_dir", mode="before")
+    @classmethod
+    def blank_folder_is_unset(cls, value: object) -> object:
         return None if isinstance(value, str) and not value.strip() else value
 
     @field_validator("admin_emails", "data_scientist_emails", mode="before")

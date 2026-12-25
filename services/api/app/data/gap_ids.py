@@ -366,7 +366,9 @@ class EurostatSeries:
     units: str
     adjustment: str
     concept: str
-    dimension: Literal["growth", "inflation", "labour", "external", "housing", "sentiment"]
+    dimension: Literal[
+        "growth", "inflation", "labour", "external", "housing", "sentiment", "policy"
+    ]
     unit_kind: str
     cycle: Literal["leading", "coincident", "lagging"]
     cycle_reason: str
@@ -1471,8 +1473,52 @@ EUROSTAT_SERIES = (
 )
 EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
 
+# Ten-year government bond yields of the EU countries (`irt_lt_mcby_m`, monthly averages in percent,
+# the yields used for the euro convergence criterion). The ECB produces them; read 25 Dec 2026, its
+# own table (IRS) holds the same numbers (mostly within 0.01, rounding) and starts up to four years
+# later for Austria, Spain, Finland, Ireland, Italy, Luxembourg and Portugal, so Eurostat's copy is
+# used. The United Kingdom's ended in April 2025 and is left out.
+LTY_GEO: dict[str, str] = {
+    iso2: geo
+    for iso2, geo in HICP_GEO.items()
+    if iso2 not in {"AL", "BA", "CH", "IS", "ME", "MK", "NO", "RS", "TR", "XK"}
+}
+EUROSTAT_SERIES = (
+    *EUROSTAT_SERIES,
+    *(
+        EurostatSeries(
+            f"ESTAT_LTY_{geo}",
+            iso2,
+            "irt_lt_mcby_m",
+            {"freq": "M", "int_rt": "MCBY", "geo": geo},
+            f"Government bond yield, about 10 years, monthly average, {geo}",
+            "Percent per annum",
+            "Not Seasonally Adjusted",
+            "yield_10y",
+            "policy",
+            "rate_percent",
+            "leading",
+            "Bond yields move ahead of the cycle with expected policy rates and inflation.",
+            "diff",
+            release="Eurostat Long-term interest rates (EMU convergence criterion)",
+        )
+        for iso2, geo in LTY_GEO.items()
+    ),
+)
+EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
+
 # The same table on its previous base year, for the periods before the current base begins. Values
 # stay as published, so the join is a base-year break (`contract_records.BREAKS`) and no change is
 # calculated across it. Sweden (25 Dec 2026): 2015 = 100 runs 1991-01 to 2023-12, 2021 = 100 from
 # 2023-01; Statistics Sweden's own table has no total before 2023 on the new base either.
-EARLIER_BASE: dict[str, str] = {"ESTAT_RETAIL_SE": "I15"}
+# Ireland (25 Dec 2026): 2021 = 100 has 2000-01 to 2005-01 and then none to 2021-01; 2015 = 100
+# has every month from 2000-01 to 2023-12 and fills the 191 months between.
+EARLIER_BASE: dict[str, str] = {"ESTAT_RETAIL_SE": "I15", "ESTAT_RETAIL_IE": "I15"}
+
+# Values a publisher files under a period they do not belong to; never stored (owner, 25 Dec 2026).
+# Turkey's balance of payments at the OECD opens with 1991 Q4, which holds the whole year 1991:
+# goods exports are 13,593 there against 3,303 to 4,161 in the quarters of 1992.
+NOT_THE_PERIOD: dict[str, frozenset[date]] = {
+    f"OECD_BOP_{k}_TUR": frozenset({date(1991, 10, 1)})
+    for k in ("GCRE", "GDEB", "SBAL", "SCRE", "SDEB")
+}

@@ -72,7 +72,11 @@ def assess(
     today: date,
     fred_delay_days: int = 0,
     review_reason: str | None = None,
+    published_due: date | None = None,
+    late_note: str = "",
 ) -> Freshness:
+    """`published_due` is the publisher's own next release date and replaces the estimate from the
+    usual lag; `late_note` says what the publisher holds and changes nothing but the wording."""
     lag = _median(release_lags)
     if "DISCONTINUED" in title.upper():
         return Freshness("discontinued", None, lag, 0, "The source marks this series discontinued")
@@ -81,12 +85,13 @@ def assess(
     if last_period is None:
         return Freshness("overdue", None, lag, 0, "No observations stored")
     code = frequency_code(frequency)
-    due = last_period + timedelta(days=STEP_DAYS[code] + lag + fred_delay_days)
+    due = published_due or last_period + timedelta(days=STEP_DAYS[code] + lag + fred_delay_days)
     late = (today - due).days
     if late > GRACE_DAYS[code]:
-        return Freshness(
-            "overdue", due, lag, late, f"Next release was due {due.isoformat()}, {late} days ago"
-        )
+        reason = f"Next release was due {due.isoformat()}, {late} days ago"
+        if late_note:
+            reason += f"; the publisher is late: {late_note}"
+        return Freshness("overdue", due, lag, late, reason)
     return Freshness("ok", due, lag, 0, f"Next release due around {due.isoformat()}")
 
 

@@ -34,6 +34,7 @@ uv run python -m app.cli ingest-hkma                 # Hong Kong Monetary Author
 uv run python -m app.cli intake-check                # rule 45: intake records against the catalog
 uv run python -m app.cli publish [SERIES...]         # rule 45: staging to live, once checked
 uv run python -m app.cli held-loads [--accept S]     # rule 41: loads that failed their checks
+uv run python -m app.cli backup                      # the daily database backup
 uv run python -m app.cli daily-check [--notify]      # rule 36: the doctor on its own schedule
 uv run python -m app.cli doctor-selftest             # rule 36: every known fault must be caught
 uv run python -m app.cli verify-coverage             # rule 45: compare the source with the records
@@ -65,6 +66,7 @@ import argparse
 import contextlib
 import logging
 import os
+import sqlite3
 import sys
 import time
 from datetime import UTC, date, datetime, timedelta
@@ -678,6 +680,7 @@ def _probe_client(source: str) -> Any:
     clients: dict[str, Any] = {
         "bis": BisFileClient,  # the whole history in one file; answers while the API is down
         "censtatd": CensTatdClient,
+        "eurostat": EurostatClient,
         "hkma": HkmaClient,
         "imf": ImfClient,
         "oecd": OecdClient,
@@ -1085,11 +1088,14 @@ def _refresh(args: argparse.Namespace) -> int:
         return _refresh_tick(args)
     try:
         while True:
-            _refresh_tick(args)
-            now = datetime.now(UTC)
-            with session_scope() as session:
-                wait = refresh.seconds_to_next_tick(session, now)
-            print(f"refresh: next look in {wait:.0f} s")
+            wait = refresh.WATCH_TICK.total_seconds()
+            try:
+                _refresh_tick(args)
+                with session_scope() as session:
+                    wait = refresh.seconds_to_next_tick(session, datetime.now(UTC))
+            except Exception as exc:
+                print(f"refresh: FAILED {type(exc).__name__}: {str(exc)[:300]}")
+            print(f"refresh: next look in {wait:.0f} s", flush=True)
             time.sleep(wait)
     except KeyboardInterrupt:
         print("refresh: stopped")
@@ -1103,7 +1109,27 @@ def _refresh_tick(args: argparse.Namespace) -> int:
     status = _refresh_due(args)
     with session_scope() as session:
         beat(session, refresh.HEARTBEAT)
+        beat(session, refresh.WATCHER)
     return status
+
+
+def _backup(_args: argparse.Namespace) -> int:
+    """One daily backup, checked, then a heartbeat with where it went."""
+    from app.jobs import backup
+    from app.stores.held_loads import beat
+
+    settings = get_settings()
+    try:
+        made = backup.run(settings.database_url, settings.backup_local_dir, settings.backup_dir)
+    except (OSError, sqlite3.Error, backup.BackupError) as exc:
+        print(f"backup: FAILED {type(exc).__name__}: {exc}")
+        return 1
+    upgrade_to_head(get_engine())
+    with session_scope() as session:
+        beat(session, backup.JOB, made.as_json())
+    second = made.off_machine or made.problem or "none set (QUFIN_BACKUP_DIR)"
+    print(f"backup: {made.file} ({made.megabytes} MB) in {made.folder}; second copy: {second}")
+    return 1 if made.problem else 0
 
 
 def _refresh_due(args: argparse.Namespace) -> int:
@@ -1122,6 +1148,7 @@ def _refresh_due(args: argparse.Namespace) -> int:
         now = datetime.now(UTC)
         with session_scope() as session:
             jobs = JobStore(session)
+            jobs.interrupt("scheduler", now)  # we hold the lock: any left open is dead
             if jobs.running(timedelta(seconds=settings.refresh_run_timeout_seconds), now):
                 print("refresh: another refresh is running; nothing started")
                 return 0
@@ -1617,6 +1644,9 @@ def main(argv: list[str] | None = None) -> int:
     decision.add_argument("--reject", metavar="SERIES")
     hl.add_argument("--reason", help="why (kept with the decision)")
     hl.set_defaults(func=_held_loads)
+    sub.add_parser(
+        "backup", help="a checked, compressed copy of the database, here and in QUFIN_BACKUP_DIR"
+    ).set_defaults(func=_backup)
     dc = sub.add_parser("daily-check", help="the doctor and the sources, on their own schedule")
     dc.add_argument("--notify", action="store_true", help="show a Windows notification on alerts")
     dc.set_defaults(func=_daily_check)

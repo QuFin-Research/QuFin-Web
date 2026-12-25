@@ -10,6 +10,7 @@ from datetime import date
 
 from app.connectors.bis import BisClient
 from app.connectors.censtatd import CensTatdClient
+from app.connectors.eurostat import EurostatClient
 from app.connectors.fred import FredClient
 from app.connectors.hkma import HkmaClient
 from app.connectors.imf import ImfClient
@@ -18,7 +19,7 @@ from app.connectors.singstat import SingStatClient
 from app.connectors.snb import SnbClient
 from app.connectors.statsnz import StatsNzClient
 from app.data.bis_ids import BIS_SERIES, MEASURES
-from app.data.gap_ids import FRED_ADDITION_BY_ID, OECD_FLOW_BY_ID
+from app.data.gap_ids import EUROSTAT_BY_ID, FRED_ADDITION_BY_ID, OECD_FLOW_BY_ID
 from app.data.hk_ids import HK_BY_ID
 from app.data.imf_flow_ids import IMF_FLOW_BY_ID
 from app.data.nz_ids import NZ_BY_ID
@@ -28,10 +29,22 @@ from app.domain.intake import DEFAULT_START, missing_periods
 from app.jobs.ingest_national import singapore_observations
 from app.jobs.older_history import older_from_fred
 
-PROBE_SOURCES = ("bis", "censtatd", "fred", "hkma", "imf", "oecd", "singstat", "snb", "statsnz")
+PROBE_SOURCES = (
+    "bis",
+    "censtatd",
+    "eurostat",
+    "fred",
+    "hkma",
+    "imf",
+    "oecd",
+    "singstat",
+    "snb",
+    "statsnz",
+)
 type ProbeClient = (
     BisClient
     | CensTatdClient
+    | EurostatClient
     | FredClient
     | HkmaClient
     | ImfClient
@@ -83,6 +96,8 @@ def source_of(series_id: str) -> str | None:
         return "imf"
     if series_id in FRED_ADDITION_BY_ID:
         return "fred"
+    if series_id in EUROSTAT_BY_ID:
+        return "eurostat"
     if series_id in BIS_SERIES:
         return "bis"
     return None
@@ -120,6 +135,10 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
         latest = {v.period: v.value for v in client.vintages(series_id) if v.value is not None}
         frequency = client.series(series_id).frequency.split(",")[0]  # "Quarterly, End of Period"
         return summarise(sorted(latest.items()), frequency)
+    if isinstance(client, EurostatClient) and series_id in EUROSTAT_BY_ID:
+        eu = EUROSTAT_BY_ID[series_id]
+        held = client.series(eu.dataset, eu.filters).observations
+        return summarise([(p, v) for p, v in held if v is not None], eu.frequency)
     if isinstance(client, BisClient) and series_id in BIS_SERIES:
         code, area = BIS_SERIES[series_id]
         measure = MEASURES[code]

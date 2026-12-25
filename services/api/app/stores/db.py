@@ -43,7 +43,8 @@ def as_utc(value: datetime) -> datetime:
 
 def make_engine(url: str) -> Engine:
     if url.startswith("sqlite"):
-        kwargs: dict = {"connect_args": {"check_same_thread": False}}
+        # Wait for another job's write (the default, 5 seconds, ended the refresh watcher).
+        kwargs: dict = {"connect_args": {"check_same_thread": False, "timeout": 60}}
         if url in ("sqlite://", "sqlite:///:memory:"):
             kwargs["poolclass"] = StaticPool  # one shared in-memory database
         return create_engine(url, **kwargs)

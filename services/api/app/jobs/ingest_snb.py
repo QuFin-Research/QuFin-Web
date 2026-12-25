@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.connectors.snb import SnbClient, SnbError
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
+from app.data.snb_archive import older_months
 from app.data.snb_ids import SNB_BY_ID, SNB_PUBLISHER, SnbSeries
 from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
@@ -46,7 +47,11 @@ def ingest(
             results.append(IngestResult(series_id, None, "not a Swiss National Bank series"))
             continue
         try:
-            observations = client.series(spec.cube, spec.codes, start_for(series_id, start))
+            since = start_for(series_id, start)
+            observations = client.series(spec.cube, spec.codes, since)
+            if observations:
+                older = older_months(series_id, since, min(p for p, _ in observations))
+                observations = [*older, *observations]
             meta = SeriesMeta(
                 id=series_id,
                 source="snb",

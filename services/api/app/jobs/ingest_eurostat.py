@@ -59,8 +59,8 @@ def ingest(
                     start_for(series_id, start),
                     **extra,
                 ).observations
-                have = min(p for p, _ in observations)
-                observations = [(p, v) for p, v in older if p < have] + observations
+                have = {p for p, _ in observations}  # the current base wins what it holds
+                observations = sorted(observations + [o for o in older if o[0] not in have])
             meta = SeriesMeta(
                 id=series_id,
                 source="eurostat",

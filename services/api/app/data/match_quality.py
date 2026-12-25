@@ -614,3 +614,262 @@ MATCHES.update(
         "BIS_DSSCG_NZ": _close("Central government only, securities issued in New Zealand."),
     }
 )
+
+# Holes inside a series (rule 40.4): the publisher's own file has no value there. Read 25 Dec 2026.
+_BLS_OCT_2025 = "No value for October 2025: the Bureau of Labor Statistics did not publish it."
+HISTORY_NOTES.update(
+    dict.fromkeys(
+        ("CE16OV", "CPIAUCSL", "CPILFESL", "CUSR0000SAS", "UEMPMEAN", "UNRATE"), _BLS_OCT_2025
+    )
+    | {
+        "ABS_REAL_UNIT_LABOUR_COSTS": (
+            "No values from 2019 Q2 to 2023 Q2: the ABS lists the 17 quarters of this trend "
+            "series without a figure."
+        ),
+        "ABS_JOB_VACANCIES": (
+            "No values from 2008 Q3 to 2009 Q3: the ABS file has none for those five quarters."
+        ),
+        "ABS_TRIMMED_MEAN": "Quarterly to early 2025, then monthly: a change by the ABS itself.",
+        "ABS_SERVICES_CPI": "Quarterly to September 2018, then monthly: the ABS's own change.",
+        "BIS_CBPOL_JP": (
+            "No values for March 1999 to July 2000, April 2001 to February 2006 and May 2013 to "
+            "August 2016: the BIS file has none."
+        ),
+        "IMF_RES_KWT": (
+            "No values from July 1990 to November 1991: the IMF file has none for those months."
+        ),
+        "IMF_RES_MLT": (
+            "No values for October and November 2003: the IMF file has none for those months."
+        ),
+        "WB_CAB_GRC": (
+            "No value for 1998: the World Bank lists the year without a figure (25 Dec 2026)."
+        ),
+    }
+)
+
+
+def _also(series_id: str, reason: str) -> None:
+    """Add a reason to the one already recorded, if any."""
+    HISTORY_NOTES[series_id] = (
+        f"{HISTORY_NOTES.get(series_id, '')} {reason} Checked 25 Dec 2026.".strip()
+    )
+
+
+_YEAR_ENDS = {"CZ": "1999", "DE": "2003", "HR": "2000", "SE": "1998", "SI": "2000"}
+for _geo, _year in _YEAR_ENDS.items():
+    for _part in ("IIPA", "IIPL", "IIPN"):
+        _also(
+            f"ESTAT_BOP_{_part}_{_geo}",
+            f"Only the fourth quarter of each year to {_year}: Eurostat has no other quarters.",
+        )
+for _part in ("IN1BAL", "IN2BAL", "SBAL"):
+    _also(
+        f"ESTAT_BOPM_{_part}_MT", "No values from February to May 2010: Eurostat's table has none."
+    )
+for _id, _reason in {
+    "ESTAT_BOPM_KABAL_RS": "No values for the twelve months of 2022: Eurostat's table has none.",
+    "ESTAT_CCI_LV": "No values from April 2000 to April 2001: Eurostat's table has none.",
+    "IMF_RES_ARM": "Only quarter ends in 1993: the IMF file has no other months of that year.",
+    "IMF_RES_AZE": "Only quarter ends in 1993 and 1994: the IMF file has no other months.",
+    "IMF_RES_BGR": "Only quarter ends in 1992 and 1993: the IMF file has no other months.",
+    "IMF_RES_BRN": "Only year ends for 1999 to 2001: the IMF file has no other months.",
+    "IMF_RES_LUX": "Gaps between 1990 and 1998, some of them months long: in the IMF file too.",
+    "IMF_RES_MDA": "No values for January and February 1992: the IMF file has none.",
+    "IMF_RES_UZB": "No values from March 2000 to December 2012: the IMF file has none.",
+    "BIS_DSSNFC_EE": "No values for ten quarters from 2005 to 2007: the BIS lists them empty.",
+    "LRUNTTTTZAQ156S": "Every second quarter is empty to 2007: FRED lists them without a value.",
+    "RAS.XGOLD.USD": "No value for April 2014: the ECB has neither the total nor gold that month.",
+    "RRSFS": "No value for October 2025: FRED lists the month without a value.",
+    "TREAS_AVG_RATE_MARKETABLE": (
+        "No value for December 2004 and July 2005: the Treasury's table has no line for all "
+        "marketable debt in those two months."
+    ),
+}.items():
+    _also(_id, _reason)
+_also(
+    "RBA_GOVERNMENT_SECURITIES",
+    "Only one month in three to June 1994: the Reserve Bank's table has no other months.",
+)
+
+# Late starts re-read at the publishers on 25 Dec 2026; these replace the reasons above. "Search
+# text" means the publisher's site refuses programs, so only a search engine's extract was read.
+_CN_BOP = (
+    "Starts 1998 Q1: China's SAFE did not compile quarterly figures at the time; it compiled 1998 "
+    "to 2009 later and published them in 2012. Before 1998 it has annual figures only."
+)
+_NZ_IIP_READ = "Starts June 2000: the complete quarterly series begins there (search text)."
+_AU_GFS = (
+    "Starts 1998-99 with accrual accounts. Cash figures from 1961-62 to 1997-98 exist; the ABS "
+    "says they are not comparable, so they are not joined (search text)."
+)
+_MLIT = (
+    "Starts April 2008: the ministry's survey of buyers became nationwide only then; before that "
+    "it covered a few prefectures."
+)
+HISTORY_NOTES.update(
+    dict.fromkeys([k for k, v in HISTORY_NOTES.items() if v == _BOP_CN], _CN_BOP)
+    | dict.fromkeys(
+        ("IMF_IIP_NET_NZL", "IMF_IIP_ASSETS_NZL", "IMF_IIP_LIABILITIES_NZL"), _NZ_IIP_READ
+    )
+    | dict.fromkeys(
+        ("ABS_GFS_NET_LENDING", "ABS_GFS_INTEREST_EXPENSE", "ABS_GFS_GROSS_DEBT"), _AU_GFS
+    )
+    | dict.fromkeys(("MLIT_RPPI_JP", "MLIT_CPPI_JP"), _MLIT)
+    | {
+        "CSD_RETAIL_VALUE": (
+            "Starts October 2004 in the Department's data table. OPEN: its monthly survey reports "
+            "go back to January 1981 as scanned PDFs on an older classification, 0.1 to 0.2% "
+            "apart in the four shared months compared. To be read and joined."
+        ),
+        "CSD_RETAIL_VOLUME": (
+            "Starts October 2004 in the Department's data table. OPEN: its monthly survey reports "
+            "go back to January 1981 as scanned PDFs, with other base years. To be read and joined."
+        ),
+        "SINGSTAT_M3": (
+            "Starts January 1991: the Monetary Authority's own historical file starts there too."
+        ),
+        "SINGSTAT_YIELD_10Y": (
+            "Starts June 1998: the first 10-year government bond was auctioned in July 1998; the "
+            "longest before was 7 years. The one month between is not explained."
+        ),
+        "SINGSTAT_BUSINESS_LOANS": (
+            "Starts July 2021 with a wider coverage. The Monetary Authority has a total from March "
+            "2004 to June 2021 for domestic banking units only: 436,758 in June against 491,963 in "
+            "July 2021 (12.6% more), with no shared month, so it is not joined."
+        ),
+        "SINGSTAT_UNE": (
+            "Starts 1992 Q1. OPEN: the Ministry of Manpower lists a file of unemployment rates "
+            "for 1957 to 1991, but its site refuses programs; a person must open it."
+        ),
+        "OECD_IP_IND": (
+            "Starts April 1994. An index on base 1980-81 ran from April 1981 to March 1998 with "
+            "other weights and no seasonal adjustment, so it is not the same measure (search text)."
+        ),
+        "OECD_IRLT_IND": (
+            "Starts December 2011. OPEN: the Reserve Bank of India's Handbook has month-end yields "
+            "by maturity from the 1990s; its site refuses programs, so they were not compared."
+        ),
+        "OECD_IR3_IND": (
+            "Starts November 2011. Auctions of 91-day bills began in January 1993; no monthly "
+            "table of their yields was found (search text)."
+        ),
+        "STATSNZ_WHOLESALE_SALES": (
+            "Starts March 1995: the survey was redesigned then, with another classification and "
+            "unit. An earlier survey ran from 1989; no table of it was found (search text)."
+        ),
+        "STATSNZ_MANUFACTURING_PRICES": (
+            "Starts June 1994: indexes on the 1996 industry classification go back only that far; "
+            "older ones use the previous classification (search text)."
+        ),
+        "STATSNZ_RETAIL_VOLUME": (
+            "Starts September 1995: Stats NZ rebuilt the older figures only from 1995 when it "
+            "changed the survey (search text)."
+        ),
+        "ABS_CORPORATE_PROFITS": (
+            "Starts March 2001, when small firms were added. Estimates from September 1994 cover "
+            "firms with 20 or more staff only, so they are not joined (search text)."
+        ),
+        "ABS_WAGE_PRICE_INDEX": (
+            "Starts September 1997, the first quarter the ABS compiled this index (search text)."
+        ),
+        "ABS_PRODUCER_PRICES": (
+            "Starts September 1998, the first quarter the ABS compiled these indexes (search text)."
+        ),
+        "RBA_BUSINESS_CREDIT": (
+            "Starts April 2003, the longest the Reserve Bank publishes for non-financial "
+            "businesses (search text)."
+        ),
+    }
+)
+
+# Ten-year yields from Eurostat: first month held by Eurostat and by the ECB, which produces them.
+_LTY_LATE = {
+    "BG": "January 2003",
+    "CY": "January 2001",
+    "CZ": "April 2000",
+    "EE": "June 2020",
+    "EL": "September 1992",
+    "HR": "December 2005",
+    "HU": "January 2001",
+    "LT": "January 2001",
+    "LV": "January 2001",
+    "MT": "January 2001",
+    "PL": "January 2001",
+    "RO": "April 2005",
+    "SI": "March 2002",
+    "SK": "January 2001",
+}
+_LTY_OLDER = {
+    "HU": " The OECD has 23 earlier months, up to 0.55 points apart, so they are not joined.",
+    "SK": " The OECD has 4 earlier months (from September 2000), another producer, not joined.",
+}
+HISTORY_NOTES.update(
+    {
+        f"ESTAT_LTY_{geo}": (
+            f"Starts {first}: neither Eurostat nor the ECB, the producer, holds an earlier month "
+            f"(checked 25 Dec 2026).{_LTY_OLDER.get(geo, '')}"
+        )
+        for geo, first in _LTY_LATE.items()
+    }
+)
+
+# Reasons corrected on 25 Dec 2026 after each was read again at the publisher. These replace what
+# stands above for the same series.
+_VIP_OLDER = (
+    " Census also has monthly figures for 1964 to 2002 on the classification it dropped in August "
+    "2003: private is 3.9% higher on average and public 2.9% lower, so they are not joined."
+)
+_VIP_EMPTY = (
+    "Starts January 2002: Census's history workbook shows 0 for this line in every month from 1993 "
+    "to 2001, which means no figure; those zeros are not stored."
+)
+_SIC = {
+    "CENSUS_M3_NO_MTM": "6.0% higher on average, 14.1% at most",
+    "CENSUS_M3_TI_MTM": "2.1% higher on average, 4.2% at most",
+    "CENSUS_M3_UO_MTM": "7.1% higher on average, 10.5% at most",
+    "CENSUS_M3_VS_MTM": "4.2% higher on average, 9.9% at most",
+    "CENSUS_ADVM3_NO_MDM": "5.7% higher on average, 17.4% at most",
+}
+HISTORY_NOTES.update(
+    {
+        "CENSUS_VIP_V_AXXXX": _VIP + _VIP_OLDER,
+        "CENSUS_VIP_P_AXXXX": _VIP + _VIP_OLDER,
+        "CENSUS_VIP_T_A00XX": _VIP_EMPTY,
+        "CENSUS_VIP_T_ANRXX": _VIP_EMPTY,
+        **{
+            series_id: (
+                "Starts 1992 on today's industry classification (NAICS). Census also has 1958 to "
+                f"March 2001 on the older one (SIC), {gap}; not joined, the owner's decision."
+            )
+            for series_id, gap in _SIC.items()
+        },
+        "SNB_BILL_3M": (
+            "The Swiss National Bank's portal starts January 1992. 1990 and 1991 are from its own "
+            "historical workbook, equal in all 184 shared months."
+        ),
+        "TREAS_DEBT_TOTAL": (
+            "Starts April 1993, the first daily figure. Month-end totals for 1990 to 1993 exist in "
+            "the Treasury's scanned Monthly Statement of the Public Debt: another frequency, not "
+            "joined."
+        ),
+        **{
+            f"MOF_IIP_{k}": (
+                "Starts 2014 Q1, the first quarter on the current manual. Quarterly figures from "
+                "2003 Q1 exist on the previous manual, but the Ministry says they are not "
+                "continuous with these, and they give no totals, so they are not joined."
+            )
+            for k in ("NET", "ASSETS", "LIAB")
+        },
+        "WB_TRD_VEN": (
+            "1991 to 2011 are missing: the World Bank shows Venezuela's exports and imports both "
+            "as 0 in those years, which means no figure; the zeros are not stored."
+        ),
+        **{
+            f"ESTAT_BOP_IIP{side}_LT": (
+                "Starts 1997 Q1: Eurostat shows Lithuania's assets, liabilities and net position "
+                "all as 0 for 1995 and 1996, which means no figure; the zeros are not stored."
+            )
+            for side in "ALN"
+        },
+    }
+)

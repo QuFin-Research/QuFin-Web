@@ -16,7 +16,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app.core.auth import Admin, AppSettings, DbSession, Staff
 from app.core.clock import Today
-from app.jobs import admin_status, refresh
+from app.jobs import admin_status, ops_alerts, refresh
 from app.schemas.admin import AdminStatus, CoverageSummary, JobRun, RefreshRequest
 from app.stores.jobs import JobStore
 
@@ -54,6 +54,7 @@ def get_status(
         last_run=last,
         running=running is not None,
         next_refresh_allowed_at=_next_allowed(jobs, settings, now),
+        alerts=ops_alerts.alerts(session, last, now),
     )
 
 

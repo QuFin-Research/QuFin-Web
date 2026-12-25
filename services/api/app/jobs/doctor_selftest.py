@@ -105,6 +105,14 @@ def _new_series_values() -> Points:
     return points(date.fromisoformat(rec.offered_first), date.fromisoformat(rec.offered_last))
 
 
+def _hole_without_reason(session: Session) -> bool:
+    load(session, "INDPRO", points())
+    clean = not _reports(session, "unexplained hole")
+    session.execute(text("DELETE FROM macro_observations WHERE period = '2022-03-01'"))
+    session.commit()
+    return clean and _reports(session, "unexplained hole")
+
+
 def _served_before_publish(session: Session) -> bool:
     load(session, NEW, _new_series_values())
     store = MacroStore(session)
@@ -118,6 +126,15 @@ def _published_truncated(session: Session) -> bool:
     load(session, NEW, points(date(2015, 1, 1), date.fromisoformat(rec.offered_last)))
     done = publish(session, NEW, TODAY, {NEW: rec})
     return bool(done.problems) and MacroStore(session).lifecycle_of(NEW) == "staged"
+
+
+def _zeros_for_no_figure(session: Session) -> bool:
+    """A publisher writes 0 where it has no value: the check must ask about it."""
+    load(session, "INDPRO", points())
+    clean = not _reports(session, "unexplained zeros")
+    session.execute(text("UPDATE macro_observations SET value = 0 WHERE period < '2020-07-01'"))
+    session.commit()
+    return clean and _reports(session, "unexplained zeros")
 
 
 def _hole_after_publish(session: Session) -> bool:
@@ -191,6 +208,8 @@ FAULTS: dict[str, Callable[[Session], bool]] = {
     "new series served before its checks": _served_before_publish,
     "truncated series published": _published_truncated,
     "hole after publication": _hole_after_publish,
+    "hole with no reason": _hole_without_reason,
+    "zeros that mean no figure": _zeros_for_no_figure,
     "routine update raises an alarm": _routine_update_flagged,
     "scheduled job gone quiet": _silent_job,
 }

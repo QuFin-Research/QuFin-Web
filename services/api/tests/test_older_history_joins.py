@@ -10,9 +10,10 @@ import pytest
 
 from app.connectors.boj import BojClient, BojError, parse
 from app.connectors.eurostat import EurostatClient
-from app.data.contract_records import base_year_breaks
+from app.data.contract_records import BREAKS, EURO_ENTRY, base_year_breaks
 from app.data.h41_history import RELEASES
 from app.data.licences import licence_reason
+from app.data.oecd_bop_archive import JOINS, OLDER_QUARTERS
 from app.domain.changes import change_measures
 from app.domain.scorecard import momentum, transform
 from app.jobs import ingest_eurostat, ingest_mof
@@ -126,3 +127,25 @@ def test_the_feds_weeks_before_fred_are_complete_and_dated_by_their_release():
     assert [(v.period, v.realtime_start) for v in older] == [
         (date(2002, 12, 4), date(2002, 12, 5))  # FRED wins the shared week
     ]
+
+
+def test_the_oecd_archive_covers_every_quarter_to_each_join():
+    assert set(OLDER_QUARTERS) == set(JOINS)
+    for series_id, quarters in OLDER_QUARTERS.items():
+        joined, equal = JOINS[series_id]
+        periods = [p for p, _ in quarters]
+        assert periods[0] == date(1990, 1, 1) and equal >= 24
+        assert len(periods) == (joined.year - 1990) * 4 == len(set(periods))
+        assert max(periods) < joined
+
+
+def test_an_older_base_year_fills_a_hole_in_the_middle_of_a_series():
+    joins = [b.effective for b in BREAKS if b.series_id == "ESTAT_RETAIL_IE"]
+    assert (
+        joins == [date(2005, 2, 1), date(2021, 1, 1)] == list(base_year_breaks("ESTAT_RETAIL_IE"))
+    )
+
+
+def test_a_country_that_joined_the_euro_has_its_reserves_break():
+    registered = {(b.series_id, b.effective) for b in BREAKS}
+    assert set(EURO_ENTRY.items()) <= registered and len(EURO_ENTRY) == 17

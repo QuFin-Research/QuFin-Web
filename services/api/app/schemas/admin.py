@@ -126,6 +126,14 @@ class ScorecardStatus(ApiModel):
     data_loaded_at: datetime | None  # the newest ingest of any series
 
 
+class OpsAlert(ApiModel):
+    """Something in the running of QuFin that needs an admin now."""
+
+    level: Literal["error", "warning"]
+    title: str
+    detail: str
+
+
 class AdminStatus(ApiModel):
     data: DataOrigin = Field(default="live", description=ORIGIN_DESCRIPTION)
     scorecard: ScorecardStatus
@@ -133,6 +141,7 @@ class AdminStatus(ApiModel):
     last_run: JobRun | None
     running: bool
     next_refresh_allowed_at: datetime | None
+    alerts: list[OpsAlert]  # worst first; empty when everything runs
 
 
 class RefreshRequest(ApiModel):

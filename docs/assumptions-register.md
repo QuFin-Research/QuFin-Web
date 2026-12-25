@@ -1253,7 +1253,7 @@ Turkey's services balance gained 1991 Q4 (`OECD_BOP_SBAL_TUR`, reloaded). In `do
 series (Australian Bureau of Statistics) are still not reached, and 169 have not had their older tables searched
 (88 of them are the OECD series that answered now).
 
-**Open, for the owner: Turkey, 1991 Q4.** In the five OECD balance of payments series of Turkey (`GCRE`, `GDEB`,
+**Settled the same day (removed): Turkey, 1991 Q4.** In the five OECD balance of payments series of Turkey (`GCRE`, `GDEB`,
 `SBAL`, `SCRE`, `SDEB`) the first value is the whole year 1991, not a quarter: goods exports are 13,593 against
 3,303 to 4,161 in the quarters of 1992. The OECD publishes it so. The first true quarter is 1992 Q1.
 
@@ -1261,3 +1261,81 @@ The current values of 1,919 monthly and quarterly series were scanned for the sa
 of a year); only Turkey's are affected. Eight series jump more than 50 times in level inside their history
 (`BIS_CBPOL_BR`, `BIS_DSSFIN_SK`, `BIS_DSSNFC_GR`, `BIS_IDS_BY`, `BIS_IDS_RO`, `ESTAT_BOP_IIPN_IS`, `IMF_RES_SVK`,
 `OECD_BOP_KABAL_CHN`); their reasons were not checked at the publisher.
+
+## Refresh, backup and late publishers, 25 Dec 2026
+
+**The automatic refresh had stopped on 22 Dec.** It started only at sign-in and one failed look ended it
+("database is locked" was reproduced on 25 Dec). Now the watcher waits up to 60 seconds for the database,
+carries on after a failed look, and Windows starts it again within 15 minutes if it is not running
+(`scripts/schedule-tasks.ps1`). The lock of a closed program is replaced at once. It needs the owner to be
+signed in to the computer.
+
+**Failures are shown in the app** (`app/jobs/ops_alerts.py`, the admin banner): refresh stopped or failed, a
+source that refused, a load waiting for review, a late or missing backup, the daily check's errors. The
+dashboard button no longer hides a stopped refresh: the scheduler leaves its own heartbeat.
+
+**Backup:** every day at 03:00, a checked and compressed copy, seven kept (`app/jobs/backup.py`). The second
+copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set, so all copies are on one disk.
+
+**The 23 late series, checked against what each publisher holds** (`app/data/publisher_schedules.py`):
+
+| Series | Finding | Done |
+|---|---|---|
+| Australia, 2 and 10-year yields | The RBA releases table F2 weekly, on Fridays, to two business days earlier; QuFin expected it daily | Date corrected: next 29 Dec |
+| United Kingdom, 2-year yield | The Bank of England paused its curves for Christmas and resumes on 4 Jan 2027, on new data providers from the curve of 18 Dec | Date corrected |
+| 20 others (Albania 9, IMF 6, Greece, Malta, India, Spain, Australia's business confidence) | The publisher has the newer month for other countries, not for these | Recorded; they stay overdue and unusable until a value arrives |
+
+- **Estimate, not observation:** for sources without vintages the stored release dates of past periods are
+  derived from a rule, so a country that always reports later than its peers is called late. Only dates seen
+  from November 2026 on are real. The lag of these 20 is to be measured once enough real dates exist.
+- **Holidays:** the RBA's closed days (25 and 28 Dec, 1 Jan) come from its holiday list as a search engine shows
+  it; its site refuses our program.
+- **Real unit labour costs, Australia:** the stored code was missing; `sync-taxonomy` set it.
+
+### Jumps, gaps and older tables, 25 Dec 2026
+
+- **Eight large jumps:** none is a data error. Six are real events (Brazil's rate at the Collor plan,
+  Belarus's first Eurobonds, China's capital account near zero, Iceland's bank estates, Romania's
+  return to bond markets, Slovak central bank bills). Two are changes of method, now registered as
+  breaks: Greek company bonds (2010 Q2, cause not documented) and Slovak reserves at euro entry.
+- **Euro entry:** the same fall in reserves was found in 16 more countries (by 8 to 93%) and
+  registered. Claims in euro and on the euro area stop counting as reserves on that day.
+- **Gaps inside a series:** 48 series had missing periods with no reason recorded; no check looked for
+  them. 47 are gaps in the publisher's own data, each confirmed and noted. Irish retail volume lacked
+  191 months (2005-02 to 2020-12) that Eurostat holds on its 2015 base; they are now joined with two
+  base-year breaks. The doctor reports a new gap without a reason as an error every day.
+- **OECD archive** (`sdmx.oecd.org/archive`): searched for 106 series. For most it starts in the same
+  month. Ten balance of payments series of Brazil, Israel, Mexico and Turkey are equal to it for the
+  first 24 to 60 shared quarters and are joined back to 1990. Others differ from the first
+  shared quarter and are not joined. Turkey's 1991 Q4 now holds the quarter, not the whole year.
+- **History check (`verify-coverage`):** completed for 78 series at 8 publishers with no difference. Four OECD
+  series for India are still to be checked: the OECD asked for a pause (429).
+- **Late-start reasons, Asia and Pacific:** 32 re-read. One was wrong: Hong Kong's retail survey is
+  online from 1981 as scanned monthly reports, still to be read. Reasons that rest on search text
+  only say so.
+- **Coverage declarations:** 834 added; the series left have an older table to decide on or a search
+  still open.
+- **Open, owner's decision:** 137 monthly balance of payments series replaced quarterly ones that
+  start up to 14 years earlier, so older years were lost in the swap of 9 Dec 2026.
+- **Zeros that mean no figure:** Census writes 0 for total residential and nonresidential
+  construction in 1993 to 2001, the World Bank for Venezuela's trade in 1991 to 2011, and Eurostat for
+  Lithuania's external assets, liabilities and net position in 1995 and 1996. QuFin had stored them
+  as data. They are now dropped at every load (`app/data/placeholder_zeros.py`), and the doctor
+  reports any new series that opens with zeros or is mostly zeros. Nine others were looked at and
+  kept as published; for seven capital accounts the publisher does not say what 0 means.
+- **ECB reserves excluding gold, 2013:** the ECB's table is 18 to 20% below the ECB's own monthly
+  template in all of 2013 and equal within 0.4% from January 2014. Kept as published, registered as
+  a suspect value.
+- **Swiss 3-month bill yield:** 1990 and 1991 joined from the Swiss National Bank's own workbook,
+  equal in all 184 shared months.
+- **Late-start reasons, Europe, America and other older tables:** 95 more series re-read. Wrong
+  reasons were corrected for the US public debt, Japan's investment position and US construction.
+- **Added: 10-year government bond yields for 27 EU countries** (Eurostat `irt_lt_mcby_m`, 13 of
+  them from January 1990). The ECB produces them; Eurostat's copy starts earlier for seven countries
+  and agrees within 0.15 points (mostly 0.01). The 14 late starts were searched at the ECB, in
+  the OECD archive and at FRED.
+- **ECB data portal:** its robots.txt names and refuses several automated programs. QuFin's own daily
+  load uses it. Open, the owner's decision; no other request is made to it until then.
+- **Open, owner's decision:** US factory series on the older classification (1958 to 2001) are 2 to
+  7% higher than today's. Canada's older tables were joined with gaps of up to 6.3%; one rule should
+  apply to both.

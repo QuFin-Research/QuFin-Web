@@ -11,6 +11,7 @@ import { adminAvailable } from '../api/service';
 import {
   coverageLine,
   formatAgo,
+  hasFailure,
   isStaff,
   needsAttention,
   scorecardBadge
@@ -39,14 +40,14 @@ export function AdminStatusBanner() {
       // Storage blocked: show the banner only.
       return;
     }
-    toast.warning(coverageLine(status.coverage), {
+    toast.warning(status.alerts[0]?.title ?? coverageLine(status.coverage), {
       description: `Scorecard: ${scorecardBadge(status.scorecard.state).label.toLowerCase()}.`
     });
   }, [status, attention]);
 
   if (!enabled || !status) return null;
   const badge = scorecardBadge(status.scorecard.state);
-  const bad = status.scorecard.state === 'stale' || status.lastRun?.status === 'failed';
+  const bad = hasFailure(status);
   return (
     <div className='px-4 pt-3 md:px-6'>
       <Alert variant={bad ? 'destructive' : 'default'}>
@@ -55,6 +56,15 @@ export function AdminStatusBanner() {
           {status.running ? ' · refresh running' : ''}
         </AlertTitle>
         <AlertDescription>
+          {status.alerts.length > 0 && (
+            <ul className='list-disc space-y-1 pl-4'>
+              {status.alerts.map((a) => (
+                <li key={a.title}>
+                  <span className='font-medium'>{a.title}.</span> {a.detail}
+                </li>
+              ))}
+            </ul>
+          )}
           <span>
             {coverageLine(status.coverage)} {status.scorecard.reason} Last refresh:{' '}
             {status.lastRun
