@@ -88,4 +88,4 @@ def test_a_year_filed_as_a_quarter_is_never_stored(db_session):  # noqa: F811
     stored = db_session.scalars(
         select(MacroObservationRow.period).where(MacroObservationRow.series_id == sid)
     ).all()
-    assert sorted(stored) == [first, second]
+    assert sorted(stored) == [date(1992, 1, 1), date(1992, 4, 1)]
