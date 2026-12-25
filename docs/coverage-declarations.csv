@@ -1330,6 +1330,33 @@ ESTAT_IP_SE,2000-01-01,2026-09-01,Monthly,2026-12-19,"docs/assumptions-register.
 ESTAT_IP_SI,1998-01-01,2026-09-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_IP_SK,2000-01-01,2026-09-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_IP_TR,1990-01-01,2026-09-01,Monthly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
+ESTAT_LTY_AT,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_BE,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_BG,2003-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_CY,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_CZ,2000-04-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_DE,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_DK,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_EE,2020-06-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_EL,1992-09-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_ES,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_FI,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_FR,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_HR,2005-12-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_HU,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_IE,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_IT,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_LT,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_LU,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_LV,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_MT,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_NL,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_PL,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_PT,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_RO,2005-04-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_SE,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_SI,2002-03-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_LTY_SK,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
 ESTAT_RETAIL_AL,2005-01-01,2026-09-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_RETAIL_AT,2000-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_RETAIL_BE,1998-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
@@ -1540,11 +1567,14 @@ OECD_BOP_GCRE_CHN,1998-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-r
 OECD_BOP_GCRE_COL,2000-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
 OECD_BOP_GCRE_GBR,1990-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 OECD_BOP_GCRE_IND,1990-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
+OECD_BOP_GCRE_ISR,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Jumps, gaps and older tables, 25 Dec 2026"
 OECD_BOP_GCRE_JPN,1996-01-01,2026-07-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, reason found at the producer (HISTORY_NOTES)"
 OECD_BOP_GCRE_KOR,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
+OECD_BOP_GCRE_MEX,1990-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Jumps, gaps and older tables, 25 Dec 2026"
 OECD_BOP_GCRE_NZL,1990-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 OECD_BOP_GCRE_RUS,1994-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
 OECD_BOP_GCRE_SAU,2006-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
+OECD_BOP_GCRE_TUR,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Jumps, gaps and older tables, 25 Dec 2026"
 OECD_BOP_GCRE_ZAF,1990-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 OECD_BOP_GDEB_ARG,2006-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
 OECD_BOP_GDEB_AUS,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
@@ -1554,11 +1584,14 @@ OECD_BOP_GDEB_CHN,1998-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-r
 OECD_BOP_GDEB_COL,2000-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
 OECD_BOP_GDEB_GBR,1990-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 OECD_BOP_GDEB_IND,1990-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
+OECD_BOP_GDEB_ISR,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Jumps, gaps and older tables, 25 Dec 2026"
 OECD_BOP_GDEB_JPN,1996-01-01,2026-07-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, reason found at the producer (HISTORY_NOTES)"
 OECD_BOP_GDEB_KOR,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
+OECD_BOP_GDEB_MEX,1990-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Jumps, gaps and older tables, 25 Dec 2026"
 OECD_BOP_GDEB_NZL,1990-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 OECD_BOP_GDEB_RUS,1994-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
 OECD_BOP_GDEB_SAU,2006-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
+OECD_BOP_GDEB_TUR,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Jumps, gaps and older tables, 25 Dec 2026"
 OECD_BOP_GDEB_ZAF,1990-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 OECD_BOP_IN1BAL_ARG,2006-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
 OECD_BOP_IN1BAL_AUS,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
@@ -1576,6 +1609,7 @@ OECD_BOP_IN1BAL_SAU,2006-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions
 OECD_BOP_IN1BAL_ZAF,1990-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 OECD_BOP_IN2BAL_ARG,2006-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
 OECD_BOP_IN2BAL_AUS,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
+OECD_BOP_IN2BAL_BRA,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Jumps, gaps and older tables, 25 Dec 2026"
 OECD_BOP_IN2BAL_CAN,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 OECD_BOP_IN2BAL_CHL,2003-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
 OECD_BOP_IN2BAL_CHN,1998-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, reason found at the producer (HISTORY_NOTES)"
@@ -1615,6 +1649,7 @@ OECD_BOP_SBAL_KOR,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-r
 OECD_BOP_SBAL_NZL,1990-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 OECD_BOP_SBAL_RUS,1994-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
 OECD_BOP_SBAL_SAU,2006-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
+OECD_BOP_SBAL_TUR,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Jumps, gaps and older tables, 25 Dec 2026"
 OECD_BOP_SBAL_ZAF,1990-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 OECD_BOP_SCRE_ARG,2006-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
 OECD_BOP_SCRE_AUS,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
@@ -1629,6 +1664,7 @@ OECD_BOP_SCRE_KOR,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-r
 OECD_BOP_SCRE_NZL,1990-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 OECD_BOP_SCRE_RUS,1994-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
 OECD_BOP_SCRE_SAU,2006-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
+OECD_BOP_SCRE_TUR,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Jumps, gaps and older tables, 25 Dec 2026"
 OECD_BOP_SCRE_ZAF,1990-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 OECD_BOP_SDEB_ARG,2006-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
 OECD_BOP_SDEB_AUS,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
@@ -1643,6 +1679,7 @@ OECD_BOP_SDEB_KOR,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-r
 OECD_BOP_SDEB_NZL,1990-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 OECD_BOP_SDEB_RUS,1994-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
 OECD_BOP_SDEB_SAU,2006-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
+OECD_BOP_SDEB_TUR,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Jumps, gaps and older tables, 25 Dec 2026"
 OECD_BOP_SDEB_ZAF,1990-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 OECD_CA_ARG,2006-01-01,2026-04-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, start read at the publisher (docs/actual-start-dates.csv)"
 OECD_CA_AUS,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
@@ -2024,30 +2061,3 @@ XTNTVA01INM667S,1990-01-01,2026-10-01,Monthly,2026-12-24,docs/intake-records.csv
 XTNTVA01ITM667S,1990-01-01,2026-09-01,Monthly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 XTNTVA01JPM667S,1990-01-01,2026-10-01,Monthly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 XTNTVA01NZM667S,1990-01-01,2026-10-01,Monthly,2026-12-24,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_AT,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_BE,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_BG,2003-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_CY,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_CZ,2000-04-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_DE,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_DK,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_EE,2020-06-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_ES,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_FI,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_FR,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_EL,1992-09-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_HR,2005-12-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_HU,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_IE,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_IT,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_LT,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_LU,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_LV,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_MT,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_NL,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_PL,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_PT,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_RO,2005-04-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_SE,1990-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_SI,2002-03-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
-ESTAT_LTY_SK,2001-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record

@@ -1308,7 +1308,8 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
   month. Ten balance of payments series of Brazil, Israel, Mexico and Turkey are equal to it for the
   first 24 to 60 shared quarters and are joined back to 1990. Others differ from the first
   shared quarter and are not joined. Turkey's 1991 Q4 now holds the quarter, not the whole year.
-- **History check (`verify-coverage`):** completed for 73 series at 7 publishers with no difference.
+- **History check (`verify-coverage`):** completed for 78 series at 8 publishers with no difference. Four OECD
+  series for India are still to be checked: the OECD asked for a pause (429).
 - **Late-start reasons, Asia and Pacific:** 32 re-read. One was wrong: Hong Kong's retail survey is
   online from 1981 as scanned monthly reports, still to be read. Reasons that rest on search text
   only say so.
