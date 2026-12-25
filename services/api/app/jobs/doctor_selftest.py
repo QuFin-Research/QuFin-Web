@@ -105,6 +105,14 @@ def _new_series_values() -> Points:
     return points(date.fromisoformat(rec.offered_first), date.fromisoformat(rec.offered_last))
 
 
+def _hole_without_reason(session: Session) -> bool:
+    load(session, "INDPRO", points())
+    clean = not _reports(session, "unexplained hole")
+    session.execute(text("DELETE FROM macro_observations WHERE period = '2022-03-01'"))
+    session.commit()
+    return clean and _reports(session, "unexplained hole")
+
+
 def _served_before_publish(session: Session) -> bool:
     load(session, NEW, _new_series_values())
     store = MacroStore(session)
@@ -191,6 +199,7 @@ FAULTS: dict[str, Callable[[Session], bool]] = {
     "new series served before its checks": _served_before_publish,
     "truncated series published": _published_truncated,
     "hole after publication": _hole_after_publish,
+    "hole with no reason": _hole_without_reason,
     "routine update raises an alarm": _routine_update_flagged,
     "scheduled job gone quiet": _silent_job,
 }

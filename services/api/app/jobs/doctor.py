@@ -34,10 +34,12 @@ from app.data.country_sources import COUNTRY_SOURCES, portal_label
 from app.data.defects import DEFECTS
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID
+from app.data.match_quality import HISTORY_NOTES
 from app.data.publisher_schedules import late_note
 from app.data.taxonomy import COUNTRIES, COUNTRY_BY_ISO2, TaxonomyError, canonical_code
 from app.domain import contract
 from app.domain.harmonize import adjustment_tag
+from app.domain.intake import load_records
 from app.jobs import intake_check
 from app.jobs.check_data import LAG_WINDOW, macro_status
 from app.jobs.ingest_fred import replaced_series, stale_series
@@ -404,6 +406,31 @@ class _Run:
                 "tiers 1 and 2 hold no series; doctor --gaps lists each with its tier 3 portal",
             )
 
+    def holes(self) -> None:
+        """Periods missing inside a series with no reason recorded (rule 40.4)."""
+        rows = self.session.execute(
+            text(
+                "SELECT s.id, s.frequency, MIN(o.period), MAX(o.period), COUNT(DISTINCT o.period) "
+                "FROM macro_series s JOIN macro_observations o ON o.series_id = s.id "
+                "WHERE s.lifecycle = 'live' AND o.realtime_end = '9999-12-31' "
+                "AND o.value IS NOT NULL GROUP BY s.id, s.frequency"
+            )
+        ).all()
+        recorded = load_records()
+        for series_id, frequency, first, last, count in rows:
+            step = {"Monthly": 1, "Quarterly": 3, "Annual": 12}.get(frequency.split(",")[0])
+            if step is None or series_id in HISTORY_NOTES or series_id in recorded:
+                continue
+            a, b = date.fromisoformat(str(first)[:10]), date.fromisoformat(str(last)[:10])
+            missing = ((b.year - a.year) * 12 + b.month - a.month) // step + 1 - count
+            if missing > 0:
+                self.add(
+                    "unexplained hole",
+                    "error",
+                    series_id,
+                    f"{missing} periods missing between {a} and {b}, no reason recorded",
+                )
+
     def countries(self) -> None:
         if len(COUNTRIES) != EXPECTED_COUNTRIES:
             self.add(
@@ -434,6 +461,7 @@ CHECKS: Sequence[str] = (
     "duplicates",
     "catalog",
     "frozen",
+    "holes",
     "countries",
     "gaps",
     "contract_rules",

@@ -12,6 +12,7 @@ from app.connectors.sdmx import SdmxError
 from app.data.gap_ids import NOT_THE_PERIOD, OECD_FLOW_BY_ID
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, OECD_SERIES, start_for
 from app.data.macro_ids import OECD_MACRO, UNE_FLOW, UNE_KEY
+from app.data.oecd_bop_archive import OLDER_QUARTERS
 from app.data.oecd_calendar import oecd_quarterly_release, oecd_release
 from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
@@ -91,6 +92,13 @@ def ingest(
             observations = [
                 (p, v) for p, v in fetched.observations if v is not None and p not in wrong
             ]
+            if observations:  # the live table wins every quarter it holds
+                first = min(p for p, _ in observations)
+                observations = [
+                    (p, v)
+                    for p, v in OLDER_QUARTERS.get(series_id, ())
+                    if start_for(series_id, start) <= p < first
+                ] + observations
             _check_complete(
                 series_id,
                 observations,

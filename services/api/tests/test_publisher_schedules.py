@@ -85,7 +85,12 @@ def test_a_year_filed_as_a_quarter_is_never_stored(db_session):  # noqa: F811
 
     sid = "OECD_BOP_GCRE_TUR"
     ingest_oecd.ingest(Client(), db_session, [sid], today=date(2026, 12, 25), sleep=lambda _s: None)
-    stored = db_session.scalars(
-        select(MacroObservationRow.period).where(MacroObservationRow.series_id == sid)
-    ).all()
-    assert sorted(stored) == [date(1992, 1, 1), date(1992, 4, 1)]
+    stored = dict(
+        db_session.execute(
+            select(MacroObservationRow.period, MacroObservationRow.value).where(
+                MacroObservationRow.series_id == sid
+            )
+        ).all()
+    )
+    assert stored[date(1991, 10, 1)] == 4118.0  # the quarter, from the OECD's archive
+    assert min(stored) == date(1990, 1, 1) and stored[date(1992, 1, 1)] == 3550.0

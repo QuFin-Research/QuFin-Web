@@ -12,6 +12,7 @@ from datetime import date
 from app.data.au_ids import ABS_SERIES, RBA_SERIES
 from app.data.gap_ids import EARLIER_BASE
 from app.data.mof_ids import MOF_SERIES
+from app.data.oecd_bop_archive import ARCHIVE, JOINS
 from app.data.sg_ids import SG_SERIES
 from app.data.statcan_ids import BOC_EARLIER, EARLIER
 
@@ -40,7 +41,71 @@ class Remediation:
 
 
 _SC = "Statistics Canada"
+# On joining the euro a country's claims in euro, and on the euro area, stop being foreign reserves.
+EURO_ENTRY: dict[str, date] = {
+    f"IMF_RES_{iso3}": date(year, 1, 1)
+    for year, members in {
+        1999: ("AUT", "BEL", "FIN", "IRL", "NLD", "PRT"),
+        2001: ("GRC",),
+        2007: ("SVN",),
+        2008: ("CYP", "MLT"),
+        2009: ("SVK",),
+        2011: ("EST",),
+        2014: ("LVA",),
+        2015: ("LTU",),
+        2023: ("HRV",),
+        2026: ("BGR",),
+    }.items()
+    for iso3 in members
+} | {"TRESEGESM052N": date(1999, 1, 1)}  # Spain
 BREAKS: tuple[Break, ...] = (
+    *(
+        Break(
+            series_id,
+            joined,
+            "method change",
+            "National Bank of Slovakia, reserves reporting after 1 January 2009 (nbs.sk); the "
+            "stored steps, read on 2026-12-25",
+            "The country joined the euro: claims in euro and on the euro area no longer count as "
+            "reserves. The fall in this month is a change of definition, not a use of reserves.",
+        )
+        for series_id, joined in EURO_ENTRY.items()
+    ),
+    Break(
+        "BIS_DSSNFC_GR",
+        date(2010, 4, 1),
+        "method change",
+        "ECB securities statistics for Greece (SEC, F33000), compared on 2026-12-25",
+        "Falls from 27.5 to 0.07 billion dollars. The ECB's figures drop the same way between May "
+        "and June 2010, so the step is the source's; no document stating the cause was found.",
+    ),
+    *(
+        Break(
+            series_id,
+            joined,
+            "table boundary",
+            f"{ARCHIVE}, then OECD DF_BOP (BPM6), compared on 2026-12-25",
+            f"Older quarters follow the fifth edition of the IMF manual, later ones the sixth. "
+            f"Equal in the first {equal} shared quarters.",
+        )
+        for series_id, (joined, equal) in JOINS.items()
+    ),
+    Break(
+        "ESTAT_RETAIL_IE",
+        date(2005, 2, 1),
+        BASE_YEAR,
+        "Eurostat sts_trtu_m, 2021 = 100 to 2005-01 then 2015 = 100, read on 2026-12-25",
+        "The 2021 base has no values from here to 2020-12, so the 2015 base fills them. It reads "
+        "31% higher in the 61 shared months to 2005-01 (ratio 0.760 to 0.762).",
+    ),
+    Break(
+        "ESTAT_RETAIL_IE",
+        date(2021, 1, 1),
+        BASE_YEAR,
+        "Eurostat sts_trtu_m, 2015 = 100 to 2020-12 then 2021 = 100, read on 2026-12-25",
+        "The new base also carries revised figures: its ratio to the old one moves from 0.71 to "
+        "0.83 in the 36 shared months of 2021 to 2023. No change is calculated across it.",
+    ),
     Break(
         "ESTAT_RETAIL_SE",
         date(2023, 1, 1),

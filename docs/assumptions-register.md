@@ -1291,3 +1291,28 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
 - **Holidays:** the RBA's closed days (25 and 28 Dec, 1 Jan) come from its holiday list as a search engine shows
   it; its site refuses our program.
 - **Real unit labour costs, Australia:** the stored code was missing; `sync-taxonomy` set it.
+
+### Jumps, gaps and older tables, 25 Dec 2026
+
+- **Eight large jumps:** none is a data error. Six are real events (Brazil's rate at the Collor plan,
+  Belarus's first Eurobonds, China's capital account near zero, Iceland's bank estates, Romania's
+  return to bond markets, Slovak central bank bills). Two are changes of method, now registered as
+  breaks: Greek company bonds (2010 Q2, cause not documented) and Slovak reserves at euro entry.
+- **Euro entry:** the same fall in reserves was found in 16 more countries (by 8 to 93%) and
+  registered. Claims in euro and on the euro area stop counting as reserves on that day.
+- **Gaps inside a series:** 48 series had missing periods with no reason recorded; no check looked for
+  them. 47 are gaps in the publisher's own data, each confirmed and noted. Irish retail volume lacked
+  191 months (2005-02 to 2020-12) that Eurostat holds on its 2015 base; they are now joined with two
+  base-year breaks. The doctor reports a new gap without a reason as an error every day.
+- **OECD archive** (`sdmx.oecd.org/archive`): searched for 106 series. For most it starts in the same
+  month. Ten balance of payments series of Brazil, Israel, Mexico and Turkey are equal to it for the
+  first 24 to 60 shared quarters and are joined back to 1990. Others differ from the first
+  shared quarter and are not joined. Turkey's 1991 Q4 now holds the quarter, not the whole year.
+- **History check (`verify-coverage`):** completed for 74 series at 7 publishers with no difference.
+- **Late-start reasons, Asia and Pacific:** 32 re-read. One was wrong: Hong Kong's retail survey is
+  online from 1981 as scanned monthly reports, still to be read. Reasons that rest on search text
+  only say so.
+- **Coverage declarations:** 834 added; the series left have an older table to decide on or a search
+  still open.
+- **Open, owner's decision:** 137 monthly balance of payments series replaced quarterly ones that
+  start up to 14 years earlier, so older years were lost in the swap of 9 Dec 2026.

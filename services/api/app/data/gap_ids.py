@@ -1475,7 +1475,9 @@ EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
 # stay as published, so the join is a base-year break (`contract_records.BREAKS`) and no change is
 # calculated across it. Sweden (25 Dec 2026): 2015 = 100 runs 1991-01 to 2023-12, 2021 = 100 from
 # 2023-01; Statistics Sweden's own table has no total before 2023 on the new base either.
-EARLIER_BASE: dict[str, str] = {"ESTAT_RETAIL_SE": "I15"}
+# Ireland (25 Dec 2026): 2021 = 100 has 2000-01 to 2005-01 and then none to 2021-01; 2015 = 100
+# has every month from 2000-01 to 2023-12 and fills the 191 months between.
+EARLIER_BASE: dict[str, str] = {"ESTAT_RETAIL_SE": "I15", "ESTAT_RETAIL_IE": "I15"}
 
 # Values a publisher files under a period they do not belong to; never stored (owner, 25 Dec 2026).
 # Turkey's balance of payments at the OECD opens with 1991 Q4, which holds the whole year 1991:
