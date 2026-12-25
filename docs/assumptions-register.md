@@ -789,7 +789,7 @@ was read live first: see `docs/bis-probe-2026-11-17.md`.
 | Euro area debt service ratios not applicable | Decision | The BIS publishes the debt service ratios by country only, with no euro area aggregate (queries for XM and 4U return no data, 16 Dec 2026), and no other producer compiles one. Marked not applicable in the coverage matrix and the doctor (`NOT_PUBLISHED_FOR`). |
 | Euro area commercial property prices and composite leading indicator left as gaps | Decision | The ECB's euro area commercial property indicator (RESC, 19 members) stops at 2025 Q4, almost a year behind, so it would be flagged overdue at once; the BIS commercial property dataset has no euro area series. The OECD composite leading indicator has no euro area aggregate (only G4E, the four large European economies, which is a different set), and the Commission's sentiment indicator is a different concept (rule 10). Checked 16 Dec 2026. |
 | Japan 2-year yield from the Ministry of Finance | Decision | `MOF_JGB_2Y`: the 2-year point of the Ministry's JGB benchmark interest-rate table, daily, loaded from 1990 (the file starts 1974) to 14 Dec 2026 (1.8 per cent), from the history file and the current-month file. Same concept as the US, euro area and UK 2-year yields (rule 18); change in points (rule 22). Dated the next business day; Japanese holidays are not tracked, so a day after a holiday errs late (rule 9). |
-| Japan international investment position and trade balance from the Ministry of Finance | Decision | `MOF_IIP_NET`, `MOF_IIP_ASSETS`, `MOF_IIP_LIAB`: the Ministry's quarterly estimate workbook (`qiipm6.xls`, old Excel format, read with the project's own .xls reader), billions of yen, unadjusted stocks, end of March 2015 to end of September 2026 (47 quarters; assets less liabilities equals net in each). The file starts at the 2014 switch to BPM6; older quarters are only at the Bank of Japan, which is not used (licence register). Dated the 10th of the third month after the quarter. `MOF_BOP_TRADE_SA`: goods and services balance, seasonally adjusted, monthly from January 1996 to October 2026 (100 million yen), from the Ministry's balance of payments table 6s-a-2 (Shift-JIS CSV); the newest months are preliminary and revised; dated the 12th of the second month after, erring late. Net position and balance are changed in points of their own unit; assets and liabilities in percent (rule 22). |
+| Japan international investment position and trade balance from the Ministry of Finance | Decision | `MOF_IIP_NET`, `MOF_IIP_ASSETS`, `MOF_IIP_LIAB`: the Ministry's quarterly estimate workbook (`qiipm6.xls`, old Excel format, read with the project's own .xls reader), billions of yen, unadjusted stocks, end of March 2015 to end of September 2026 (47 quarters; assets less liabilities equals net in each). The file starts at the 2014 switch to BPM6; older quarters are only at the Bank of Japan (not used until 25 Dec 2026, when 2014 was joined). Dated the 10th of the third month after the quarter. `MOF_BOP_TRADE_SA`: goods and services balance, seasonally adjusted, monthly from January 1996 to October 2026 (100 million yen), from the Ministry's balance of payments table 6s-a-2 (Shift-JIS CSV); the newest months are preliminary and revised; dated the 12th of the second month after, erring late. Net position and balance are changed in points of their own unit; assets and liabilities in percent (rule 22). |
 | Japan core consumer prices from e-Stat | Decision | `ESTAT_CPI_CORE_JP`: the Statistics Bureau's 2025-base Consumer Price Index (e-Stat table 0004052037, which holds the linked history from 1970), all Japan, item "all items, less fresh food and energy", change over the year, monthly from January 1990 to October 2026 (2.2 per cent). Chosen as the nearest Japanese definition of core (food and energy out, as the US series; the Bank of Japan's usual "core" removes fresh food only). Published rate, as the UK and euro area series (rule 22: change in points). Dated the 24th of the next month or the next business day; the Bureau publishes about the third Friday, so this errs late (rule 9). |
 | Japan industrial production and retail trade volume from the OECD | Decision | `OECD_IP_JPN` (production volume, industry excluding construction) and `OECD_RETAIL_JPN` (retail trade, volume of turnover): both from the OECD short-term statistics flow `DF_INDSERV` (version 4.3), seasonally adjusted, 2015=100, monthly, loaded from 1990 (the OECD holds 1955) to October and September 2026. They republish the Ministry of Economy, Trade and Industry's indices; METI answered 403 to the project's downloader (robots.txt and a workbook, 16 Dec 2026) and was not asked again (rule 28), so the producer's own values were not compared (rule 12): to do if METI grants access. The dataflow metadata names no third-party owner but carries the `NonProductionDataflow` flag, as the balance-of-payments flow does (open question, licence register). The OECD's retail volume is turnover deflated by the OECD; the concept note says each country's index has its own base. |
 | Japan property price indices from MLIT | Decision | `MLIT_RPPI_JP` (residential, monthly, April 2008 to August 2026) and `MLIT_CPPI_JP` (commercial, quarterly, Q2 2008 to Q2 2026): the Ministry's Real Estate Price Index, national, not seasonally adjusted, 2010=100, from the "latest data" Excel files linked on its index page (file names change each release, so the page is read first and each workbook is checked by sheet and header text). The official index starts in 2008. The BIS carries a longer Japan residential series (to 2025 Q4) but it stops a year back, so it is not used. The Ministry delayed releases in 2026 and published May to August (and Q1 and Q2) together on 11 Dec 2026; those periods are dated 11 Dec. Normal release: month-end of the second month after (rolled off weekends, late-erring). Until the Ministry catches up, the residential series shows overdue (rule 3), which is accurate. |
@@ -1173,3 +1173,91 @@ each it gives QuFin's first date, the publisher's own first date, and what is kn
   1 million dollars in every quarter read from BEA (1989 to 1992 and 2024 to 2026).
 - **Stopped by the load gate:** 1991 Q2 (+2,525) is small beside the values stored since 1999. It is
   real: secondary income was in surplus in 1991 Q1 and Q2.
+
+## Search for older tables behind the late starts, 25 Dec 2026
+
+The owner asked for every late start to be checked, not only within the table it is loaded from.
+`docs/actual-start-dates.csv` holds the result for each series; it replaces the counts of the first
+check above (`IEABC` has left the list, as it now starts in 1990).
+
+| Finding | Series |
+|---|---|
+| Older tables searched, nothing earlier for the same measure | 948 |
+| A reason is recorded | 73 |
+| An older or different version exists; using it needs the owner's decision | 228 |
+| Older tables not searched yet | 81 |
+| The publisher was not reached in this check | 114 |
+
+**Older data found that was not known before (81 series):**
+
+- **Sweden, retail sales volume** (`ESTAT_RETAIL_SE`): the same Eurostat table holds 1991 to 2023 on the
+  2015 base; the 2021 base, which is loaded, starts in 2023.
+- **Industrial production, 18 economies:** Eurostat's archive of past releases goes back to between 1980
+  and 1999. Yearly changes differ from ours by 0.1 (Germany) to 5.4 points (Slovakia) on average.
+- **Unemployment, Austria and Estonia:** the same archive has 1993 and 1997.
+- **Japan, balance of payments (10 series):** the note that only annual data exist before 1996 was wrong.
+  The Bank of Japan's discontinued monthly table runs from January 1985 to December 2001.
+- **Japan, investment position (3):** the Bank of Japan holds 2014 as well; 47 shared quarters are equal.
+- **United States, Federal Reserve total assets** (`WALCL`): the weekly releases show the same line before
+  December 2002 (read back to January 1997).
+- **Euro area, monthly balance of payments (8):** Eurostat holds the 19-member area from 1999.
+- **BIS debt securities (33):** the same file holds older figures at market value, in national currency or
+  from an older compilation (the United Kingdom's government debt from 1963, ours from 2020).
+- **Five others:** `BIS_CPP_SA`, `ECIALLCIV`, `JPNRGDPEXP`, `ONS_BOKI` and `ONS_IKBJ`.
+
+**How each source was searched**
+
+- **Eurostat:** every unit and adjustment in the same table, the whole catalogue and the archives of past
+  releases (industrial production and unemployment).
+- **BIS:** every version of the same series in the full data files.
+- **World Bank, IMF prices:** sister indicators; an annual rate starts 12 months after its index.
+- **FRED (22 series besides `IEABC`):** 10 settled at the publisher, 7 with an older version, 2 on the
+  reason already recorded, 3 open (`DHHNGSP`, `LRUNTTTTZAQ156S`, `WEI`).
+
+**Limits:** two recorded reasons (`IEABC` and Japan's balance of payments) proved wrong, so the reasons
+recorded before 25 Dec 2026 are to be read again at the publisher. The Reserve Bank of Australia (403), the
+Bureau of Labor Statistics and the Energy Information Administration refuse our program; the Australian
+Bureau of Statistics answered 503. Nothing was loaded or joined in this check.
+
+## Older history joined, 25 Dec 2026
+
+The owner approved repairing the five strongest gaps found above. Each was compared number by number
+first. Four were joined; one and part of another were not.
+
+| Series | Was | Now | Comparison with what was held |
+|---|---|---|---|
+| `WALCL`, Federal Reserve total assets | 2002-12-18 | 1996-06-26 | 28 shared weeks: all equal to the values first published; the present ones are 0.13% lower since the Fed moved discounts on its securities into assets on 18 Apr 2013 |
+| `ESTAT_RETAIL_SE`, Swedish retail volume | 2023-01 | 1991-01 | The 2015 base reads 12.7 to 13.7% higher in the 12 shared months |
+| `MOF_BOP_TRADE_SA`, Japan's goods and services balance | 1996-01 | 1990-01 | 72 shared months: mean gap 21 on 5,069 (100 million yen), single months 491 on average, 3,052 at most; correlation 0.96 |
+| `MOF_IIP_NET`, `MOF_IIP_ASSETS`, `MOF_IIP_LIAB`, Japan's investment position | 2015 Q1 | 2014 Q1 | Equal in all 47 shared quarters |
+
+- **Values stay as published.** Nothing is rescaled in the store; every join is in the break register.
+- **A new base year is not a movement.** Sweden's index steps down about 13% in January 2023 because its
+  unit changes. No change, score or momentum is calculated across a break of kind `base year`
+  (`app/domain/changes.py`, `app/domain/scorecard.py`); the level chart shows the step. Statistics Sweden's
+  own table has no total before 2023 on the new base either.
+- **Bank of Japan:** used for the first time, for the periods the Ministry of Finance no longer
+  carries. Its terms bar commercial use, so the four series carry the "License" tag.
+- **Not joined: Japan's other balance of payments series (9, from the OECD).** Ours are seasonally adjusted
+  US dollars; the Bank's older table is in yen. A join would need our own conversion, which is not published data.
+- **Not joined: German industrial production.** The archive goes back to 1980, but QuFin keeps data from 1990,
+  so it would add one year, on an older base; whether 1990 covers all of Germany was not confirmed.
+
+The list in `docs/actual-start-dates.csv` now has 1,443 series: `MOF_BOP_TRADE_SA` starts in 1990 and has left
+it, and 222 are left with an older or different version.
+
+## The remaining OECD start dates, 25 Dec 2026
+
+All 140 OECD series that start after 1990 have now been asked. None starts earlier at the OECD than here;
+Turkey's services balance gained 1991 Q4 (`OECD_BOP_SBAL_TUR`, reloaded). In `docs/actual-start-dates.csv` 7
+series (Australian Bureau of Statistics) are still not reached, and 169 have not had their older tables searched
+(88 of them are the OECD series that answered now).
+
+**Open, for the owner: Turkey, 1991 Q4.** In the five OECD balance of payments series of Turkey (`GCRE`, `GDEB`,
+`SBAL`, `SCRE`, `SDEB`) the first value is the whole year 1991, not a quarter: goods exports are 13,593 against
+3,303 to 4,161 in the quarters of 1992. The OECD publishes it so. The first true quarter is 1992 Q1.
+
+The current values of 1,919 monthly and quarterly series were scanned for the same fault (a first value the size
+of a year); only Turkey's are affected. Eight series jump more than 50 times in level inside their history
+(`BIS_CBPOL_BR`, `BIS_DSSFIN_SK`, `BIS_DSSNFC_GR`, `BIS_IDS_BY`, `BIS_IDS_RO`, `ESTAT_BOP_IIPN_IS`, `IMF_RES_SVK`,
+`OECD_BOP_KABAL_CHN`); their reasons were not checked at the publisher.

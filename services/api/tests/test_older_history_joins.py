@@ -1,0 +1,128 @@
+"""Histories joined on 25 Dec 2026: Japan (Bank of Japan), Sweden's retail base year, the Fed."""
+
+# ruff: noqa: F811
+
+from datetime import date
+from itertools import pairwise
+
+import httpx
+import pytest
+
+from app.connectors.boj import BojClient, BojError, parse
+from app.connectors.eurostat import EurostatClient
+from app.data.contract_records import base_year_breaks
+from app.data.h41_history import RELEASES
+from app.data.licences import licence_reason
+from app.domain.changes import change_measures
+from app.domain.scorecard import momentum, transform
+from app.jobs import ingest_eurostat, ingest_mof
+from app.jobs.ingest_fred import older_weeks
+from app.stores.macro import OPEN_END, MacroStore, Vintage
+from tests.test_macro_api import db_session  # noqa: F401  (fixture)
+
+
+def boj_body(code="BPBP6PN9", frequency="QUARTERLY", dates=(201404, 201501), values=(3.0, 9.0)):
+    return {
+        "RESULTSET": [
+            {
+                "SERIES_CODE": code,
+                "FREQUENCY": frequency,
+                "VALUES": {"SURVEY_DATES": list(dates), "VALUES": list(values)},
+            }
+        ]
+    }
+
+
+def test_quarters_and_months_are_dated_by_their_first_month():
+    assert parse(boj_body(), "BPBP6PN9", True) == [
+        (date(2014, 10, 1), 3.0),
+        (date(2015, 1, 1), 9.0),
+    ]
+    monthly = boj_body("X", "MONTHLY", (199511, 199512), (None, -2.0))
+    assert parse(monthly, "X", False) == [(date(1995, 12, 1), -2.0)]
+
+
+def test_a_missing_series_or_another_frequency_is_an_error():
+    with pytest.raises(BojError):
+        parse({"RESULTSET": []}, "BPBP6PN9", True)
+    with pytest.raises(BojError):
+        parse(boj_body(), "BPBP6PN9", False)
+
+
+class Ministry:
+    def iip(self, sheet, start):
+        return [(date(2015, 1, 1), 5.0), (date(2015, 4, 1), 6.0)]
+
+
+def test_the_ministry_wins_every_shared_quarter(db_session):
+    bank = BojClient(
+        transport=httpx.MockTransport(lambda r: httpx.Response(200, json=boj_body())),
+        sleep=lambda _s: None,
+    )
+    [result] = ingest_mof.ingest(
+        Ministry(), db_session, ["MOF_IIP_NET"], today=date(2026, 12, 25), boj=bank
+    )
+    assert result.error is None
+    store = MacroStore(db_session)
+    held = [(v.period, v.value) for v in store.as_of("MOF_IIP_NET")]
+    assert held == [(date(2014, 10, 1), 3.0), (date(2015, 1, 1), 5.0), (date(2015, 4, 1), 6.0)]
+    source = store.get_series("MOF_IIP_NET").source_name
+    assert "Bank of Japan" in (licence_reason("MOF_IIP_NET", None, source) or "")
+
+
+def test_nothing_is_loaded_when_the_bank_does_not_answer(db_session):
+    bank = BojClient(
+        transport=httpx.MockTransport(lambda r: httpx.Response(403)), sleep=lambda _s: None
+    )
+    [result] = ingest_mof.ingest(
+        Ministry(), db_session, ["MOF_IIP_NET"], today=date(2026, 12, 25), boj=bank
+    )
+    assert result.rows is None and MacroStore(db_session).list_series() == []
+
+
+def test_swedish_retail_joins_the_previous_base_without_rescaling(db_session):
+    def handler(request: httpx.Request):
+        months = {"I15": ["2022-12", "2023-01"], "I21": ["2023-01", "2023-02"]}
+        values = {"I15": {"0": 110.0, "1": 109.9}, "I21": {"0": 95.1, "1": 93.5}}
+        unit = request.url.params["unit"]
+        index = {m: i for i, m in enumerate(months[unit])}
+        body = {
+            "id": ["freq", "time"],
+            "size": [1, 2],
+            "dimension": {"time": {"category": {"index": index}}},
+            "value": values[unit],
+        }
+        return httpx.Response(200, json=body)
+
+    client = EurostatClient(transport=httpx.MockTransport(handler), sleep=lambda _s: None)
+    [result] = ingest_eurostat.ingest(
+        client, db_session, ["ESTAT_RETAIL_SE"], today=date(2026, 12, 25), sleep=lambda _s: None
+    )
+    assert result.error is None
+    held = [(v.period, v.value) for v in MacroStore(db_session).as_of("ESTAT_RETAIL_SE")]
+    assert held == [(date(2022, 12, 1), 110.0), (date(2023, 1, 1), 95.1), (date(2023, 2, 1), 93.5)]
+
+
+def test_no_change_is_calculated_across_a_new_base_year():
+    rebased = base_year_breaks("ESTAT_RETAIL_SE")
+    assert rebased == (date(2023, 1, 1),) and base_year_breaks("ESTAT_RETAIL_DE") == ()
+    points = [(date(2022, m, 1), 110.0) for m in range(1, 13)]
+    points += [(date(y, m, 1), 95.0) for y in (2023, 2024) for m in range(1, 13)]
+    assert min(v for _, v in transform(points, "yoy")) < -10  # the false fall without the guard
+    assert {v for _, v in transform(points, "yoy", rebased)} == {0.0}
+    assert {v for _, v in momentum(points, "Monthly", "pct", rebased)} == {0.0}
+    assert transform(points, "level", rebased) == points[12:]
+    assert change_measures(points[:14], "Monthly", "pct", rebased)[0].value == 0.0
+    assert [c.horizon for c in change_measures(points[:14], "Monthly", "pct", rebased)] == ["1m"]
+
+
+def test_the_feds_weeks_before_fred_are_complete_and_dated_by_their_release():
+    weeks = [w for w, _, _ in RELEASES]
+    assert weeks[0] == date(1996, 6, 26) and weeks[-1] == date(2002, 12, 11)
+    assert {(b - a).days for a, b in pairwise(weeks)} == {7}
+    assert all(1 <= (released - week).days <= 7 for week, released, _ in RELEASES)
+    fred = [Vintage(date(2002, 12, 11), date(2002, 12, 12), OPEN_END, 1.0)]
+    older = older_weeks(fred, date(2002, 12, 1))
+    assert [(v.period, v.realtime_start) for v in older] == [
+        (date(2002, 12, 4), date(2002, 12, 5))  # FRED wins the shared week
+    ]

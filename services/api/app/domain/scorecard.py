@@ -24,12 +24,13 @@ certain, never more bullish or bearish:
 
 import statistics
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from datetime import date
 
 from app.data.macro_catalog import ChangeKind
 from app.data.scorecard_catalog import ScoreSpec, Transform
+from app.domain.changes import crosses, since_last_base
 from app.domain.freshness import frequency_code
 
 PILLARS = ("growth", "inflation", "labour", "policy", "sentiment")
@@ -98,14 +99,18 @@ def to_monthly(
     return [(m, statistics.fmean(vs)) for m, vs in sorted(months.items())]
 
 
-def transform(points: Sequence[tuple[date, float]], kind: Transform) -> list[tuple[date, float]]:
+def transform(
+    points: Sequence[tuple[date, float]], kind: Transform, rebased: Collection[date] = ()
+) -> list[tuple[date, float]]:
+    """A year-on-year change is not taken across a new base year (`rebased`, rule 42)."""
     if kind == "level":
-        return list(points)
+        return since_last_base(list(points), rebased)
     by_period = dict(points)
     result = []
     for p, v in points:
-        prior = by_period.get(p.replace(year=p.year - 1))
-        if prior:
+        before = p.replace(year=p.year - 1)
+        prior = by_period.get(before)
+        if prior and not crosses(before, p, rebased):
             result.append((p, (v / prior - 1) * 100))
     return result
 
@@ -131,7 +136,10 @@ def history_score(points: Sequence[tuple[date, float]], frequency: str) -> float
 
 
 def momentum(
-    points: Sequence[tuple[date, float]], frequency: str, change: ChangeKind
+    points: Sequence[tuple[date, float]],
+    frequency: str,
+    change: ChangeKind,
+    rebased: Collection[date] = (),
 ) -> list[tuple[date, float]]:
     """Each period's change over one native step: three months, one quarter, one half year or one
     year (S1). A percent change is annualised; a change in points or own units is the difference."""
@@ -140,8 +148,9 @@ def momentum(
     result = []
     for p, v in points:
         y, m = divmod(p.month - 1 - months, 12)
-        prior = by_period.get(date(p.year + y, m + 1, 1))
-        if prior is None:
+        before = date(p.year + y, m + 1, 1)
+        prior = by_period.get(before)
+        if prior is None or crosses(before, p, rebased):
             continue
         if change == "diff":
             result.append((p, v - prior))
@@ -159,14 +168,15 @@ def score_indicator(
     timeliness_weight: float,
     change: ChangeKind = "pct",
     published_as_change: bool = False,
+    rebased: Collection[date] = (),
 ) -> IndicatorScore:
     """A series the source publishes as a change is scored once, on the z-score of the published
     change: no second change is taken and the momentum term is absent, so the rescaled average
     equals that one z-score (S1, `published_as_change`)."""
     monthly = to_monthly(observations, frequency)
-    transformed = transform(monthly, spec.transform)
+    transformed = transform(monthly, spec.transform, rebased)
     level = history_score(transformed, frequency) if transformed else None
-    moving = [] if published_as_change else momentum(monthly, frequency, change)
+    moving = [] if published_as_change else momentum(monthly, frequency, change, rebased)
     pace = history_score(moving, frequency) if moving else None
     level = None if level is None else level * spec.polarity
     pace = None if pace is None else pace * spec.polarity

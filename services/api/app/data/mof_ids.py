@@ -24,6 +24,8 @@ class MofSeries:
     kind: Literal["jgb", "iip", "bop"] = "jgb"
     currency: str | None = None
     adjustment: str = "Not Seasonally Adjusted"
+    # The Bank of Japan's series of the same measure, for the periods before the Ministry's file.
+    earlier: str | None = None
 
 
 MOF_SERIES: tuple[MofSeries, ...] = (
@@ -43,8 +45,9 @@ MOF_SERIES: tuple[MofSeries, ...] = (
     ),
     # The quarterly estimate of Japan's international investment position (billions of yen,
     # unadjusted stocks), end of March 2015 to end of September 2026 on 16 Dec 2026. The
-    # Ministry's file starts at the 2014 switch to BPM6; older quarters are only at the Bank of
-    # Japan. Assets less liabilities equals the net position in every quarter.
+    # Ministry's file starts in 2015; the Bank of Japan holds 2014 too (`earlier`), equal to the
+    # Ministry in all 47 shared quarters (25 Dec 2026). Assets less liabilities equals the net
+    # position in every quarter.
     *(
         MofSeries(
             f"MOF_IIP_{code}",
@@ -61,15 +64,17 @@ MOF_SERIES: tuple[MofSeries, ...] = (
             "MoF international investment position",
             kind="iip",
             currency="JPY",
+            earlier=earlier,
         )
-        for code, sheet, label, concept, change in (
-            ("NET", "Net", "net", "net_international_investment_position", "diff"),
-            ("ASSETS", "Assets", "total assets", "external_assets", "pct"),
-            ("LIAB", "Liabilities", "total liabilities", "external_liabilities", "pct"),
+        for code, sheet, label, concept, change, earlier in (
+            ("NET", "Net", "net", "net_international_investment_position", "diff", "BPBP6PN9"),
+            ("ASSETS", "Assets", "total assets", "external_assets", "pct", "BPBP6PA9"),
+            ("LIAB", "Liabilities", "total liabilities", "external_liabilities", "pct", "BPBP6PL9"),
         )
     ),
     # Balance of payments, seasonally adjusted, monthly from January 1996 (100 million yen): the
     # Ministry's table 6s-a-2; the goods and services balance is CSV column 5 (column F).
+    # 1990 to 1995 come from the Bank of Japan's discontinued table on the previous manual.
     MofSeries(
         "MOF_BOP_TRADE_SA",
         "5",
@@ -86,6 +91,7 @@ MOF_SERIES: tuple[MofSeries, ...] = (
         kind="bop",
         currency="JPY",
         adjustment="Seasonally Adjusted",
+        earlier="BPBPAYATSX12",
     ),
 )
 MOF_BY_ID = {s.id: s for s in MOF_SERIES}

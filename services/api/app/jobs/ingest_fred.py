@@ -9,10 +9,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.connectors.fred import FredClient, FredError
+from app.data.h41_history import RELEASES
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, CatalogSeries, start_for
 from app.data.source_baseline import PREDECESSORS
 from app.domain.load_checks import LoadHeld
-from app.stores.macro import MacroSeriesRow, MacroStore, SeriesMeta, Vintage
+from app.stores.macro import OPEN_END, MacroSeriesRow, MacroStore, SeriesMeta, Vintage
 
 log = logging.getLogger(__name__)
 
@@ -36,6 +37,8 @@ def ingest_series(
     if entry.market:
         vintages = date_pre_archive_periods(vintages)
     vintages = not_before_period(vintages)
+    if entry.id == "WALCL":
+        vintages = older_weeks(vintages, start_for(entry.id, observation_start)) + vintages
     meta = SeriesMeta(
         id=info.id,
         source=entry.source,
@@ -52,6 +55,16 @@ def ingest_series(
         delay_notice=info.delay_notice,
     )
     return store.replace_series(meta, vintages)
+
+
+def older_weeks(vintages: Sequence[Vintage], start: date) -> list[Vintage]:
+    """Fed total assets before FRED's first week, each known from the day of its release."""
+    have = min((v.period for v in vintages), default=date.max)
+    return [
+        Vintage(week, released, OPEN_END, value)
+        for week, released, value in RELEASES
+        if start <= week < have
+    ]
 
 
 def date_pre_archive_periods(vintages: Sequence[Vintage]) -> list[Vintage]:

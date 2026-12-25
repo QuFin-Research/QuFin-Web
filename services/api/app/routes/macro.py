@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from app.core.auth import DbSession
 from app.core.clock import Today
 from app.data.aliases import catalog_id
+from app.data.contract_records import base_year_breaks
 from app.data.credits import DERIVED_NOTE, credit_for, short_name
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
 from app.data.licences import COMMERCIAL_CONDITIONS, licence_reason
@@ -168,7 +169,10 @@ def _changes(
     return [
         SeriesChange(horizon=c.horizon, value=c.value, unit=c.unit)
         for c in change_measures(
-            [(v.period, v.value) for v in recent], meta.frequency, _change_kind(meta.id)
+            [(v.period, v.value) for v in recent],
+            meta.frequency,
+            _change_kind(meta.id),
+            base_year_breaks(meta.id),
         )
     ]
 

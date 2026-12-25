@@ -1027,7 +1027,7 @@ ESTAT_RETAIL_PL,2000-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-regis
 ESTAT_RETAIL_PT,2000-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_RETAIL_RO,2000-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_RETAIL_RS,2000-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
-ESTAT_RETAIL_SE,2023-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
+ESTAT_RETAIL_SE,1991-01-01,2026-11-01,Monthly,2026-12-25,"docs/assumptions-register.md: Older history joined, 25 Dec 2026"
 ESTAT_RETAIL_SI,2000-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_RETAIL_SK,2000-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_RETAIL_TR,2010-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
@@ -1075,7 +1075,10 @@ FSO_WHOLESALE_SALES,2021-01-01,2026-09-01,Monthly,2026-12-19,"docs/assumptions-r
 HICP.M.U2.N.000000.4D0.ANR,1997-01-01,2026-11-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, reason found at the producer (HISTORY_NOTES)"
 HICP.M.U2.N.XEF000.4D0.ANR,1997-01-01,2026-11-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, reason found at the producer (HISTORY_NOTES)"
 IEABC,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: read from BEA itself, 25 Dec 2026"
-MOF_BOP_TRADE_SA,1996-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, reason found at the producer (HISTORY_NOTES)"
+MOF_BOP_TRADE_SA,1990-01-01,2026-10-01,Monthly,2026-12-25,"docs/assumptions-register.md: Older history joined, 25 Dec 2026"
+MOF_IIP_ASSETS,2014-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Older history joined, 25 Dec 2026"
+MOF_IIP_LIAB,2014-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Older history joined, 25 Dec 2026"
+MOF_IIP_NET,2014-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Older history joined, 25 Dec 2026"
 OECD_BOP_GCRE_CHN,1998-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, reason found at the producer (HISTORY_NOTES)"
 OECD_BOP_GCRE_JPN,1996-01-01,2026-07-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, reason found at the producer (HISTORY_NOTES)"
 OECD_BOP_GDEB_CHN,1998-01-01,2026-04-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, reason found at the producer (HISTORY_NOTES)"
@@ -1154,6 +1157,7 @@ OECD_M3_IND,1990-01-01,2026-10-01,Monthly,2026-12-24,docs/intake-records.csv: ru
 OECD_IRLT_IND,2011-12-01,2026-11-01,Monthly,2026-12-24,docs/intake-records.csv: rule 45 intake record
 OECD_IR3_IND,2011-11-01,2026-11-01,Monthly,2026-12-24,docs/intake-records.csv: rule 45 intake record
 OECD_LEADING_IND,1994-04-01,2026-11-01,Monthly,2026-12-24,docs/intake-records.csv: rule 45 intake record
+WALCL,1996-06-26,2026-12-16,Weekly,2026-12-25,"docs/assumptions-register.md: Older history joined, 25 Dec 2026"
 XTNTVA01INM667S,1990-01-01,2026-10-01,Monthly,2026-12-24,docs/intake-records.csv: rule 45 intake record
 IMF_IIP_NET_IND,2006-01-01,2026-04-01,Quarterly,2026-12-24,docs/intake-records.csv: rule 45 intake record
 IMF_IIP_ASSETS_IND,2006-01-01,2026-04-01,Quarterly,2026-12-24,docs/intake-records.csv: rule 45 intake record

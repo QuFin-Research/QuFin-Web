@@ -259,9 +259,11 @@ HISTORY_NOTES: dict[str, str] = {
 _NAICS = "Starts 1992: Census's NAICS-based series begins in 1992; the earlier data are on the SIC "
 _NAICS += "classification, a different definition (rule 16)."
 _BOP_JP = (
-    "Starts 1996 Q1, as the Bank of Japan's balance of payments does (1985 to 1995 is annual only)."
+    "Starts 1996 Q1 in the OECD's table. Checked 25 Dec 2026: the Bank of Japan's discontinued "
+    "monthly table (to December 2001) starts in January 1985, but in yen; this is seasonally "
+    "adjusted US dollars, so a join would need a conversion that nobody publishes."
 )
-_BOP_CN = "Starts 1998 Q1: China's SAFE compiles quarterly balance of p ayments only from 1998."
+_BOP_CN = "Starts 1998 Q1: China's SAFE compiles quarterly balance of payments only from 1998."
 _HICP = (
     "Starts 1997-01: the ECB index begins in January 1996, so the annual rate begins a year later."
 )
@@ -381,8 +383,27 @@ HISTORY_NOTES.update({
         "rate before it."
     ),
     "MOF_BOP_TRADE_SA": (
-        "Starts 1996-01: Japan's monthly balance of payments on the current manual "
-        "begins in January 1996."
+        "The Ministry's table starts in 1996-01. 1990 to 1995 are the Bank of Japan's discontinued "
+        "table on the previous manual: same measure and unit, single months differ (break "
+        "registered at 1996-01)."
+    ),
+    "ESTAT_RETAIL_SE": (
+        "Starts 1991-01, Sweden's first month. To 2022-12 the index is on 2015 = 100, from 2023-01 "
+        "on 2021 = 100: the step of about 13% in January 2023 is a change of base, not a fall in "
+        "sales, and no change is calculated across it."
+    ),
+    **{
+        f"MOF_IIP_{k}": (
+            "Starts 2014 Q1, the first quarter on the current manual. 2014 is from the Bank of "
+            "Japan, equal to the Ministry in all 47 shared quarters; before it only annual "
+            "positions exist (from 1996)."
+        )
+        for k in ("NET", "ASSETS", "LIAB")
+    },
+    "WALCL": (
+        "Starts 1996-06-26: the first weekly H.4.1 release in the Federal Reserve's archive. Weeks "
+        "before 2002-12-18 are as first published; a 2013 change of presentation lowers later ones "
+        "by 0.13%."
     ),
     "ONS_J5EK": (
         "Starts 1996-01: the ONS dataset is empty for all retailing including fuel "

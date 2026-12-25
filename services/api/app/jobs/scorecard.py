@@ -7,6 +7,7 @@ from typing import cast
 
 from sqlalchemy.orm import Session
 
+from app.data.contract_records import base_year_breaks
 from app.data.indicator_concepts import concept_for
 from app.data.macro_catalog import BY_ID
 from app.data.scorecard_catalog import SCORED
@@ -131,6 +132,7 @@ def indicator_statuses(
             weight,
             entry.change,
             entry.published_as_change,
+            base_year_breaks(served),
         )
         result.append(
             IndicatorStatus(
