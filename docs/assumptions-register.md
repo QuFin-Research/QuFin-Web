@@ -1245,3 +1245,19 @@ first. Four were joined; one and part of another were not.
 
 The list in `docs/actual-start-dates.csv` now has 1,443 series: `MOF_BOP_TRADE_SA` starts in 1990 and has left
 it, and 222 are left with an older or different version.
+
+## The remaining OECD start dates, 25 Dec 2026
+
+All 140 OECD series that start after 1990 have now been asked. None starts earlier at the OECD than here;
+Turkey's services balance gained 1991 Q4 (`OECD_BOP_SBAL_TUR`, reloaded). In `docs/actual-start-dates.csv` 7
+series (Australian Bureau of Statistics) are still not reached, and 169 have not had their older tables searched
+(88 of them are the OECD series that answered now).
+
+**Open, for the owner: Turkey, 1991 Q4.** In the five OECD balance of payments series of Turkey (`GCRE`, `GDEB`,
+`SBAL`, `SCRE`, `SDEB`) the first value is the whole year 1991, not a quarter: goods exports are 13,593 against
+3,303 to 4,161 in the quarters of 1992. The OECD publishes it so. The first true quarter is 1992 Q1.
+
+The current values of 1,919 monthly and quarterly series were scanned for the same fault (a first value the size
+of a year); only Turkey's are affected. Eight series jump more than 50 times in level inside their history
+(`BIS_CBPOL_BR`, `BIS_DSSFIN_SK`, `BIS_DSSNFC_GR`, `BIS_IDS_BY`, `BIS_IDS_RO`, `ESTAT_BOP_IIPN_IS`, `IMF_RES_SVK`,
+`OECD_BOP_KABAL_CHN`); their reasons were not checked at the publisher.
