@@ -1223,7 +1223,7 @@ OECD_BOP_GCRE_JPN,oecd,JP,Quarterly,"Exports of goods, US dollars at exchange ra
 OECD_BOP_GCRE_MEX,oecd,MX,Quarterly,"Exports of goods, US dollars at exchange rates, MEX",2006-01-01,2006-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_GCRE_RUS,oecd,RU,Quarterly,"Exports of goods, US dollars at exchange rates, RUS",1994-01-01,1994-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_GCRE_SAU,oecd,SA,Quarterly,"Exports of goods, US dollars at exchange rates, SAU",2006-01-01,2006-01-01,2026-12-25,"publisher starts late, older tables not searched",
-OECD_BOP_GCRE_TUR,oecd,TR,Quarterly,"Exports of goods, US dollars at exchange rates, TUR",1991-10-01,1991-10-01,2026-12-25,"publisher starts late, reason recorded","The OECD's first value, 1991 Q4, is the whole year 1991; the first true quarter is 1992 Q1."
+OECD_BOP_GCRE_TUR,oecd,TR,Quarterly,"Exports of goods, US dollars at exchange rates, TUR",1992-01-01,1991-10-01,2026-12-25,"publisher starts late, reason recorded","The OECD's first value, 1991 Q4, is the whole year 1991 and is left out (owner, 25 Dec 2026); the first true quarter is 1992 Q1."
 OECD_BOP_GDEB_ARG,oecd,AR,Quarterly,"Imports of goods, US dollars at exchange rates, ARG",2006-01-01,2006-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_GDEB_BRA,oecd,BR,Quarterly,"Imports of goods, US dollars at exchange rates, BRA",1995-01-01,1995-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_GDEB_CHL,oecd,CL,Quarterly,"Imports of goods, US dollars at exchange rates, CHL",2003-01-01,2003-01-01,2026-12-25,"publisher starts late, older tables not searched",
@@ -1235,7 +1235,7 @@ OECD_BOP_GDEB_JPN,oecd,JP,Quarterly,"Imports of goods, US dollars at exchange ra
 OECD_BOP_GDEB_MEX,oecd,MX,Quarterly,"Imports of goods, US dollars at exchange rates, MEX",2006-01-01,2006-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_GDEB_RUS,oecd,RU,Quarterly,"Imports of goods, US dollars at exchange rates, RUS",1994-01-01,1994-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_GDEB_SAU,oecd,SA,Quarterly,"Imports of goods, US dollars at exchange rates, SAU",2006-01-01,2006-01-01,2026-12-25,"publisher starts late, older tables not searched",
-OECD_BOP_GDEB_TUR,oecd,TR,Quarterly,"Imports of goods, US dollars at exchange rates, TUR",1991-10-01,1991-10-01,2026-12-25,"publisher starts late, reason recorded","The OECD's first value, 1991 Q4, is the whole year 1991; the first true quarter is 1992 Q1."
+OECD_BOP_GDEB_TUR,oecd,TR,Quarterly,"Imports of goods, US dollars at exchange rates, TUR",1992-01-01,1991-10-01,2026-12-25,"publisher starts late, reason recorded","The OECD's first value, 1991 Q4, is the whole year 1991 and is left out (owner, 25 Dec 2026); the first true quarter is 1992 Q1."
 OECD_BOP_IN1BAL_ARG,oecd,AR,Quarterly,"Balance on primary income, US dollars at exchange rates, ARG",2006-01-01,2006-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_IN1BAL_BRA,oecd,BR,Quarterly,"Balance on primary income, US dollars at exchange rates, BRA",1995-01-01,1995-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_IN1BAL_CHL,oecd,CL,Quarterly,"Balance on primary income, US dollars at exchange rates, CHL",2003-01-01,2003-01-01,2026-12-25,"publisher starts late, older tables not searched",
@@ -1279,7 +1279,7 @@ OECD_BOP_SBAL_JPN,oecd,JP,Quarterly,"Balance on services, US dollars at exchange
 OECD_BOP_SBAL_MEX,oecd,MX,Quarterly,"Balance on services, US dollars at exchange rates, MEX",2006-01-01,2006-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_SBAL_RUS,oecd,RU,Quarterly,"Balance on services, US dollars at exchange rates, RUS",1994-01-01,1994-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_SBAL_SAU,oecd,SA,Quarterly,"Balance on services, US dollars at exchange rates, SAU",2006-01-01,2006-01-01,2026-12-25,"publisher starts late, older tables not searched",
-OECD_BOP_SBAL_TUR,oecd,TR,Quarterly,"Balance on services, US dollars at exchange rates, TUR",1991-10-01,1991-10-01,2026-12-25,"publisher starts late, reason recorded","The OECD's first value, 1991 Q4, is the whole year 1991; the first true quarter is 1992 Q1."
+OECD_BOP_SBAL_TUR,oecd,TR,Quarterly,"Balance on services, US dollars at exchange rates, TUR",1992-01-01,1991-10-01,2026-12-25,"publisher starts late, reason recorded","The OECD's first value, 1991 Q4, is the whole year 1991 and is left out (owner, 25 Dec 2026); the first true quarter is 1992 Q1."
 OECD_BOP_SCRE_ARG,oecd,AR,Quarterly,"Exports of services, US dollars at exchange rates, ARG",2006-01-01,2006-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_SCRE_BRA,oecd,BR,Quarterly,"Exports of services, US dollars at exchange rates, BRA",1995-01-01,1995-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_SCRE_CHL,oecd,CL,Quarterly,"Exports of services, US dollars at exchange rates, CHL",2003-01-01,2003-01-01,2026-12-25,"publisher starts late, older tables not searched",
@@ -1291,7 +1291,7 @@ OECD_BOP_SCRE_JPN,oecd,JP,Quarterly,"Exports of services, US dollars at exchange
 OECD_BOP_SCRE_MEX,oecd,MX,Quarterly,"Exports of services, US dollars at exchange rates, MEX",2006-01-01,2006-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_SCRE_RUS,oecd,RU,Quarterly,"Exports of services, US dollars at exchange rates, RUS",1994-01-01,1994-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_SCRE_SAU,oecd,SA,Quarterly,"Exports of services, US dollars at exchange rates, SAU",2006-01-01,2006-01-01,2026-12-25,"publisher starts late, older tables not searched",
-OECD_BOP_SCRE_TUR,oecd,TR,Quarterly,"Exports of services, US dollars at exchange rates, TUR",1991-10-01,1991-10-01,2026-12-25,"publisher starts late, reason recorded","The OECD's first value, 1991 Q4, is the whole year 1991; the first true quarter is 1992 Q1."
+OECD_BOP_SCRE_TUR,oecd,TR,Quarterly,"Exports of services, US dollars at exchange rates, TUR",1992-01-01,1991-10-01,2026-12-25,"publisher starts late, reason recorded","The OECD's first value, 1991 Q4, is the whole year 1991 and is left out (owner, 25 Dec 2026); the first true quarter is 1992 Q1."
 OECD_BOP_SDEB_ARG,oecd,AR,Quarterly,"Imports of services, US dollars at exchange rates, ARG",2006-01-01,2006-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_SDEB_BRA,oecd,BR,Quarterly,"Imports of services, US dollars at exchange rates, BRA",1995-01-01,1995-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_SDEB_CHL,oecd,CL,Quarterly,"Imports of services, US dollars at exchange rates, CHL",2003-01-01,2003-01-01,2026-12-25,"publisher starts late, older tables not searched",
@@ -1303,7 +1303,7 @@ OECD_BOP_SDEB_JPN,oecd,JP,Quarterly,"Imports of services, US dollars at exchange
 OECD_BOP_SDEB_MEX,oecd,MX,Quarterly,"Imports of services, US dollars at exchange rates, MEX",2006-01-01,2006-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_SDEB_RUS,oecd,RU,Quarterly,"Imports of services, US dollars at exchange rates, RUS",1994-01-01,1994-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_BOP_SDEB_SAU,oecd,SA,Quarterly,"Imports of services, US dollars at exchange rates, SAU",2006-01-01,2006-01-01,2026-12-25,"publisher starts late, older tables not searched",
-OECD_BOP_SDEB_TUR,oecd,TR,Quarterly,"Imports of services, US dollars at exchange rates, TUR",1991-10-01,1991-10-01,2026-12-25,"publisher starts late, reason recorded","The OECD's first value, 1991 Q4, is the whole year 1991; the first true quarter is 1992 Q1."
+OECD_BOP_SDEB_TUR,oecd,TR,Quarterly,"Imports of services, US dollars at exchange rates, TUR",1992-01-01,1991-10-01,2026-12-25,"publisher starts late, reason recorded","The OECD's first value, 1991 Q4, is the whole year 1991 and is left out (owner, 25 Dec 2026); the first true quarter is 1992 Q1."
 OECD_CA_ARG,oecd,AR,Quarterly,"Current account balance, percent of GDP, ARG",2006-01-01,2006-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_CA_BRA,oecd,BR,Quarterly,"Current account balance, percent of GDP, BRA",1996-01-01,1996-01-01,2026-12-25,"publisher starts late, older tables not searched",
 OECD_CA_CHL,oecd,CL,Quarterly,"Current account balance, percent of GDP, CHL",2003-01-01,2003-01-01,2026-12-25,"publisher starts late, older tables not searched",

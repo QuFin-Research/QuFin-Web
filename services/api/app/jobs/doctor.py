@@ -34,6 +34,7 @@ from app.data.country_sources import COUNTRY_SOURCES, portal_label
 from app.data.defects import DEFECTS
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID
+from app.data.publisher_schedules import late_note
 from app.data.taxonomy import COUNTRIES, COUNTRY_BY_ISO2, TaxonomyError, canonical_code
 from app.domain import contract
 from app.domain.harmonize import adjustment_tag
@@ -386,7 +387,9 @@ class _Run:
                     "frozen or overdue",
                     "error",
                     s.meta.id,
-                    f"{status.freshness.reason}; if the source has stopped, quarantine it: "
+                    status.freshness.reason
+                    if late_note(s.meta.id, s.last_period)
+                    else f"{status.freshness.reason}; if the source has stopped, quarantine it: "
                     "take it out of the catalog with the reason recorded",
                 )
 

@@ -11,6 +11,7 @@ from app.data.aliases import catalog_id
 from app.data.indicator_concepts import COMPARED_AS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID, CATALOG, CatalogSeries
 from app.data.positioning_catalog import COT_CONTRACTS
+from app.data.publisher_schedules import late_note, published_due
 from app.data.scorecard_catalog import SCORED
 from app.data.series_units import SERIES_UNITS
 from app.domain import contract as coverage_contract
@@ -115,6 +116,8 @@ def macro_status(
         today=today,
         fred_delay_days=delay,
         review_reason=duplicate_reason or _review_reason(meta, delay),
+        published_due=published_due(meta.id, last_period),
+        late_note=late_note(meta.id, last_period),
     )
     released = first_releases.get(last_period) if last_period else None
     return SeriesStatus(

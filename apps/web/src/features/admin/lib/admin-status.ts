@@ -80,6 +80,16 @@ export function needsAttention(status: AdminStatus): boolean {
   return (
     status.scorecard.state !== 'updated' ||
     status.coverage.countriesWithGaps > 0 ||
-    status.lastRun?.status === 'failed'
+    status.lastRun?.status === 'failed' ||
+    status.alerts.length > 0
+  );
+}
+
+/** Red only for what has stopped or failed; a warning alone stays calm. */
+export function hasFailure(status: AdminStatus): boolean {
+  return (
+    status.scorecard.state === 'stale' ||
+    status.lastRun?.status === 'failed' ||
+    status.alerts.some((a) => a.level === 'error')
   );
 }

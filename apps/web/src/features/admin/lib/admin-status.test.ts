@@ -4,6 +4,7 @@ import {
   canStartRefresh,
   coverageLine,
   formatAgo,
+  hasFailure,
   isStaff,
   needsAttention,
   refreshButton,
@@ -37,6 +38,7 @@ const status = (over: Partial<AdminStatus> = {}): AdminStatus => ({
   lastRun: null,
   running: false,
   nextRefreshAllowedAt: null,
+  alerts: [],
   ...over
 });
 const NOW = new Date('2026-11-17T12:00:00Z');
@@ -47,6 +49,21 @@ describe('roles', () => {
     expect(isStaff('user') || isStaff(undefined)).toBe(false);
     expect(canStartRefresh('admin')).toBe(true);
     expect(canStartRefresh('data_scientist')).toBe(false);
+  });
+});
+
+const alert = (level: 'error' | 'warning') => ({ level, title: 'Backup is late', detail: '' });
+
+describe('alerts', () => {
+  it('is red for a failure and calm for a warning', () => {
+    expect(hasFailure(status())).toBe(false);
+    expect(hasFailure(status({ alerts: [alert('warning')] }))).toBe(false);
+    expect(hasFailure(status({ alerts: [alert('error')] }))).toBe(true);
+  });
+  it('asks for attention even when every country is covered', () => {
+    const full = { ...headline, countriesWithGaps: 0 };
+    expect(needsAttention(status({ coverage: full }))).toBe(false);
+    expect(needsAttention(status({ coverage: full, alerts: [alert('warning')] }))).toBe(true);
   });
 });
 

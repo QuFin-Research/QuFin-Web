@@ -24,6 +24,7 @@ private/
 data/exports/
 *.db-journal
 .refresh.lock
+services/api/backups/
 ~$*
 
 # Local working files, never tracked

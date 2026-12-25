@@ -154,6 +154,20 @@ class JobStore:
         self.session.commit()
         return _run(live) if live else None
 
+    def interrupt(self, requested_by: str, now: datetime | None = None) -> int:
+        """Close the runs a requester left open. Only its lock holder may call this: holding the
+        lock proves that no other run of that requester is alive."""
+        rows = self.session.scalars(
+            select(JobRunRow).where(
+                JobRunRow.status == RUNNING, JobRunRow.requested_by == requested_by
+            )
+        ).all()
+        for row in rows:
+            row.status, row.finished_at = INTERRUPTED, now or datetime.now(UTC)
+            row.error = "The run did not finish: the program that ran it was closed"
+        self.session.commit()
+        return len(rows)
+
     def set_steps(self, run_id: str, steps: list[JobStep]) -> None:
         row = self.session.get(JobRunRow, run_id)
         if row is not None:

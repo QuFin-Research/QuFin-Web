@@ -1476,3 +1476,11 @@ EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
 # calculated across it. Sweden (25 Dec 2026): 2015 = 100 runs 1991-01 to 2023-12, 2021 = 100 from
 # 2023-01; Statistics Sweden's own table has no total before 2023 on the new base either.
 EARLIER_BASE: dict[str, str] = {"ESTAT_RETAIL_SE": "I15"}
+
+# Values a publisher files under a period they do not belong to; never stored (owner, 25 Dec 2026).
+# Turkey's balance of payments at the OECD opens with 1991 Q4, which holds the whole year 1991:
+# goods exports are 13,593 there against 3,303 to 4,161 in the quarters of 1992.
+NOT_THE_PERIOD: dict[str, frozenset[date]] = {
+    f"OECD_BOP_{k}_TUR": frozenset({date(1991, 10, 1)})
+    for k in ("GCRE", "GDEB", "SBAL", "SCRE", "SDEB")
+}

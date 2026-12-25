@@ -614,3 +614,12 @@ MATCHES.update(
         "BIS_DSSCG_NZ": _close("Central government only, securities issued in New Zealand."),
     }
 )
+HISTORY_NOTES.update(
+    {
+        f"OECD_BOP_{k}_TUR": (
+            "Starts 1992 Q1. The OECD also lists 1991 Q4, but that value is the whole year 1991, "
+            "not a quarter, so it is left out."
+        )
+        for k in ("GCRE", "GDEB", "SBAL", "SCRE", "SDEB")
+    }
+)

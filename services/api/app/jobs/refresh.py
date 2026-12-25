@@ -55,6 +55,9 @@ from app.stores.taxonomy import EconomicEventRow
 
 JOB = "refresh"
 HEARTBEAT = "refresh"  # how the daily check knows that a refresh ran
+# The automatic refresh leaves its own: the dashboard button beats HEARTBEAT too, and would hide
+# that the scheduler had stopped.
+WATCHER = "refresh-watch"
 CHECK_COMMAND = "check-data"
 STAGING_COMMAND = "ingest-staged"
 DEFER_ENV = "QUFIN_DEFER_RELEASE_CHECK"
@@ -294,10 +297,44 @@ def record_attempts(session: Session, steps: Sequence[Step], now: datetime | Non
         AttemptStore(session).record(episodes, now or datetime.now(UTC))
 
 
+def _process_alive(pid: int) -> bool:
+    """Whether a process still runs. On Windows `os.kill(pid, 0)` would end it, so ask instead."""
+    if pid <= 0:
+        return False
+    if sys.platform == "win32":
+        import ctypes
+
+        query_limited, still_active = 0x1000, 259
+        kernel = ctypes.windll.kernel32
+        handle = kernel.OpenProcess(query_limited, False, pid)
+        if not handle:
+            return False
+        code = ctypes.c_ulong()
+        known = kernel.GetExitCodeProcess(handle, ctypes.byref(code))
+        kernel.CloseHandle(handle)
+        return bool(known) and code.value == still_active
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _abandoned(path: Path) -> bool:
+    """The lock names its process; when that has gone, the lock need not wait out its age."""
+    try:
+        return not _process_alive(int(path.read_text(encoding="ascii")))
+    except ValueError:  # just created, or not ours: leave it to its age
+        return False
+
+
 @contextmanager
 def single_instance(path: Path, stale_after: float) -> Iterator[bool]:
     """A lock file so two scheduler ticks never run a refresh at once. Yields False when another
-    refresh holds it. A lock older than `stale_after` seconds belongs to a process that died."""
+    refresh holds it. A lock whose process has gone, or older than `stale_after` seconds, is
+    replaced: a closed watcher must not keep the next one waiting for hours."""
     path.parent.mkdir(parents=True, exist_ok=True)
     held = False
     try:
@@ -306,7 +343,8 @@ def single_instance(path: Path, stale_after: float) -> Iterator[bool]:
                 fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             except FileExistsError:
                 try:
-                    if time.time() - path.stat().st_mtime < stale_after:
+                    young = time.time() - path.stat().st_mtime < stale_after
+                    if young and not _abandoned(path):
                         break
                     path.unlink()
                 except FileNotFoundError:

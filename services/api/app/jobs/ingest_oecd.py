@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.connectors.oecd import CLI_FLOW, OecdClient
 from app.connectors.sdmx import SdmxError
-from app.data.gap_ids import OECD_FLOW_BY_ID
+from app.data.gap_ids import NOT_THE_PERIOD, OECD_FLOW_BY_ID
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, OECD_SERIES, start_for
 from app.data.macro_ids import OECD_MACRO, UNE_FLOW, UNE_KEY
 from app.data.oecd_calendar import oecd_quarterly_release, oecd_release
@@ -87,7 +87,10 @@ def ingest(
             key = f"{area}.M.{measure}.{UNIT}..{ADJUSTMENT}.{TRANSFORMATION}..{METHODOLOGY}"
         try:
             fetched = client.series(flow, key, start_for(series_id, start))
-            observations = [(p, v) for p, v in fetched.observations if v is not None]
+            wrong = NOT_THE_PERIOD.get(series_id, frozenset())
+            observations = [
+                (p, v) for p, v in fetched.observations if v is not None and p not in wrong
+            ]
             _check_complete(
                 series_id,
                 observations,

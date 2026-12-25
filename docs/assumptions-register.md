@@ -1253,7 +1253,7 @@ Turkey's services balance gained 1991 Q4 (`OECD_BOP_SBAL_TUR`, reloaded). In `do
 series (Australian Bureau of Statistics) are still not reached, and 169 have not had their older tables searched
 (88 of them are the OECD series that answered now).
 
-**Open, for the owner: Turkey, 1991 Q4.** In the five OECD balance of payments series of Turkey (`GCRE`, `GDEB`,
+**Settled the same day (removed): Turkey, 1991 Q4.** In the five OECD balance of payments series of Turkey (`GCRE`, `GDEB`,
 `SBAL`, `SCRE`, `SDEB`) the first value is the whole year 1991, not a quarter: goods exports are 13,593 against
 3,303 to 4,161 in the quarters of 1992. The OECD publishes it so. The first true quarter is 1992 Q1.
 
@@ -1261,3 +1261,33 @@ The current values of 1,919 monthly and quarterly series were scanned for the sa
 of a year); only Turkey's are affected. Eight series jump more than 50 times in level inside their history
 (`BIS_CBPOL_BR`, `BIS_DSSFIN_SK`, `BIS_DSSNFC_GR`, `BIS_IDS_BY`, `BIS_IDS_RO`, `ESTAT_BOP_IIPN_IS`, `IMF_RES_SVK`,
 `OECD_BOP_KABAL_CHN`); their reasons were not checked at the publisher.
+
+## Refresh, backup and late publishers, 25 Dec 2026
+
+**The automatic refresh had stopped on 22 Dec.** It started only at sign-in and one failed look ended it
+("database is locked" was reproduced on 25 Dec). Now the watcher waits up to 60 seconds for the database,
+carries on after a failed look, and Windows starts it again within 15 minutes if it is not running
+(`scripts/schedule-tasks.ps1`). The lock of a closed program is replaced at once. It needs the owner to be
+signed in to the computer.
+
+**Failures are shown in the app** (`app/jobs/ops_alerts.py`, the admin banner): refresh stopped or failed, a
+source that refused, a load waiting for review, a late or missing backup, the daily check's errors. The
+dashboard button no longer hides a stopped refresh: the scheduler leaves its own heartbeat.
+
+**Backup:** every day at 03:00, a checked and compressed copy, seven kept (`app/jobs/backup.py`). The second
+copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set, so all copies are on one disk.
+
+**The 23 late series, checked against what each publisher holds** (`app/data/publisher_schedules.py`):
+
+| Series | Finding | Done |
+|---|---|---|
+| Australia, 2 and 10-year yields | The RBA releases table F2 weekly, on Fridays, to two business days earlier; QuFin expected it daily | Date corrected: next 29 Dec |
+| United Kingdom, 2-year yield | The Bank of England paused its curves for Christmas and resumes on 4 Jan 2027, on new data providers from the curve of 18 Dec | Date corrected |
+| 20 others (Albania 9, IMF 6, Greece, Malta, India, Spain, Australia's business confidence) | The publisher has the newer month for other countries, not for these | Recorded; they stay overdue and unusable until a value arrives |
+
+- **Estimate, not observation:** for sources without vintages the stored release dates of past periods are
+  derived from a rule, so a country that always reports later than its peers is called late. Only dates seen
+  from November 2026 on are real. The lag of these 20 is to be measured once enough real dates exist.
+- **Holidays:** the RBA's closed days (25 and 28 Dec, 1 Jan) come from its holiday list as a search engine shows
+  it; its site refuses our program.
+- **Real unit labour costs, Australia:** the stored code was missing; `sync-taxonomy` set it.

@@ -16,10 +16,13 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.jobs import doctor
+from app.jobs.backup import JOB as BACKUP
+from app.jobs.refresh import WATCHER
 from app.jobs.verify_coverage import verify_coverage
 from app.stores.held_loads import HeartbeatRow, beat
 
 JOB = "daily-check"
+EXPECTED = (WATCHER, BACKUP)  # the automatic refresh and the backup
 
 
 @dataclass(frozen=True)
@@ -36,9 +39,10 @@ def run(session: Session, today: date, client_for: Callable[[str], Any]) -> Dail
     lines, failures = verify_coverage(session, client_for)
     errors = [f"{f.check}: {f.subject}" for f in report.errors]
     errors += [f"source differs: {series_id}" for series_id in failures]
-    if session.get(HeartbeatRow, "refresh") is None:
-        errors.append("schedule: refresh")
-        lines.append("refresh: no heartbeat, no refresh has finished yet")
+    for job in EXPECTED:  # one that ran and then went quiet is the doctor's to report
+        if session.get(HeartbeatRow, job) is None:
+            errors.append(f"schedule: {job}")
+            lines.append(f"{job}: no heartbeat, it has not run yet")
     alerts = [e for e in errors if e not in known or e.startswith("schedule:")]
     beat(session, JOB, json.dumps(errors))
     text = "\n".join(

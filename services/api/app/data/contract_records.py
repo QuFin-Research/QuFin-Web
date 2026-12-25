@@ -336,6 +336,16 @@ BREAKS: tuple[Break, ...] = (
 _CATALOG_UNCHANGED = "No catalog declaration changed; the data path only read more history."
 REMEDIATIONS: tuple[Remediation, ...] = (
     Remediation(
+        "R2026-12-25-02",
+        tuple(f"OECD_BOP_{k}_TUR" for k in ("GCRE", "GDEB", "SBAL", "SCRE", "SDEB")),
+        date(2026, 12, 25),
+        "wrong value removed",
+        "1991-10-01",
+        "OECD balance of payments (the value is the publisher's own)",
+        "The value filed as 1991 Q4 is the whole year 1991; the owner had it removed, and the "
+        "loader leaves it out. " + _CATALOG_UNCHANGED,
+    ),
+    Remediation(
         "R2026-12-25-01",
         (
             "WALCL",

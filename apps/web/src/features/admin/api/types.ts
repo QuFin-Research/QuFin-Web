@@ -122,6 +122,9 @@ export type ScorecardStatus = {
   dataLoadedAt: string | null;
 };
 
+/** Something in the running of QuFin that needs an admin now, worst first. */
+export type OpsAlert = { level: 'error' | 'warning'; title: string; detail: string };
+
 export type AdminStatus = {
   data: 'live';
   scorecard: ScorecardStatus;
@@ -129,4 +132,5 @@ export type AdminStatus = {
   lastRun: JobRun | null;
   running: boolean;
   nextRefreshAllowedAt: string | null;
+  alerts: OpsAlert[];
 };
