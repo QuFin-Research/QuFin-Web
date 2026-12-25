@@ -10,10 +10,13 @@ from dataclasses import dataclass
 from datetime import date
 
 from app.data.au_ids import ABS_SERIES, RBA_SERIES
+from app.data.gap_ids import EARLIER_BASE
+from app.data.mof_ids import MOF_SERIES
 from app.data.sg_ids import SG_SERIES
 from app.data.statcan_ids import BOC_EARLIER, EARLIER
 
 REGISTERED_ON = date(2026, 12, 19)
+BASE_YEAR = "base year"  # a new index base: no change is calculated across it
 
 
 @dataclass(frozen=True)
@@ -38,6 +41,46 @@ class Remediation:
 
 _SC = "Statistics Canada"
 BREAKS: tuple[Break, ...] = (
+    Break(
+        "ESTAT_RETAIL_SE",
+        date(2023, 1, 1),
+        BASE_YEAR,
+        "Eurostat sts_trtu_m, 2015 = 100 to 2022-12 then 2021 = 100, read on 2026-12-25",
+        "The new base reads 12.7 to 13.7% lower in the 12 shared months of 2023. A change of "
+        "units, not a fall in sales; no change is calculated across it.",
+    ),
+    Break(
+        "WALCL",
+        date(2002, 12, 18),
+        "table boundary",
+        "Federal Reserve H.4.1 releases to 2002-12-11, then the Federal Reserve's series in FRED",
+        "Equal to FRED's first values in all 28 shared weeks. On 2013-04-18 the Federal Reserve "
+        "moved unamortized discounts on its securities into assets and lowered its series by 0.13% "
+        "from this week on, not its older releases: a step of about -1,000 (million dollars).",
+    ),
+    Break(
+        "MOF_BOP_TRADE_SA",
+        date(1996, 1, 1),
+        "method change",
+        "Bank of Japan BP01 BPBPAYATSX12 (previous manual) to 1995-12, then the Ministry",
+        "Another balance of payments manual and seasonal adjustment. Over the 72 shared months "
+        "the mean gap is 21 on a mean of 5,069 (100 million yen); single months differ by 491 on "
+        "average and by up to 3,052. Yearly totals are within 9%.",
+    ),
+    *(
+        Break(
+            series_id,
+            date(2015, 1, 1),
+            "table boundary",
+            f"Bank of Japan BP01 {code} for 2014, then the Ministry of Finance workbook",
+            "Equal in all 47 shared quarters, so there is no step.",
+        )
+        for series_id, code in (
+            ("MOF_IIP_NET", "BPBP6PN9"),
+            ("MOF_IIP_ASSETS", "BPBP6PA9"),
+            ("MOF_IIP_LIAB", "BPBP6PL9"),
+        )
+    ),
     Break(
         "OECD_HHCONS_IND",
         date(2011, 4, 1),
@@ -293,6 +336,24 @@ BREAKS: tuple[Break, ...] = (
 _CATALOG_UNCHANGED = "No catalog declaration changed; the data path only read more history."
 REMEDIATIONS: tuple[Remediation, ...] = (
     Remediation(
+        "R2026-12-25-01",
+        (
+            "WALCL",
+            "ESTAT_RETAIL_SE",
+            "MOF_BOP_TRADE_SA",
+            "MOF_IIP_NET",
+            "MOF_IIP_ASSETS",
+            "MOF_IIP_LIAB",
+        ),
+        date(2026, 12, 25),
+        "deeper backfill",
+        "WALCL 1996-06-26 to 2002-12-11; Swedish retail 1991-01 to 2022-12; Japan's trade balance "
+        "1990-01 to 1995-12; Japan's investment position 2014 Q1 to Q4",
+        "Federal Reserve H.4.1 releases; Eurostat sts_trtu_m on 2015 = 100; Bank of Japan BP01",
+        "Older data of the same publisher or compiler (rule 40); each join is in the break "
+        "register. " + _CATALOG_UNCHANGED,
+    ),
+    Remediation(
         "R2026-12-19-01",
         (
             "CENSUS_HV_RVR_RATE",
@@ -363,12 +424,23 @@ REMEDIATIONS: tuple[Remediation, ...] = (
 )
 
 
+def base_year_breaks(series_id: str) -> tuple[date, ...]:
+    """The first period of each new base year of a joined index."""
+    return tuple(b.effective for b in BREAKS if b.series_id == series_id and b.kind == BASE_YEAR)
+
+
 def expected_break_series() -> dict[str, str]:
     """Series that the code joins from more than one table or file, so each holds a break:
     {series id: why}. An unregistered one is a defect (rule 42)."""
     joined: dict[str, str] = {}
     for sid in EARLIER:
         joined[sid] = "joined to an archived Statistics Canada table"
+    joined["WALCL"] = "joined to the Federal Reserve's own weekly releases before 2002-12-18"
+    for sid in EARLIER_BASE:
+        joined[sid] = "joined to the same table on its previous base year"
+    for mof in MOF_SERIES:
+        if mof.earlier:
+            joined[mof.id] = "joined to the Bank of Japan's series of the same measure"
     for sid in BOC_EARLIER:
         joined[sid] = "joined to the Bank of Canada series in Statistics Canada table 10-10-0139-01"
     for abs_ in ABS_SERIES:

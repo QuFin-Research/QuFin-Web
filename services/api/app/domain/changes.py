@@ -5,13 +5,14 @@ indexes, change in the series' own units for rates, spreads, ratios and indexes 
 zero or negative. A series the source already publishes as a change is never changed again.
 
 Changes are taken within one vintage: both values as they were published on the same date,
-so a revision never shows up as a move. Daily and weekly series are compared as 28-day
-averages, which keeps their head start (the latest week counts at once) without the noise of a
-single day.
+so a revision never shows up as a move. No change is taken across a new base year: the index
+before it is in other units, so the difference would not be a move (rule 42). Daily and weekly
+series are compared as 28-day averages, which keeps their head start (the latest week counts at
+once) without the noise of a single day.
 """
 
 import statistics
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 
@@ -50,11 +51,29 @@ def _window_mean(points: Sequence[tuple[date, float]], end: date) -> float | Non
     return statistics.fmean(values) if values else None
 
 
+def crosses(earlier: date, later: date, rebased: Collection[date]) -> bool:
+    """True when a new base year begins after `earlier` and by `later`."""
+    return any(earlier < b <= later for b in rebased)
+
+
+def since_last_base(
+    values: list[tuple[date, float]], rebased: Collection[date]
+) -> list[tuple[date, float]]:
+    if not values:
+        return values
+    started = [b for b in rebased if b <= values[-1][0]]
+    return [(p, v) for p, v in values if p >= max(started)] if started else values
+
+
 def change_measures(
-    points: Sequence[tuple[date, float | None]], frequency: str, kind: ChangeKind
+    points: Sequence[tuple[date, float | None]],
+    frequency: str,
+    kind: ChangeKind,
+    rebased: Collection[date] = (),
 ) -> list[Change]:
-    """Latest moves over one month, three months (annualised for percent) and a year."""
-    values = [(p, v) for p, v in points if v is not None]
+    """Latest moves over one month, three months (annualised for percent) and a year. `rebased`:
+    the first period of each new base year; only what follows the latest one is compared."""
+    values = since_last_base([(p, v) for p, v in points if v is not None], rebased)
     if len(values) < 2:
         return []
     code = frequency_code(frequency)

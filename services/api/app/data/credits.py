@@ -67,6 +67,13 @@ CREDITS: dict[str, Credit] = {
     "Census and Statistics Department (C&SD)": Credit("C&SD", "https://www.censtatd.gov.hk"),
     "Hong Kong Monetary Authority (HKMA)": Credit("HKMA", "https://apidocs.hkma.gov.hk"),
     "Reserve Bank of Australia": Credit("RBA", "https://www.rba.gov.au"),
+    # Joined series: the older periods come from the Bank's API, whose notice asks for this text.
+    "Ministry of Finance, Japan; Bank of Japan": Credit(
+        "Japan MOF; BoJ",
+        "https://www.stat-search.boj.or.jp",
+        'This service uses the API provided by the "Bank of Japan Time-Series Data Search." The '
+        "Bank of Japan does not guarantee the content of the service.",
+    ),
 }
 
 # Short names for the publishers without a stated format; the long name stays in the data.

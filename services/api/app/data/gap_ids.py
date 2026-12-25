@@ -1470,3 +1470,9 @@ EUROSTAT_SERIES = (
     ),
 )
 EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
+
+# The same table on its previous base year, for the periods before the current base begins. Values
+# stay as published, so the join is a base-year break (`contract_records.BREAKS`) and no change is
+# calculated across it. Sweden (25 Dec 2026): 2015 = 100 runs 1991-01 to 2023-12, 2021 = 100 from
+# 2023-01; Statistics Sweden's own table has no total before 2023 on the new base either.
+EARLIER_BASE: dict[str, str] = {"ESTAT_RETAIL_SE": "I15"}

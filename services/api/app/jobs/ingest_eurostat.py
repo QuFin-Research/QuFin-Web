@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.connectors.eurostat import EurostatClient, EurostatError
 from app.data.eurostat_calendar import release_of
-from app.data.gap_ids import EUROSTAT_BY_ID
+from app.data.gap_ids import EARLIER_BASE, EUROSTAT_BY_ID
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
@@ -50,6 +50,17 @@ def ingest(
             fetched = client.series(
                 spec.dataset, spec.filters, start_for(series_id, start), **extra
             )
+            observations = fetched.observations
+            if series_id in EARLIER_BASE:
+                sleep(PAUSE_SECONDS)
+                older = client.series(
+                    spec.dataset,
+                    {**spec.filters, "unit": EARLIER_BASE[series_id]},
+                    start_for(series_id, start),
+                    **extra,
+                ).observations
+                have = min(p for p, _ in observations)
+                observations = [(p, v) for p, v in older if p < have] + observations
             meta = SeriesMeta(
                 id=series_id,
                 source="eurostat",
@@ -64,7 +75,7 @@ def ingest(
                 source_name=PUBLISHER,
                 release_name=spec.release,
             )
-            rows = store.record_latest(meta, fetched.observations, release_of(spec.dataset), today)
+            rows = store.record_latest(meta, observations, release_of(spec.dataset), today)
         except (EurostatError, LoadHeld) as exc:
             session.rollback()
             log.warning("Eurostat ingest of %s failed: %s", series_id, exc)
