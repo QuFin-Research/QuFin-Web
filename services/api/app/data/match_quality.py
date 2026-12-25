@@ -1000,3 +1000,65 @@ HISTORY_NOTES.update(
         for key in keys
     }
 )
+
+# Domestic producer prices by country (Eurostat), first month held where it is after January 1990.
+_PPI_START: dict[str, tuple[str, ...]] = {
+    "1994-01": ("SK",),
+    "1995-01": ("FR",),
+    "1996-01": ("AT",),
+    "1998-01": (
+        "HU",
+        "LT",
+        "SI",
+    ),
+    "2000-01": (
+        "BG",
+        "CY",
+        "DK",
+        "HR",
+        "MT",
+        "PL",
+        "RO",
+        "RS",
+        "TR",
+    ),
+    "2001-01": (
+        "LV",
+        "MK",
+    ),
+    "2002-01": ("EE",),
+    "2010-01": ("ME",),
+    "2014-01": ("AL",),
+}
+# OECD copies that start earlier but do not follow Eurostat's figures: first month, and how far
+# (percent) the ratio of the two moves in the first 60 shared months. None is joined.
+_OLDER_PPI: dict[str, tuple[str, float]] = {
+    "DK": ("1985-01", 3.8),
+    "TR": ("1960-01", 14.7),
+}
+# OECD copies for manufacturing alone, another measure.
+_OLDER_FACTORY_PRICES = {"FR": "1960-01", "HU": "1995-01", "PL": "1995-01", "SI": "1994-01"}
+
+
+def _ppi_note(geo: str, first: str) -> str:
+    note = (
+        f"Starts {first}. Eurostat says these series typically go back to 2000 and only some "
+        "countries send earlier years (its metadata, read 25 Dec 2026); no older base year there "
+        "starts sooner"
+    )
+    if geo in _OLDER_PPI:
+        since, gap = _OLDER_PPI[geo]
+        return f"{note}. The OECD's copy starts {since} but drifts {gap}% from it; not joined."
+    if geo in _OLDER_FACTORY_PRICES:
+        since = _OLDER_FACTORY_PRICES[geo]
+        return f"{note}. An OECD series for manufacturing alone starts {since}; not joined."
+    return note + "."
+
+
+HISTORY_NOTES.update(
+    {
+        f"ESTAT_PPI_{geo}": _ppi_note(geo, first)
+        for first, geos in _PPI_START.items()
+        for geo in geos
+    }
+)

@@ -13,8 +13,9 @@ from sqlalchemy.orm import Session
 
 from app.connectors.eurostat import EurostatClient, EurostatError
 from app.data.eurostat_calendar import release_of
-from app.data.gap_ids import EARLIER_BASE, EUROSTAT_BY_ID
+from app.data.gap_ids import EARLIER_BASE, EUROSTAT_BY_ID, EurostatSeries
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
+from app.data.producer_price_archive import OLDER_MONTHS
 from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
@@ -23,6 +24,30 @@ log = logging.getLogger(__name__)
 
 PUBLISHER = "Eurostat (from national statistical institutes)"
 PAUSE_SECONDS = 2.0
+
+
+def joined_series(
+    client: EurostatClient,
+    spec: EurostatSeries,
+    start: date | None,
+    sleep: Callable[[float], None] = time.sleep,
+) -> list[tuple[date, float]]:
+    """The series with the older periods QuFin joins to it. The probe of rule 45 reads the same."""
+    extra = {"quarterly": True} if spec.frequency == "Quarterly" else {}
+    observations = client.series(spec.dataset, spec.filters, start, **extra).observations
+    if spec.id in EARLIER_BASE:
+        sleep(PAUSE_SECONDS)
+        filters = {**spec.filters, "unit": EARLIER_BASE[spec.id]}
+        older = client.series(spec.dataset, filters, start, **extra).observations
+        have = {p for p, _ in observations}  # the current base wins what it holds
+        observations = sorted(observations + [o for o in older if o[0] not in have])
+    if spec.id in OLDER_MONTHS and observations:
+        first = min(p for p, _ in observations)
+        older = [
+            o for o in OLDER_MONTHS[spec.id] if o[0] < first and (start is None or o[0] >= start)
+        ]
+        observations = older + observations
+    return observations
 
 
 def ingest(
@@ -46,21 +71,7 @@ def ingest(
         if i:
             sleep(PAUSE_SECONDS)
         try:
-            extra = {"quarterly": True} if spec.frequency == "Quarterly" else {}
-            fetched = client.series(
-                spec.dataset, spec.filters, start_for(series_id, start), **extra
-            )
-            observations = fetched.observations
-            if series_id in EARLIER_BASE:
-                sleep(PAUSE_SECONDS)
-                older = client.series(
-                    spec.dataset,
-                    {**spec.filters, "unit": EARLIER_BASE[series_id]},
-                    start_for(series_id, start),
-                    **extra,
-                ).observations
-                have = {p for p, _ in observations}  # the current base wins what it holds
-                observations = sorted(observations + [o for o in older if o[0] not in have])
+            observations = joined_series(client, spec, start_for(series_id, start), sleep)
             meta = SeriesMeta(
                 id=series_id,
                 source="eurostat",

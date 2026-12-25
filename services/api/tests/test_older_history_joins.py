@@ -11,9 +11,12 @@ import pytest
 from app.connectors.boj import BojClient, BojError, parse
 from app.connectors.eurostat import EurostatClient
 from app.data.contract_records import BREAKS, EURO_ENTRY, base_year_breaks
+from app.data.gap_ids import EUROSTAT_BY_ID
 from app.data.h41_history import RELEASES
 from app.data.licences import licence_reason
 from app.data.oecd_bop_archive import JOINS, OLDER_QUARTERS
+from app.data.producer_price_archive import JOINS as PPI_JOINS
+from app.data.producer_price_archive import OLDER_MONTHS
 from app.domain.changes import change_measures
 from app.domain.scorecard import momentum, transform
 from app.jobs import ingest_eurostat, ingest_mof
@@ -144,6 +147,34 @@ def test_an_older_base_year_fills_a_hole_in_the_middle_of_a_series():
     assert (
         joins == [date(2005, 2, 1), date(2021, 1, 1)] == list(base_year_breaks("ESTAT_RETAIL_IE"))
     )
+
+
+def test_older_producer_prices_end_the_month_before_eurostats_first():
+    assert set(OLDER_MONTHS) == set(PPI_JOINS)
+    for series_id, months in OLDER_MONTHS.items():
+        periods = [p.year * 12 + p.month for p, _ in months]
+        joined = PPI_JOINS[series_id]
+        assert periods == list(range(periods[0], joined.year * 12 + joined.month))
+        assert all(v > 0 for _, v in months) and base_year_breaks(series_id) == (joined,)
+
+
+def test_the_loader_and_the_probe_read_the_same_joined_producer_prices():
+    body = {
+        "id": ["freq", "time"],
+        "size": [1, 2],
+        "dimension": {"time": {"category": {"index": {"1995-01": 0, "1995-02": 1}}}},
+        "value": {"0": 73.0, "1": 73.4},
+    }
+    client = EurostatClient(
+        transport=httpx.MockTransport(lambda _r: httpx.Response(200, json=body)),
+        sleep=lambda _s: None,
+    )
+    spec = EUROSTAT_BY_ID["ESTAT_PPI_FI"]
+    joined = ingest_eurostat.joined_series(client, spec, None, sleep=lambda _s: None)
+    assert joined[0][0] == date(1990, 1, 1) and len(joined) == 62
+    assert joined[-2:] == [(date(1995, 1, 1), 73.0), (date(1995, 2, 1), 73.4)]
+    late = ingest_eurostat.joined_series(client, spec, date(1994, 12, 1), sleep=lambda _s: None)
+    assert [p for p, _ in late] == [date(1994, 12, 1), date(1995, 1, 1), date(1995, 2, 1)]
 
 
 def test_a_country_that_joined_the_euro_has_its_reserves_break():

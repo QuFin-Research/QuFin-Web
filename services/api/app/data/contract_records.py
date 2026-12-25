@@ -13,6 +13,7 @@ from app.data.au_ids import ABS_SERIES, RBA_SERIES
 from app.data.gap_ids import EARLIER_BASE
 from app.data.mof_ids import MOF_SERIES
 from app.data.oecd_bop_archive import ARCHIVE, JOINS
+from app.data.producer_price_archive import JOINS as PPI_JOINS
 from app.data.sg_ids import SG_SERIES
 from app.data.statcan_ids import BOC_EARLIER, EARLIER
 
@@ -81,6 +82,29 @@ BREAKS: tuple[Break, ...] = (
         )
         for series_id, quarters in EUROSTAT_FLAGGED.items()
         for quarter in quarters
+    ),
+    *(
+        Break(
+            f"ESTAT_PPI_{geo}",
+            date(2000, 1, 1),
+            BASE_YEAR,
+            "Eurostat sts_inppd_m, 2010 = 100 to 1999-12 then 2021 = 100, read on 2026-12-25",
+            "The new base starts here. The two move together: their ratio changes by no more than "
+            "0.3% in the first 24 shared months. No change is calculated across it.",
+        )
+        for geo in ("AT", "BE", "EL", "IT", "LU", "NL", "SK")
+    ),
+    *(
+        Break(
+            series_id,
+            joined,
+            BASE_YEAR,
+            "OECD copy (PIEATI02, 2015 = 100, through FRED) then Eurostat sts_inppd_m, 2021 = 100, "
+            "read on 2026-12-25",
+            "Eurostat's table starts here. The two move together: their ratio changes by no more "
+            "than 0.7% in the first 60 shared months. No change is calculated across it.",
+        )
+        for series_id, joined in PPI_JOINS.items()
     ),
     Break(
         "ESTAT_EMP_RO",
@@ -561,6 +585,8 @@ def expected_break_series() -> dict[str, str]:
     joined["WALCL"] = "joined to the Federal Reserve's own weekly releases before 2002-12-18"
     for sid in EARLIER_BASE:
         joined[sid] = "joined to the same table on its previous base year"
+    for sid in PPI_JOINS:
+        joined[sid] = "joined to the OECD's copy of the same measure"
     for mof in MOF_SERIES:
         if mof.earlier:
             joined[mof.id] = "joined to the Bank of Japan's series of the same measure"
