@@ -74,11 +74,25 @@ def published_after(dates: list[date] | None, after: date) -> date | None:
 
 
 def build(session: Session, today: date) -> CalendarResult:
+    """Everything is worked out first and written in one short step at the end: a write that stays
+    open while the rest is read locks the database for every other load."""
+    with session.no_autoflush:
+        result = _build(session, today)
+    session.commit()
+    return result
+
+
+def _build(session: Session, today: date) -> CalendarResult:
     store = MacroStore(session)
     supplier_dates = ReleaseDateStore(session).all()
     since = today - timedelta(days=WINDOW_DAYS)
     lag_releases = store.first_releases(today - timedelta(days=366 * 2))
     existing = {(e.series_id, e.period): e for e in session.scalars(select(EconomicEventRow))}
+    # Only events with a consensus make a surprise; rows added below have none.
+    with_consensus: dict[str, list[EconomicEventRow]] = defaultdict(list)
+    for event in existing.values():
+        if event.consensus_estimate is not None:
+            with_consensus[event.series_id].append(event)
     released = scheduled = 0
     for series in session.scalars(select(MacroSeriesRow)):
         if frequency_code(series.frequency) == "D":
@@ -115,9 +129,8 @@ def build(session: Session, today: date) -> CalendarResult:
             )
             history = [
                 s
-                for e in existing.values()
-                if e.series_id == series.id
-                and e is not row
+                for e in with_consensus[series.id]
+                if e is not row
                 and (s := surprise(e.actual_value, e.consensus_estimate)) is not None
             ]
             row.surprise_score = surprise_score(row.actual_value, row.consensus_estimate, history)
@@ -170,5 +183,4 @@ def build(session: Session, today: date) -> CalendarResult:
             surprise_score=None,
         )
         scheduled += 1
-    session.commit()
     return CalendarResult(released, scheduled)

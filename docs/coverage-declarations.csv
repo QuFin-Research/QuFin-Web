@@ -1230,7 +1230,7 @@ ESTAT_EA_CCI,1990-01-01,2026-11-01,Monthly,2026-12-25,"docs/assumptions-register
 ESTAT_EA_EMP,1995-01-01,2026-07-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_EA_HHCONS,1995-01-01,2026-07-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_EA_ICI,1990-01-01,2026-11-01,Monthly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
-ESTAT_EA_PPI,2000-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
+ESTAT_EA_PPI,1995-01-01,2026-10-01,Monthly,2026-12-25,"docs/assumptions-register.md: 25 Dec 2026, 1995 to 1999 joined from the 2010 base year"
 ESTAT_EA_RETAIL,2000-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_EA_SERV,2000-12-01,2026-11-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
 ESTAT_GDP_CH,1995-01-01,2026-07-01,Quarterly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, Eurostat re-fetched with no start limit"
@@ -2160,3 +2160,4 @@ ESTAT_PPI_SE,1990-01-01,2026-10-01,Monthly,2026-12-25,docs/intake-records.csv: r
 ESTAT_PPI_SI,1998-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
 ESTAT_PPI_SK,1994-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
 ESTAT_PPI_TR,2000-01-01,2026-11-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record
+ESTAT_PPI_EA21,1995-01-01,2026-10-01,Monthly,2026-12-25,docs/intake-records.csv: rule 45 intake record

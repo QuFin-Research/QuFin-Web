@@ -1348,8 +1348,16 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
   large, and Eurostat's 2021 base changed their size a lot.
 - **Corrected: the euro area's producer prices (`ESTAT_EA_PPI`) are the total, not the domestic
   market.** The figures were always Eurostat's `sts_inpp_m`, home and export sales together; the
-  title was wrong. **Open, for the owner:** whether to move the euro area to the domestic table, as
-  its member countries now are.
+  title was wrong. **Owner, 25 Dec 2026:** the domestic series (`ESTAT_PPI_EA21`) now serves
+  `industrial_producer_prices`, as for the member countries, and the total stays under its own
+  concept, `total_producer_prices`. Both start in 1995: 1995 to 1999 come from Eurostat's older base
+  years, which count 20 and 19 members (registered breaks). The OECD's copy (1981) drifts 1.7% in
+  60 shared months and is not joined.
+- **Trader positioning (CFTC) joined the automatic refresh.** It was loaded by hand only and stood at
+  17 Nov 2026; all 15 markets were brought to 21 Dec 2026.
+- **The release calendar rebuild no longer locks the database.** It compared every event with every
+  other (about five minutes with the write lock held, so loads in that time failed). It now takes
+  seconds and writes once, at the end; the result was compared with the old code's on a copy.
 - **ECB data portal:** its robots.txt names and refuses several automated programs. QuFin's own daily
   load uses it. Open, the owner's decision; no other request is made to it until then.
 - **Open, owner's decision:** US factory series on the older classification (1958 to 2001) are 2 to

@@ -107,6 +107,24 @@ BREAKS: tuple[Break, ...] = (
         for series_id, joined in PPI_JOINS.items()
     ),
     Break(
+        "ESTAT_PPI_EA21",
+        date(2000, 1, 1),
+        BASE_YEAR,
+        "Eurostat sts_inppd_m, EA20 on 2015 = 100 to 1999-12 then EA21 on 2021 = 100, read on "
+        "2026-12-25",
+        "A new base and one more member. The two move together: their ratio changes by no more "
+        "than 0.4% in the first 60 shared months. No change is calculated across it.",
+    ),
+    Break(
+        "ESTAT_EA_PPI",
+        date(2000, 1, 1),
+        BASE_YEAR,
+        "Eurostat sts_inpp_m, EA19 on 2010 = 100 to 1999-12 then EA21 on 2021 = 100, read on "
+        "2026-12-25",
+        "A new base and two more members. The two move together: their ratio changes by no more "
+        "than 1.0% in the first 60 shared months. No change is calculated across it.",
+    ),
+    Break(
         "ESTAT_EMP_RO",
         date(2002, 1, 1),
         "method change",
