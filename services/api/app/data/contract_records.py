@@ -607,6 +607,17 @@ BREAKS: tuple[Break, ...] = (
 _CATALOG_UNCHANGED = "No catalog declaration changed; the data path only read more history."
 REMEDIATIONS: tuple[Remediation, ...] = (
     Remediation(
+        "R2026-12-26-01",
+        ("DHHNGSP", "DCOILWTICO", "DCOILBRENTEU"),
+        date(2026, 12, 26),
+        "withdrawn values kept",
+        "1,768 days from 1997-01-22 to 2011-07-12; 686 from 1990-05-24 to 2015-02-04; 882 from "
+        "1990-01-12 to 2014-10-14",
+        "FRED's own vintage of 15 Sep 2026, checked against the EIA's API",
+        "FRED blanked the days on 16 Sep 2026; the EIA still publishes the same values. "
+        "No catalog declaration changed.",
+    ),
+    Remediation(
         "R2026-12-25-02",
         tuple(f"OECD_BOP_{k}_TUR" for k in ("GCRE", "GDEB", "SBAL", "SCRE", "SDEB")),
         date(2026, 12, 25),

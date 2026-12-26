@@ -370,6 +370,16 @@ HISTORY_NOTES.update({
         "Starts 1993-04, the Fiscal Data API's first record; the older Historical "
         "Debt Outstanding table is annual, a different frequency."
     ),
+    "NEWORDER": _NAICS,
+    "ISRATIO": _NAICS,
+    "PCEC96": (
+        "OPEN: FRED shows chained-dollar monthly spending only from 2007-01 and has blanked the "
+        "older months it once held; the producer's reason has not been read."
+    ),
+    "CLVMNACSCAB1GQIT": (
+        "OPEN: FRED shows Italy's GDP from 1996 Q1 and has blanked 1995; the producer's reason has "
+        "not been read."
+    ),
     "PPIFIS": (
         "Starts 2009-11: BLS final-demand producer price indexes carry history only "
         "from November 2009."
