@@ -1430,3 +1430,14 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
 | Three Brent prices differ between FRED and the EIA | Open | 28 and 29 Dec 2016 and 16 Apr 2018: 54.95, 54.97 and 72.05 at FRED; 53.93, 54.95 and 73.18 at the EIA. QuFin shows FRED's, the source it reads |
 | The EIA also has a few days FRED never had, and the reverse | Open | 9, 14 and 10 days at the EIA only; 2, 8 and 9 at FRED only. Not filled |
 | 12 daily FRED series start on their first trading day, not 1 Jan 1990 | Verified | FRED lists the holiday without a value; the declarations now give the first value |
+
+## Pair and commodity packs, 26 Dec 2026
+
+| Assumption | State | Evidence |
+|---|---|---|
+| A currency is judged by one economy: the euro by the euro area, the dollar by the United States | Convention | `HOME` in `app/jobs/gap_workbook.py`, as in the gap workbook |
+| US 10-year and 3-month yields in a rate gap are worked out | Convention | `DFII10` plus `T10YIE`, less `T10Y3M` for 3 months, on days all have; not stored twice (rule 16) |
+| Daily yields meet a monthly one as that month's average, or its last value where the monthly series is a month-end figure | Convention | Read from the title of the series; tests in `tests/test_market_pack.py` (rule 23) |
+| `HKMA_HIBOR_3M` stands for the 3-month yield | Close proxy | It is an interbank rate and the US side is a Treasury bill; it had no note and now has one (rule 39) |
+| Stocks are compared with the mean of the nearest week in each of the last five years | Convention | Five values are needed, within four days of the date; otherwise it is left out |
+| The indicators watched beside each commodity are a choice, not a finding | Convention | `app/data/market_views.py`; no test of cause has been made |

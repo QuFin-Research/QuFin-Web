@@ -428,3 +428,18 @@ PRICE_SERIES: tuple[PriceSeries, ...] = (
     ),
 )
 PRICE_BY_ID = {s.id: s for s in PRICE_SERIES}
+
+# What a reader has to know before using the number.
+COMMODITY_CAUTIONS: dict[str, str] = {
+    **{
+        e.id: "from the EIA's monthly outlook: the newest months are its estimates and get revised"
+        for e in ENERGY_SERIES
+        if e.release == STEO
+    },
+    **{
+        p.id: "not one price throughout: "
+        + "; ".join(f"from {day:%b %Y}: {what}" for day, what in p.breaks)
+        for p in PRICE_SERIES
+        if p.breaks
+    },
+}

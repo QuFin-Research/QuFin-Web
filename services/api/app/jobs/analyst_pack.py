@@ -21,6 +21,7 @@ from sqlalchemy import text as sql
 from sqlalchemy.orm import Session
 
 from app.data.aliases import catalog_id
+from app.data.commodity_ids import COMMODITY_CAUTIONS
 from app.data.contract_records import base_year_breaks
 from app.data.credits import short_name
 from app.data.licences import licence_reason
@@ -75,7 +76,7 @@ def _cell(text: str) -> str:
     return " ".join(text.replace("|", "/").split())
 
 
-def _table(labels: Sequence[str], rows: Iterable[Sequence[str]]) -> list[str]:
+def table(labels: Sequence[str], rows: Iterable[Sequence[str]]) -> list[str]:
     out = ["| " + " | ".join(labels) + " |", "|" + "---|" * len(labels)]
     out += ["| " + " | ".join(_cell(c) for c in row) + " |" for row in rows]
     return out
@@ -91,13 +92,21 @@ def read_only(session: Session) -> None:
 
 
 def country_lines(session: Session, cells: Sequence[Cell], today: date) -> list[Line]:
+    wanted = [(c.series_id, c.indicator, c.pillar) for c in cells if c.status in HELD]
+    return sorted(series_lines(session, wanted, today), key=lambda x: (x.pillar, x.indicator))
+
+
+def series_lines(
+    session: Session, wanted: Iterable[tuple[str, str, str]], today: date
+) -> list[Line]:
+    """A line for each (series, indicator, pillar) that is stored, in the order given."""
     store = MacroStore(session)
     stored = {s.meta.id: s for s in store.list_series(aliases=True)}
     releases = store.first_releases(today - LAG_WINDOW)
     lines = []
-    for cell in cells:
-        series = stored.get(cell.series_id)
-        if cell.status not in HELD or series is None:
+    for series_id, indicator, pillar in wanted:
+        series = stored.get(series_id)
+        if series is None:
             continue
         meta = series.meta
         first = releases.get(meta.id, {})
@@ -106,8 +115,8 @@ def country_lines(session: Session, cells: Sequence[Cell], today: date) -> list[
         seen = store.as_of(meta.id, start=start)
         points = tuple((v.period, v.value) for v in seen if v.value is not None)
         released = first.get(points[-1][0]) if points else None
-        lines.append(Line(cell.indicator, cell.pillar, series, fresh, points, released))
-    return sorted(lines, key=lambda line: (line.pillar, line.indicator))
+        lines.append(Line(indicator or meta.title, pillar, series, fresh, points, released))
+    return lines
 
 
 def _state(line: Line) -> str:
@@ -149,6 +158,34 @@ def _value_row(line: Line) -> tuple[str, ...]:
     )
 
 
+def value_table(lines: Iterable[Line]) -> list[str]:
+    labels = ("Indicator", "Series", "Latest", "Previous", "Changes", "Unit", "Published", "State")
+    return table(labels, map(_value_row, lines))
+
+
+def late_list(lines: Iterable[Line]) -> list[str]:
+    late = [x for x in lines if not x.fresh.usable]
+    named = [f"- `{x.series.meta.id}` ({x.indicator}): {_cell(x.fresh.reason)}" for x in late]
+    return named or ["None."]
+
+
+def definition_table(lines: Iterable[Line]) -> list[str]:
+    what = (
+        (
+            f"`{x.series.meta.id}`",
+            x.series.meta.title,
+            short_name(
+                x.series.meta.publisher or x.series.meta.source_name or x.series.meta.source
+            ),
+            x.series.meta.seasonal_adjustment,
+            x.series.first_period.isoformat() if x.series.first_period else "",
+            _caution(x),
+        )
+        for x in lines
+    )
+    return table(("Series", "Definition", "Publisher", "Adjustment", "First", "Caution"), what)
+
+
 def _caution(line: Line) -> str:
     meta = line.series.meta
     match = match_of(meta.id)
@@ -158,6 +195,8 @@ def _caution(line: Line) -> str:
         parts.append(f"measured as: {variant}")
     if match.quality != "DIRECT":
         parts.append(f"{match.quality.replace('_', ' ').lower()}: {match.note}")
+    if meta.id in COMMODITY_CAUTIONS:
+        parts.append(COMMODITY_CAUTIONS[meta.id])
     if licence_reason(meta.id, meta.publisher, meta.source_name):
         parts.append('tagged "License"')
     return "; ".join(parts)
@@ -184,32 +223,16 @@ def country_pack(session: Session, country: Country, today: date) -> str:
     groups: dict[str, list[Line]] = defaultdict(list)
     for line in lines:
         groups[line.pillar].append(line)
-    labels = ("Indicator", "Series", "Latest", "Previous", "Changes", "Unit", "Published", "State")
     for pillar, members in groups.items():
-        out += [f"## {pillar.capitalize()}", "", *_table(labels, map(_value_row, members)), ""]
-    out += ["## Late or not to be used", ""]
-    out += [f"- `{x.series.meta.id}` ({x.indicator}): {_cell(x.fresh.reason)}" for x in late]
-    out += ["" if late else "None.\n", f"## Not held: the answer is “{NOT_HELD}”", ""]
+        out += [f"## {pillar.capitalize()}", "", *value_table(members), ""]
+    out += ["## Late or not to be used", "", *late_list(lines), ""]
+    out += [f"## Not held: the answer is “{NOT_HELD}”", ""]
     out += [f"- {c.indicator}" for c in sorted(missing, key=lambda c: c.indicator)] or ["None."]
     worked_out = [c for c in cells if c.status in HELD and c.series_id.startswith("derived")]
     if worked_out:
         out += ["", "## Can be worked out from series above", ""]
         out += [f"- {c.indicator}: {c.series_id}" for c in worked_out]
-    out += ["", "## What each series is", ""]
-    what = (
-        (
-            f"`{x.series.meta.id}`",
-            x.series.meta.title,
-            short_name(
-                x.series.meta.publisher or x.series.meta.source_name or x.series.meta.source
-            ),
-            x.series.meta.seasonal_adjustment,
-            x.series.first_period.isoformat() if x.series.first_period else "",
-            _caution(x),
-        )
-        for x in lines
-    )
-    out += _table(("Series", "Definition", "Publisher", "Adjustment", "First", "Caution"), what)
+    out += ["", "## What each series is", "", *definition_table(lines)]
     return "\n".join(out) + "\n"
 
 
@@ -317,7 +340,7 @@ def coverage_pack(
         "",
         "## Late or not to be used",
         "",
-        *_table(("Series", "Days late", "Reason"), late),
+        *table(("Series", "Days late", "Reason"), late),
         "",
         "## Starts after 1990 that are open or not explained",
         "",
@@ -325,21 +348,21 @@ def coverage_pack(
         f"{sum(checked.values())} checked only as the first period the source offers (counted "
         f"below), {len(doubtful)} listed here.",
         "",
-        *_table(
+        *table(
             ("Series", "First period", "Verdict", "What is recorded"),
             ((f"`{x.series_id}`", x.first.isoformat(), x.verdict, x.recorded) for x in doubtful),
         ),
         "",
         "Checked as the first period offered, without the producer's own reason (rule 40):",
         "",
-        *_table(("Series", "Evidence"), ((str(n), text) for text, n in checked.most_common())),
+        *table(("Series", "Evidence"), ((str(n), text) for text, n in checked.most_common())),
         "",
         "## Periods missing inside a series",
         "",
         "For daily and weekly series this counts gaps longer than usual; a holiday can be one. The "
         "recorded text may be about the start of the series and not about its gap: read it.",
         "",
-        *_table(("Series", "Missing", "From, to", "What is recorded"), holes),
+        *table(("Series", "Missing", "From, to", "What is recorded"), holes),
         "",
         "## Waiting for the owner",
         "",
@@ -348,7 +371,7 @@ def coverage_pack(
         "",
         "## Indicators by number of countries still needed",
         "",
-        *_table(
+        *table(
             ("Indicator", "Countries with it", "Still needed"),
             (
                 (name, str(held[name]), str(count))
