@@ -372,6 +372,20 @@ PRICE_SERIES: tuple[PriceSeries, ...] = (
         ((date(2006, 1, 1), "Delivered to the Far East; to northern Europe before."),),
     ),
     PriceSeries(
+        "WB_PRICE_RUBBER",
+        "Rubber, RSS3",
+        _KILO[0],
+        "Natural rubber, Asia, RSS3 grade, Singapore futures, monthly average",
+        _KILO[1],
+        "rubber_price",
+        "Natural Rubber",
+        "Used mostly in tyres, so it follows car making and Chinese demand.",
+        (
+            (date(2000, 1, 1), "Singapore RSS1 grade; Malaysian RSS1 before."),
+            (date(2004, 1, 1), "Singapore RSS3 grade, nearby futures contract; RSS1 before."),
+        ),
+    ),
+    PriceSeries(
         "WB_PRICE_GAS_EUROPE",
         "Natural gas, Europe",
         _HEAT[0],

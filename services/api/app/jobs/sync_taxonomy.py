@@ -18,6 +18,7 @@ from app.data.taxonomy import (
     pillar_for,
     scale_of,
 )
+from app.domain.units import classify
 from app.stores.macro import MacroSeriesRow
 from app.stores.taxonomy import CountryRow
 
@@ -63,8 +64,10 @@ def sync(session: Session) -> SyncResult:
     changed = 0
     for row in rows:
         code, pillar, scale = wanted[row.id]
-        if (row.canonical_code, row.pillar, row.scale) != (code, pillar, scale):
-            row.canonical_code, row.pillar, row.scale = code, pillar, scale
+        unit = classify(row.units, row.country, row.source)  # as every ingest derives it
+        new = (code, pillar, scale, unit.kind, unit.currency)
+        if (row.canonical_code, row.pillar, row.scale, row.unit_kind, row.currency) != new:
+            row.canonical_code, row.pillar, row.scale, row.unit_kind, row.currency = new
             changed += 1
     session.commit()
     return SyncResult(len(COUNTRIES), len(rows), changed, tuple(uncoded))

@@ -55,6 +55,7 @@ uv run python -m app.cli doctor [--fix]           # database health check and sa
 uv run python -m app.cli prune-stale [--yes]         # remove series the catalog no longer lists
 uv run python -m app.cli refresh [--force|--watch]  # the data refresh, for a scheduler
 uv run python -m app.cli coverage-matrix --out FILE  # every country against every indicator (CSV)
+uv run python -m app.cli gap-workbook --out FILE  # the same as an Excel file, with what is needed
 uv run python -m app.cli check-data                  # release-schedule check of every source
 uv run python -m app.cli source-decision ...         # record, confirm or stage a source (rule 38)
 uv run python -m app.cli source-history [--country]  # which source served each pair, and when
@@ -131,6 +132,7 @@ from app.jobs import (
     decide_sources,
     doctor,
     fetch_release_dates,
+    gap_workbook,
     ingest_au,
     ingest_bea,
     ingest_bis,
@@ -1252,6 +1254,31 @@ def _coverage_matrix(args: argparse.Namespace) -> int:
     return 0
 
 
+def _gap_workbook(args: argparse.Namespace) -> int:
+    upgrade_to_head(get_engine())
+    with session_scope() as session:
+        cells = coverage_matrix.build(session, _today())
+        staged = {s.meta.id for s in MacroStore(session).list_series(("staged",))}
+    if args.check:
+        problems = gap_workbook.check(Path(args.check), cells)
+        for problem in problems:
+            print(f"gap workbook: {problem}")
+        print(f"gap workbook: {len(problems)} differences from the database")
+        return 1 if problems else 0
+    for note in gap_workbook.stale_notes(cells, gap_workbook.read_notes()):
+        print(f"gap workbook: no longer missing, remove its note: {note.subject} {note.indicator}")
+    gap_workbook.build(cells, staged, _today()).save(args.out)
+    done = gap_workbook.totals(cells)
+    if args.record:
+        gap_workbook.record_history(done, _today())
+    print(
+        f"gap workbook: wrote {args.out}: {done.indicators} indicators, {done.held} pairs in "
+        f"QuFin, {done.needed} still needed; main currencies {done.fx_main_held} and "
+        f"{done.fx_main_needed}"
+    )
+    return 0
+
+
 def _discover(args: argparse.Namespace) -> int:
     """The discovery probe (rule 34): what each source publishes, against what QuFin holds. It
     stores nothing."""
@@ -1880,6 +1907,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     matrix.add_argument("--out", help="write the full matrix to this CSV file")
     matrix.set_defaults(func=_coverage_matrix)
+    workbook = sub.add_parser(
+        "gap-workbook", help="an Excel file of what is held and what is still needed"
+    )
+    target = workbook.add_mutually_exclusive_group(required=True)
+    target.add_argument("--out", help="write the workbook here")
+    target.add_argument("--check", help="compare a saved workbook's totals with the database")
+    workbook.add_argument(
+        "--record", action="store_true", help="keep today's totals in docs/coverage-history.csv"
+    )
+    workbook.set_defaults(func=_gap_workbook)
     probe = sub.add_parser(
         "discover", help="probe the sources for indicators QuFin lacks (rule 34); stores nothing"
     )

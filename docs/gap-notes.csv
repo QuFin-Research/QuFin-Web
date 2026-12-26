@@ -1,0 +1,32 @@
+list,subject,indicator,status,why,note
+fx,MXN,10-year yield,Needs you,,The OECD copy misses a month in 60 places since 2001. The Bank of Mexico is the producer and needs a free key.
+fx,NOK,2-year yield,Needs you,,Norges Bank's data portal bars automated programs in its robots.txt.
+fx,NZD,2-year yield,Needs you,,The Reserve Bank of New Zealand's robots.txt bars automated programs.
+fx,SGD,3-month yield,Blocked,,"Only compounded SORA was found, which looks backward and is not a 3-month yield."
+fx,SGD,Employment,Blocked,,"Only quarterly changes are published in the source checked, not a level."
+fx,GBP,3-month yield,Needs you,,The Bank of England curve gives a 3-month point on few days. The OECD has only an interbank rate.
+fx,JPY,3-month yield,Needs you,,"The OECD has only an interbank rate, not a government yield. The same was accepted for Australia, New Zealand and India as a close match."
+fx,CNY,3-month yield,Needs you,,"The OECD has only an interbank rate, not a government yield. The same was accepted for Australia, New Zealand and India as a close match."
+fx,NOK,3-month yield,Needs you,,"The OECD has only an interbank rate, not a government yield. The same was accepted for Australia, New Zealand and India as a close match."
+fx,DKK,3-month yield,Needs you,,"The OECD has only an interbank rate, not a government yield. The same was accepted for Australia, New Zealand and India as a close match."
+fx,KRW,3-month yield,Needs you,,"The OECD has only an interbank rate, not a government yield. The same was accepted for Australia, New Zealand and India as a close match."
+fx,MXN,3-month yield,Needs you,,"The OECD has only an interbank rate, not a government yield. The same was accepted for Australia, New Zealand and India as a close match."
+fx,ZAR,3-month yield,Needs you,,"The OECD has only an interbank rate, not a government yield. The same was accepted for Australia, New Zealand and India as a close match."
+fx,HKD,Money supply,Open,,The Hong Kong Monetary Authority publishes it; its data address was not found in the documentation.
+fx,KRW,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
+fx,MXN,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
+fx,ZAR,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
+fx,BRL,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
+fx,JPY,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
+fx,HKD,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
+fx,MYR,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
+fx,CNY,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
+fx,MYR,Real GDP,Open,,In QuFin once a year only (World Bank).
+commodities,"Daily gold, silver and metal prices",,Needs you,Needed for daily signals; QuFin has monthly averages,No free daily source is registered. A licensed price feed is needed.
+commodities,Daily crop prices,,Needs you,Same reason,As above.
+commodities,Copper and other metal stocks at exchanges,,Open,Show how tight supply is,Not checked yet. Exchange data usually needs a licence.
+commodities,"World crop supply, demand and stocks",,Open,The main driver of grain prices,The US Department of Agriculture publishes it. Its data service and terms are to be read.
+commodities,Gas in storage in Europe,,Open,Drives European gas prices,Not checked yet.
+commodities,Trader positions in copper and crops,,Open,"Show crowded trades; QuFin has gold, silver, oil and gas",The CFTC publishes them and the connector exists. Contract codes are to be confirmed.
+commodities,US drilling rigs,,Open,Early sign of US supply,Not checked yet.
+commodities,Fertiliser prices,,Open,Food costs,"The World Bank prices of urea and DAP have unexplained jumps in 2011, so they were left out. Another source is needed."

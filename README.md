@@ -31,6 +31,9 @@ checks once in each copy of the repository (rules 20, 25 and 26):
 git config core.hooksPath .githooks
 ```
 
+`sh scripts/check.sh` runs the lint, type and test checks side by side in about a minute. The steps
+for loading a series, auditing coverage and reviewing a change are in `docs/procedures`.
+
 The formatting and secret checks can be run by hand with `uvx pre-commit run --all-files`. The roles
 used when working on QuFin are in [docs/roles.md](docs/roles.md).
 

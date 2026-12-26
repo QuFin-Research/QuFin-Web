@@ -230,6 +230,13 @@ def test_publishing_a_replacement_retires_the_old_series_and_keeps_its_history(
         assert any("BIS_SPP_SG" in p or "holds the code" in p for p in refused.problems)
         assert db_session.get(MacroSeriesRow, "BIS_SPP_SG").lifecycle == "live"
 
+    stored = db_session.get(MacroSeriesRow, "SINGSTAT_HOME_PRICES")
+    units, stored.units = stored.units, "Percentage of widgets"  # not the declared unit
+    refused = publish.publish(db_session, "SINGSTAT_HOME_PRICES", today)
+    assert any("not the declared" in p for p in refused.problems)
+    assert stored.lifecycle == "staged"
+    stored.units = units
+
     assert publish.publish(db_session, "SINGSTAT_HOME_PRICES", today).problems == []
     db_session.expire_all()
     before = db_session.get(MacroSeriesRow, "BIS_SPP_SG")

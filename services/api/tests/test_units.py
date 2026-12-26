@@ -35,6 +35,8 @@ def test_every_catalog_series_declares_a_known_unit_kind_and_currency():
         ("Japanese Yen to One U.S. Dollar", "US", "price_per_unit", "JPY"),
         ("U.S. Dollars to One Euro", "US", "price_per_unit", "USD"),
         ("Index, long-term average = 100", "JP", "index", None),  # OECD
+        ("Percentage balance of opinions", "CA", "index", None),  # OECD surveys
+        ("Malaysian Ringgit", "MY", "amount_currency", "MYR"),  # IMF: the currency alone
         ("Percent per annum", "EA", "rate_percent", None),
         ("Percent of GDP", "US", "ratio", None),
         ("Thousands of Persons", "US", "count", None),
