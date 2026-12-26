@@ -606,6 +606,7 @@ MATCHES.update(
             "Number of cars first registered, used imports included; the US series is dealer sales."
         ),
         "STATSNZ_DWELLING_CONSENTS": _close("Monthly number, not seasonally adjusted."),
+        "HKMA_HIBOR_3M": _close("Interbank rate; the US series is a Treasury bill."),
         "IR3TIB01NZM156N": _close("90-day bank bill rate; the US series is a Treasury bill."),
         "IMF_BROAD_MONEY_NZL": _close("The Reserve Bank's broad money; the US series is M2."),
         "ULQEUL01NZQ659S": _close("Whole economy, yearly growth; the US series is manufacturing."),

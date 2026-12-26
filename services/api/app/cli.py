@@ -56,7 +56,7 @@ uv run python -m app.cli prune-stale [--yes]         # remove series the catalog
 uv run python -m app.cli refresh [--force|--watch]  # the data refresh, for a scheduler
 uv run python -m app.cli coverage-matrix --out FILE  # every country against every indicator (CSV)
 uv run python -m app.cli gap-workbook --out FILE  # the same as an Excel file, with what is needed
-uv run python -m app.cli analyst-pack --country JPN  # dated numbers for a brief; writes no data
+uv run python -m app.cli analyst-pack --country JPN  # or --pair USDJPY, --commodity WTI
 uv run python -m app.cli check-data                  # release-schedule check of every source
 uv run python -m app.cli source-decision ...         # record, confirm or stage a source (rule 38)
 uv run python -m app.cli source-history [--country]  # which source served each pair, and when
@@ -160,6 +160,7 @@ from app.jobs import (
     ingest_statcan,
     ingest_treasury,
     ingest_worldbank,
+    market_pack,
     measure_candidates,
     promote,
     refresh,
@@ -1300,15 +1301,21 @@ def _analyst_pack(args: argparse.Namespace) -> int:
         return 1 if problems else 0
     with session_scope() as session:
         analyst_pack.read_only(session)
-        if args.country:
-            try:
+        try:
+            if args.country:
                 place = analyst_pack.find_country(args.country)
-            except ValueError as exc:
-                print(f"analyst pack: {exc}")
-                return 2
-            name, text = place.iso3, analyst_pack.country_pack(session, place, _today())
-        else:
-            name, text = "coverage", analyst_pack.coverage_pack(session, _today())
+                name, text = place.iso3, analyst_pack.country_pack(session, place, _today())
+            elif args.pair:
+                pair = market_pack.find_pair(args.pair)
+                name, text = pair.code, market_pack.pair_pack(session, pair, _today())
+            elif args.commodity:
+                view = market_pack.find_commodity(args.commodity)
+                name, text = view.code, market_pack.commodity_pack(session, view, _today())
+            else:
+                name, text = "coverage", analyst_pack.coverage_pack(session, _today())
+        except ValueError as exc:
+            print(f"analyst pack: {exc}")
+            return 2
     default = analyst_pack.RESEARCH / "packs" / f"{_today().isoformat()}-{name}.md"
     target = Path(args.out) if args.out else default
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -1960,6 +1967,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     what = pack.add_mutually_exclusive_group(required=True)
     what.add_argument("--country", help="one economy, by its ISO-3 code")
+    what.add_argument("--pair", help="one currency pair, such as USDJPY")
+    what.add_argument("--commodity", help="one commodity, such as WTI, GOLD or COPPER")
     what.add_argument("--coverage", action="store_true", help="faults and doubts in every series")
     what.add_argument("--check", help="find the numbers in this brief that its pack lacks")
     pack.add_argument("--pack", help="the pack the brief was written from")
