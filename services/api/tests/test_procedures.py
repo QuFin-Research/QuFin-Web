@@ -11,8 +11,10 @@ CLI = (ROOT / "services" / "api" / "app" / "cli.py").read_text(encoding="utf-8")
 BOOK = (ROOT / "RULEBOOK.md").read_text(encoding="utf-8")
 
 
-def test_the_three_procedures_are_there():
-    assert {"load-series.md", "coverage-audit.md", "change-review.md"} <= {p.name for p in PAGES}
+def test_the_procedures_are_there():
+    assert {"load-series.md", "coverage-audit.md", "change-review.md", "country-brief.md"} <= {
+        p.name for p in PAGES
+    }
 
 
 @pytest.mark.parametrize("page", PAGES, ids=lambda p: p.stem)

@@ -56,6 +56,7 @@ uv run python -m app.cli prune-stale [--yes]         # remove series the catalog
 uv run python -m app.cli refresh [--force|--watch]  # the data refresh, for a scheduler
 uv run python -m app.cli coverage-matrix --out FILE  # every country against every indicator (CSV)
 uv run python -m app.cli gap-workbook --out FILE  # the same as an Excel file, with what is needed
+uv run python -m app.cli analyst-pack --country JPN  # dated numbers for a brief; writes no data
 uv run python -m app.cli check-data                  # release-schedule check of every source
 uv run python -m app.cli source-decision ...         # record, confirm or stage a source (rule 38)
 uv run python -m app.cli source-history [--country]  # which source served each pair, and when
@@ -127,6 +128,7 @@ from app.domain import contract
 from app.domain.load_checks import REQUESTED_START
 from app.domain.versioning import SCORECARD_VERSION, catalog_version
 from app.jobs import (
+    analyst_pack,
     build_calendar,
     coverage_matrix,
     decide_sources,
@@ -1182,7 +1184,12 @@ def _backup(_args: argparse.Namespace) -> int:
 
     settings = get_settings()
     try:
-        made = backup.run(settings.database_url, settings.backup_local_dir, settings.backup_dir)
+        made = backup.run(
+            settings.database_url,
+            settings.backup_local_dir,
+            settings.backup_dir,
+            private=analyst_pack.ROOT / "private",
+        )
     except (OSError, sqlite3.Error, backup.BackupError) as exc:
         print(f"backup: FAILED {type(exc).__name__}: {exc}")
         return 1
@@ -1276,6 +1283,37 @@ def _gap_workbook(args: argparse.Namespace) -> int:
         f"QuFin, {done.needed} still needed; main currencies {done.fx_main_held} and "
         f"{done.fx_main_needed}"
     )
+    return 0
+
+
+def _analyst_pack(args: argparse.Namespace) -> int:
+    """Write a pack of dated numbers, or check a brief against one. It never changes the data."""
+    if args.check:
+        if not args.pack:
+            print("analyst pack: --check needs --pack FILE")
+            return 2
+        brief, pack = (Path(f).read_text(encoding="utf-8") for f in (args.check, args.pack))
+        problems = analyst_pack.check_brief(brief, pack)
+        for p in problems:
+            print(f"analyst pack: line {p.line}: {p.number} is not in the pack: {p.text}")
+        print(f"analyst pack: {len(problems)} numbers without support")
+        return 1 if problems else 0
+    with session_scope() as session:
+        analyst_pack.read_only(session)
+        if args.country:
+            try:
+                place = analyst_pack.find_country(args.country)
+            except ValueError as exc:
+                print(f"analyst pack: {exc}")
+                return 2
+            name, text = place.iso3, analyst_pack.country_pack(session, place, _today())
+        else:
+            name, text = "coverage", analyst_pack.coverage_pack(session, _today())
+    default = analyst_pack.RESEARCH / "packs" / f"{_today().isoformat()}-{name}.md"
+    target = Path(args.out) if args.out else default
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+    print(f"analyst pack: wrote {target} ({len(text.split())} words)")
     return 0
 
 
@@ -1917,6 +1955,16 @@ def main(argv: list[str] | None = None) -> int:
         "--record", action="store_true", help="keep today's totals in docs/coverage-history.csv"
     )
     workbook.set_defaults(func=_gap_workbook)
+    pack = sub.add_parser(
+        "analyst-pack", help="dated numbers for a brief, kept in private/research; changes no data"
+    )
+    what = pack.add_mutually_exclusive_group(required=True)
+    what.add_argument("--country", help="one economy, by its ISO-3 code")
+    what.add_argument("--coverage", action="store_true", help="faults and doubts in every series")
+    what.add_argument("--check", help="find the numbers in this brief that its pack lacks")
+    pack.add_argument("--pack", help="the pack the brief was written from")
+    pack.add_argument("--out", help="write the pack here instead")
+    pack.set_defaults(func=_analyst_pack)
     probe = sub.add_parser(
         "discover", help="probe the sources for indicators QuFin lacks (rule 34); stores nothing"
     )

@@ -5,6 +5,7 @@ import gzip
 import json
 import os
 import sqlite3
+import zipfile
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
 
@@ -48,6 +49,19 @@ def test_old_backups_go_and_other_files_stay(database, tmp_path):
         last = backup.run(database, here, None, NOW + timedelta(days=day))
     assert len(backup.copies(here)) == backup.KEEP and backup.copies(here)[-1].name == last.file
     assert (here / "qufin.before-something.db").exists()
+
+
+def test_private_notes_are_packed_beside_each_copy_and_leave_with_it(database, tmp_path):
+    private, here, away = (tmp_path / n for n in ("private", "here", "away"))
+    (private / "research").mkdir(parents=True)
+    (private / "research" / "view.md").write_text("a view", encoding="utf-8")
+    for day in range(backup.KEEP + 2):
+        backup.run(database, here, away, NOW + timedelta(days=day), private)
+    for folder in (here, away):
+        packed = sorted(folder.glob(f"*{backup.NOTES}"))
+        assert len(packed) == len(backup.copies(folder)) == backup.KEEP
+        with zipfile.ZipFile(packed[-1]) as notes:
+            assert notes.read("research/view.md") == b"a view"
 
 
 def test_a_failed_second_copy_is_reported_and_the_first_is_kept(database, tmp_path):

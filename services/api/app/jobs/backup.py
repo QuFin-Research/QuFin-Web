@@ -10,6 +10,7 @@ import gzip
 import json
 import shutil
 import sqlite3
+import zipfile
 from contextlib import closing
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
@@ -19,6 +20,7 @@ from sqlalchemy.engine import make_url
 
 JOB = "backup"
 PREFIX, SUFFIX = "qufin-daily-", ".db.gz"
+NOTES = "-private.zip"  # private/, which no repository holds, packed beside each database copy
 KEEP = 7  # daily copies kept in each folder
 CHUNK = 1024 * 1024
 
@@ -46,7 +48,23 @@ def copies(folder: Path) -> list[Path]:
 
 def prune(folder: Path, keep: int = KEEP) -> None:
     for old in copies(folder)[:-keep]:
+        old.with_name(notes_name(old.name)).unlink(missing_ok=True)
         old.unlink()
+
+
+def notes_name(name: str) -> str:
+    return name.removesuffix(SUFFIX) + NOTES
+
+
+def pack_notes(private: Path, target: Path) -> None:
+    """The scorecard recipe and the market views, checked after packing."""
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as packed:
+        for file in sorted(p for p in private.rglob("*") if p.is_file()):
+            packed.write(file, file.relative_to(private).as_posix())
+    with zipfile.ZipFile(target) as packed:
+        damaged = packed.testzip()
+    if damaged:
+        raise BackupError(f"the packed notes are damaged at {damaged}")
 
 
 def _checked_copy(source: Path, target: Path) -> None:
@@ -72,7 +90,11 @@ def _place(packed: Path, folder: Path, name: str) -> None:
 
 
 def run(
-    database_url: str, folder: Path, second: Path | None = None, now: datetime | None = None
+    database_url: str,
+    folder: Path,
+    second: Path | None = None,
+    now: datetime | None = None,
+    private: Path | None = None,
 ) -> BackupResult:
     url = make_url(database_url)
     if url.get_backend_name() != "sqlite" or not url.database or url.database == ":memory:":
@@ -96,11 +118,16 @@ def run(
     finally:
         raw.unlink(missing_ok=True)
         part.unlink(missing_ok=True)
+    notes = folder / notes_name(name)
+    if private is not None and private.is_dir():
+        pack_notes(private, notes)
     prune(folder)
     problem = ""
     if second is not None:
         try:
             _place(target, second, name)
+            if notes.exists():
+                _place(notes, second, notes.name)
             prune(second)
         except (OSError, BackupError) as exc:
             problem = f"{type(exc).__name__}: {exc}"[:200]
