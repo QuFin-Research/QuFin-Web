@@ -38,6 +38,7 @@ from app.data.match_quality import HISTORY_NOTES
 from app.data.placeholder_zeros import ZEROS_KEPT
 from app.data.publisher_schedules import late_note
 from app.data.taxonomy import COUNTRIES, COUNTRY_BY_ISO2, TaxonomyError, canonical_code
+from app.data.withdrawn_values import ACCEPTED
 from app.domain import contract
 from app.domain.harmonize import adjustment_tag
 from app.domain.intake import load_records
@@ -49,6 +50,7 @@ from app.stores.db import as_utc
 from app.stores.held_loads import HeartbeatRow, HeldLoadStore
 from app.stores.macro import MacroStore
 
+FEW_WITHDRAWN = 20  # in one go; single holidays are taken back often
 EXPECTED_COUNTRIES = 87  # the QuFin Country List (85, Rule 34) plus Chile and Colombia
 SILENT_AFTER = timedelta(hours=36)  # a scheduled job that has not run for this long has stopped
 Level = Literal["error", "warning"]
@@ -432,6 +434,31 @@ class _Run:
                     f"{missing} periods missing between {a} and {b}, no reason recorded",
                 )
 
+    def withdrawn(self) -> None:
+        """Values the source blanked inside a series' history, not yet looked at (rule 44)."""
+        rows = self.session.execute(
+            text(
+                "SELECT s.id, COUNT(*), MIN(b.period), MAX(b.period), b.realtime_start "
+                "FROM macro_series s "
+                "JOIN macro_observations b ON b.series_id = s.id AND b.value IS NULL "
+                "AND b.realtime_end = '9999-12-31' AND b.period > s.first_period "
+                "WHERE s.lifecycle = 'live' AND EXISTS (SELECT 1 FROM macro_observations a "
+                "WHERE a.series_id = b.series_id AND a.period = b.period "
+                "AND a.realtime_start < b.realtime_start AND a.value IS NOT NULL) "
+                "GROUP BY s.id, b.realtime_start"
+            )
+        ).all()
+        for series_id, count, first, last, seen in rows:
+            if count <= FEW_WITHDRAWN or series_id in ACCEPTED:
+                continue
+            self.add(
+                "values withdrawn",
+                "error",
+                series_id,
+                f"the source blanked {count} values it had published, {first} to {last}, on "
+                f"{seen}: compare with the producer (app/data/withdrawn_values.py)",
+            )
+
     def zeros(self) -> None:
         """Series that open with zeros, or are mostly zeros, and were never checked: a publisher's
         0 may mean "no figure" (rule 12)."""
@@ -492,6 +519,7 @@ CHECKS: Sequence[str] = (
     "catalog",
     "frozen",
     "holes",
+    "withdrawn",
     "zeros",
     "countries",
     "gaps",

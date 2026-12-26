@@ -296,7 +296,9 @@ class MacroStore:
         ]
         series = self._upsert_meta(meta, lifecycle)
         periods = [r.period for r in rows]
-        series.first_period = min(periods, default=None)
+        # History starts at the first value: a source may list older periods without one.
+        valued = [r.period for r in rows if r.realtime_end == OPEN_END and r.value is not None]
+        series.first_period = min(valued or periods, default=None)
         series.last_period = max(periods, default=None)
         series.vintage_rows = len(rows)
         self.session.flush()

@@ -137,6 +137,23 @@ def _zeros_for_no_figure(session: Session) -> bool:
     return clean and _reports(session, "unexplained zeros")
 
 
+def _values_withdrawn(session: Session) -> bool:
+    """The source blanks figures it had published, as FRED did to three energy prices."""
+    load(session, "INDPRO", points())
+    clean = not _reports(session, "values withdrawn")
+    span = {"a": "2021-01-01", "b": "2023-06-01"}
+    for statement in (
+        "UPDATE macro_observations SET realtime_end = '2026-09-15' "
+        "WHERE period BETWEEN :a AND :b AND realtime_end = '9999-12-31'",
+        "INSERT INTO macro_observations (series_id, period, realtime_start, realtime_end, value) "
+        "SELECT series_id, period, '2026-09-16', '9999-12-31', NULL FROM macro_observations "
+        "WHERE period BETWEEN :a AND :b AND realtime_end = '2026-09-15'",
+    ):
+        session.execute(text(statement), span)
+    session.commit()
+    return clean and _reports(session, "values withdrawn")
+
+
 def _hole_after_publish(session: Session) -> bool:
     load(session, NEW, _new_series_values())
     session.execute(
@@ -210,6 +227,7 @@ FAULTS: dict[str, Callable[[Session], bool]] = {
     "hole after publication": _hole_after_publish,
     "hole with no reason": _hole_without_reason,
     "zeros that mean no figure": _zeros_for_no_figure,
+    "published values withdrawn": _values_withdrawn,
     "routine update raises an alarm": _routine_update_flagged,
     "scheduled job gone quiet": _silent_job,
 }

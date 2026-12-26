@@ -1415,8 +1415,18 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
 
 | Assumption | State | Evidence |
 |---|---|---|
-| Open defect: FRED withdrew old daily energy prices on 16 Sep 2026 | Open | The latest view has no value for 1,768 days of `DHHNGSP` (1997 to 2011), 686 of `DCOILWTICO` and 882 of `DCOILBRENTEU` (both 1990 to 2015). Each day had a price until 15 Sep 2026 in the stored vintages. The producer, the EIA, refused the comparison (403), so whether it still publishes them is not known. Until then a chart or a backtest over those years has holes |
 | A note about missing periods is not a reason for a late start | Convention | 27 late series carried only a note such as "Only year ends to 1999"; the coverage pack no longer counts it as a start reason (rule 40) |
 | 96 late starts have an audit finding but no declaration | Open | Listed as `NOT DECLARED` by `analyst-pack --coverage`; the start was looked at on 25 Dec 2026 and rule 41 still wants what the source offers |
 | `WB_TRD_KHM` starts in 1993 but its declaration says 1960 | Open | The start-date audit says the World Bank has 1960 to 1970 and then nothing until 1993: load the early years or correct the record |
 | Three recorded notes do not explain the gap beside them | Open | `ABS_GFS_GROSS_DEBT` (2017 to 2019), `STATCAN_JOB_VACANCIES` (Apr to Sep 2020) and `SNB_BILL_3M` (1992 to 1993): the notes are about the start or the join (rule 40) |
+
+## Withdrawn values, 26 Dec 2026
+
+| Assumption | State | Evidence |
+|---|---|---|
+| FRED blanked old daily energy prices by mistake; QuFin keeps FRED's own last value | Verified | On 16 Sep 2026 FRED blanked 1,768 days of `DHHNGSP`, 686 of `DCOILWTICO` and 882 of `DCOILBRENTEU`. The EIA's API still gave all 3,336 with the same value on 26 Dec 2026. No value is taken from a second source (rules 16, 40); if FRED shows a value again, that one is used. Kept in `app/data/withdrawn_values.py`, applied at every load |
+| `DEXSFUS` and `DTWEXBGS` rightly lost days | Verified | Of 337 and 130 blanked days, all but 5 and 24 are days without a Federal Reserve pound rate either: US bank holidays. The rest are single days, not explained one by one |
+| `PCEC96` holds values from 2007, `NEWORDER` from Feb 1992, `ISRATIO` from 1992, `CLVMNACSCAB1GQIT` from 1996 | Verified | FRED lists older months without a value, and QuFin had counted them as history. The start is now the first value. Why FRED shows no older real spending or Italian GDP is open (rule 40) |
+| Three Brent prices differ between FRED and the EIA | Open | 28 and 29 Dec 2016 and 16 Apr 2018: 54.95, 54.97 and 72.05 at FRED; 53.93, 54.95 and 73.18 at the EIA. QuFin shows FRED's, the source it reads |
+| The EIA also has a few days FRED never had, and the reverse | Open | 9, 14 and 10 days at the EIA only; 2, 8 and 9 at FRED only. Not filled |
+| 12 daily FRED series start on their first trading day, not 1 Jan 1990 | Verified | FRED lists the holiday without a value; the declarations now give the first value |

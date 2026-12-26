@@ -122,4 +122,15 @@ DEFECTS: tuple[Defect, ...] = (
         "test:tests/test_gates.py::test_the_planted_fault_is_caught",
         "resolved",
     ),
+    Defect(
+        "D-2026-12-26-01",
+        date(2026, 12, 26),
+        "Prices missing on 3,336 days, and four series said to start before their first value",
+        "DHHNGSP, DCOILWTICO, DCOILBRENTEU; PCEC96, NEWORDER, ISRATIO, CLVMNACSCAB1GQIT",
+        "A period the source lists without a value was counted as held, so blanks passed for "
+        "history. FRED blanked the prices before QuFin first loaded them, and the hole check read "
+        "no daily series.",
+        "doctor:withdrawn",
+        "resolved",
+    ),
 )

@@ -12,6 +12,7 @@ from app.connectors.fred import FredClient, FredError
 from app.data.h41_history import RELEASES
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, CatalogSeries, start_for
 from app.data.source_baseline import PREDECESSORS
+from app.data.withdrawn_values import KEPT
 from app.domain.load_checks import LoadHeld
 from app.stores.macro import OPEN_END, MacroSeriesRow, MacroStore, SeriesMeta, Vintage
 
@@ -36,7 +37,7 @@ def ingest_series(
     vintages = client.vintages(entry.id, start_for(entry.id, observation_start))
     if entry.market:
         vintages = date_pre_archive_periods(vintages)
-    vintages = not_before_period(vintages)
+    vintages = keep_withdrawn(entry.id, not_before_period(vintages))
     if entry.id == "WALCL":
         vintages = older_weeks(vintages, start_for(entry.id, observation_start)) + vintages
     meta = SeriesMeta(
@@ -55,6 +56,33 @@ def ingest_series(
         delay_notice=info.delay_notice,
     )
     return store.replace_series(meta, vintages)
+
+
+def keep_withdrawn(series_id: str, vintages: Sequence[Vintage]) -> list[Vintage]:
+    """FRED's own last value for a day it blanked by mistake, once the producer is known to publish
+    the same value still. If FRED shows a value again, that one is used."""
+    case = KEPT.get(series_id)
+    if case is None:
+        return list(vintages)
+    blank = {
+        v.period
+        for v in vintages
+        if v.value is None and v.realtime_start == case.on and v.realtime_end == OPEN_END
+    }
+    eve = case.on - timedelta(days=1)
+    back = {
+        v.period
+        for v in vintages
+        if v.period in blank and v.realtime_end == eve and v.value is not None
+    }
+    out = []
+    for v in vintages:
+        if v.period in back and v.realtime_end == eve:
+            v = replace(v, realtime_end=OPEN_END)
+        elif v.period in back and v.realtime_start == case.on:
+            continue
+        out.append(v)
+    return out
 
 
 def older_weeks(vintages: Sequence[Vintage], start: date) -> list[Vintage]:
