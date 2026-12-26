@@ -131,6 +131,14 @@ def test_sync_repairs_a_series_stored_before_the_taxonomy_existed(db_session, in
     assert db_session.get(MacroSeriesRow, "UNRATE").canonical_code == UNRATE_CODE
 
 
+def test_sync_repairs_a_unit_type_stored_before_the_unit_was_known(db_session, ingested):
+    row = db_session.get(MacroSeriesRow, "UNRATE")
+    row.unit_kind = "unknown"
+    db_session.commit()
+    assert sync_taxonomy.sync(db_session).changed == 1
+    assert db_session.get(MacroSeriesRow, "UNRATE").unit_kind == "rate_percent"
+
+
 def test_an_unknown_adjustment_wording_loads_the_series_uncoded_and_sync_reports_it(
     db_session, ingested
 ):

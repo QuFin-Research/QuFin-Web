@@ -13,11 +13,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.data.indicator_concepts import SERIES_CONCEPTS
+from app.data.macro_catalog import BY_ID
 from app.data.source_baseline import BASELINE, BaselineDecision
 from app.data.taxonomy import TaxonomyError, canonical_code
 from app.domain.admission import needs_record
 from app.domain.intake import DEFAULT_START, IntakeRecord, load_records, missing_periods
 from app.domain.replacement import replacement_problems
+from app.jobs.check_data import double_change_reason, unit_review_reason
 from app.jobs.intake_check import static_problems, stored_periods, stored_problems
 from app.stores.held_loads import HELD, HeldLoadStore
 from app.stores.macro import MacroSeriesRow, MacroStore
@@ -107,6 +109,10 @@ def publish(
         problems.append(f"stored as {row.frequency}, the source offers {rec.frequency}")
     if HeldLoadStore(session).latest(series_id, HELD) is not None:
         problems.append("a load of it is held for review")
+    # The release check would call it unusable as soon as it went live (rules 3, 22 and 23).
+    if (meta := MacroStore(session).get_series(series_id)) is not None:
+        reasons = (unit_review_reason(meta), double_change_reason(meta, BY_ID.get(series_id)))
+        problems += [reason for reason in reasons if reason]
     concept = SERIES_CONCEPTS.get((row.country, series_id))
     replaces = _replaces(session, series_id)
     old_id = replaces.predecessor.series_id if replaces and replaces.predecessor else None

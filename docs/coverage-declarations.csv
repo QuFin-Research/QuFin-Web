@@ -2286,3 +2286,4 @@ EIA_OPEC_CRUDE_OUTPUT,1993-01-01,2026-11-01,Monthly,2026-12-26,docs/intake-recor
 WB_PRICE_GAS_EUROPE,1990-01-01,2026-11-01,Monthly,2026-12-26,docs/intake-records.csv: rule 45 intake record
 WB_PRICE_LNG_JAPAN,1990-01-01,2026-11-01,Monthly,2026-12-26,docs/intake-records.csv: rule 45 intake record
 WB_PRICE_COAL,1990-01-01,2026-11-01,Monthly,2026-12-26,docs/intake-records.csv: rule 45 intake record
+WB_PRICE_RUBBER,1990-01-01,2026-11-01,Monthly,2026-12-26,docs/intake-records.csv: rule 45 intake record

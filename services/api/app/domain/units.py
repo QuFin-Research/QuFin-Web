@@ -108,7 +108,7 @@ def classify(units: str, country: str, source: str = "") -> UnitInfo:
         if price and per:
             return UnitInfo("price_per_unit", price, f"{price.lower()} per {per.lower()}")
         return UnitInfo("unknown", None, basis)
-    if text.startswith("index"):
+    if text.startswith("index") or "balance of opinions" in text:  # a survey's net answers
         return UnitInfo("index", None, basis)
     if text == "pure number":  # the ECB's unit for a dimensionless indicator (CISS)
         return UnitInfo("index", None, "index (pure number)")
