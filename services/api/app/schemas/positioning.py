@@ -30,7 +30,9 @@ class PositioningSnapshot(ApiModel):
     )
     group: str = Field(description="Whose net position the metrics follow")
     latest: PositioningPoint
-    weekly_change: int | None = Field(description="Change in net contracts from the prior week")
+    weekly_change: int | None = Field(
+        description="Change in net contracts from about a week earlier"
+    )
     caveat: str | None = Field(description="Limits of this contract as a view of the market")
     freshness: DataFreshness = Field(description="Release status as of the requested date")
 

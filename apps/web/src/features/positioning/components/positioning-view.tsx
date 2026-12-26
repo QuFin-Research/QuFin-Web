@@ -219,8 +219,8 @@ export function PositioningView() {
               positioning history
             </CardTitle>
             <CardDescription>
-              {selected.group}. Each week&apos;s COT index uses only the reports published up to
-              that week.
+              {selected.group}. Each report&apos;s COT index uses only the reports published up to
+              that date.
               {selected.caveat && <span className='text-bear block pt-1'>{selected.caveat}</span>}
             </CardDescription>
           </div>

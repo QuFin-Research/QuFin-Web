@@ -267,7 +267,7 @@ def plan(
 def due_positions(
     session: Session, today: date, attempts: dict, now: datetime, force: bool
 ) -> list[str]:
-    """The markets whose weekly CFTC positioning report is due. They are not in the macro store, so
+    """The markets whose CFTC positioning report is due. They are not in the macro store, so
     the plan above does not see them; asked every 3 hours once due, once a day when overdue."""
     due: list[str] = []
     for check in check_positioning(session, today):

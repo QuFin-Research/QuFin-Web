@@ -8,6 +8,7 @@ from datetime import date, timedelta
 from sqlalchemy.orm import Session
 
 from app.data.aliases import catalog_id
+from app.data.cot_calendar import next_release
 from app.data.indicator_concepts import COMPARED_AS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID, CATALOG, CatalogSeries
 from app.data.positioning_catalog import COT_CONTRACTS
@@ -137,6 +138,7 @@ def cot_status(reports: Sequence[Positions], today: date) -> SeriesStatus:
         last_period=reports[-1].report_date if reports else None,
         release_lags=lags,
         today=today,
+        published_due=next_release(reports[-1].release_date) if reports else None,
     )
     released = reports[-1].release_date if reports else None
     return SeriesStatus(fresh, timeliness(COT_FREQUENCY, lags, 0, fresh.usable), released, released)

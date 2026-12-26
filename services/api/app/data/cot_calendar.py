@@ -16,6 +16,12 @@ so the release date must be right, including the weeks it was late:
   1 February 2019 (press release 7864-19). Those dates are derived from that rule
   (DERIVED_RELEASES) and are not confirmed one by one.
 
+- Twice a week from 16 December 2026 (press release 9336-26): Monday's positions on Wednesday and
+  Wednesday's on Friday, at 3:30 pm ET. SEMIWEEKLY_RELEASES is the CFTC's own list of release days
+  through 2027 (release schedule page, read 26 Dec 2026); it has no release between 23 and 30
+  December 2026. A report counts as public on the first listed day two days or more after its
+  date. Before the list runs out, add the next year's.
+
 Times of day are not stated for late releases, so a report counts as public only from its
 release date's close; point-in-time reads compare dates, never earlier.
 """
@@ -130,8 +136,48 @@ DERIVED_RELEASES: dict[date, date] = dict(
 )
 
 
+FIRST_SEMIWEEKLY = date(2026, 12, 14)
+_SEMIWEEKLY_DAYS: dict[tuple[int, int], tuple[int, ...]] = {
+    (2026, 12): (16, 18, 23, 30),
+    (2027, 1): (4, 6, 8, 13, 15, 20, 22, 27, 29),
+    (2027, 2): (3, 5, 10, 12, 17, 19, 24, 26),
+    (2027, 3): (3, 5, 10, 12, 17, 19, 24, 26, 31),
+    (2027, 4): (2, 7, 9, 14, 16, 21, 23, 28, 30),
+    (2027, 5): (5, 7, 12, 14, 19, 21, 26, 28),
+    (2027, 6): (2, 4, 9, 11, 16, 21, 23, 25, 30),
+    (2027, 7): (2, 7, 9, 14, 16, 21, 23, 28, 30),
+    (2027, 8): (4, 6, 11, 13, 18, 20, 25, 27),
+    (2027, 9): (1, 3, 8, 10, 15, 17, 22, 24, 29),
+    (2027, 10): (1, 6, 8, 13, 15, 20, 22, 27, 29),
+    (2027, 11): (3, 5, 10, 15, 17, 19, 24, 29),
+    (2027, 12): (1, 3, 8, 10, 15, 17, 22, 27, 29),
+}
+SEMIWEEKLY_RELEASES: tuple[date, ...] = tuple(
+    date(year, month, day) for (year, month), days in _SEMIWEEKLY_DAYS.items() for day in days
+)
+
+
+def next_release(after: date) -> date | None:
+    """The CFTC's first listed release day later than `after`, or None outside its list."""
+    if after < SEMIWEEKLY_RELEASES[0]:
+        return None
+    return next((day for day in SEMIWEEKLY_RELEASES if day > after), None)
+
+
+def _semiweekly_release(as_of: date) -> date:
+    earliest = as_of + timedelta(days=2)
+    listed = next((day for day in SEMIWEEKLY_RELEASES if day >= earliest), None)
+    if listed is not None:
+        return listed
+    while not _is_business_day(earliest):
+        earliest += timedelta(days=1)
+    return earliest
+
+
 def release_date(as_of: date) -> date:
     """The day a report with positions as of `as_of` became public."""
+    if as_of >= FIRST_SEMIWEEKLY:
+        return _semiweekly_release(as_of)
     if as_of in KNOWN_RELEASES:
         return KNOWN_RELEASES[as_of]
     if as_of in DERIVED_RELEASES:
