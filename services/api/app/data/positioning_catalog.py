@@ -41,6 +41,9 @@ COT_CONTRACTS: tuple[CotContract, ...] = (
     CotContract("USDCAD", "090741", -1, "tff"),  # Canadian dollar, CME (long CAD = short USDCAD)
     CotContract("USDCHF", "092741", -1, "tff"),  # Swiss franc, CME (long CHF = short USDCHF)
     CotContract("NZDUSD", "112741", 1, "tff"),  # New Zealand dollar, CME
+    CotContract("USDMXN", "095741", -1, "tff"),  # Mexican peso, CME
+    CotContract("USDBRL", "102741", -1, "tff"),  # Brazilian real, CME
+    CotContract("USDZAR", "122741", -1, "tff"),  # South African rand, CME
     CotContract(
         "USDX",
         "098662",
@@ -74,4 +77,6 @@ COT_CONTRACTS: tuple[CotContract, ...] = (
 BY_SYMBOL = {c.symbol: c for c in COT_CONTRACTS}
 BY_CODE = {c.code: c for c in COT_CONTRACTS}
 
-DEFAULT_COT_START = date(2015, 1, 1)
+# Commodities reach back to here; the financial report begins on 13 June 2006, where the CFTC's own
+# split into leveraged funds and asset managers starts.
+DEFAULT_COT_START = date(1990, 1, 1)

@@ -22,6 +22,15 @@ so the release date must be right, including the weeks it was late:
   December 2026. A report counts as public on the first listed day two days or more after its
   date. Before the list runs out, add the next year's.
 
+- Before 2015 (rows from 1990): the CFTC states only how often and how fast it published ("About
+  the COT Reports", read 26 Dec 2026): to 1990, on the 11th or 12th of the following month; from
+  1990, mid-month and month end, on the sixth business day after the as-of date; from 1992, every
+  two weeks, on the third business day; from 2000, weekly. It gives years, not days, so each rule
+  is kept to the end of its last possible year, and the weekly dates of October 1992 to 2000 are
+  taken as published with the following week's. These dates are derived and err late.
+- Traders in Financial Futures: announced in 2010, with the history back to June 2006 published
+  only on 3 December 2010, so no earlier report counts as public before that day.
+
 Times of day are not stated for late releases, so a report counts as public only from its
 release date's close; point-in-time reads compare dates, never earlier.
 """
@@ -78,6 +87,18 @@ def _is_business_day(day: date) -> bool:
 
 # As-of date -> actual (or CFTC-announced) release date.
 KNOWN_RELEASES: dict[date, date] = {
+    # New York's markets closed on 11 September 2001; no notice found, so a week is allowed.
+    date(2001, 9, 10): date(2001, 9, 21),
+    date(2008, 12, 22): date(2008, 12, 29),  # notice of 29 December 2008
+    # 2013 shutdown (press release 6745-13): the first report on 25 October, two in the week of
+    # 28 October, at least two in the week of 4 November, on schedule by 8 November. The last
+    # day of each week is used.
+    date(2013, 10, 1): date(2013, 10, 25),
+    date(2013, 10, 8): date(2013, 11, 1),
+    date(2013, 10, 15): date(2013, 11, 1),
+    date(2013, 10, 22): date(2013, 11, 8),
+    date(2013, 10, 29): date(2013, 11, 8),
+    date(2014, 12, 23): date(2014, 12, 30),  # notice of 19 December 2014
     date(2015, 6, 30): date(2015, 7, 6),  # July 3 holiday; a premature July 3 file was withdrawn
     date(2020, 12, 21): date(2020, 12, 28),  # extra federal holiday on 24 December
     date(2021, 6, 15): date(2021, 6, 21),  # Juneteenth, first observed 18 June 2021
@@ -174,6 +195,45 @@ def _semiweekly_release(as_of: date) -> date:
     return earliest
 
 
+FIRST_CHECKED_WEEK = date(2015, 1, 1)  # every later delay was read from a CFTC notice
+FIRST_WEEKLY_AS_OF = date(1992, 10, 1)
+LAST_FORTNIGHTLY_YEAR = 2000
+TFF_HISTORY_PUBLISHED = date(2010, 12, 3)
+# National days of mourning: federal offices closed (President Reagan, President Ford).
+_MOURNING_DAYS = frozenset({date(2004, 6, 11), date(2007, 1, 2)})
+
+
+def _early_business_day(day: date) -> bool:
+    """Before 2015: 24 to 26 December count as closed, since presidents often closed federal
+    offices next to Christmas. Where they were open, the date errs late."""
+    around_christmas = day.month == 12 and 24 <= day.day <= 26
+    return _is_business_day(day) and not around_christmas and day not in _MOURNING_DAYS
+
+
+def _early_business_days_after(day: date, count: int) -> date:
+    while count:
+        day += timedelta(days=1)
+        count -= _early_business_day(day)
+    return day
+
+
+def _early_release(as_of: date) -> date:
+    if as_of.year <= 1990:
+        month_after = date(as_of.year + as_of.month // 12, as_of.month % 12 + 1, 11)
+        return _early_business_days_after(month_after, 1)
+    if as_of < FIRST_WEEKLY_AS_OF:
+        return _early_business_days_after(as_of, 6)
+    if as_of.year <= LAST_FORTNIGHTLY_YEAR:
+        as_of += timedelta(days=7)
+    friday = as_of + timedelta(days=(4 - as_of.weekday()) % 7)
+    return max(friday, _early_business_days_after(as_of, 3))
+
+
+def financial_release_date(as_of: date) -> date:
+    """The day a Traders in Financial Futures report became public."""
+    return max(release_date(as_of), TFF_HISTORY_PUBLISHED)
+
+
 def release_date(as_of: date) -> date:
     """The day a report with positions as of `as_of` became public."""
     if as_of >= FIRST_SEMIWEEKLY:
@@ -182,6 +242,8 @@ def release_date(as_of: date) -> date:
         return KNOWN_RELEASES[as_of]
     if as_of in DERIVED_RELEASES:
         return DERIVED_RELEASES[as_of]
+    if as_of < FIRST_CHECKED_WEEK:
+        return _early_release(as_of)
     friday = as_of + timedelta(days=(4 - as_of.weekday()) % 7)
     delayed = any(
         not _is_business_day(as_of + timedelta(days=d))

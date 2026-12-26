@@ -70,7 +70,7 @@ def get_positioning(
     today: Today,
     symbol: Annotated[str, Path(pattern=r"^[A-Za-z0-9]{2,12}$")],
     as_of: AsOf = None,
-    weeks: Annotated[int, Query(ge=1, le=1040, description="Most recent weeks to return")] = 156,
+    weeks: Annotated[int, Query(ge=1, le=2080, description="Most recent weeks to return")] = 156,
 ) -> PositioningHistory:
     """Positioning history; the COT index of each report uses only data up to it."""
     contract = BY_SYMBOL.get(symbol.upper())

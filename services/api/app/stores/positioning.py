@@ -14,7 +14,7 @@ from datetime import date
 from sqlalchemy import Date, Integer, String, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
-from app.data.cot_calendar import release_date
+from app.data.cot_calendar import financial_release_date, release_date
 from app.data.positioning_catalog import CotContract, Report
 from app.stores.db import Base
 
@@ -182,7 +182,9 @@ class PositioningStore:
             *self.session.scalars(select(CotFinancialReportRow)),
         ]
         for row in rows:
-            expected = release_date(row.report_date)
+            financial = isinstance(row, CotFinancialReportRow)
+            rule = financial_release_date if financial else release_date
+            expected = rule(row.report_date)
             if row.release_date != expected:
                 row.release_date = expected
                 changed += 1
