@@ -1,5 +1,6 @@
 """CFTC connector, COT metrics and the /v1/positioning endpoints."""
 
+from dataclasses import replace
 from datetime import date, timedelta
 
 import httpx
@@ -7,7 +8,7 @@ import pytest
 
 from app.connectors.cftc import CftcClient, CftcError, parse_report
 from app.data.positioning_catalog import BY_SYMBOL
-from app.domain.positioning import series
+from app.domain.positioning import series, weekly_change
 from app.jobs import ingest_cftc
 from app.stores.db import get_session
 from app.stores.positioning import CotReport, legacy_positions
@@ -103,6 +104,29 @@ def test_cot_index_uses_only_past_weeks_and_needs_half_a_year():
     assert points[25].cot_index == 100.0  # newest is the max of its window
     assert points[-1].net == 29_000
     assert points[-1].net_pct_oi == 29.0
+
+
+def test_twice_weekly_reports_do_not_shorten_the_windows_or_the_weekly_change():
+    """From 16 December 2026: windows and the weekly change are lengths of time."""
+    gold = BY_SYMBOL["XAUUSD"]
+    dated = [(TUESDAY + timedelta(weeks=i), n) for i, n in enumerate([90, *range(1, 25)])]
+    last = dated[-1][0]
+    for half_weeks in range(1, 20):  # two reports a week, all inside the first report's window
+        dated.append((last + timedelta(days=6 + 7 * (half_weeks // 2) + 2 * (half_weeks % 2)), 50))
+    points = series(
+        gold,
+        [
+            legacy_positions(CotReport(gold.code, d, d, "M", 100, n, 0, 0, 0, 0, 0, 0))
+            for d, n in dated
+        ],
+    )
+    assert points[24].cot_index is None and points[25].cot_index is not None
+    assert points[-1].cot_index == round(100 * (50 - 1) / (90 - 1), 1)  # 90 is still in the window
+    changed = [*points[:-1], replace(points[-1], net=57)]
+    monday, week_before = changed[-1], changed[-3]
+    assert (monday.report_date - week_before.report_date).days == 7
+    assert weekly_change(changed) == 57 - 50
+    assert weekly_change(points[:1]) is None
 
 
 def test_yen_positioning_is_flipped_for_usdjpy():

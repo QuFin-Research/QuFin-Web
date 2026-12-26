@@ -40,7 +40,7 @@ def _point(p: positioning.PositioningPoint) -> PositioningPoint:
 def list_positioning(store: Store, today: Today, as_of: AsOf = None) -> list[PositioningSnapshot]:
     """Latest CFTC speculative positioning for every asset with ingested reports.
 
-    `freshness.usable` is false when the next weekly report is overdue as of `asOf` (or today).
+    `freshness.usable` is false when the next report is overdue as of `asOf` (or today).
     """
     result = []
     for contract in COT_CONTRACTS:
@@ -57,7 +57,7 @@ def list_positioning(store: Store, today: Today, as_of: AsOf = None) -> list[Pos
                 group=GROUPS[contract.report],
                 caveat=contract.caveat,
                 latest=_point(points[-1]),
-                weekly_change=points[-1].net - points[-2].net if len(points) > 1 else None,
+                weekly_change=positioning.weekly_change(points),
                 freshness=_freshness(cot_status(reports, as_of or today).freshness),
             )
         )
@@ -72,14 +72,15 @@ def get_positioning(
     as_of: AsOf = None,
     weeks: Annotated[int, Query(ge=1, le=1040, description="Most recent weeks to return")] = 156,
 ) -> PositioningHistory:
-    """Weekly positioning history; the COT index of each week uses only data up to it."""
+    """Positioning history; the COT index of each report uses only data up to it."""
     contract = BY_SYMBOL.get(symbol.upper())
     if contract is None:
         raise HTTPException(status_code=404, detail="No CFTC contract for that symbol")
     reports = store.positions(contract, as_of)
     if not reports:
         raise HTTPException(status_code=404, detail="No reports ingested for that symbol")
-    points = positioning.series(contract, reports)[-weeks:]
+    start = positioning.window_start(reports[-1].report_date, weeks)
+    points = [p for p in positioning.series(contract, reports) if p.report_date >= start]
     return PositioningHistory(
         symbol=contract.symbol,
         contract_code=contract.code,
