@@ -21,6 +21,7 @@ uv run python -m app.cli ingest-bcb                  # Brazil: unemployment, goo
 uv run python -m app.cli ingest-singstat             # Singapore: every SingStat series
 uv run python -m app.cli ingest-riksbank             # Sweden: 2-year government bond yield
 uv run python -m app.cli ingest-bundesbank           # Germany: 2-year Federal securities yield
+uv run python -m app.cli ingest-nbs                  # China: factory output, retail sales
 uv run python -m app.cli ingest-statsnz              # New Zealand: every Stats NZ series
 uv run python -m app.cli ingest-census               # US Census: retail, orders, housing
 uv run python -m app.cli ingest-bea                  # US international accounts (BEA)
@@ -102,6 +103,7 @@ from app.connectors.imf import ImfClient
 from app.connectors.ledger import RequestLedger
 from app.connectors.mlit import MlitClient
 from app.connectors.mof import MofClient
+from app.connectors.nbs import NbsClient
 from app.connectors.oecd import OecdClient
 from app.connectors.ons import OnsCalendarClient, OnsClient
 from app.connectors.rba_csv import RbaCsvClient
@@ -648,6 +650,21 @@ def _ingest_snb(args: argparse.Namespace) -> int:
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
 
 
+def _ingest_nbs(args: argparse.Namespace) -> int:
+    from app.jobs import ingest_nbs
+
+    upgrade_to_head(get_engine())
+    series_ids = args.series or [s.id for s in CATALOG if s.source == "nbs"]
+    with NbsClient(raw=_raw_zone()) as client, session_scope() as session:
+        results = ingest_nbs.ingest(client, session, series_ids, args.full)
+        checks = _release_check(session)
+    for r in results:
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
+        print(f"{r.series_id:<28} {status}")
+    _finish_report(checks)
+    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
 def _ingest_cb_yields(args: argparse.Namespace, source: str, client_type: type) -> int:
     from app.jobs import ingest_cb_yields
 
@@ -700,6 +717,7 @@ def _probe_client(source: str) -> Any:
         "boe": BoeYieldClient,
         "bundesbank": BundesbankClient,
         "mof": MofClient,
+        "nbs": NbsClient,
         "riksbank": RiksbankClient,
         "bis": BisFileClient,  # the whole history in one file; answers while the API is down
         "censtatd": CensTatdClient,
@@ -1666,6 +1684,11 @@ def main(argv: list[str] | None = None) -> int:
         cb.add_argument("series", nargs="*", help="series ids (default: every one)")
         cb.add_argument("--start", type=date.fromisoformat, default=DEFAULT_OBSERVATION_START)
         cb.set_defaults(func=lambda args, s=source, c=client_type: _ingest_cb_yields(args, s, c))
+
+    nbs = sub.add_parser("ingest-nbs", help="China: the statistics office's monthly releases")
+    nbs.add_argument("series", nargs="*", help="series ids (default: every one)")
+    nbs.add_argument("--full", action="store_true", help="read every release again, not the newest")
+    nbs.set_defaults(func=_ingest_nbs)
 
     pb = sub.add_parser("publish", help="make new series live once every check passes (rule 45)")
     pb.add_argument("series", nargs="*", help="series ids (default: every one in staging)")

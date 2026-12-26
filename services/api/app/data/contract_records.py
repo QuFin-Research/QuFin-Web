@@ -125,6 +125,27 @@ BREAKS: tuple[Break, ...] = (
         "than 1.0% in the first 60 shared months. No change is calculated across it.",
     ),
     Break(
+        "NBS_RETAIL_SALES",
+        date(2025, 1, 1),
+        "base revision",
+        "NBS monthly releases, amounts and growth compared on 2026-12-26",
+        "The office lowered its 2024 figures by about 0.9% without publishing them by month: its "
+        "2025 growth rates are about one point higher than these amounts give.",
+    ),
+    *(
+        Break(
+            "NBS_INDUSTRIAL_OUTPUT_YOY",
+            date(year, 1, 1),
+            "scope change",
+            "NBS China Statistical Yearbook 2012, industry notes, read on 2026-12-26",
+            text,
+        )
+        for year, text in (
+            (2007, "State firms with sales of 5 million yuan or less leave the group."),
+            (2011, "The sales threshold rises from 5 to 20 million yuan."),
+        )
+    ),
+    Break(
         "ESTAT_EMP_RO",
         date(2002, 1, 1),
         "method change",

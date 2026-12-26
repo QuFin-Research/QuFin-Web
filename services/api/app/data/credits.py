@@ -68,6 +68,12 @@ CREDITS: dict[str, Credit] = {
     "Hong Kong Monetary Authority (HKMA)": Credit("HKMA", "https://apidocs.hkma.gov.hk"),
     "Sveriges Riksbank": Credit("Riksbank", "https://www.riksbank.se/en-gb/statistics/"),
     "Deutsche Bundesbank": Credit("Bundesbank", "https://statistiken.bundesbank.de"),
+    # Its terms ask for these words and the website address (read 26 Dec 2026).
+    "National Bureau of Statistics of China": Credit(
+        "NBS",
+        "https://www.stats.gov.cn/english/",
+        "Quoted from the website of the National Bureau of Statistics (www.stats.gov.cn).",
+    ),
     "Reserve Bank of Australia": Credit("RBA", "https://www.rba.gov.au"),
     # Joined series: the older periods come from the Bank's API, whose notice asks for this text.
     "Ministry of Finance, Japan; Bank of Japan": Credit(
@@ -107,7 +113,6 @@ SHORT_NAMES: dict[str, str] = {
     "Swiss National Bank": "SNB",
     "Bank of Japan": "BoJ",
     "World Trade Organization": "WTO",
-    "National Bureau of Statistics of China": "NBS",
     "Lewis, Daniel J.; Mertens, Karel; Stock, James H.": "Lewis, Mertens and Stock",
 }
 

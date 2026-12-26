@@ -85,6 +85,8 @@ def _national_amount(text: str, country: str) -> str | None:
     """Amounts in a country currency the source names as national or domestic."""
     if re.search(r"yen", text):
         return "JPY"
+    if _AMOUNT_OF.match(text) and text.endswith(" of chinese yuan"):
+        return "CNY"
     if _POUNDS.match(text):
         return "GBP"
     if "national currency" in text or ("domestic currency" in text and _AMOUNT_OF.match(text)):

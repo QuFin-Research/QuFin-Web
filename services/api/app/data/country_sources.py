@@ -212,7 +212,15 @@ _SOURCES: tuple[CountrySources, ...] = (
     ),
     CountrySources(
         "CHN",
-        _p("National Bureau of Statistics", "https://data.stats.gov.cn", "bulk_file"),
+        _p(
+            "National Bureau of Statistics",
+            "https://www.stats.gov.cn/english/PressRelease/",
+            "bulk_file",
+            terms=date(2026, 12, 26),
+            verified=date(2026, 12, 26),
+            note="connector `nbs` reads the monthly release pages; its database "
+            "(data.stats.gov.cn) refuses automated requests; in use: output growth, retail sales",
+        ),
         _p("People's Bank of China", "http://www.pbc.gov.cn", "bulk_file"),
     ),
     CountrySources(

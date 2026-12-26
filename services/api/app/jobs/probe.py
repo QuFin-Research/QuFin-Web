@@ -17,6 +17,7 @@ from app.connectors.fred import FredClient
 from app.connectors.hkma import HkmaClient
 from app.connectors.imf import ImfClient
 from app.connectors.mof import MofClient
+from app.connectors.nbs import NbsClient
 from app.connectors.oecd import OecdClient
 from app.connectors.riksbank import RiksbankClient
 from app.connectors.singstat import SingStatClient
@@ -30,12 +31,14 @@ from app.data.gap_ids import EUROSTAT_BY_ID, FRED_ADDITION_BY_ID, OECD_FLOW_BY_I
 from app.data.hk_ids import HK_BY_ID
 from app.data.imf_flow_ids import IMF_FLOW_BY_ID
 from app.data.mof_ids import MOF_BY_ID
+from app.data.nbs_ids import NBS_BY_ID, NBS_RELEASES
 from app.data.nz_ids import NZ_BY_ID
 from app.data.sg_ids import SG_BY_ID
 from app.data.snb_ids import SNB_BY_ID
 from app.domain.intake import DEFAULT_START, missing_periods
 from app.jobs.ingest_eurostat import joined_series
 from app.jobs.ingest_national import singapore_observations
+from app.jobs.ingest_nbs import observations as nbs_observations
 from app.jobs.older_history import older_from_fred
 
 PROBE_SOURCES = (
@@ -48,6 +51,7 @@ PROBE_SOURCES = (
     "hkma",
     "imf",
     "mof",
+    "nbs",
     "oecd",
     "riksbank",
     "singstat",
@@ -64,6 +68,7 @@ type ProbeClient = (
     | HkmaClient
     | ImfClient
     | MofClient
+    | NbsClient
     | OecdClient
     | RiksbankClient
     | SingStatClient
@@ -113,6 +118,8 @@ def source_of(series_id: str) -> str | None:
         return "imf"
     if series_id in FRED_ADDITION_BY_ID or series_id in FX_BY_ID:
         return "fred"
+    if series_id in NBS_BY_ID:
+        return "nbs"
     if series_id in CB_YIELD_BY_ID:
         return CB_YIELD_BY_ID[series_id].source
     if series_id in BOE_BY_ID and BOE_BY_ID[series_id].months is not None:
@@ -154,6 +161,13 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
         obs = older_from_fred(series_id)
         obs += client.series(nz.file, nz.reference, nz.frequency, None, nz.member)
         return summarise(obs, nz.frequency)
+    if isinstance(client, NbsClient) and series_id in NBS_BY_ID:
+        kind = NBS_BY_ID[series_id].kind
+        merged = dict(older_from_fred(series_id))
+        merged |= dict(
+            nbs_observations(kind, client.releases(kind, DEFAULT_START, NBS_RELEASES[kind]))
+        )
+        return summarise(sorted(merged.items()), "Monthly")
     if isinstance(client, RiksbankClient | BundesbankClient) and series_id in CB_YIELD_BY_ID:
         cb = CB_YIELD_BY_ID[series_id]
         # The Riksbank needs a range: its database starts after 1950.

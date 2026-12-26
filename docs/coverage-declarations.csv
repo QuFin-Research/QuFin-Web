@@ -2182,3 +2182,6 @@ SNB_YIELD_2Y,1990-01-01,2026-11-01,Monthly,2026-12-26,docs/intake-records.csv: r
 SNB_YIELD_10Y,1990-01-01,2026-11-01,Monthly,2026-12-26,docs/intake-records.csv: rule 45 intake record
 RIKSBANK_GVB_2Y,1990-01-02,2026-12-23,Daily,2026-12-26,docs/intake-records.csv: rule 45 intake record
 BBK_YIELD_2Y,1997-08-07,2026-12-23,Daily,2026-12-26,docs/intake-records.csv: rule 45 intake record
+NBS_INDUSTRIAL_OUTPUT_YOY,1999-01-01,2026-11-01,Monthly,2026-12-26,docs/intake-records.csv: rule 45 intake record
+NBS_RETAIL_SALES,1993-01-01,2026-11-01,Monthly,2026-12-26,docs/intake-records.csv: rule 45 intake record
+OECD_GDP_YOY_CHN,1993-01-01,2026-07-01,Quarterly,2026-12-26,docs/intake-records.csv: rule 45 intake record

@@ -1082,3 +1082,21 @@ HISTORY_NOTES.update(
         for geo in geos
     }
 )
+HISTORY_NOTES.update(
+    {
+        "OECD_GDP_YOY_CHN": (
+            "Starts 1993 Q1: the statistics office says its quarterly GDP is comparable from the "
+            "first quarter of 1992, so growth on a year earlier begins in 1993 (read 26 Dec 2026)."
+        ),
+        "NBS_INDUSTRIAL_OUTPUT_YOY": (
+            "Starts January 1999. This group of firms, those above a sales threshold, was defined "
+            "in 1998 (yearbook 2012), so growth on a year earlier begins in 1999. January is empty "
+            "in most years: the office publishes January and February together, held in February."
+        ),
+        "NBS_RETAIL_SALES": (
+            "Starts January 1993: earlier figures measure retail sales of commodities, another "
+            "definition (yearbook 2009). January and February are published as one sum since "
+            "2012 and split here into equal halves."
+        ),
+    }
+)

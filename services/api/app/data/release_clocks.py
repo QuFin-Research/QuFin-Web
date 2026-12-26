@@ -82,6 +82,7 @@ TOKYO = "Asia/Tokyo"
 TORONTO = "America/Toronto"
 ZURICH = "Europe/Zurich"
 STOCKHOLM = "Europe/Stockholm"
+SHANGHAI = "Asia/Shanghai"
 HONG_KONG = "Asia/Hong_Kong"
 
 
@@ -199,6 +200,11 @@ CLOCKS: dict[tuple[str, str], Clock] = {
     ("snb", "SNB bond yields"): Clock(ZURICH, 14, 30, "Swiss National Bank"),
     # "available the day after approximately 09.10" (riksbank.se, read 26 Dec 2026): erring late.
     ("riksbank", "Riksbank market rates"): Clock(STOCKHOLM, 9, 30, "Sveriges Riksbank"),
+    # Release pages are stamped 10:00 (33 of 36 months read on 26 Dec 2026).
+    **{
+        ("nbs", name): Clock(SHANGHAI, 10, 0, "National Bureau of Statistics of China")
+        for name in ("NBS industrial production", "NBS retail sales")
+    },
     **{},
     **{
         ("censtatd", name): Clock(HONG_KONG, 16, 30, "Census and Statistics Department")
