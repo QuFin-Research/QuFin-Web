@@ -9,7 +9,7 @@ from datetime import date
 from typing import Any
 
 from app.connectors.base import HttpSource, SourceError
-from app.data.cot_calendar import release_date
+from app.data.cot_calendar import financial_release_date, release_date
 from app.stores.positioning import CotFinancialReport, CotReport
 
 LEGACY_FUTURES_URL = "https://publicreporting.cftc.gov/resource/6dca-aqww.json"
@@ -78,7 +78,9 @@ def parse_financial_report(row: dict) -> CotFinancialReport:
     counts: dict[str, Any] = {
         name: int(float(row[column] or 0)) for name, column in TFF_FIELDS.items()
     }
-    return CotFinancialReport(**_common(row), **counts)
+    common = _common(row)
+    common["release_date"] = financial_release_date(common["report_date"])
+    return CotFinancialReport(**common, **counts)
 
 
 class CftcClient(HttpSource):

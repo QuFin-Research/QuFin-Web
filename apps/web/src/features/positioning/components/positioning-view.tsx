@@ -32,7 +32,8 @@ import { positioningAvailable } from '../api/service';
 const RANGES = [
   { weeks: 52, label: '1 year' },
   { weeks: 156, label: '3 years' },
-  { weeks: 520, label: '10 years' }
+  { weeks: 520, label: '10 years' },
+  { weeks: 2080, label: 'All' }
 ];
 
 const chartConfig = {

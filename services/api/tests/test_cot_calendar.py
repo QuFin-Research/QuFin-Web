@@ -8,6 +8,7 @@ from app.data.cot_calendar import (
     FIRST_SEMIWEEKLY,
     SEMIWEEKLY_RELEASES,
     federal_holidays,
+    financial_release_date,
     next_release,
     release_date,
 )
@@ -65,7 +66,7 @@ def test_federal_holidays_include_observed_days():
 
 
 def test_a_report_is_never_public_before_friday():
-    as_of = date(2015, 1, 6)
+    as_of = date(1990, 1, 2)
     while as_of < date(2026, 11, 1):
         assert (release_date(as_of) - as_of).days >= 3
         as_of = date.fromordinal(as_of.toordinal() + 7)
@@ -93,3 +94,26 @@ def test_the_listed_release_days_are_business_days_in_order():
     assert all(d.weekday() < 5 and d not in federal_holidays(d.year) for d in SEMIWEEKLY_RELEASES)
     assert next_release(date(2026, 12, 23)) == date(2026, 12, 30)
     assert next_release(date(2026, 12, 11)) is None and next_release(date(2027, 12, 29)) is None
+
+
+@pytest.mark.parametrize(
+    ("as_of", "released"),
+    [
+        (date(1990, 3, 30), date(1990, 4, 12)),  # the 11th or 12th of the following month
+        (date(1991, 3, 15), date(1991, 3, 25)),  # sixth business day
+        (date(1995, 8, 1), date(1995, 8, 11)),  # every two weeks: with the next week's report
+        (date(2005, 3, 1), date(2005, 3, 4)),
+        (date(2004, 6, 8), date(2004, 6, 14)),  # federal offices closed on Friday 11 June
+        (date(2008, 12, 30), date(2009, 1, 5)),  # CFTC notice of 29 December 2008
+        (date(2009, 12, 29), date(2010, 1, 4)),  # CFTC notice of 7 January 2010
+        (date(2013, 10, 1), date(2013, 10, 25)),  # press release 6745-13
+        (date(2014, 12, 23), date(2014, 12, 30)),  # CFTC notice of 19 December 2014
+    ],
+)
+def test_older_releases_follow_the_cftc_record_and_err_late(as_of, released):
+    assert release_date(as_of) == released
+
+
+def test_the_financial_report_was_not_public_before_december_2010():
+    assert financial_release_date(date(2006, 6, 13)) == date(2010, 12, 3)
+    assert financial_release_date(date(2015, 1, 6)) == release_date(date(2015, 1, 6))
