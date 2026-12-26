@@ -584,7 +584,11 @@ CONCEPTS: dict[str, Concept] = {
     ),
     "budget_balance": Concept(
         "Government Budget Balance",
-        "Government revenue minus spending each month; negative is a deficit.",
+        "Government revenue minus spending in the period; negative is a deficit.",
+    ),
+    "budget_balance_to_gdp": Concept(
+        "Government Budget Balance (% of GDP)",
+        "Government revenue minus spending as a share of GDP; negative is a deficit.",
     ),
     "government_debt_to_gdp": Concept(
         "Government Debt (% of GDP)",
@@ -592,7 +596,7 @@ CONCEPTS: dict[str, Concept] = {
     ),
     "government_debt_outstanding": Concept(
         "Government Debt Outstanding",
-        "Total government debt in currency, updated daily: the borrowing as it happens.",
+        "Total government debt in currency: what the government owes at the end of the period.",
     ),
     "government_debt_average_rate": Concept(
         "Average Interest Rate on Government Debt",
@@ -600,7 +604,7 @@ CONCEPTS: dict[str, Concept] = {
     ),
     "government_interest_expense": Concept(
         "Interest Expense on Public Debt",
-        "Interest the government pays on its debt each month; a rising burden strains budgets.",
+        "Interest the government pays on its debt in the period; a rising burden strains budgets.",
     ),
     # --- Energy (oil supply, demand and stocks) -----------------------------------------------
     "crude_oil_inventories": Concept(
@@ -976,11 +980,12 @@ COMPARED_AS: dict[str, str] = {
     "government_interest_expense": (
         "Year-on-year change or a share of revenue: the US series is interest on the public debt "
         "in US dollars, Canada's is the central government's public debt charges in Canadian "
-        "dollars"
+        "dollars, European countries' is the interest of all levels of government"
     ),
     "government_debt_outstanding": (
         "Percent of GDP or year-on-year change: the US series is federal debt in US dollars, "
-        "Canada's general government gross debt (all levels) in Canadian dollars"
+        "Canada's and European countries' are general government gross debt (all levels), each in "
+        "its own currency"
     ),
     "retail_food_services_sales": (
         "Year-on-year change: the US series includes food services in US dollars, Canada's is "
@@ -1012,7 +1017,8 @@ COMPARED_AS: dict[str, str] = {
     ),
     "budget_balance": (
         "Percent of GDP or a rolling 12-month sum: the US series is in US dollars (all of the "
-        "federal government), Canada's in Canadian dollars (central government)"
+        "federal government), Canada's in Canadian dollars (central government), European "
+        "countries' cover all levels of government"
     ),
     "wholesale_sales": (
         "Year-on-year change: the US series is in US dollars, Canada's in Canadian dollars, each "

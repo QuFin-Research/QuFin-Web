@@ -60,6 +60,7 @@ UNIVERSAL_IDEAS = frozenset(
     {
         "auto_dealer_sales",
         "budget_balance",
+        "budget_balance_to_gdp",
         "building_permits",
         "business_loans",
         "consumer_credit",

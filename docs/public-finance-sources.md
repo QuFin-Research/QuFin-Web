@@ -1,8 +1,9 @@
 # Public finance: sources to fill the gaps
 
-Checked 26 December 2026. Nothing here is loaded yet. 87 economies are covered.
+Checked 26 December 2026. Step 1 is loaded (151 series); steps 2 and 3 are not. 87 economies are
+covered.
 
-| Indicator | Held now | After step 1 (Eurostat) | After step 2 (IMF outlook) |
+| Indicator | Held before | After step 1 (Eurostat) | After step 2 (IMF outlook) |
 |---|---|---|---|
 | Budget balance | 4 | 35 | 81 |
 | Government debt, % of GDP | 2 | 31 | 81 |
@@ -11,15 +12,21 @@ Checked 26 December 2026. Nothing here is loaded yet. 87 economies are covered.
 Left without either: Faroe Islands, Isle of Man, Kosovo, Monaco, North Korea and Venezuela. Venezuela
 has a balance as % of GDP to 2017 only; Serbia has the amount but not the % of GDP.
 
-## Step 1: Eurostat, quarterly
+## Step 1: Eurostat, quarterly (loaded 26 December 2026)
 
 - **Series:** `gov_10q_ggnfa` (balance `B9`, interest `D41PAY`) and `gov_10q_ggdebt` (gross debt),
   general government, latest 2026 Q2.
 - **Economies:** the 27 EU members and the euro area for all three; Norway for all three; Iceland and
   Switzerland for balance and interest only.
 - **Start:** balance and interest 1995 to 2002, debt 1995 to 2000, by economy. The annual tables
-  (`gov_10dd_edpt1`) begin in 1995, so quarterly data before that are not published here.
-- **Holes:** Denmark's quarterly balance has no 2024 and 2025. Debt of Bulgaria and Slovenia has only
+  (`gov_10dd_edpt1`) begin in 1995, so quarterly data before that are not published here. The EU
+  programme (Regulation 549/2013, list of tables) asks for sector accounts from 1999 Q1 and debt from
+  2000 Q1.
+- **Norway's debt** starts in 1995 Q4: Statistics Norway's table 11559 equals Eurostat's to 2011 and
+  stays within 0.22% after, so its older quarters are joined. Its balance and interest are worked out
+  another way (interest about 10% higher in 2002) and are not.
+- **Holes:** Denmark's quarterly balance has no 2024 and 2025: Eurostat withholds it because Denmark
+  sent no update to match its corrected annual surplus. Debt of Bulgaria and Slovenia has only
   the fourth quarter before 2000.
 - **Check:** each year's fourth-quarter debt is within 0.8 points of the annual figure everywhere.
 - **Terms:** as in the licence register: reuse allowed with the source named. robots.txt, read
@@ -58,7 +65,7 @@ has a balance as % of GDP to 2017 only; Serbia has the amount but not the % of G
 - **Australia:** the held series cover the Commonwealth only, and net debt; the IMF covers all levels.
 - **Average interest rate on debt:** no source publishes it alike for many countries. It stays US-only.
 
-## Decision for the owner
+## Decision of the owner, 26 December 2026
 
 A balance in national currency cannot be compared between economies. A new indicator, "Government
-Budget Balance (% of GDP)", is proposed beside the existing amount. Both sources publish it.
+Budget Balance (% of GDP)", stands beside the existing amount. Both sources publish it.

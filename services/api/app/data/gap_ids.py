@@ -409,7 +409,7 @@ class EurostatSeries:
     adjustment: str
     concept: str
     dimension: Literal[
-        "growth", "inflation", "labour", "external", "housing", "sentiment", "policy"
+        "growth", "inflation", "labour", "external", "housing", "sentiment", "policy", "fiscal"
     ]
     unit_kind: str
     cycle: Literal["leading", "coincident", "lagging"]
@@ -1812,6 +1812,68 @@ EUROSTAT_SERIES = (
         for iso2, geo in PPI_GEO.items()
     ),
 )  # fmt: skip
+EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
+
+# Public finances of general government (`gov_10q_ggnfa`, `gov_10q_ggdebt`), read 26 Dec 2026: every
+# series ends in 2026 Q2. Amounts are in national currency and unadjusted: every economy has them
+# and four quarters add up to the year. The balance as a share of GDP is the adjusted one, the only
+# form in which single quarters compare; Norway and Switzerland publish no adjusted figure. For
+# euro members, years before entry are converted at the fixed rate, so all are in euro. The debt
+# table has no Iceland or Switzerland; neither table has a candidate country.
+FISCAL_GEO: dict[str, str] = {
+    iso2: geo
+    for iso2, geo in HICP_GEO.items()
+    if iso2 not in {"AL", "BA", "ME", "MK", "RS", "TR", "XK"}
+} | {"EA": "EA21"}
+FISCAL_NSA_ONLY = {"CH", "NO"}
+NO_DEBT = {"CH", "IS"}
+
+
+def _public_finance(iso2: str, geo: str) -> tuple[EurostatSeries, ...]:
+    money = _OWN_CURRENCY.get(iso2, "CHF" if iso2 == "CH" else "EUR")
+    adjusted = "NSA" if geo in FISCAL_NSA_ONLY else "SCA"
+    balance = "General government net lending (+) or borrowing (-)"
+    debt = "General government consolidated gross debt at face value"
+    kinds: tuple[tuple[str, str, str, str, str, bool, Literal["pct", "diff"]], ...] = (
+        ("GOVBAL", "B9", "NSA", balance, "budget_balance", False, "diff"),
+        ("GOVBALGDP", "B9", adjusted, balance, "budget_balance_to_gdp", True, "diff"),
+        ("GOVINT", "D41PAY", "NSA", "General government interest payable",
+         "government_interest_expense", False, "pct"),
+        ("GOVDEBT", "GD", "", debt, "government_debt_outstanding", False, "pct"),
+        ("GOVDEBTGDP", "GD", "", debt, "government_debt_to_gdp", True, "diff"),
+    )  # fmt: skip
+    return tuple(
+        EurostatSeries(
+            f"ESTAT_{key}_{geo}",
+            iso2,
+            "gov_10q_ggnfa" if s_adj else "gov_10q_ggdebt",
+            {"freq": "Q", "unit": "PC_GDP" if ratio else "MIO_NAC", "sector": "S13"}
+            | ({"s_adj": s_adj} if s_adj else {})
+            | {"na_item": item, "geo": geo},
+            f"{title}{', percent of GDP' if ratio else ''}, {geo}",
+            "Percent of GDP" if ratio else "Million national currency",
+            "Seasonally and Calendar Adjusted" if s_adj == "SCA" else "Not Seasonally Adjusted",
+            concept,
+            "fiscal",
+            "ratio" if ratio else "amount_currency",
+            "lagging",
+            "Fiscal balances and debt follow the cycle (automatic stabilisers).",
+            change,
+            release="Eurostat Quarterly government finance"
+            if s_adj
+            else "Eurostat Quarterly government debt",
+            frequency="Quarterly",
+            currency=None if ratio else money,
+        )
+        for key, item, s_adj, title, concept, ratio, change in kinds
+        if s_adj or iso2 not in NO_DEBT
+    )
+
+
+EUROSTAT_SERIES = (
+    *EUROSTAT_SERIES,
+    *(s for iso2, geo in FISCAL_GEO.items() for s in _public_finance(iso2, geo)),
+)
 EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
 
 # The same table on its previous base year, for the periods before the current base begins. Values

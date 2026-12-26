@@ -46,6 +46,7 @@ the official producer's term or the name most sites share; US spelling for US-pu
 | Gasoline Inventories | U.S. Ending Stocks of Total Gasoline (Thousand Barrels) | EIA Gasoline Stocks Change | - |
 | GDP – Real Gross Domestic Product | Real Gross Domestic Product | GDP Constant Prices (growth: GDP Growth Rate) | - |
 | Government Budget Balance | Federal Surplus or Deficit [-] | Federal Government Budget | - |
+| Government Budget Balance (% of GDP) | - | Government Budget | - |
 | Government Debt (% of GDP) | Federal Debt: Total Public Debt as Percent of Gross Domestic Product | Gross Federal Debt to GDP | - |
 | Government Debt Outstanding | Total Public Debt Outstanding | Government Debt | - |
 | Housing Starts | New Privately-Owned Housing Units Started: Total Units | Housing Starts | - |

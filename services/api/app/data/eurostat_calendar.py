@@ -47,6 +47,12 @@ def hpi_release(period: date) -> date:
     return _first_of(period.year, period.month + 6) + timedelta(days=14)
 
 
+def government_release(period: date) -> date:
+    """Government finance and debt: out about 113 days after the quarter (Eurostat's metadata, read
+    26 Dec 2026), so the last weekday of the fourth month after it."""
+    return _last_weekday_before(_first_of(period.year, period.month + 7))
+
+
 def survey_release(period: date) -> date:
     """The European Commission publishes its surveys at the end of the month they describe: the
     last weekday of that month. Dating each month by it is never early (rule 9)."""
@@ -67,6 +73,8 @@ RELEASES: dict[str, Callable[[date], date]] = {
     "bop_c6_m": production_release,  # monthly balance of payments: about 50 days after the month
     "lc_lci_r2_q": quarterly_release,  # labour cost index: about 75 days after the quarter
     "prc_hpi_q": hpi_release,
+    "gov_10q_ggnfa": government_release,
+    "gov_10q_ggdebt": government_release,
     "ei_eteu27_2020_m": production_release,  # trade is out about six weeks after the month
     "sts_inpr_m": production_release,
     "prc_hicp_minr": hicp_release,

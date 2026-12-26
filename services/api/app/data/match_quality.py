@@ -17,6 +17,8 @@ listed is DIRECT, so every entry below is a decision with a reason.
 from dataclasses import dataclass
 from typing import Literal
 
+from app.data.public_finance_notes import DIFFERS, HISTORY
+
 MatchQuality = Literal["DIRECT", "CLOSE_PROXY", "WEAK_PROXY", "GAP"]
 MATCH_ORDER: tuple[MatchQuality, ...] = ("DIRECT", "CLOSE_PROXY", "WEAK_PROXY", "GAP")
 
@@ -1351,3 +1353,5 @@ HISTORY_NOTES.update(
         ),
     }
 )
+HISTORY_NOTES.update(HISTORY)
+MATCHES.update({series_id: _close(what) for series_id, what in DIFFERS.items()})
