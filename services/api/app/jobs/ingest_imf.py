@@ -4,6 +4,7 @@ import logging
 import time
 from collections.abc import Callable, Iterable
 from datetime import UTC, date, datetime
+from functools import partial
 
 from sqlalchemy.orm import Session
 
@@ -12,6 +13,14 @@ from app.connectors.imf import IL_FLOW, ImfClient
 from app.connectors.sdmx import SdmxError
 from app.data.imf_calendar import imf_quarterly_release, imf_release
 from app.data.imf_flow_ids import IMF_FLOW_BY_ID, ImfFlowSeries
+from app.data.imf_outlook_archive import OLDER_YEARS
+from app.data.imf_outlook_ids import (
+    OUTLOOK_FLOW,
+    OUTLOOK_IDS,
+    OUTLOOK_INDICATORS,
+    last_actual_year,
+    outlook_release,
+)
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.macro_ids import IMF_CPI, IMF_CPI_FLOW, IMF_CPI_KEY
 from app.data.reserves_ids import IMF_RESERVES
@@ -23,6 +32,7 @@ from app.stores.macro import MacroStore, SeriesMeta
 log = logging.getLogger(__name__)
 
 PUBLISHER = "International Monetary Fund (from national central banks)"
+OUTLOOK_PUBLISHER = "International Monetary Fund (IMF staff, from national governments)"
 RELEASE = "International Liquidity (IMF)"
 INDICATOR = "RXF11_REVS"  # reserves excluding gold
 CPI_PUBLISHER = "International Monetary Fund (from national statistics offices)"
@@ -34,10 +44,27 @@ UNITS = {"USD": "U.S. Dollars"}
 PAUSE_SECONDS = 1.0
 
 
+def actual_years(client: ImfClient, spec: ImfFlowSeries) -> list[tuple[date, float]]:
+    """The outlook's years up to the last actual one: a forecast is never stored. Zeros before the
+    first figure mean that there is none (Congo's debt is 0 to 1999, then 145% of GDP)."""
+    name = spec.key.removesuffix(".A")
+    mark, values = client.outlook(spec.flow, OUTLOOK_INDICATORS).get(name, (None, {}))
+    if mark is None:
+        raise SdmxError(f"{name}: the IMF names no last actual year, so nothing is loaded")
+    last = last_actual_year(name[:3], mark)
+    years = sorted(y for y in values if y <= last)
+    while years and values[years[0]] == 0:
+        years.pop(0)
+    return [(date(y, 1, 1), values[y]) for y in years]
+
+
 def flow_observations(
     client: ImfClient, spec: ImfFlowSeries, start: date | None
 ) -> list[tuple[date, float]]:
     """One table row, less `minus_key`, after the older table's unbroken months before it."""
+    if spec.flow == OUTLOOK_FLOW:
+        found = [*OLDER_YEARS.get(spec.id, ()), *actual_years(client, spec)]
+        return [(p, v) for p, v in found if start is None or p >= start]
 
     def read(flow: str, key: str) -> dict[date, float]:
         found = client.series(flow, key, start).observations
@@ -81,12 +108,16 @@ def _ingest_flow(
         dimension=entry.dimension,
         last_updated=None,
         cycle=entry.cycle,
-        source_name=PUBLISHER,
+        source_name=OUTLOOK_PUBLISHER if series_id in OUTLOOK_IDS else PUBLISHER,
         release_name=spec.release,
     )
     observations = older(series_id, start)
     observations += fetched
-    rule = imf_quarterly_release if spec.frequency == "Quarterly" else imf_release
+    rule: Callable[[date], date]
+    if series_id in OUTLOOK_IDS:
+        rule = partial(outlook_release, OUTLOOK_IDS[series_id][1])
+    else:
+        rule = imf_quarterly_release if spec.frequency == "Quarterly" else imf_release
     return store.record_latest(meta, observations, rule, today)
 
 
@@ -106,7 +137,8 @@ def ingest(
     for i, series_id in enumerate(series_ids):
         entry = BY_ID.get(series_id)
         if entry is not None and series_id in IMF_FLOW_BY_ID:
-            sleep(PAUSE_SECONDS)
+            if series_id not in OUTLOOK_IDS:  # the outlook is one request for every series
+                sleep(PAUSE_SECONDS)
             try:
                 rows = _ingest_flow(
                     client, store, series_id, start_for(series_id, start), today, older

@@ -38,7 +38,7 @@ def test_each_series_is_wired_and_recorded(series_id: str) -> None:
 
 def test_one_series_per_indicator_and_no_staged_copy() -> None:
     concepts = [SERIES_CONCEPTS[("IN", s)] for s in INDIA]
-    assert len(concepts) == len(set(concepts)) == 14
+    assert len(concepts) == len(set(concepts)) == 18
     staged = {c.concept for c in CANDIDATES if c.country == "IN"}
     assert not staged & set(concepts)
 

@@ -980,11 +980,11 @@ COMPARED_AS: dict[str, str] = {
     "government_interest_expense": (
         "Year-on-year change or a share of revenue: the US series is interest on the public debt "
         "in US dollars, Canada's is the central government's public debt charges in Canadian "
-        "dollars, European countries' is the interest of all levels of government"
+        "dollars, other countries' is the interest of all levels of government"
     ),
     "government_debt_outstanding": (
         "Percent of GDP or year-on-year change: the US series is federal debt in US dollars, "
-        "Canada's and European countries' are general government gross debt (all levels), each in "
+        "Canada's and other countries' are general government gross debt (all levels), each in "
         "its own currency"
     ),
     "retail_food_services_sales": (
@@ -1017,8 +1017,8 @@ COMPARED_AS: dict[str, str] = {
     ),
     "budget_balance": (
         "Percent of GDP or a rolling 12-month sum: the US series is in US dollars (all of the "
-        "federal government), Canada's in Canadian dollars (central government), European "
-        "countries' cover all levels of government"
+        "federal government), Canada's in Canadian dollars (central government), other "
+        "countries' cover general government as each publisher defines it"
     ),
     "wholesale_sales": (
         "Year-on-year change: the US series is in US dollars, Canada's in Canadian dollars, each "

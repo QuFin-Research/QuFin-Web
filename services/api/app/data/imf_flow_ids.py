@@ -1,4 +1,4 @@
-"""Series read from the IMF where no national source can be: India and New Zealand.
+"""Series read from the IMF where no national source can be: India, New Zealand and others.
 
 India's own sites did not answer from this machine on 24 Dec 2026 (the Ministry of Statistics and
 the Reserve Bank's database time out, the Reserve Bank's site returns 403, data.gov.in's robots.txt
@@ -9,6 +9,14 @@ it can be read (rule 16, *Replacing a series*). The IMF's values are in single u
 
 from dataclasses import dataclass
 from typing import Literal
+
+from app.data.imf_outlook_ids import (
+    AREAS,
+    MEASURES,
+    OUTLOOK_FLOW,
+    OUTLOOK_IDS,
+    OUTLOOK_RELEASE,
+)
 
 _STOCK = "Positions build up from past flows and prices."
 
@@ -22,13 +30,13 @@ class ImfFlowSeries:
     title: str
     units: str
     concept: str
-    dimension: Literal["external", "policy", "labour", "inflation"]
+    dimension: Literal["external", "policy", "labour", "inflation", "fiscal"]
     currency: str | None
     cycle: Literal["leading", "lagging"]
     cycle_reason: str
     change: Literal["pct", "diff"]
     release: str
-    frequency: Literal["Monthly", "Quarterly"]
+    frequency: Literal["Monthly", "Quarterly", "Annual"]
     unit_kind: str = "amount_currency"
     minus_key: str = ""  # a second series of the same table, taken off period by period
     older: tuple[str, str] = ("", "")  # (table, key) for the periods before this one begins
@@ -100,7 +108,32 @@ def _reserves(area: str, iso2: str) -> ImfFlowSeries:
     )
 
 
+def _outlook(series_id: str) -> ImfFlowSeries:
+    """A year of the World Economic Outlook; `flow_observations` cuts the forecasts off."""
+    measure, area = OUTLOOK_IDS[series_id]
+    indicator, title, concept, ratio = MEASURES[measure]
+    iso2, currency = AREAS[area]
+    return ImfFlowSeries(
+        series_id,
+        iso2,
+        OUTLOOK_FLOW,
+        f"{area}.{indicator}.A",
+        f"{title}{', percent of GDP' if ratio else ''}, {area}",
+        "Percent of GDP" if ratio else "National currency",
+        concept,
+        "fiscal",
+        None if ratio else currency,
+        "lagging",
+        "Fiscal balances and debt follow the cycle (automatic stabilisers).",
+        "pct" if measure == "GOVDEBT" else "diff",
+        OUTLOOK_RELEASE,
+        "Annual",
+        unit_kind="ratio" if ratio else "amount_currency",
+    )
+
+
 IMF_FLOW_SERIES: tuple[ImfFlowSeries, ...] = (
+    *(_outlook(series_id) for series_id in OUTLOOK_IDS),
     _reserves("CHN", "CN"),
     _reserves("HKG", "HK"),
     ImfFlowSeries(

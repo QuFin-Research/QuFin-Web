@@ -17,6 +17,7 @@ listed is DIRECT, so every entry below is a decision with a reason.
 from dataclasses import dataclass
 from typing import Literal
 
+from app.data.imf_outlook_ids import OUTLOOK_DIFFERS, OUTLOOK_HISTORY
 from app.data.public_finance_notes import DIFFERS, HISTORY
 
 MatchQuality = Literal["DIRECT", "CLOSE_PROXY", "WEAK_PROXY", "GAP"]
@@ -1355,3 +1356,5 @@ HISTORY_NOTES.update(
 )
 HISTORY_NOTES.update(HISTORY)
 MATCHES.update({series_id: _close(what) for series_id, what in DIFFERS.items()})
+HISTORY_NOTES.update(OUTLOOK_HISTORY)
+MATCHES.update({series_id: _close(what) for series_id, what in OUTLOOK_DIFFERS.items()})
