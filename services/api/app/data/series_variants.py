@@ -61,6 +61,8 @@ def variant_of(series_id: str, country: str) -> str | None:
     if series_id.startswith("ESTAT_HICP_"):
         geo = series_id.removeprefix("ESTAT_HICP_")
         return HICP_CANDIDATE if geo in _CANDIDATES else HICP
+    if series_id.startswith("OECD_CORE_CPI_"):
+        return "CPI, all items excluding food and energy"
     if series_id.startswith(("IMF_CPI_", "BIS_CPI_")):
         return NATIONAL_CPI
     return None

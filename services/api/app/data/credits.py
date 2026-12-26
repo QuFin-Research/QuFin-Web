@@ -18,6 +18,8 @@ comparisons and scores are marked separately (`DERIVED_NOTE`), as the IMF and th
 
 from dataclasses import dataclass
 
+from app.data.commodity_ids import PINK_SHEET
+
 DERIVED_NOTE = (
     "Changes, comparisons and scores are calculated by QuFin from these figures; the figures "
     "themselves are shown as published."
@@ -116,7 +118,8 @@ SHORT_NAMES: dict[str, str] = {
     "Lewis, Daniel J.; Mertens, Karel; Stock, James H.": "Lewis, Mertens and Stock",
 }
 
-# World Bank series are all World Development Indicators; the Bank's credit names the dataset.
+# World Bank country series are all World Development Indicators; the Bank's credit names the
+# dataset. Its commodity prices are a dataset of their own (`PINK_SHEET`).
 _FIXED_DATASET = {"World Bank": "World Development Indicators"}
 
 
@@ -138,7 +141,8 @@ def credit_for(
     key = publisher or source_name or "unknown source"
     known = CREDITS.get(key)
     name = short_name(key).rstrip(".")
-    dataset = _FIXED_DATASET.get(key, dataset)
+    if dataset != PINK_SHEET:
+        dataset = _FIXED_DATASET.get(key, dataset)
     line = f"Source: {name}" + (f", {dataset}" if dataset else "") + "."
     if known and known.suffix:
         line += " " + known.suffix

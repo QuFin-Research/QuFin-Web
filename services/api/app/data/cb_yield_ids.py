@@ -40,6 +40,17 @@ CB_YIELDS: tuple[CentralBankYield, ...] = (
         "Riksbank market rates",
     ),
     CentralBankYield(
+        "RIKSBANK_TB_3M",
+        "riksbank",
+        "SETB3MBENCH",
+        "SE",
+        "Swedish treasury bill yield, 3-month maturity",
+        "Sveriges Riksbank",
+        "Riksbank market rates",
+        concept="yield_3m",
+        cycle_reason="Short rates follow policy, which moves ahead of growth.",
+    ),
+    CentralBankYield(
         "BBK_YIELD_2Y",
         "bundesbank",
         "BBSIS/D.I.ZST.ZI.EUR.S1311.B.A604.R02XX.R.A.A._Z._Z.A",

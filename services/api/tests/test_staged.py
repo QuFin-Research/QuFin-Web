@@ -357,7 +357,7 @@ def _gaps():
 
 def test_the_gap_candidates_are_the_probes_findings_and_describe_themselves():
     gaps = _gaps()
-    assert len(gaps) == 11 and len({c.id for c in gaps}) == 11  # India served, 24 Dec 2026
+    assert len(gaps) == 5 and len({c.id for c in gaps}) == 5  # six served on 26 Dec 2026
     by = {}
     for c in gaps:
         by.setdefault((c.concept, c.source), []).append(c)
@@ -365,8 +365,8 @@ def test_the_gap_candidates_are_the_probes_findings_and_describe_themselves():
         assert c.title and c.units and c.adjustment and c.dimension and c.cycle
     assert {k: len(v) for k, v in by.items()} == {
         ("industrial_production", "eurostat"): 1,  # Belgium: a month behind the rest
-        ("industrial_production", "oecd"): 3,  # Canada moved; India served
-        ("money_supply", "oecd"): 7,  # Canada, Australia moved
+        ("industrial_production", "oecd"): 1,  # Mexico and Brazil served
+        ("money_supply", "oecd"): 3,  # Japan, Norway, South Africa, Korea served
     }
     belgium = next(c for c in gaps if c.id == "CAND_ESTAT_IP_BE")
     assert belgium.area == "BE" and "geo=BE" in belgium.key
@@ -437,9 +437,9 @@ def test_an_oecd_gap_candidate_uses_its_own_key_and_a_missing_one_is_reported(db
             )
 
     oecd = Oecd()
-    [r] = ingest({"oecd": oecd}, db_session, [_gap("CAND_OECD_MONEY_JPN")], today=TODAY)
+    [r] = ingest({"oecd": oecd}, db_session, [_gap("CAND_OECD_MONEY_HUN")], today=TODAY)
     assert r.error is None and r.rows == 1  # a month with no value is not stored
-    assert oecd.asked == [("OECD.SDD.STES,DSD_STES@DF_MONAGG,", "JPN.M.MABM.XDC._Z.Y._Z._Z.N")]
+    assert oecd.asked == [("OECD.SDD.STES,DSD_STES@DF_MONAGG,", "HUN.M.MABM.XDC._Z.Y._Z._Z.N")]
     [bad] = ingest(
         {"eurostat": FakeEurostat(fail=["BE"])}, db_session, [_gap("CAND_ESTAT_IP_BE")], today=TODAY
     )
@@ -601,7 +601,7 @@ def test_the_trade_current_account_and_gdp_candidates_describe_themselves_and_re
     # Eurostat's 24 goods balances are served live (batch E) and no longer candidates.
     # 37 before the UK moved to ONS_IKBJ, 36 before India and New Zealand were served
     # (24 Dec 2026).
-    assert len(gaps) == 32 and len({c.id for c in gaps}) == 32
+    assert len(gaps) == 28 and len({c.id for c in gaps}) == 28
     held = {
         (country, concept) for (country, sid), concept in SERIES_CONCEPTS.items() if sid in BY_ID
     }
@@ -656,7 +656,13 @@ def test_oecd_goods_trade_candidate_keeps_the_usd_million_scale():
 
 
 def test_batch_c_series_are_in_the_catalog_with_a_unit_a_cycle_a_concept_and_a_decision():
-    from app.data.gap_ids import CHINA_FLOWS, EUROSTAT_SERIES, INDIA_FLOWS, OECD_FLOW_SERIES
+    from app.data.gap_ids import (
+        CHINA_FLOWS,
+        EUROSTAT_SERIES,
+        FX_FLOWS,
+        INDIA_FLOWS,
+        OECD_FLOW_SERIES,
+    )
     from app.data.indicator_concepts import SERIES_CONCEPTS
     from app.data.series_units import SERIES_UNITS
     from app.data.source_baseline import BASELINE
@@ -673,6 +679,7 @@ def test_batch_c_series_are_in_the_catalog_with_a_unit_a_cycle_a_concept_and_a_d
         and s.frequency == "Quarterly"
         and s not in INDIA_FLOWS  # tests/test_india.py
         and s not in CHINA_FLOWS  # tests/test_china.py
+        and s not in FX_FLOWS  # tests/test_fx_gaps.py
     ]
     assert len(new) == 18 and len(flows) == 18  # New Zealand's GDP left on 24 Dec 2026
     for s in [*new, *flows]:

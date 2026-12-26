@@ -57,6 +57,9 @@ RELEASES: dict[str, dict[str, Callable[[date], date]]] = {
         # retail sales about three and a half weeks after (November due on 18 Dec).
         "K222": trade_release,
         "J5EK": inflation_release,
+        "MGRZ": labour_market_release,
+        # Producer prices come out with consumer prices, in the third week (November on 16 Dec).
+        "GB7S": inflation_release,
     },
     # The investment position follows the quarter by about twelve weeks (Q2 in late September,
     # Q3 due 22 December): the same late date as the quarterly accounts.

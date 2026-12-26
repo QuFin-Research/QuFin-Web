@@ -32,6 +32,8 @@ RELEASES = {
     "HBQB": "ONS UK economic accounts",
     "K222": "ONS Index of Production",
     "J5EK": "ONS Retail sales",
+    "MGRZ": "ONS Labour market overview",
+    "GB7S": "ONS Producer price inflation",
 }
 PAUSE_SECONDS = 2.0
 

@@ -35,17 +35,18 @@ _CURRENCIES = (
     ("danish kron", "DKK"),
     ("chinese yuan", "CNY"),
     ("indian rupee", "INR"),
+    ("malaysian ringgit", "MYR"),
     ("mexican peso", "MXN"),
     ("brazilian real", "BRL"),
     ("south african rand", "ZAR"),
     ("south korean won", "KRW"),
-    ("malaysian ringgit", "MYR"),
     ("hong kong dollar", "HKD"),
     ("singapore dollar", "SGD"),
     ("u.s. dollar", "USD"),
     ("us dollar", "USD"),
     ("euro", "EUR"),
 )
+_CURRENCY_NAMES = dict(_CURRENCIES)
 _SCALE = re.compile(r"^(level in )?(thousands?|millions?|billions?|trillions?)( of)?\s*")
 _FX = re.compile(r"^(.+?) to one (.+)$")
 
@@ -122,12 +123,16 @@ def classify(units: str, country: str, source: str = "") -> UnitInfo:
         return UnitInfo("price_per_unit" if currency else "unknown", currency, basis)
     if own := _national_amount(text, country):  # yen, pounds, "Domestic Currency"
         return UnitInfo("amount_currency", own, basis)
+    if text in _CURRENCY_NAMES:  # an amount given by its currency alone: "Malaysian Ringgit"
+        return UnitInfo("amount_currency", _CURRENCY_NAMES[text], basis)
     if "dollar" in text or "euro" in text or "franc" in text:
         currency = _currency(text, country, source)
         return UnitInfo("amount_currency" if currency else "unknown", currency, basis)
     if basis in {"persons", "units", "number", ""} or text in {"thousands", "level in thousands"}:
         return UnitInfo("count", None, basis or "number")
     if "barrels" in text or text in {"hours", "weeks"} or text.startswith("months"):
+        return UnitInfo("other", None, basis)
+    if "cubic feet" in text:  # natural gas
         return UnitInfo("other", None, basis)
     return UnitInfo("unknown", None, basis)
 

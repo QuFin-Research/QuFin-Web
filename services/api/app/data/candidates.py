@@ -107,13 +107,9 @@ CANDIDATES = (
 _ESTAT_CORE: tuple[str, ...] = ()
 _ESTAT_IP = ("BE",)
 _OECD_CORE: dict[str, str] = {}  # Australia moved to the ABS
-_OECD_IP = {"MX": "MEX", "BR": "BRA", "CL": "CHL"}
+_OECD_IP = {"CL": "CHL"}  # Mexico and Brazil served on 26 Dec 2026 (`FX_FLOWS`)
 _OECD_MONEY = {
-    "JP": "JPN",
-    "NO": "NOR",
     "HU": "HUN",
-    "ZA": "ZAF",
-    "KR": "KOR",
     "IS": "ISL",
     "CO": "COL",
 }
@@ -368,11 +364,7 @@ _OECD_FLOWS = {
         "JP": "JPN",
         "CA": "CAN",
         "AU": "AUS",
-        "CN": "CHN",
-        "MX": "MEX",
         "BR": "BRA",
-        "ZA": "ZAF",
-        "KR": "KOR",
         "AR": "ARG",
         "ID": "IDN",
         "RU": "RUS",
@@ -681,7 +673,7 @@ CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
 # (`docs/licence-register.md`), so none of these is served until the IMF has answered.
 _IMF_NAME = "IMF.STA"
 _IMF_UNEMPLOYMENT = {"RUS": "M"}  # New Zealand is served by Stats NZ
-_IMF_REAL_GDP = ("AUS", "MEX", "ZAF", "KOR", "ARG", "IDN", "CHL")
+_IMF_REAL_GDP = ("AUS", "ARG", "IDN", "CHL")
 _IMF_POLICY_RATE = ("QAT", "ARM", "AZE", "BLR", "MDA", "GHA")
 _IMF_CPI = ("KWT",)  # latest month July 2026: staged to watch it catch up
 

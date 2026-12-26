@@ -20,6 +20,7 @@ from app.data.boc_ids import BOC_COUNTRY, BOC_SERIES
 from app.data.boe_ids import BOE_COUNTRY, BOE_SERIES
 from app.data.cb_yield_ids import CB_YIELDS
 from app.data.census_ids import CENSUS_COUNTRY, CENSUS_HISTORY_START, CENSUS_SERIES
+from app.data.commodity_ids import COMMODITY_COUNTRY, ENERGY_SERIES, PRICE_SERIES
 from app.data.cycle_classification import QUFIN_CYCLE
 from app.data.ecb_bop_ids import ECB_BOP
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
@@ -816,6 +817,24 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for w in WB_SERIES
+    ),
+    *(
+        CatalogSeries(
+            e.id,
+            "eia",
+            COMMODITY_COUNTRY,
+            "energy",
+            e.cycle,
+            change=e.change,
+            history_start=HISTORY_START,
+        )
+        for e in ENERGY_SERIES
+    ),
+    *(
+        CatalogSeries(
+            p.id, "worldbank", COMMODITY_COUNTRY, "markets", "leading", history_start=HISTORY_START
+        )
+        for p in PRICE_SERIES
     ),
     *(
         CatalogSeries(
