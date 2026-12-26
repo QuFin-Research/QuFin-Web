@@ -1,0 +1,14 @@
+#!/bin/sh
+# Rule 26: the rule book changes only with the QuFin owner's approval.
+# Rule 20: nothing under private/ is ever committed.
+staged=$(git diff --cached --name-only)
+if echo "$staged" | grep -q '^private/'; then
+    echo "rule 20: files under private/ are never committed" >&2
+    exit 1
+fi
+if echo "$staged" | grep -qx 'RULEBOOK.md' && [ "$QUFIN_RULEBOOK_APPROVED" != "1" ]; then
+    echo "rule 26: RULEBOOK.md changes only with the owner's approval." >&2
+    echo "With that approval, commit again with QUFIN_RULEBOOK_APPROVED=1 set." >&2
+    exit 1
+fi
+exit 0

@@ -1,0 +1,2 @@
+# These run under a Unix shell on every system, so they keep Unix line ends.
+.githooks/* text eol=lf

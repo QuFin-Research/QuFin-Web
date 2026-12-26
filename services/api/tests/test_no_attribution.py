@@ -2,8 +2,8 @@
 
 The test reads every text file git tracks and fails on an attribution footer or credit line. It
 looks for the footers such tools add, not for the word itself: instruction files for a tool are
-allowed as pointers to the rule book (rule 24). Commit messages are not files; they are checked in
-review.
+allowed as pointers to the rule book (rule 24). Commit messages are not files; the hook in
+`.githooks` and the Attribution workflow check them (`tests/test_protections.py`).
 """
 
 import re

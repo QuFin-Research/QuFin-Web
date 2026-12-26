@@ -1,0 +1,18 @@
+#!/bin/sh
+# Rule 25: reads text on standard input and fails if it names an AI assistant or credits a tool.
+# Used by the commit-msg hook and by CI, so both apply the same patterns.
+dir=$(dirname "$0")
+if [ ! -r "$dir/attribution-patterns" ]; then
+    echo "rule 25: the pattern file is missing, so the text could not be checked" >&2
+    exit 2
+fi
+found=$(grep -inE -f "$dir/attribution-patterns")
+status=$?
+if [ "$status" -eq 0 ]; then
+    echo "rule 25: no AI assistant or tool may be named or credited here:" >&2
+    echo "$found" >&2
+    exit 1
+fi
+[ "$status" -eq 1 ] && exit 0
+echo "rule 25: the check itself failed" >&2
+exit 2

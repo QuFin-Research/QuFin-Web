@@ -1,0 +1,10 @@
+#!/bin/sh
+# Rule 25: a commit whose message, author or committer credits a tool is refused.
+dir=$(dirname "$0")
+tab=$(printf '\t')
+{
+    # Leave out git's own list of changed files and everything under its scissors line.
+    sed -e '/^# -* >8 -*$/,$d' -e "/^#$tab/d" "$1"
+    git var GIT_AUTHOR_IDENT
+    git var GIT_COMMITTER_IDENT
+} | "$dir/check-attribution"
