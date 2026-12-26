@@ -1,0 +1,32 @@
+name: Attribution
+
+# Rule 25: no AI assistant or tool is named in a commit message or a pull request description.
+# "edited" is listed so that a changed description is checked again.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  attribution:
+    name: Commit messages and description
+    # Dependabot copies other projects' release notes, which may name such tools.
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -eu
+          git log --format='%h %an <%ae> %cn <%ce>%n%B' "$BASE..$HEAD" > "$RUNNER_TEMP/text"
+          printf '%s\n%s\n' "$TITLE" "$BODY" >> "$RUNNER_TEMP/text"
+          sh .githooks/check-attribution < "$RUNNER_TEMP/text"

@@ -1,4 +1,4 @@
-# Install once: `uvx pre-commit install` (or `pipx install pre-commit && pre-commit install`).
+# Run by hand: `uvx pre-commit run --all-files`. The commit checks are in .githooks (see README.md).
 repos:
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.21.2

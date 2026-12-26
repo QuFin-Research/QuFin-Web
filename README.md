@@ -24,8 +24,15 @@ or opened, have a lawyer settle the licence for QuFin's own code.
 | `docs` | ADRs, licence register, coverage universe, validation standard, release calendars, data provenance, data connections, ingestion and retrieval |
 
 CI (`.github/workflows`) runs lint, types and tests for both apps, a gitleaks secret scan and
-CodeQL on every pull request; Dependabot keeps dependencies current. Optional local hooks:
-`uvx pre-commit install`.
+CodeQL on every pull request; Dependabot keeps dependencies current. Turn on the commit
+checks once in each copy of the repository (rules 20, 25 and 26):
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The formatting and secret checks can be run by hand with `uvx pre-commit run --all-files`. The roles
+used when working on QuFin are in [docs/roles.md](docs/roles.md).
 
 ## Run the web app
 
