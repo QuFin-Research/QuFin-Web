@@ -8,6 +8,8 @@ export type CoverageHeadline = {
   unusable: number;
   /** Not collected at all. */
   gap: number;
+  /** Nobody publishes these pairs, so they are not a gap. */
+  notPublished: number;
   coveragePct: number;
   /** Covered pairs tagged "License" (publisher permission pending) */
   licencePending: number;
@@ -15,20 +17,32 @@ export type CoverageHeadline = {
   licensedCoveragePct: number;
 };
 
+export type Timing = 'leading' | 'coincident' | 'lagging';
+
 export type IndicatorGap = {
   concept: string;
   indicator: string;
+  timing: Timing;
+  /** GROWTH, INFLATION, LABOR … */
+  topic: string;
   have: number;
   unusable: number;
   gap: number;
 };
 
+/** A country and what it lacks (`concept` keys): what is in no list is held and usable. */
 export type CountryGap = {
   iso3: string;
   country: string;
+  /** Home of one of the 20 main currencies. */
+  main: boolean;
   have: number;
   unusable: number;
   gap: number;
+  missing: string[];
+  /** Stored but overdue, or declared and not loaded. */
+  late: string[];
+  notPublished: string[];
 };
 
 /** A held series that stands in for an indicator without being the same measure. */
@@ -52,6 +66,8 @@ export type HistoryLimit = {
   firstPeriod: string;
   lastPeriod: string;
   reason: string;
+  /** Why it is short is not known yet. */
+  reasonOpen: boolean;
   openDecision: string;
 };
 
@@ -64,6 +80,19 @@ export type SourceHealthRow = {
   blockedReason: string;
   lastSuccess: string | null;
   releaseCheck: string;
+  series: number;
+  late: number;
+};
+
+/** Left out of every score: past its release, stopped or under review. */
+export type LateSeries = {
+  seriesId: string;
+  source: string;
+  country: string;
+  indicator: string;
+  status: 'overdue' | 'discontinued' | 'review';
+  lastPeriod: string;
+  reason: string;
 };
 
 export type CoverageSummary = {
@@ -76,7 +105,7 @@ export type CoverageSummary = {
   proxies: ProxySeries[];
   historyLimits: HistoryLimit[];
   sourceHealth: SourceHealthRow[];
-  overdueSeries: string[];
+  lateSeries: LateSeries[];
 };
 
 export type StepStatus =

@@ -1,15 +1,22 @@
 """What admins and data scientists see: coverage, and whether the scorecard is kept current."""
 
+from collections import Counter, defaultdict
+from collections.abc import Mapping
 from datetime import UTC, date, datetime, timedelta
+from typing import Literal
 
 from sqlalchemy.orm import Session
 
+from app.data.indicator_concepts import SERIES_CONCEPTS
 from app.data.licences import licence_reason
 from app.data.macro_catalog import BY_ID
 from app.data.match_quality import HISTORY_NOTES, OPEN_DECISIONS, PROXY_FOR
 from app.data.scorecard_catalog import SCORED
+from app.domain.intake import IntakeRecord, load_records
 from app.jobs import coverage_matrix
-from app.jobs.check_data import LAG_WINDOW, macro_status
+from app.jobs.check_data import LAG_WINDOW, DataCheck, check_macro, macro_status
+from app.jobs.coverage_matrix import Cell
+from app.jobs.gap_workbook import main_economies
 from app.jobs.source_health import source_health
 from app.schemas.admin import (
     CountryGap,
@@ -18,55 +25,139 @@ from app.schemas.admin import (
     HistoryLimit,
     IndicatorGap,
     JobRun,
+    LateSeries,
     ProxySeries,
     ScorecardStatus,
     SourceHealthRow,
 )
 from app.stores.macro import MacroStore
 
-TOP = 15  # rows in each "largest gaps" table
+TIMINGS: tuple[Literal["leading", "coincident", "lagging"], ...] = (
+    "leading",
+    "coincident",
+    "lagging",
+)
 NO_DATA_AFTER = timedelta(days=7)  # no series loaded for this long means the backend is not running
 
 
-def coverage_summary(
-    session: Session, today: date, now: datetime | None = None, top: int = TOP
-) -> CoverageSummary:
-    cells = coverage_matrix.build(session, today)
-    summary = coverage_matrix.summarize(cells)
-    countries = coverage_matrix.country_gaps(cells)
-    unusable = sum(v[1] for v in summary.concepts.values())
-    gap = sum(v[2] for v in summary.concepts.values())
-    store = MacroStore(session)
+def coverage_headline(session: Session, cells: list[Cell]) -> CoverageHeadline:
+    counts = Counter(c.status for c in cells if c.scope == "global")
+    applicable, have = counts.total(), counts["HAVE"]
+    # Read once: asking for the held series one by one took most of the time of a status check.
+    metas = {s.meta.id: s.meta for s in MacroStore(session).list_series(aliases=True)}
     pending = 0
     for c in cells:
         if c.scope == "global" and c.status == "HAVE":
-            sm = store.get_series(c.series_id)
+            sm = metas.get(c.series_id)
             if sm and licence_reason(c.series_id, sm.publisher, sm.source_name):
                 pending += 1
-    headline = CoverageHeadline(
-        countries=len(countries),
-        countries_with_gaps=sum(1 for c in countries if c[4] > 0),
-        applicable=summary.applicable,
-        have=summary.have,
-        unusable=unusable,
-        gap=gap,
-        coverage_pct=round(100 * summary.have / summary.applicable, 1) if summary.applicable else 0,
+    short = {c.iso3 for c in cells if c.scope == "global" and c.status == "GAP"}
+    return CoverageHeadline(
+        countries=len({c.iso3 for c in cells}),
+        countries_with_gaps=len(short),
+        applicable=applicable,
+        have=have,
+        unusable=counts["OVERDUE"] + counts["NOT_LOADED"],
+        gap=counts["GAP"],
+        not_published=counts["NOT_APPLICABLE"],
+        coverage_pct=round(100 * have / applicable, 1) if applicable else 0,
         licence_pending=pending,
-        licensed_coverage_pct=(
-            round(100 * (summary.have - pending) / summary.applicable, 1)
-            if summary.applicable
-            else 0
-        ),
+        licensed_coverage_pct=round(100 * (have - pending) / applicable, 1) if applicable else 0,
     )
+
+
+def indicator_gaps(cells: list[Cell]) -> list[IndicatorGap]:
+    """Every indicator that can exist for every country, the most missing first."""
+    timings: dict[str, Counter[str]] = defaultdict(Counter)
+    for (_country, series_id), concept in SERIES_CONCEPTS.items():
+        if series_id in BY_ID:
+            timings[concept][str(BY_ID[series_id].cycle)] += 1
+    grouped: dict[str, list[Cell]] = defaultdict(list)
+    for c in cells:
+        if c.scope == "global":
+            grouped[c.concept_key].append(c)
+    rows = []
+    for concept, group in grouped.items():
+        counts = Counter(c.status for c in group)
+        rows.append(
+            IndicatorGap(
+                concept=concept,
+                indicator=group[0].indicator,
+                timing=max(TIMINGS, key=lambda t: timings[concept][t]),
+                topic=Counter(c.pillar for c in group).most_common(1)[0][0],
+                have=counts["HAVE"],
+                unusable=counts["OVERDUE"] + counts["NOT_LOADED"],
+                gap=counts["GAP"],
+            )
+        )
+    return sorted(rows, key=lambda r: (-r.gap, r.concept))
+
+
+def country_gaps(cells: list[Cell]) -> list[CountryGap]:
+    """Every country with what it lacks, the most missing first."""
+    main = main_economies()
+    grouped: dict[str, list[Cell]] = defaultdict(list)
+    for c in cells:
+        if c.scope == "global":
+            grouped[c.iso3].append(c)
+    rows = []
+    for iso3, group in grouped.items():
+        lists: dict[str, list[str]] = defaultdict(list)
+        for c in group:
+            lists[c.status].append(c.concept_key)
+        late = lists["OVERDUE"] + lists["NOT_LOADED"]
+        rows.append(
+            CountryGap(
+                iso3=iso3,
+                country=group[0].country,
+                main=iso3 in main,
+                have=len(lists["HAVE"]),
+                unusable=len(late),
+                gap=len(lists["GAP"]),
+                missing=lists["GAP"],
+                late=late,
+                not_published=lists["NOT_APPLICABLE"],
+            )
+        )
+    return sorted(rows, key=lambda r: (-r.gap, r.country))
+
+
+def _reason_open(series_id: str, records: Mapping[str, IntakeRecord]) -> bool:
+    record = records.get(series_id)
+    return bool(record and "OPEN" in record.late_reason) or "Open:" in HISTORY_NOTES.get(
+        series_id, ""
+    )
+
+
+def late_series(checks: list[DataCheck], cells: list[Cell]) -> list[LateSeries]:
+    """Every series that is not usable today, with the reason, by source."""
+    known = {c.series_id: c for c in cells if c.series_id}
+    late = []
+    for check in checks:
+        freshness = check.status.freshness
+        if freshness.status == "ok":
+            continue
+        cell = known.get(check.id)
+        late.append(
+            LateSeries(
+                series_id=check.id,
+                source=check.source,
+                country=cell.country if cell else BY_ID[check.id].country,
+                indicator=cell.indicator if cell else "",
+                status=freshness.status,
+                last_period=str(check.last_period or ""),
+                reason=freshness.reason,
+            )
+        )
+    return sorted(late, key=lambda s: (s.source, s.country, s.series_id))
+
+
+def coverage_summary(session: Session, today: date, now: datetime | None = None) -> CoverageSummary:
+    cells = coverage_matrix.build(session, today)
+    checks = check_macro(session, today, compare_values=False)
     names = {c.concept_key: c.indicator for c in cells}
-    by_indicator = [
-        IndicatorGap(concept=k, indicator=names[k], have=v[0], unusable=v[1], gap=v[2])
-        for k, v in sorted(summary.concepts.items(), key=lambda kv: (-kv[1][2], kv[0]))[:top]
-    ]
-    by_country = [
-        CountryGap(iso3=c[0], country=c[1], have=c[2], unusable=c[3], gap=c[4])
-        for c in sorted(countries, key=lambda c: (-c[4], c[1]))[:top]
-    ]
+    indicators = indicator_gaps(cells)
+    records = load_records()
     held = [c for c in cells if c.match_quality in ("WEAK_PROXY", "CLOSE_PROXY")]
     proxies = [
         ProxySeries(
@@ -91,6 +182,7 @@ def coverage_summary(
             first_period=c.first_period,
             last_period=c.last_period,
             reason=HISTORY_NOTES.get(c.series_id, ""),
+            reason_open=_reason_open(c.series_id, records),
             open_decision=OPEN_DECISIONS.get(c.series_id, ""),
         )
         for c in sorted(cells, key=lambda c: (c.country, c.series_id))
@@ -99,17 +191,14 @@ def coverage_summary(
     ]
     return CoverageSummary(
         generated_at=now or datetime.now(UTC),
-        headline=headline,
-        global_indicators=len(summary.concepts),
-        by_indicator=by_indicator,
-        by_country=by_country,
+        headline=coverage_headline(session, cells),
+        global_indicators=len(indicators),
+        by_indicator=indicators,
+        by_country=country_gaps(cells),
         proxies=proxies,
         history_limits=limits,
-        source_health=[
-            SourceHealthRow(**vars(h))
-            for h in source_health(session, now.date() if now else date.today())
-        ],
-        overdue_series=sorted(c.series_id for c in cells if c.status == "OVERDUE"),
+        source_health=[SourceHealthRow(**vars(h)) for h in source_health(session, today, checks)],
+        late_series=late_series(checks, cells),
     )
 
 

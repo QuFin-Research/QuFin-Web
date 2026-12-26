@@ -166,6 +166,14 @@ def traded_currencies() -> set[str]:
     return {"USD"} | (codes & known)
 
 
+def main_economies() -> dict[str, str]:
+    """ISO3 -> currency of the economy each main currency is judged by, in their order."""
+    first: dict[str, str] = {}
+    for country in COUNTRIES:
+        first.setdefault(country.currency, country.iso3)
+    return {HOME.get(k, first[k]): k for k in MAIN_CURRENCIES}
+
+
 def currency_rows(cells: Sequence[Cell]) -> tuple[list[CurrencyRow], list[CurrencyRow]]:
     """The main currencies, then every other currency of the covered countries."""
     grid = {(c.concept_key, c.iso3): c for c in cells}
@@ -192,7 +200,7 @@ def currency_rows(cells: Sequence[Cell]) -> tuple[list[CurrencyRow], list[Curren
         states += [(label, state(concepts, iso3)) for label, concepts in FX_INDICATORS]
         return CurrencyRow(currency, iso3, name[iso3], tuple(states))
 
-    main = [row(k, HOME.get(k) or users[k][0]) for k in MAIN_CURRENCIES]
+    main = [row(currency, iso3) for iso3, currency in main_economies().items()]
     rest = [
         row(k, iso3) for k in sorted(users) if k not in MAIN_CURRENCIES for iso3 in sorted(users[k])
     ]

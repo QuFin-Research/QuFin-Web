@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.clock import today as today_dependency
 from app.core.config import Settings
-from app.jobs import admin_status, refresh
+from app.jobs import admin_status, check_data, refresh
 from app.main import create_app
 from app.stores.db import create_all, get_session, make_engine
 from app.stores.held_loads import HeartbeatRow
@@ -166,17 +166,49 @@ def test_coverage_reports_countries_and_indicators_missing(scientist):
     body = scientist.get("/v1/admin/coverage").json()
     h = body["headline"]
     assert h["countries"] == 87 and h["countriesWithGaps"] == 87  # nothing stored in the test
-    assert h["have"] == 0 and h["applicable"] == h["unusable"] + h["gap"]
+    assert h["have"] == 0 and h["applicable"] == h["unusable"] + h["gap"] + h["notPublished"]
     assert h["coveragePct"] == 0
     gaps = [row["gap"] for row in body["byIndicator"]]
-    assert gaps == sorted(gaps, reverse=True) and len(gaps) == 15
-    assert len(body["byCountry"]) == 15 and body["globalIndicators"] >= 31
+    assert gaps == sorted(gaps, reverse=True) and len(gaps) == body["globalIndicators"] >= 31
+    assert {row["timing"] for row in body["byIndicator"]} == {"leading", "coincident", "lagging"}
+    assert all(row["topic"] for row in body["byIndicator"])
+    countries = body["byCountry"]
+    assert len(countries) == 87 and sum(c["main"] for c in countries) == 20
+    keys = {row["concept"] for row in body["byIndicator"]}
+    for c in countries:  # the page builds every count from these lists
+        listed = [*c["missing"], *c["late"], *c["notPublished"]]
+        assert len(listed) == len(set(listed)) and set(listed) <= keys
+        assert c["have"] + len(listed) == len(keys)
+        assert (c["gap"], c["unusable"]) == (len(c["missing"]), len(c["late"]))
+    assert sum(gaps) == h["gap"] == sum(c["gap"] for c in countries)
+
+
+def test_the_page_does_not_compare_every_series_with_every_other(scientist, monkeypatch):
+    def slow(*_args, **_kwargs):
+        raise AssertionError("this takes a minute on the real data")
+
+    monkeypatch.setattr(check_data, "find_duplicates", slow)
+    assert scientist.get("/v1/admin/coverage").status_code == 200
+    assert scientist.get("/v1/admin/status").status_code == 200
 
 
 def test_coverage_counts_a_stored_series_as_held(factory_and_app, scientist):
     store_series(factory_and_app[0])
     h = scientist.get("/v1/admin/coverage").json()["headline"]
-    assert h["have"] == 1 and h["applicable"] == h["have"] + h["unusable"] + h["gap"]
+    assert h["have"] == 1 and h["applicable"] == (
+        h["have"] + h["unusable"] + h["gap"] + h["notPublished"]
+    )
+
+
+def test_coverage_names_every_late_series_and_why(factory_and_app, scientist):
+    store_series(factory_and_app[0])
+    body = scientist.get("/v1/admin/coverage").json()
+    late = {s["seriesId"]: s for s in body["lateSeries"]}
+    missing = next(s for s in late.values() if s["reason"] == "Not ingested")
+    assert missing["status"] == "overdue" and missing["country"] and missing["lastPeriod"] == ""
+    # the Overdue and Sources tabs show the same count
+    assert sum(s["late"] for s in body["sourceHealth"]) == len(late)
+    assert sum(s["series"] for s in body["sourceHealth"]) == len(late) + 1
 
 
 def test_status_says_the_scorecard_is_stale_when_nothing_is_stored(scientist):
