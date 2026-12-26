@@ -12,6 +12,7 @@ from datetime import date
 from app.data.au_ids import ABS_SERIES, RBA_SERIES
 from app.data.commodity_ids import PRICE_SERIES
 from app.data.gap_ids import EARLIER_BASE
+from app.data.imf_outlook_ids import OUTLOOK_BREAKS
 from app.data.mof_ids import MOF_SERIES
 from app.data.oecd_bop_archive import ARCHIVE, JOINS
 from app.data.producer_price_archive import JOINS as PPI_JOINS
@@ -75,6 +76,11 @@ EUROSTAT_FLAGGED: dict[str, tuple[date, ...]] = {
 }
 BREAKS: tuple[Break, ...] = (
     *(Break(*row) for row in BREAK_ROWS),
+    *(
+        Break(f"IMF_{key}_{b.area}", date(b.year, 1, 1), b.kind, b.source, b.what)
+        for b in OUTLOOK_BREAKS
+        for key in b.keys
+    ),
     *(
         Break(
             p.id,

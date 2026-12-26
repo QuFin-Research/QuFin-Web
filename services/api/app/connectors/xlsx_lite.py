@@ -23,7 +23,7 @@ class XlsxError(ValueError):
     pass
 
 
-def _parse(data: bytes) -> ET.Element:
+def parse_xml(data: bytes) -> ET.Element:
     """Parse a small XML part, refusing a DTD: the standard parser expands entities, which a
     hostile file could use to exhaust memory. A real spreadsheet part has no DOCTYPE."""
     if b"<!DOCTYPE" in data[:4096] or b"<!ENTITY" in data[:4096]:
@@ -65,18 +65,18 @@ def excel_date(serial: str) -> date:
 
 
 def sheet_names(book: zipfile.ZipFile) -> list[str]:
-    root = _parse(book.read("xl/workbook.xml"))
+    root = parse_xml(book.read("xl/workbook.xml"))
     return [s.get("name") or "" for s in root.iter(f"{_NS}sheet")]
 
 
 def _sheet_path(book: zipfile.ZipFile, name: str) -> str:
-    root = _parse(book.read("xl/workbook.xml"))
+    root = parse_xml(book.read("xl/workbook.xml"))
     rid = next(
         (s.get(f"{_REL}id") for s in root.iter(f"{_NS}sheet") if s.get("name") == name), None
     )
     if rid is None:
         raise XlsxError(f"No sheet named {name!r}")
-    rels = _parse(book.read("xl/_rels/workbook.xml.rels"))
+    rels = parse_xml(book.read("xl/_rels/workbook.xml.rels"))
     for rel in rels:
         if rel.get("Id") == rid:
             target = rel.get("Target") or ""
@@ -87,7 +87,7 @@ def _sheet_path(book: zipfile.ZipFile, name: str) -> str:
 def _shared_strings(book: zipfile.ZipFile) -> list[str]:
     if "xl/sharedStrings.xml" not in book.namelist():
         return []
-    root = _parse(book.read("xl/sharedStrings.xml"))
+    root = parse_xml(book.read("xl/sharedStrings.xml"))
     return ["".join(t.text or "" for t in si.iter(f"{_NS}t")) for si in root.iter(f"{_NS}si")]
 
 

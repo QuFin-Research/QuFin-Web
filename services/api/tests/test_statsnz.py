@@ -111,7 +111,7 @@ def test_each_series_is_wired_and_recorded(series_id: str) -> None:
 
 def test_one_series_per_indicator() -> None:
     concepts = [SERIES_CONCEPTS[("NZ", s)] for s in NEW_ZEALAND]
-    assert len(concepts) == len(set(concepts)) == 25
+    assert len(concepts) == len(set(concepts)) == 29
     assert not {c.concept for c in CANDIDATES if c.country == "NZ"} & set(concepts)
     assert "OECD_GDP_NZL" not in BY_ID  # replaced by the producer's own (rule 16)
 

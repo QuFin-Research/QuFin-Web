@@ -1464,3 +1464,15 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
 | A quarter is dated on the last weekday of the fourth month after it | Convention | Eurostat publishes about 113 days after the quarter; the rule errs late (rule 9) |
 | Romania's balance in 1995 Q2 and Q3 is doubtful | Open | -29% and +21% of GDP, nearly cancelling. Registered as a suspect value, kept as published |
 | Very large single quarters are real events | Open | Iceland 2008 Q4 and 2016 Q1, Ireland 2010 Q1, Greece 2013 Q2 (bank rescue, stated by Eurostat), Cyprus 2018 Q3 (bank restructuring, stated by Eurostat). For Iceland and Ireland no cause is stated in the metadata |
+
+## Public finances from the IMF outlook, 27 Dec 2026
+
+| Assumption | State | Evidence |
+|---|---|---|
+| The IMF's mark `LATEST_ACTUAL_ANNUAL_DATA` separates actual years from forecasts | Verified | Editions of October 2025, April 2026 and October 2026 compared: the marks move on with each edition. The notes of the UAE and Qatar name an older period in the same words in all three, so they are taken as old text |
+| FY2024/25 is filed under 2024, for Egypt under 2025 | Verified | The IMF's country notes. South Africa's has no direct statement for the mark; the earlier year is used |
+| Year Y is dated the end of October of Y+1; later for nine economies | Convention | The same three editions; the rule errs late (rule 9) |
+| Older debt years are joined when the first five shared years agree within 0.2 points of GDP | Convention | Global Debt Database against the outlook, 27 Dec 2026. Chile misses it and is not joined |
+| Iran's debt rises from 11 to 46% of GDP in 2015 and 2016 because arrears were counted | Verified in part | The IMF's visit statement of October 2016 speaks of 40% once arrears are recognised. Read as a search extract: the IMF's site refuses QuFin |
+| Other large jumps are real events | Open | Currency falls (Argentina, Russia, Ukraine, Ghana, Nigeria 1999), debt relief (Congo, Cameroon, Serbia), wars (Kuwait, Ukraine), 2009 and 2020. Judged from exchange rates and the IMF's older debt table, not from a document for each |
+| Eight series with an unexplained jump are not loaded | Open | `HELD_BACK` in `imf_outlook_ids.py` |
