@@ -16,6 +16,7 @@ from app.data.eurostat_calendar import release_of
 from app.data.gap_ids import EARLIER_BASE, EARLIER_GEO, EUROSTAT_BY_ID, EurostatSeries
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.producer_price_archive import OLDER_MONTHS
+from app.data.public_finance_archive import OLDER_QUARTERS
 from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
@@ -42,11 +43,10 @@ def joined_series(
         older = client.series(spec.dataset, filters, start, **extra).observations
         have = {p for p, _ in observations}  # the current base wins what it holds
         observations = sorted(observations + [o for o in older if o[0] not in have])
-    if spec.id in OLDER_MONTHS and observations:
+    archive = OLDER_MONTHS.get(spec.id) or OLDER_QUARTERS.get(spec.id)
+    if archive and observations:
         first = min(p for p, _ in observations)
-        older = [
-            o for o in OLDER_MONTHS[spec.id] if o[0] < first and (start is None or o[0] >= start)
-        ]
+        older = [o for o in archive if o[0] < first and (start is None or o[0] >= start)]
         observations = older + observations
     return observations
 

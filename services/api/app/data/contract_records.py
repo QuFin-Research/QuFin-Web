@@ -15,6 +15,7 @@ from app.data.gap_ids import EARLIER_BASE
 from app.data.mof_ids import MOF_SERIES
 from app.data.oecd_bop_archive import ARCHIVE, JOINS
 from app.data.producer_price_archive import JOINS as PPI_JOINS
+from app.data.public_finance_notes import BREAK_ROWS
 from app.data.sg_ids import SG_SERIES
 from app.data.statcan_ids import BOC_EARLIER, EARLIER
 
@@ -73,6 +74,7 @@ EUROSTAT_FLAGGED: dict[str, tuple[date, ...]] = {
     "ESTAT_HHCONS_IT": (date(2010, 1, 1),),
 }
 BREAKS: tuple[Break, ...] = (
+    *(Break(*row) for row in BREAK_ROWS),
     *(
         Break(
             p.id,

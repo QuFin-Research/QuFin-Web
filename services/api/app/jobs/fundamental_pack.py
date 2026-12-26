@@ -43,7 +43,8 @@ SECTIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
     (
         "Public finances",
         (
-            *("budget_balance", "government_debt_to_gdp", "government_credit_to_gdp"),
+            *("budget_balance", "budget_balance_to_gdp"),
+            *("government_debt_to_gdp", "government_credit_to_gdp"),
             *("government_debt_outstanding", "government_debt_securities"),
             *("government_interest_expense", "government_debt_average_rate"),
         ),
@@ -68,6 +69,7 @@ SECTIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 # Ratios and rates that can be set side by side when publisher, unit and frequency agree (rule 23).
 RANKED = (
+    "budget_balance_to_gdp",
     "current_account_to_gdp",
     "government_credit_to_gdp",
     "government_debt_to_gdp",

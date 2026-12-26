@@ -1452,3 +1452,15 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
 | Past scores use today's recipe | Open | It was written knowing those years, so they are not a record of forecasts. Only live snapshots are (`score_snapshots`) |
 | Economies are placed only with the same publisher, unit, frequency, adjustment and period | Convention | At least eight; the euro area is left out (rule 23) |
 | Reserves in months of imports need reserves and quarterly imports in dollars | Convention | Held for 14 economies; reserves can exclude gold |
+
+## Public finances from Eurostat, 26 Dec 2026
+
+| Assumption | State | Evidence |
+|---|---|---|
+| Amounts are unadjusted; the balance as a share of GDP is seasonally adjusted | Convention | Every economy has unadjusted amounts. Single quarters compare only when adjusted; Norway and Switzerland publish no adjusted figure and say so in their record |
+| Late starts are the producer's | Verified, reason partly open | The EU programme asks for quarterly sector accounts from 1999 Q1 and debt from 2000 Q1 (Regulation 549/2013, Annex B, list of tables, copy at the Austrian Parliament). For Austria (2001), Germany, Estonia, Ireland, Iceland, Norway and the euro area (2002) Eurostat says only that the length varies by country |
+| Denmark's balance is empty from 2024 Q1 to 2025 Q4 | Verified | Eurostat's metadata: no update was sent to match the corrected annual surplus, so it withholds the figures. The IMF still shows quarters for those years; they are not used |
+| Norway's debt from 1995 Q4 to 1999 Q4 comes from Statistics Norway | Verified | Table 11559 equals Eurostat's figures from 2000 to 2011 and is within 0.22% after |
+| A quarter is dated on the last weekday of the fourth month after it | Convention | Eurostat publishes about 113 days after the quarter; the rule errs late (rule 9) |
+| Romania's balance in 1995 Q2 and Q3 is doubtful | Open | -29% and +21% of GDP, nearly cancelling. Registered as a suspect value, kept as published |
+| Very large single quarters are real events | Open | Iceland 2008 Q4 and 2016 Q1, Ireland 2010 Q1, Greece 2013 Q2 (bank rescue, stated by Eurostat), Cyprus 2018 Q3 (bank restructuring, stated by Eurostat). For Iceland and Ireland no cause is stated in the metadata |
