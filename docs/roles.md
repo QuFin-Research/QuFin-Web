@@ -30,14 +30,14 @@ judgement about the data in the [assumptions register](assumptions-register.md) 
 | Macro Analyst | Worker | A country brief |
 | FX Trading Analyst | Worker | A currency or a pair |
 | Commodity Trading Analyst | Worker | Energy, metals and crops |
-| Quant Analyst | Worker, planned | Scorecard, bias and backtests |
-| Fundamental Analyst | Worker, planned | Growth, fiscal and external strength of an economy |
+| Quant Analyst | Worker | Scorecard, bias and backtests |
+| Fundamental Analyst | Worker | Growth, fiscal and external strength of an economy |
 
 The Macro Economist and the Macro Analyst share one worker, because they read the same numbers. A
 worker cannot see the database: it is given an analyst pack, a file of dated numbers
 ([country brief](procedures/country-brief.md), [market brief](procedures/market-brief.md),
-[coverage audit](procedures/coverage-audit.md)). Until a planned worker exists, the main session takes
-the role itself.
+[fundamental brief](procedures/fundamental-brief.md), [scorecard review](procedures/scorecard-review.md),
+[coverage audit](procedures/coverage-audit.md)).
 
 ## What stops every role
 

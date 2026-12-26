@@ -61,6 +61,31 @@ def test_the_pack_cannot_write(db_session, ingested):  # noqa: F811
     db_session.execute(text("PRAGMA query_only = OFF"))
 
 
+def test_very_large_numbers_are_written_in_full_and_can_be_shortened_in_words():
+    assert ap.number(-1.3127474705e12) == "-1312747470500"
+    assert ap.number(0.00001) == "1e-05" and ap.number(2.4) == "2.4"
+    pack = "| Net position | `NIIP_X` | -1312747470500 |"
+    for right in ("-1.313 trillion", "-1,312.7 billion"):
+        assert not ap.check_brief(f"`NIIP_X` is {right}", pack)
+    for wrong in ("-1.313 billion", "-1.313", "-1.413 trillion", "12"):
+        assert ap.check_brief(f"`NIIP_X` is {wrong}", pack)
+
+
+@pytest.mark.parametrize(
+    ("unit", "right", "wrong"),
+    [
+        ("Millions of US dollars", "614 billion", "614 million"),
+        ("Billions of Yen", "614,032 billion", "614 billion"),
+        ("100 Millions of Yen", "61.4 trillion", "614 billion"),
+        ("Thousands of Persons", "614 million", "614 thousand"),
+    ],
+)
+def test_a_changed_scale_must_fit_the_unit_of_the_row(unit, right, wrong):
+    pack = f"| Reserves | `RES_X` | 614032.1 | {unit} |"
+    assert not ap.check_brief(f"`RES_X` is {right}", pack)
+    assert ap.check_brief(f"`RES_X` is {wrong}", pack)
+
+
 def test_an_unknown_country_is_refused():
     with pytest.raises(ValueError, match="XYZ"):
         ap.find_country("XYZ")

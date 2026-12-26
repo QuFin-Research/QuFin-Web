@@ -14,6 +14,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
+from decimal import Decimal
 from pathlib import Path
 
 from sqlalchemy import select
@@ -59,8 +60,9 @@ class Line:
 
 
 def number(value: float) -> str:
-    """The stored value as it is, without rounding or a changed scale."""
-    return format(value, ".12g")
+    """The stored value as it is, without rounding or a changed scale, and never as 1.3e+12."""
+    text = format(value, ".12g")
+    return format(Decimal(text), "f") if "e+" in text else text
 
 
 def period_name(day: date, frequency: str) -> str:
@@ -399,6 +401,9 @@ _NOT_VALUES = re.compile(
 )
 _HEADING = re.compile(r"\s*(?:#|\*\*|\d+[.)]\s+\*\*)")
 _NUMBER = re.compile(r"(?<![\w.])[-+−–]?\d[\d,]*(?:\.\d+)?")
+_SCALES = {"thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12}
+_SCALED = re.compile(rf"({_NUMBER.pattern}) ({'|'.join(_SCALES)})\b")
+_UNIT = re.compile(rf"\b(?:(\d+) )?({'|'.join(_SCALES)})s?\b", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -413,22 +418,31 @@ def _values(text: str) -> list[float]:
     return [float(n.replace(",", "").replace("−", "-").replace("–", "-")) for n in found]
 
 
-def _supported(shown: str, pack: Iterable[float]) -> bool:
-    """Whether a number is one of the pack's, allowing it to be rounded or its sign put in words."""
+def _row_scale(text: str) -> float:
+    """What one unit of a pack row stands for: 1e6 for "Millions of US dollars"."""
+    found = _UNIT.search(text)
+    return float(found[1] or 1) * _SCALES[found[2].lower()] if found else 1.0
+
+
+def _supported(shown: str, pack: Iterable[float], scale: float = 1.0) -> bool:
+    """Whether a number is one of the pack's, allowing it to be rounded or its sign put in words.
+    `scale` is for a brief that says "1.31 trillion": the pack's values are then in full."""
     clean = shown.replace(",", "").lstrip("+-−–")
     places = len(clean.partition(".")[2])
     value, slack = float(clean), 0.5 * 10**-places + 1e-9
-    return any(abs(abs(x) - value) <= slack for x in pack)
+    return any(abs(abs(x) / scale - value) <= slack for x in pack)
 
 
 def check_brief(brief: str, pack: str) -> list[Unsupported]:
     """The numbers of a brief that its pack does not support, or that name no series. Under "What
     would prove it wrong" a number without a series is a level to watch, not a claim."""
     rows: dict[str, list[float]] = defaultdict(list)
+    full: dict[str, list[float]] = defaultdict(list)  # the same values with their unit applied
     for text in pack.splitlines():
         values = _values(text)
         for series_id in _SERIES.findall(text):
             rows[series_id] += values
+            full[series_id] += [v * _row_scale(text) for v in values]
     problems, watching = [], False
     for n, text in enumerate(brief.splitlines(), 1):
         if _HEADING.match(text):
@@ -438,10 +452,14 @@ def check_brief(brief: str, pack: str) -> list[Unsupported]:
             if series_id not in rows and re.search(r"[A-Z0-9]{3}", series_id):
                 problems.append(Unsupported(n, series_id, "a series the pack does not have"))
         known = [v for series_id in named for v in rows.get(series_id, [])]
-        for shown in _NUMBER.findall(_NOT_VALUES.sub(" ", text)):
+        whole = [v for series_id in named for v in full.get(series_id, [])]
+        plain = _NOT_VALUES.sub(" ", text)
+        in_full = dict(_SCALED.findall(plain))
+        for shown in _NUMBER.findall(plain):
             if not named and watching:
                 continue
-            if not _supported(shown, known):
+            word = in_full.get(shown)
+            if not (_supported(shown, whole, _SCALES[word]) if word else _supported(shown, known)):
                 problems.append(Unsupported(n, shown, text.strip()[:100]))
     return problems
 

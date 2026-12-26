@@ -134,6 +134,7 @@ from app.jobs import (
     decide_sources,
     doctor,
     fetch_release_dates,
+    fundamental_pack,
     gap_workbook,
     ingest_au,
     ingest_bea,
@@ -163,6 +164,7 @@ from app.jobs import (
     market_pack,
     measure_candidates,
     promote,
+    quant_pack,
     refresh,
     sync_taxonomy,
 )
@@ -1311,6 +1313,12 @@ def _analyst_pack(args: argparse.Namespace) -> int:
             elif args.commodity:
                 view = market_pack.find_commodity(args.commodity)
                 name, text = view.code, market_pack.commodity_pack(session, view, _today())
+            elif args.fundamental:
+                place = analyst_pack.find_country(args.fundamental)
+                text = fundamental_pack.fundamental_pack(session, place, _today())
+                name = f"{place.iso3}-fundamental"
+            elif args.scorecard:
+                name, text = "scorecard", quant_pack.scorecard_pack(session, _today())
             else:
                 name, text = "coverage", analyst_pack.coverage_pack(session, _today())
         except ValueError as exc:
@@ -1969,6 +1977,8 @@ def main(argv: list[str] | None = None) -> int:
     what.add_argument("--country", help="one economy, by its ISO-3 code")
     what.add_argument("--pair", help="one currency pair, such as USDJPY")
     what.add_argument("--commodity", help="one commodity, such as WTI, GOLD or COPPER")
+    what.add_argument("--fundamental", help="public finances and external strength, by ISO-3")
+    what.add_argument("--scorecard", action="store_true", help="the US scorecard and its tests")
     what.add_argument("--coverage", action="store_true", help="faults and doubts in every series")
     what.add_argument("--check", help="find the numbers in this brief that its pack lacks")
     pack.add_argument("--pack", help="the pack the brief was written from")

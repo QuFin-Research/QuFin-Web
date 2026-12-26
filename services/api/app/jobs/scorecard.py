@@ -1,6 +1,7 @@
 """Build country scorecards from the point-in-time macro store, and test them for bias."""
 
 import statistics
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import cast
@@ -31,6 +32,7 @@ from app.schemas.market import (
 )
 from app.schemas.market import PendingRelease as PendingReleaseOut
 from app.stores.macro import MacroStore, SeriesMeta
+from app.stores.replay import ReplayStore
 from app.stores.source_decisions import SourceStore
 
 # Ten years of z-score history plus a year for the year-over-year change.
@@ -281,19 +283,26 @@ def _naive(statuses: list[IndicatorStatus]) -> dict[str, float | None]:
     return result
 
 
-def bias_backtest(session: Session, start: date, end: date) -> BiasReport:
+def bias_backtest(
+    session: Session,
+    start: date,
+    end: date,
+    store: MacroStore | None = None,
+    known: Mapping[date, list[IndicatorStatus]] | None = None,
+) -> BiasReport:
     """Compare the scorecard users would have seen each month with complete information.
 
     Seen: as published on the first of each month, with timeliness weights and missing data.
     Complete: the same periods (everything before that date), read COMPLETE_AFTER later when
     late releases have arrived, at full weight. Their mean difference must be about zero.
+    `known` holds months already worked out as users saw them, so they are not done twice.
     """
-    store = MacroStore(session)
+    store = store or ReplayStore(session)
     diffs: dict[str, list[float]] = {p: [] for p in (*PILLARS, "overall")}
     naive: dict[str, list[float]] = {p: [] for p in (*PILLARS, "overall")}
     month = date(start.year, start.month, 1)
     while month <= end:
-        seen_statuses = indicator_statuses(store, month)
+        seen_statuses = (known or {}).get(month) or indicator_statuses(store, month)
         seen = build_scorecard([s.score for s in seen_statuses])
         complete = build_scorecard(
             [
