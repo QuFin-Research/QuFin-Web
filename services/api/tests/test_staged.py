@@ -824,7 +824,7 @@ def test_the_seven_euro_area_analogues_are_in_the_catalog_with_a_concept_a_pilla
     decided = {b.series_id: b for b in BASELINE}
     expected_pillar = {
         "employment": "LABOR", "retail_trade_volume": "CONSUMPTION",
-        "real_consumer_spending": "CONSUMPTION", "industrial_producer_prices": "INFLATION",
+        "real_consumer_spending": "CONSUMPTION", "total_producer_prices": "INFLATION",
         "services_prices": "INFLATION", "consumer_sentiment": "SURVEYS",
         "business_confidence": "SURVEYS",
     }  # fmt: skip

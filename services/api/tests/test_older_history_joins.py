@@ -180,3 +180,15 @@ def test_the_loader_and_the_probe_read_the_same_joined_producer_prices():
 def test_a_country_that_joined_the_euro_has_its_reserves_break():
     registered = {(b.series_id, b.effective) for b in BREAKS}
     assert set(EURO_ENTRY.items()) <= registered and len(EURO_ENTRY) == 17
+
+
+def test_the_euro_areas_two_producer_price_measures_are_kept_apart():
+    from app.data.gap_ids import EARLIER_GEO
+    from app.data.indicator_concepts import SERIES_CONCEPTS
+
+    home, total = EUROSTAT_BY_ID["ESTAT_PPI_EA21"], EUROSTAT_BY_ID["ESTAT_EA_PPI"]
+    assert (home.dataset, total.dataset) == ("sts_inppd_m", "sts_inpp_m")
+    assert SERIES_CONCEPTS[("EA", home.id)] == SERIES_CONCEPTS[("DE", "ESTAT_PPI_DE")]
+    assert SERIES_CONCEPTS[("EA", total.id)] == "total_producer_prices"
+    assert {home.id: "EA20", total.id: "EA19"} == EARLIER_GEO  # the members of the older base
+    assert base_year_breaks(home.id) == base_year_breaks(total.id) == (date(2000, 1, 1),)

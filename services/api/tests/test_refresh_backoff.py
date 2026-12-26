@@ -178,3 +178,35 @@ def test_a_blocked_supplier_stops_its_ingest_command_and_the_owner_can_clear_it(
     assert cli.main(["blocks"]) == 0 and "fred: fred returned 403" in capsys.readouterr().out
     assert cli.main(["clear-block", "fred"]) == 0
     assert cli.main(["clear-block", "fred"]) == 1  # nothing left to clear
+
+
+def test_the_weekly_positioning_reports_are_refreshed_too(factory_and_app):
+    """They were loaded by hand only, and stood five weeks old on 25 Dec 2026."""
+    from app.connectors.cftc import CotReport
+    from app.stores.positioning import PositioningStore
+
+    factory, app = factory_and_app
+    settings = app.state.settings
+    counts = dict.fromkeys(CotReport.__dataclass_fields__, 10)
+    with factory() as session:
+        weeks = [date(2026, 9, 1) + timedelta(weeks=i) for i in range(6)]  # to 6 October
+        PositioningStore(session).upsert(
+            CotReport(
+                **counts
+                | {
+                    "contract_code": "088691",
+                    "market_name": "GOLD",
+                    "report_date": w,
+                    "release_date": w + timedelta(days=3),
+                }
+            )
+            for w in weeks
+        )
+    first = plan_at(factory, settings, NOW)
+    [step] = [s for s in first if s.source == "cftc"]
+    assert (step.command, step.series_ids) == ("ingest-cftc", ("XAUUSD",))  # not the unloaded ones
+    asked(factory, first, NOW)
+    soon = plan_at(factory, settings, NOW + timedelta(hours=2))
+    assert "cftc" not in {s.source for s in soon}
+    later = plan_at(factory, settings, NOW + timedelta(hours=25))
+    assert "cftc" in {s.source for s in later}

@@ -1004,7 +1004,7 @@ HISTORY_NOTES.update(
 # Domestic producer prices by country (Eurostat), first month held where it is after January 1990.
 _PPI_START: dict[str, tuple[str, ...]] = {
     "1994-01": ("SK",),
-    "1995-01": ("FR",),
+    "1995-01": ("EA21", "FR"),
     "1996-01": ("AT",),
     "1998-01": (
         "HU",
@@ -1034,6 +1034,7 @@ _PPI_START: dict[str, tuple[str, ...]] = {
 # (percent) the ratio of the two moves in the first 60 shared months. None is joined.
 _OLDER_PPI: dict[str, tuple[str, float]] = {
     "DK": ("1985-01", 3.8),
+    "EA21": ("1981-01", 1.7),
     "TR": ("1960-01", 14.7),
 }
 # OECD copies for manufacturing alone, another measure.
@@ -1055,6 +1056,10 @@ def _ppi_note(geo: str, first: str) -> str:
     return note + "."
 
 
+HISTORY_NOTES["ESTAT_EA_PPI"] = (
+    "Starts 1995-01. Home and export sales together. 1995 to 1999 are Eurostat's 19-member index "
+    "on 2010 = 100; no version of the total starts earlier (read 25 Dec 2026)."
+)
 HISTORY_NOTES.update(
     {
         f"ESTAT_PPI_{geo}": _ppi_note(geo, first)

@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.connectors.eurostat import EurostatClient, EurostatError
 from app.data.eurostat_calendar import release_of
-from app.data.gap_ids import EARLIER_BASE, EUROSTAT_BY_ID, EurostatSeries
+from app.data.gap_ids import EARLIER_BASE, EARLIER_GEO, EUROSTAT_BY_ID, EurostatSeries
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.producer_price_archive import OLDER_MONTHS
 from app.domain.load_checks import LoadHeld
@@ -38,6 +38,7 @@ def joined_series(
     if spec.id in EARLIER_BASE:
         sleep(PAUSE_SECONDS)
         filters = {**spec.filters, "unit": EARLIER_BASE[spec.id]}
+        filters["geo"] = EARLIER_GEO.get(spec.id, spec.filters["geo"])
         older = client.series(spec.dataset, filters, start, **extra).observations
         have = {p for p, _ in observations}  # the current base wins what it holds
         observations = sorted(observations + [o for o in older if o[0] not in have])

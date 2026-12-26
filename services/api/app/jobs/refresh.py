@@ -44,7 +44,7 @@ from app.connectors.base import URGENT_ENV
 from app.core.config import Settings
 from app.data.candidates import CANDIDATE_BY_ID
 from app.data.macro_catalog import BY_ID
-from app.jobs.check_data import LAG_WINDOW, macro_status
+from app.jobs.check_data import LAG_WINDOW, check_positioning, macro_status
 from app.jobs.ingest_staged import STAGED, staging_due
 from app.schemas.admin import JobStep
 from app.stores.db import as_utc
@@ -95,6 +95,7 @@ SOURCE_COMMAND: dict[str, str] = {
     "census": "ingest-census",
     "eia": "ingest-eia",
     "treasury": "ingest-treasury",
+    "cftc": "ingest-cftc",
 }
 # Sources that need a free API key, and the setting that holds it.
 KEY_SETTING = {
@@ -231,6 +232,8 @@ def plan(
                 if now - last < gap:
                     continue
         due[s.meta.source].append(s.meta.id)
+    if positions := due_positions(session, today, attempts, now, force):
+        due["cftc"] = positions
     steps: list[Step] = []
     known = [s for s in SOURCE_COMMAND if s in due]
     for source in [*known, *sorted(set(due) - set(SOURCE_COMMAND))]:
@@ -256,6 +259,26 @@ def plan(
     if any(step.skip_reason is None for step in steps):
         steps.append(Step(CHECK_COMMAND, "release check", ()))
     return steps
+
+
+def due_positions(
+    session: Session, today: date, attempts: dict, now: datetime, force: bool
+) -> list[str]:
+    """The markets whose weekly CFTC positioning report is due. They are not in the macro store, so
+    the plan above does not see them; asked every 3 hours once due, once a day when overdue."""
+    due: list[str] = []
+    for check in check_positioning(session, today):
+        fresh = check.status.freshness
+        if check.last_period is None:  # never loaded: the first load is made by hand
+            continue
+        if fresh.usable and not (fresh.next_due is not None and fresh.next_due <= today):
+            continue
+        tried = attempts.get(check.id)
+        gap = OVERDUE_GAP if fresh.status == "overdue" else LATE_GAP
+        if not force and tried is not None and now - as_utc(tried.last_attempt_at) < gap:
+            continue
+        due.append(check.id)
+    return sorted(due)
 
 
 def staged_at_release(

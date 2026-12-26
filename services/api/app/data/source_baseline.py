@@ -307,7 +307,6 @@ _EA_ANALOGUES = (
     ("ESTAT_EA_EMP", "employment"),
     ("ESTAT_EA_RETAIL", "retail_trade_volume"),
     ("ESTAT_EA_HHCONS", "real_consumer_spending"),
-    ("ESTAT_EA_PPI", "industrial_producer_prices"),
     ("ESTAT_EA_SERV", "services_prices"),
     ("ESTAT_EA_CCI", "consumer_sentiment"),
     ("ESTAT_EA_ICI", "business_confidence"),
@@ -328,6 +327,30 @@ def _ea_analogue(series_id: str, concept: str) -> BaselineDecision:
     )
 
 
+EA_PPI_DATE = date(2026, 12, 25)
+# The domestic series first: it takes the pair from the total, which then serves its own.
+_EA_PPI = (
+    BaselineDecision(
+        "EA",
+        "industrial_producer_prices",
+        "ESTAT_PPI_EA21",
+        "eurostat",
+        EA_PPI_DATE,
+        "confirmed",
+        "Domestic market, the measure held for the member countries. Until this date the pair was "
+        "served by the total (ESTAT_EA_PPI), mislabelled domestic. Owner, 25 Dec 2026.",
+    ),
+    BaselineDecision(
+        "EA",
+        "total_producer_prices",
+        "ESTAT_EA_PPI",
+        "eurostat",
+        EA_PPI_DATE,
+        "confirmed",
+        "Home and export sales together: another measure than the domestic series, kept beside it "
+        "(rule 16). Owner, 25 Dec 2026.",
+    ),
+)
 ECB_YIELDS_DATE = date(2026, 12, 2)
 _ECB_NEW = (
     ("YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y", "yield_2y"),
@@ -381,6 +404,7 @@ BASELINE: tuple[BaselineDecision, ...] = (
     *(_batch_j_survey("consumer_sentiment", f"ESTAT_CCI_{g}", c) for g, c in BATCH_J_CCI.items()),
     _EURO_AREA_UNEMPLOYMENT,
     _EURO_AREA_GDP,
+    *_EA_PPI,
     # The balance-of-payments series (OECD_BOP_) are new pairs with no earlier source to compare.
     *(
         _batch_d_oecd(s.concept, s.id, s.country)

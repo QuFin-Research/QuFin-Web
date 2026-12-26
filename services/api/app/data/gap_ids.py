@@ -859,7 +859,7 @@ EUROSTAT_SERIES = (
         "Producer prices in industry, total (home and export sales), euro area",
         "Index, 2021=100",
         "Not Seasonally Adjusted",
-        "industrial_producer_prices",
+        "total_producer_prices",
         "inflation",
         "index",
         "coincident",
@@ -1576,13 +1576,14 @@ EUROSTAT_SERIES = (
 EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
 
 # Producer prices in industry on the domestic market (`sts_inppd_m`, 2021 = 100) by country. Read
-# 25 Dec 2026: none has a gap. The domestic table is used, not the total (`sts_inpp_m`, the euro
-# area's series), because it reaches further back: 1990 against 2000 for Belgium, Czechia, Germany,
+# 25 Dec 2026: none has a gap. The domestic table is used, not the total (`sts_inpp_m`),
+# because it reaches further back: 1990 against 2000 for Belgium, Czechia, Germany,
 # Greece, Spain, Italy, Luxembourg and the Netherlands. Switzerland waits for its own office
 # (rule 38). The tables hold nothing for Iceland or Kosovo.
+# The euro area joined on 25 Dec 2026 (owner); its total stays apart as `ESTAT_EA_PPI`.
 PPI_GEO: dict[str, str] = {
     iso2: geo for iso2, geo in HICP_GEO.items() if iso2 not in {"CH", "IS", "XK"}
-}
+} | {"EA": "EA21"}
 EUROSTAT_SERIES = (
     *EUROSTAT_SERIES,
     *(
@@ -1622,7 +1623,13 @@ EARLIER_BASE: dict[str, str] = {
     "ESTAT_RETAIL_SE": "I15",
     "ESTAT_RETAIL_IE": "I15",
     **{f"ESTAT_PPI_{geo}": "I10" for geo in ("AT", "BE", "EL", "IT", "LU", "NL", "SK")},
+    "ESTAT_PPI_EA21": "I15",
+    "ESTAT_EA_PPI": "I10",
 }
+# The euro area's older base years count the members of their day: 20 for 2015 = 100, 19 for
+# 2010 = 100. In the first 60 shared months they stay within 0.4% (domestic) and 1.0% (total) of
+# today's 21-member index, so they give 1995 to 1999 (rules 33 and 40).
+EARLIER_GEO: dict[str, str] = {"ESTAT_PPI_EA21": "EA20", "ESTAT_EA_PPI": "EA19"}
 
 # Values a publisher files under a period they do not belong to; never stored (owner, 25 Dec 2026).
 # Turkey's balance of payments at the OECD opens with 1991 Q4, which holds the whole year 1991:

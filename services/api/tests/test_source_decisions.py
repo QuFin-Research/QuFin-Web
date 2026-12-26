@@ -307,7 +307,8 @@ def test_the_baseline_switches_every_eurostat_pair_once_and_keeps_the_old_series
     # Eurostat pairs), batch D (17 OECD pairs), batch E (24 Eurostat trade), batch F (20 HPI),
     # the Euro Area source changes (2), the 11 euro-area analogues (batches H and I) and the 45
     # Commission surveys (batch J); Kosovo, US property and new unemployment have no predecessor.
-    assert len(BASELINE) == 365 and len(PREDECESSORS) == 40  # with New Zealand's GDP
+    # With New Zealand's GDP, and the euro area's total producer prices beside the domestic ones.
+    assert len(BASELINE) == 366 and len(PREDECESSORS) == 40
 
     put(db_session, "IMF_CPI_DEU", months(date(2020, 1, 1), 60), source="imf")
     put(db_session, "ESTAT_HICP_DE", months(date(2020, 1, 1), 62), source="eurostat")
@@ -315,8 +316,8 @@ def test_the_baseline_switches_every_eurostat_pair_once_and_keeps_the_old_series
     assert cli.main(["source-decision", "--baseline"]) == 0
     assert cli.main(["source-decision", "--baseline"]) == 0
     out = capsys.readouterr().out
-    assert "baseline: 365 decisions recorded, 0 already there" in out
-    assert "baseline: 0 decisions recorded, 365 already there" in out
+    assert "baseline: 366 decisions recorded, 0 already there" in out
+    assert "baseline: 0 decisions recorded, 366 already there" in out
 
     old, new = SourceStore(db_session).history("DE", "consumer_prices")
     assert old.series_id == "IMF_CPI_DEU" and old.effective_to == new.effective_from
@@ -396,7 +397,10 @@ def test_every_eurostat_pair_is_confirmed_by_bloc_aggregator_first_and_only_us_p
     assert waiting[0] == "BIS_CPP_US" and len(waiting) == 147
     assert all(w.startswith(("BIS_", "OECD_", "YC.", "CISS.")) for w in waiting)  # and the ECB four
     hicp = [b for b in BASELINE if b.source == "eurostat"]
-    assert len(hicp) == 214 and all("Bloc aggregator first" in b.reason for b in hicp)
+    by_owner = [b for b in hicp if "Owner, 25 Dec 2026" in b.reason]  # which measure, not source
+    assert [b.series_id for b in by_owner] == ["ESTAT_PPI_EA21", "ESTAT_EA_PPI"]
+    assert len(hicp) == 215
+    assert all("Bloc aggregator first" in b.reason for b in hicp if b not in by_owner)
     tied = {b.country for b in hicp if "also held October 2026" in b.reason}
     assert tied == {"AL", "BE", "CH", "EE", "LU", "SI"}  # level with the IMF, still Eurostat
 
