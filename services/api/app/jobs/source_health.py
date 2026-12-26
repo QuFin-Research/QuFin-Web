@@ -5,12 +5,13 @@ Computed from the job history, the supplier blocks and the release check; nothin
 twice. The run report and the coverage listing show it.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from app.jobs.check_data import check_macro
+from app.jobs.check_data import DataCheck, check_macro
 from app.stores.jobs import BlockStore, JobStore
 
 OWNER = "QuFin owner"  # the rule book's term for the person who clears an incident (rule 26)
@@ -26,9 +27,16 @@ class SourceHealth:
     blocked_reason: str
     last_success: datetime | None
     release_check: str  # "n of m on schedule"
+    series: int
+    late: int
 
 
-def source_health(session: Session, today: date) -> list[SourceHealth]:
+def source_health(
+    session: Session, today: date, checks: Sequence[DataCheck] | None = None
+) -> list[SourceHealth]:
+    """`checks` saves a second release check when the caller has just run one."""
+    if checks is None:
+        checks = check_macro(session, today, compare_values=False)
     blocks = BlockStore(session).all()
     steps: dict[str, list[tuple[datetime, str]]] = {}
     for run in JobStore(session).recent(RUNS_READ):  # newest first
@@ -38,7 +46,7 @@ def source_health(session: Session, today: date) -> list[SourceHealth]:
                     (run.finished_at or run.started_at, step.status)
                 )
     on_time: dict[str, list[bool]] = {}
-    for check in check_macro(session, today):
+    for check in checks:
         on_time.setdefault(check.source, []).append(check.status.freshness.usable)
     out = []
     for source in sorted(set(steps) | set(blocks) | set(on_time)):
@@ -60,6 +68,8 @@ def source_health(session: Session, today: date) -> list[SourceHealth]:
                 blocked_reason=block.reason if block else "",
                 last_success=good[0] if good else None,
                 release_check=f"{sum(flags)} of {len(flags)} on schedule",
+                series=len(flags),
+                late=len(flags) - sum(flags),
             )
         )
     return out

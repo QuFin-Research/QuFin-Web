@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -25,6 +26,8 @@ const TOAST_KEY = 'qufin-admin-status-toast';
  * answers 403 and this asks only for staff).
  */
 export function AdminStatusBanner() {
+  // The data health page shows all of this itself.
+  const onDataHealth = usePathname() === '/dashboard/admin/data-health';
   const { data: user } = useQuery(authQueries.me());
   const enabled = adminAvailable && isStaff(user?.role);
   const { data: status } = useQuery(adminQueries.status(enabled));
@@ -45,7 +48,7 @@ export function AdminStatusBanner() {
     });
   }, [status, attention]);
 
-  if (!enabled || !status) return null;
+  if (!enabled || !status || onDataHealth) return null;
   const badge = scorecardBadge(status.scorecard.state);
   const bad = hasFailure(status);
   return (

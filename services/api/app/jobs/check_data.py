@@ -164,20 +164,24 @@ def comparability_reasons(metas: Mapping[str, SeriesMeta]) -> dict[str, str]:
     return reasons
 
 
-def check_macro(session: Session, today: date) -> list[DataCheck]:
-    """Every catalog series; one that was never ingested counts as overdue."""
+def check_macro(session: Session, today: date, *, compare_values: bool = True) -> list[DataCheck]:
+    """Every catalog series; one that was never ingested counts as overdue. A page leaves
+    `compare_values` off: comparing every series with every other takes about a minute, and each
+    refresh ends with the full check."""
     store = MacroStore(session)
     summaries = {s.meta.id: s for s in store.list_series()}
     releases = store.first_releases(today - LAG_WINDOW)
     # Rule 16: the same data stored twice, under any id or source, fails the check.
     # Retired series are compared too, but not with the later series of their own pair, which
     # they are expected to match; staged series are left out (rule 16).
-    compared = [s.meta.id for s in store.list_series(("live", "retired"))]
-    duplicates = find_duplicates(
-        {sid: {v.period: v.value for v in store.as_of(sid)} for sid in compared},
-        exempt=SourceStore(session).retired_pairs(),
-        budget_seconds=DUPLICATE_CHECK_TIMEOUT_SECONDS,
-    )
+    duplicates: Mapping[str, str] = {}
+    if compare_values:
+        compared = [s.meta.id for s in store.list_series(("live", "retired"))]
+        duplicates = find_duplicates(
+            {sid: {v.period: v.value for v in store.as_of(sid)} for sid in compared},
+            exempt=SourceStore(session).retired_pairs(),
+            budget_seconds=DUPLICATE_CHECK_TIMEOUT_SECONDS,
+        )
     mixed = comparability_reasons({sid: s.meta for sid, s in summaries.items()})
     # Rule 41: a failed coverage contract is a review (not usable); only once the rule book
     # records the rule as enforced (Appendix D), report-only until then.

@@ -1,6 +1,6 @@
+import { Suspense } from 'react';
 import PageContainer from '@/components/layout/page-container';
-import { CoveragePanel } from '@/features/admin/components/coverage-panel';
-import { AdminHealth } from '@/features/macro/components/admin-health';
+import { DataHealthView } from '@/features/admin/components/data-health/data-health-view';
 
 export const metadata = {
   title: 'Data health'
@@ -10,12 +10,11 @@ export default function DataHealthPage() {
   return (
     <PageContainer
       pageTitle='Data health'
-      pageDescription='Coverage by country and indicator, the data refresh, and the release check per source.'
+      pageDescription='What QuFin holds, what is missing, and what to collect next.'
     >
-      <div className='space-y-4'>
-        <CoveragePanel />
-        <AdminHealth />
-      </div>
+      <Suspense>
+        <DataHealthView />
+      </Suspense>
     </PageContainer>
   );
 }
