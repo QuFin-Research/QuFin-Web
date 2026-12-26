@@ -20,6 +20,13 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from app.data.commodity_calendar import (
+    gas_storage_hour,
+    gas_storage_release,
+    pink_sheet_release,
+    steo_release,
+)
+from app.data.commodity_ids import ENERGY_BY_ID, GAS_STORAGE, PRICE_BY_ID
 from app.data.eia_calendar import wpsr_release_date
 from app.data.release_clocks import clock_for
 from app.data.treasury_calendar import monthly_release
@@ -38,12 +45,20 @@ class ReleaseTime:
     source: str
 
 
+GAS_SOURCE = "EIA Weekly Natural Gas Storage Report schedule"
+
+
 def _at(day: date, hour: int, minute: int, zone: str) -> datetime:
     return datetime.combine(day, time(hour, minute), ZoneInfo(zone)).astimezone(UTC)
 
 
 def release_day(series_id: str, source: str, period: date) -> date | None:
     """The day a period is published, from the publisher's own rule (None: use the usual lag)."""
+    if series_id in ENERGY_BY_ID:
+        weekly = ENERGY_BY_ID[series_id].release == GAS_STORAGE
+        return gas_storage_release(period) if weekly else steo_release(period)
+    if series_id in PRICE_BY_ID:
+        return pink_sheet_release(period)
     if source == "eia":
         return wpsr_release_date(period)
     if source == "treasury" and series_id in TREASURY_MONTHLY:
@@ -65,6 +80,11 @@ def release_time(
     the publisher's schedule: the hour is the publisher's, the day is an estimate, and the label
     says so (rule 9).
     """
+    if series_id in ENERGY_BY_ID:
+        if ENERGY_BY_ID[series_id].release != GAS_STORAGE:
+            return None  # the outlook's hour has not been read at the EIA (rule 12)
+        hour, minute = gas_storage_hour(release_date)
+        return ReleaseTime(_at(release_date, hour, minute, NEW_YORK), NEW_YORK, GAS_SOURCE)
     if source == "eia":
         hour, minute = (12, 0) if release_date.weekday() == THURSDAY else (10, 30)
         return ReleaseTime(_at(release_date, hour, minute, NEW_YORK), NEW_YORK, EIA_SOURCE)

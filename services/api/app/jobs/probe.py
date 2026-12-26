@@ -12,6 +12,7 @@ from app.connectors.bis import BisClient
 from app.connectors.boe_yields import BoeYieldClient
 from app.connectors.bundesbank import BundesbankClient
 from app.connectors.censtatd import CensTatdClient
+from app.connectors.eia import EiaClient
 from app.connectors.eurostat import EurostatClient
 from app.connectors.fred import FredClient
 from app.connectors.hkma import HkmaClient
@@ -19,6 +20,8 @@ from app.connectors.imf import ImfClient
 from app.connectors.mof import MofClient
 from app.connectors.nbs import NbsClient
 from app.connectors.oecd import OecdClient
+from app.connectors.ons import OnsClient
+from app.connectors.pinksheet import PinkSheetClient
 from app.connectors.riksbank import RiksbankClient
 from app.connectors.singstat import SingStatClient
 from app.connectors.snb import SnbClient
@@ -26,8 +29,15 @@ from app.connectors.statsnz import StatsNzClient
 from app.data.bis_ids import BIS_SERIES, MEASURES
 from app.data.boe_ids import BOE_BY_ID
 from app.data.cb_yield_ids import CB_YIELD_BY_ID
+from app.data.commodity_ids import ENERGY_BY_ID, PRICE_BY_ID
 from app.data.fx_ids import FX_BY_ID
-from app.data.gap_ids import EUROSTAT_BY_ID, FRED_ADDITION_BY_ID, OECD_FLOW_BY_ID
+from app.data.gap_ids import (
+    EUROSTAT_BY_ID,
+    FRED_ADDITION_BY_ID,
+    NOT_THE_PERIOD,
+    OECD_FLOW_BY_ID,
+    ONS_BY_ID,
+)
 from app.data.hk_ids import HK_BY_ID
 from app.data.imf_flow_ids import IMF_FLOW_BY_ID
 from app.data.mof_ids import MOF_BY_ID
@@ -36,9 +46,12 @@ from app.data.nz_ids import NZ_BY_ID
 from app.data.sg_ids import SG_BY_ID
 from app.data.snb_ids import SNB_BY_ID
 from app.domain.intake import DEFAULT_START, missing_periods
+from app.jobs.ingest_eia import energy_observations
 from app.jobs.ingest_eurostat import joined_series
+from app.jobs.ingest_imf import flow_observations
 from app.jobs.ingest_national import singapore_observations
 from app.jobs.ingest_nbs import observations as nbs_observations
+from app.jobs.ingest_worldbank import monthly_prices
 from app.jobs.older_history import older_from_fred
 
 PROBE_SOURCES = (
@@ -46,6 +59,7 @@ PROBE_SOURCES = (
     "boe",
     "bundesbank",
     "censtatd",
+    "eia",
     "eurostat",
     "fred",
     "hkma",
@@ -53,16 +67,19 @@ PROBE_SOURCES = (
     "mof",
     "nbs",
     "oecd",
+    "ons",
     "riksbank",
     "singstat",
     "snb",
     "statsnz",
+    "worldbank",
 )
 type ProbeClient = (
     BisClient
     | BoeYieldClient
     | BundesbankClient
     | CensTatdClient
+    | EiaClient
     | EurostatClient
     | FredClient
     | HkmaClient
@@ -70,6 +87,8 @@ type ProbeClient = (
     | MofClient
     | NbsClient
     | OecdClient
+    | OnsClient
+    | PinkSheetClient
     | RiksbankClient
     | SingStatClient
     | SnbClient
@@ -104,6 +123,10 @@ def summarise(observations: list[tuple[date, float]], frequency: str) -> Offered
 
 
 def source_of(series_id: str) -> str | None:
+    if series_id in ENERGY_BY_ID:
+        return "eia"
+    if series_id in PRICE_BY_ID:
+        return "worldbank"
     if series_id in HK_BY_ID:
         return HK_BY_ID[series_id].source
     if series_id in SNB_BY_ID:
@@ -112,6 +135,8 @@ def source_of(series_id: str) -> str | None:
         return "singstat"
     if series_id in OECD_FLOW_BY_ID:
         return "oecd"
+    if series_id in ONS_BY_ID:
+        return "ons"
     if series_id in NZ_BY_ID:
         return "statsnz"
     if series_id in IMF_FLOW_BY_ID:
@@ -134,6 +159,11 @@ def source_of(series_id: str) -> str | None:
 
 
 def probe(series_id: str, client: ProbeClient) -> Offered:
+    if isinstance(client, EiaClient) and series_id in ENERGY_BY_ID:
+        energy = ENERGY_BY_ID[series_id]
+        return summarise(energy_observations(client, energy, None, date.today()), energy.frequency)
+    if isinstance(client, PinkSheetClient) and series_id in PRICE_BY_ID:
+        return summarise(monthly_prices(client, PRICE_BY_ID[series_id]), "Monthly")
     if isinstance(client, CensTatdClient) and series_id in HK_BY_ID:
         hk = HK_BY_ID[series_id]
         obs = client.series(hk.locator, hk.freq, hk.sv, hk.sv_desc, hk.extra, _EARLIEST)
@@ -150,11 +180,15 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
     if isinstance(client, OecdClient) and series_id in OECD_FLOW_BY_ID:
         flow = OECD_FLOW_BY_ID[series_id]
         found = client.series(flow.flow, flow.key).observations
-        return summarise([(p, v) for p, v in found if v is not None], flow.frequency)
+        wrong = NOT_THE_PERIOD.get(series_id, frozenset())
+        obs = [(p, v) for p, v in found if v is not None and p not in wrong]
+        return summarise(obs, flow.frequency)
+    if isinstance(client, OnsClient) and series_id in ONS_BY_ID:
+        uk = ONS_BY_ID[series_id]
+        return summarise(list(client.series(uk.path, uk.frequency).observations), uk.frequency)
     if isinstance(client, ImfClient) and series_id in IMF_FLOW_BY_ID:
         imf = IMF_FLOW_BY_ID[series_id]
-        found = client.series(imf.flow, imf.key).observations
-        obs = older_from_fred(series_id) + [(p, v) for p, v in found if v is not None]
+        obs = older_from_fred(series_id) + flow_observations(client, imf, None)
         return summarise(obs, imf.frequency)
     if isinstance(client, StatsNzClient) and series_id in NZ_BY_ID:
         nz = NZ_BY_ID[series_id]

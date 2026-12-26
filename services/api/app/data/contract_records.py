@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from app.data.au_ids import ABS_SERIES, RBA_SERIES
+from app.data.commodity_ids import PRICE_SERIES
 from app.data.gap_ids import EARLIER_BASE
 from app.data.mof_ids import MOF_SERIES
 from app.data.oecd_bop_archive import ARCHIVE, JOINS
@@ -72,6 +73,18 @@ EUROSTAT_FLAGGED: dict[str, tuple[date, ...]] = {
     "ESTAT_HHCONS_IT": (date(2010, 1, 1),),
 }
 BREAKS: tuple[Break, ...] = (
+    *(
+        Break(
+            p.id,
+            month,
+            "definition change",
+            "World Bank, sheet Description of the monthly price workbook, read on 2026-12-26",
+            what,
+        )
+        for p in PRICE_SERIES
+        for month, what in p.breaks
+        if p.first is None or month > p.first
+    ),
     *(
         Break(
             series_id,
@@ -144,6 +157,72 @@ BREAKS: tuple[Break, ...] = (
             (2007, "State firms with sales of 5 million yuan or less leave the group."),
             (2011, "The sales threshold rises from 5 to 20 million yuan."),
         )
+    ),
+    Break(
+        "OECD_M3_DNK",
+        date(2003, 1, 1),
+        "method change",
+        "OECD money table and its FRED copy, compared on 2026-12-26",
+        "Rises 26.8% in the month in both copies. No document stating the cause was found.",
+    ),
+    Break(
+        "OECD_M3_DNK",
+        date(2010, 9, 1),
+        "method change",
+        "OECD money table and its FRED copy, compared on 2026-12-26",
+        "Falls 10.5% in the month, 8.8% in the older copy. No document stating the cause "
+        "was found.",
+    ),
+    Break(
+        "OECD_M3_SWE",
+        date(1999, 1, 1),
+        "method change",
+        "OECD money table and its FRED copy, compared on 2026-12-26",
+        "Rises 19.1% in the month in both copies. No document stating the cause was found.",
+    ),
+    Break(
+        "OECD_M3_MEX",
+        date(2000, 12, 1),
+        "method change",
+        "OECD money table and its FRED copy, compared on 2026-12-26",
+        "Rises 17.6% in the month, 14.9% in the older copy. No document stating the cause "
+        "was found.",
+    ),
+    Break(
+        "OECD_RETAIL_MEX",
+        date(1992, 10, 1),
+        "suspect value",
+        "OECD table and its FRED copy, compared on 2026-12-26",
+        "One month reads 30% above its neighbours in both copies. Kept as published.",
+    ),
+    Break(
+        "IMF_EMPLOYMENT_ZAF",
+        date(2008, 1, 1),
+        "method change",
+        "IMF Labor Statistics, every change scanned on 2026-12-26",
+        "Two quarters a year before, every quarter from here, and the level rises 21.7% "
+        "from the third quarter of 2007. The two parts are not comparable.",
+    ),
+    Break(
+        "OECD_M3_DNK",
+        date(2004, 1, 1),
+        "method change",
+        "OECD money table, every change scanned on 2026-12-26",
+        "Rises 12.0% in the month. No document stating the cause was found.",
+    ),
+    Break(
+        "OECD_M3_DNK",
+        date(2011, 1, 1),
+        "method change",
+        "OECD money table, every change scanned on 2026-12-26",
+        "Falls 10.2% in the month. No document stating the cause was found.",
+    ),
+    Break(
+        "OECD_M3_SWE",
+        date(1990, 12, 1),
+        "suspect value",
+        "OECD money table and its FRED copy, compared on 2026-12-26",
+        "Rises 12.1% in the month, 5.8% in the older copy. Kept as published.",
     ),
     Break(
         "ESTAT_EMP_RO",

@@ -22,6 +22,7 @@ from app.data.boc_ids import BOC_SERIES
 from app.data.boe_ids import BOE_SERIES
 from app.data.cb_yield_ids import CB_YIELDS
 from app.data.census_ids import CENSUS_SERIES
+from app.data.commodity_ids import COMMODITY_COUNTRY, ENERGY_SERIES, PRICE_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
 from app.data.estat_ids import ESTAT_SERIES
@@ -662,6 +663,8 @@ CONCEPTS: dict[str, Concept] = {
     "crude_oil_wti": Concept("WTI Crude Oil", "US benchmark crude price at Cushing, Oklahoma."),
     "crude_oil_brent": Concept("Brent Crude Oil", "International benchmark crude price."),
     "natural_gas": Concept("Natural Gas (Henry Hub)", "US benchmark natural gas price."),
+    **{e.concept: Concept(e.name, e.explanation) for e in ENERGY_SERIES},
+    **{p.concept: Concept(p.name, p.explanation) for p in PRICE_SERIES},
 }
 
 # Series id -> concept, per country (US on FRED today; other countries add their own maps).
@@ -796,6 +799,10 @@ SOURCE_REASONS: dict[str, str] = {
         "WDIUPUS2",
     )
 } | {
+    **{
+        e.id: "The EIA is the original producer; the FRED search found no copy (26 Dec 2026)"
+        for e in ENERGY_SERIES
+    },
     "BIS_SPP_US": "FRED's copy of the BIS index (QUSN628BIS, NSA, with vintages) was a quarter "
     "behind the BIS API on 13 Nov 2026 (FRED to 2026 Q1, BIS to Q2)",
     "BIS_CPP_US": "The BIS index (CoStar repeat sales) held 2026 Q2 on 19 Nov 2026; FRED's "
@@ -903,6 +910,8 @@ SERIES_CONCEPTS |= {("CH", s.id): s.concept for s in FSO_SERIES}
 SERIES_CONCEPTS |= {("CH", s.id): s.concept for s in SNB_SERIES}
 SERIES_CONCEPTS |= {(s.country, s.id): s.concept for s in CB_YIELDS}
 SERIES_CONCEPTS |= {(NBS_COUNTRY, s.id): s.concept for s in NBS_SERIES}
+SERIES_CONCEPTS |= {(COMMODITY_COUNTRY, e.id): e.concept for e in ENERGY_SERIES}
+SERIES_CONCEPTS |= {(COMMODITY_COUNTRY, p.id): p.concept for p in PRICE_SERIES}
 SERIES_CONCEPTS |= {("US", f.id): f.concept for f in FX_RATES}
 SERIES_CONCEPTS |= {("HK", s.id): s.concept for s in HK_SERIES}
 SERIES_CONCEPTS |= {("SG", s.id): s.concept for s in SG_SERIES}

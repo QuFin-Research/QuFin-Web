@@ -106,6 +106,7 @@ from app.connectors.mof import MofClient
 from app.connectors.nbs import NbsClient
 from app.connectors.oecd import OecdClient
 from app.connectors.ons import OnsCalendarClient, OnsClient
+from app.connectors.pinksheet import PinkSheetClient
 from app.connectors.rba_csv import RbaCsvClient
 from app.connectors.riksbank import RiksbankClient
 from app.connectors.singstat import SingStatClient
@@ -117,6 +118,7 @@ from app.connectors.worldbank import WorldBankClient
 from app.core.config import get_settings
 from app.data.benchmarks import BENCHMARK_SERIES
 from app.data.candidates import CANDIDATES
+from app.data.commodity_ids import PRICE_BY_ID
 from app.data.macro_catalog import CATALOG, DEFAULT_OBSERVATION_START
 from app.data.positioning_catalog import COT_CONTRACTS, DEFAULT_COT_START
 from app.data.source_baseline import BASELINE
@@ -228,7 +230,7 @@ def _ingest_eia(args: argparse.Namespace) -> int:
         results = ingest_eia.ingest(client, session, series_ids, args.start)
         checks = _release_check(session)
     for r in results:
-        status = f"{r.rows} new or revised weeks" if r.error is None else f"FAILED: {r.error}"
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
         print(f"{r.series_id:<22} {status}")
     _finish_report(checks)
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
@@ -713,6 +715,13 @@ def _probe_client(source: str) -> Any:
         return FredClient(
             settings.fred_api_key.get_secret_value(), settings.fred_base_url, raw=_raw_zone()
         )
+    if source == "eia":
+        settings = get_settings()
+        if settings.eia_api_key is None:
+            raise SystemExit("QUFIN_EIA_API_KEY is not set")
+        return EiaClient(
+            settings.eia_api_key.get_secret_value(), settings.eia_base_url, raw=_raw_zone()
+        )
     clients: dict[str, Any] = {
         "boe": BoeYieldClient,
         "bundesbank": BundesbankClient,
@@ -725,9 +734,11 @@ def _probe_client(source: str) -> Any:
         "hkma": HkmaClient,
         "imf": ImfClient,
         "oecd": OecdClient,
+        "ons": OnsClient,
         "singstat": SingStatClient,
         "statsnz": StatsNzClient,
         "snb": SnbClient,
+        "worldbank": PinkSheetClient,  # the commodity prices; the yearly series are older
     }
     return clients[source](raw=_raw_zone())
 
@@ -955,11 +966,19 @@ def _ingest_eurostat(args: argparse.Namespace) -> int:
 def _ingest_worldbank(args: argparse.Namespace) -> int:
     upgrade_to_head(get_engine())
     series_ids = args.series or [s.id for s in CATALOG if s.source == "worldbank"]
-    with WorldBankClient(raw=_raw_zone()) as client, session_scope() as session:
-        results = ingest_worldbank.ingest(client, session, series_ids, args.start)
+    prices = [sid for sid in series_ids if sid in PRICE_BY_ID]
+    yearly = [sid for sid in series_ids if sid not in PRICE_BY_ID]
+    with (
+        WorldBankClient(raw=_raw_zone()) as client,
+        PinkSheetClient(raw=_raw_zone()) as sheet,
+        session_scope() as session,
+    ):
+        results = ingest_worldbank.ingest(client, session, yearly, args.start) if yearly else []
+        if prices:
+            results += ingest_worldbank.ingest_prices(sheet, session, prices, args.start)
         checks = _release_check(session)
     for r in results:
-        status = f"{r.rows} new or revised years" if r.error is None else f"FAILED: {r.error}"
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
         print(f"{r.series_id:<14} {status}")
     _finish_report(checks)
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1

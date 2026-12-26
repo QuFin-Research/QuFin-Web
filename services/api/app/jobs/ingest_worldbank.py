@@ -1,4 +1,4 @@
-"""Ingest World Bank annual indicators into the point-in-time macro store.
+"""Ingest World Bank annual indicators and monthly commodity prices into the macro store.
 
 One request per indicator and batch of at most ten countries. The World Bank gives current values
 with no vintages, so each year is dated by the release rule (`worldbank_calendar.py`).
@@ -12,7 +12,10 @@ from datetime import UTC, date, datetime
 
 from sqlalchemy.orm import Session
 
+from app.connectors.pinksheet import PinkSheetClient, PinkSheetError
 from app.connectors.worldbank import MAX_COUNTRIES_PER_REQUEST, WorldBankClient, WorldBankError
+from app.data.commodity_calendar import pink_sheet_release
+from app.data.commodity_ids import PINK_SHEET, PRICE_BY_ID, PriceSeries
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.worldbank_calendar import annual_release
 from app.data.worldbank_ids import WB_BY_ID
@@ -23,8 +26,60 @@ from app.stores.macro import MacroStore, SeriesMeta
 log = logging.getLogger(__name__)
 
 PUBLISHER = "World Bank (from national sources)"
+PRICE_PUBLISHER = "World Bank (from exchanges and price providers)"
 RELEASE = "World Development Indicators"
 PAUSE_SECONDS = 3.0
+
+
+def monthly_prices(client: PinkSheetClient, spec: PriceSeries) -> list[tuple[date, float]]:
+    """One commodity price as stored. A changed heading or unit stops it (rule 42)."""
+    found = client.prices().get(spec.column)
+    if found is None:
+        raise PinkSheetError(f"{spec.id}: the price file has no column {spec.column!r}")
+    unit, months = found
+    if unit != spec.unit:
+        raise PinkSheetError(f"{spec.id}: the price file gives {unit!r}, expected {spec.unit!r}")
+    return [(p, v) for p, v in months if spec.first is None or p >= spec.first]
+
+
+def ingest_prices(
+    client: PinkSheetClient,
+    session: Session,
+    series_ids: Iterable[str],
+    start: date = DEFAULT_OBSERVATION_START,
+    today: date | None = None,
+) -> list[IngestResult]:
+    """The commodity prices; the workbook is read once for all of them."""
+    today = today or datetime.now(UTC).date()
+    store = MacroStore(session)
+    results = []
+    for sid in series_ids:
+        spec, entry = PRICE_BY_ID[sid], BY_ID[sid]
+        first = start_for(sid, start)
+        try:
+            months = [(p, v) for p, v in monthly_prices(client, spec) if p >= first]
+            meta = SeriesMeta(
+                id=sid,
+                source="worldbank",
+                title=spec.title,
+                units=spec.units,
+                frequency="Monthly",
+                seasonal_adjustment="Not Seasonally Adjusted",
+                country=entry.country,
+                dimension=entry.dimension,
+                last_updated=None,
+                cycle=entry.cycle,
+                source_name=PRICE_PUBLISHER,
+                release_name=PINK_SHEET,
+            )
+            rows = store.record_latest(meta, months, pink_sheet_release, today)
+        except (PinkSheetError, LoadHeld) as exc:
+            log.warning("World Bank price %s failed: %s", sid, exc)
+            results.append(IngestResult(sid, None, str(exc)))
+            continue
+        results.append(IngestResult(sid, rows))
+    store.analyze()
+    return results
 
 
 def ingest(

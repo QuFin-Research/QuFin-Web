@@ -341,6 +341,41 @@ ONS_SERIES = (
         seasonal_adjustment="Not Seasonally Adjusted",
     ),
 )
+ONS_SERIES = (
+    *ONS_SERIES,
+    # 26 Dec 2026: employment from 1971 and factory-gate prices from 1957, read on the ONS pages.
+    OnsSeries(
+        "ONS_MGRZ",
+        "MGRZ",
+        "employmentandlabourmarket/peopleinwork/employmentandemployeetypes/timeseries/mgrz/lms",
+        "Monthly",
+        "Number of people in employment (aged 16 and over, seasonally adjusted)",
+        "Thousands of Persons",
+        "employment",
+        "labour",
+        "count",
+        None,
+        "lagging",
+        "Employers hire and fire after output has already turned.",
+        "pct",
+    ),
+    OnsSeries(
+        "ONS_GB7S",
+        "GB7S",
+        "economy/inflationandpriceindices/timeseries/gb7s/ppi",
+        "Monthly",
+        "Producer price index, output, domestic: manufactured products, excluding duty",
+        "Index, 2015=100",
+        "industrial_producer_prices",
+        "inflation",
+        "index",
+        None,
+        "coincident",
+        "Factory-gate prices move with demand and input costs.",
+        "pct",
+        seasonal_adjustment="Not Seasonally Adjusted",
+    ),
+)
 ONS_BY_ID = {s.id: s for s in ONS_SERIES}
 ONS_COUNTRY = "GB"
 
@@ -937,7 +972,9 @@ class OecdFlowSeries:
     units: str
     adjustment: str
     concept: str
-    dimension: Literal["growth", "external", "policy", "markets"]
+    dimension: Literal[
+        "growth", "external", "policy", "markets", "labour", "inflation", "sentiment"
+    ]
     unit_kind: str
     currency: str | None
     cycle: Literal["leading", "coincident", "lagging"]
@@ -1205,10 +1242,154 @@ CHINA_FLOWS: tuple[OecdFlowSeries, ...] = (
         "OECD Quarterly national accounts", published_as_change=True,
     ),
 )  # fmt: skip
+_KEI = "OECD.SDD.STES,DSD_KEI@DF_KEI,"
+_MONEY_REASON = "Money growth feeds spending and prices with a lag."
+_JOBS_REASON = "Employers hire and fire after output has already turned."
+_OUTPUT_REASON = "Output is the cycle itself: production moves with it."
+_SURVEY_BALANCE = "Percentage balance of opinions"
+
+
+def _money(area: str, iso2: str, currency: str) -> OecdFlowSeries:
+    return OecdFlowSeries(
+        f"OECD_M3_{area}", iso2, f"{_STES}DF_MONAGG,", f"{area}.M.MABM.XDC._Z.N._Z._Z.N",
+        f"Broad money ({'M2' if area == 'KOR' else 'M3'}), national currency, "
+        f"end of period, {area}",
+        "Millions of national currency units", _NSA, "money_supply", "policy",
+        "amount_currency", currency, "leading", _MONEY_REASON, "pct",
+        "OECD Short-term statistics: monetary aggregates", "Monthly",
+    )  # fmt: skip
+
+
+def _industry(area: str, iso2: str, activity: str, what: str) -> OecdFlowSeries:
+    return OecdFlowSeries(
+        f"OECD_IP_{area}", iso2, f"{_STES}DF_INDSERV,", f"{area}.M.PRVM.IX.{activity}.Y._Z._Z.N",
+        f"Production volume, {what}, seasonally adjusted, {area}", "Index, 2015=100", _SA,
+        "industrial_production", "growth", "index", None, "coincident", _OUTPUT_REASON, "pct",
+        "OECD Short-term statistics: production and sales", "Monthly",
+    )  # fmt: skip
+
+
+def _retail(area: str, iso2: str) -> OecdFlowSeries:
+    return OecdFlowSeries(
+        f"OECD_RETAIL_{area}", iso2, f"{_STES}DF_INDSERV,", f"{area}.M.TOVM.IX.G47.Y._Z._Z.N",
+        f"Retail trade, volume of turnover, seasonally adjusted, {area}", "Index, 2015=100", _SA,
+        "retail_trade_volume", "growth", "index", None, "coincident",
+        "Households spend as the cycle runs, so retail volumes move with it.", "pct",
+        "OECD Short-term statistics: production and sales", "Monthly",
+    )  # fmt: skip
+
+
+def _gdp(area: str, iso2: str, currency: str) -> OecdFlowSeries:
+    return OecdFlowSeries(
+        f"OECD_GDP_{area}", iso2, "OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA,",
+        f"Q.Y.{area}.S1.S1.B1GQ._Z._Z._Z.XDC.LR.LA.T0102",
+        f"Real GDP, chained volumes, annual level, seasonally adjusted, {area}",
+        "Millions of national currency units, chained volumes, annual level", _SA, "real_gdp",
+        "growth", "amount_currency", currency, "coincident",
+        "Output is the cycle itself: real GDP moves with it.", "pct",
+        "OECD Quarterly national accounts",
+    )  # fmt: skip
+
+
+def _bop_balance(area: str, iso2: str, measure: str) -> OecdFlowSeries:
+    part, title, concept = {
+        "CA": ("CURRENT_ACCOUNT", "Current account balance", "current_account"),
+        "G_S": ("TRADE_BALANCE", "Balance on goods and services", "trade_balance"),
+    }[measure]
+    return OecdFlowSeries(
+        f"OECD_{part}_{area}", iso2, _BOP_FLOW, f"{area}.WXD.{measure}.B.T.Q.USD_EXC.N",
+        f"{title}, US dollars at exchange rates, {area}",
+        "Millions of US dollars, exchange-rate converted", _NSA, concept, "external",
+        "amount_currency", "USD", "lagging", _BALANCE_REASON, "diff", "OECD Balance of payments",
+    )  # fmt: skip
+
+
+def _jobs(area: str, iso2: str, freq: Literal["Monthly", "Quarterly"]) -> OecdFlowSeries:
+    return OecdFlowSeries(
+        f"OECD_EMPLOYMENT_{area}", iso2, _KEI, f"{area}.{freq[0]}.EMP.PS._T.Y._Z",
+        f"Employment, persons, seasonally adjusted, {area}", "Thousands of Persons", _SA,
+        "employment", "labour", "count", None, "lagging", _JOBS_REASON, "pct",
+        "OECD Key short-term economic indicators", freq,
+    )  # fmt: skip
+
+
+def _survey(
+    area: str, iso2: str, freq: Literal["Monthly", "Quarterly"], measure: str
+) -> OecdFlowSeries:
+    business = measure == "BCICP"
+    return OecdFlowSeries(
+        f"OECD_{measure[:3]}_BALANCE_{area}", iso2, _KEI,
+        f"{area}.{freq[0]}.{measure}.PB.{'C' if business else '_Z'}.Y._Z",
+        f"{'Manufacturing' if business else 'Consumer'} confidence, national indicator, "
+        f"seasonally adjusted, {area}", _SURVEY_BALANCE, _SA,
+        "business_confidence" if business else "consumer_sentiment", "sentiment", "index", None,
+        "leading", "Opinions turn before output and spending do.", "diff",
+        "OECD Key short-term economic indicators", freq,
+    )  # fmt: skip
+
+
+def _core(area: str, iso2: str, freq: Literal["Monthly", "Quarterly"]) -> OecdFlowSeries:
+    return OecdFlowSeries(
+        f"OECD_CORE_CPI_{area}", iso2, "OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,",
+        f"{area}.{freq[0]}.N.CPI.PA._TXCP01_NRG.N.GY",
+        f"Consumer prices excluding food and energy, change on a year earlier, {area}",
+        "Percentage change", _NSA, "core_consumer_prices", "inflation", "rate_percent", None,
+        "lagging", "Prices follow activity with a lag.", "diff", "OECD Consumer prices", freq,
+        published_as_change=True,
+    )  # fmt: skip
+
+
+# The main currencies' missing series, 26 Dec 2026. The OECD holds each one current; the national
+# offices behind them were not read yet (docs/intake-records.csv says why for each).
+FX_FLOWS: tuple[OecdFlowSeries, ...] = (
+    *(
+        _money(*a)
+        for a in (
+            ("JPN", "JP", "JPY"), ("SWE", "SE", "SEK"), ("NOR", "NO", "NOK"),
+            ("DNK", "DK", "DKK"), ("KOR", "KR", "KRW"), ("MEX", "MX", "MXN"),
+            ("BRA", "BR", "BRL"), ("ZAF", "ZA", "ZAR"),
+        )
+    ),
+    _industry("BRA", "BR", "BTE", "industry excluding construction"),
+    _industry("KOR", "KR", "BTE", "industry excluding construction"),
+    _industry("MEX", "MX", "BTE", "industry excluding construction"),
+    _industry("ZAF", "ZA", "C", "manufacturing"),
+    *(_retail(*a) for a in (("KOR", "KR"), ("MEX", "MX"), ("BRA", "BR"), ("ZAF", "ZA"))),
+    *(_gdp(*a) for a in (("KOR", "KR", "KRW"), ("MEX", "MX", "MXN"), ("ZAF", "ZA", "ZAR"))),
+    _bop_balance("KOR", "KR", "CA"),
+    *(
+        _bop_balance(area, iso2, "G_S")
+        for area, iso2 in (
+            ("KOR", "KR"), ("CHN", "CN"),
+        )
+    ),
+    _jobs("JPN", "JP", "Monthly"),
+    _jobs("KOR", "KR", "Monthly"),
+    _jobs("MEX", "MX", "Quarterly"),
+    _survey("CAN", "CA", "Quarterly", "BCICP"),
+    _survey("NOR", "NO", "Quarterly", "BCICP"),
+    _survey("IND", "IN", "Quarterly", "BCICP"),
+    _survey("BRA", "BR", "Monthly", "CCICP"),
+    _core("KOR", "KR", "Monthly"),
+    _core("NZL", "NZ", "Quarterly"),
+    OecdFlowSeries(
+        "OECD_IP_AUS", "AU", _KEI, "AUS.Q.PRVM.IX.BTE.Y._Z",
+        "Production volume, industry excluding construction, seasonally adjusted, AUS",
+        "Index, 2015=100", _SA, "industrial_production", "growth", "index", None, "coincident",
+        _OUTPUT_REASON, "pct", "OECD Key short-term economic indicators",
+    ),
+    OecdFlowSeries(
+        "OECD_UNEMPLOYMENT_CHE", "CH", _KEI, "CHE.Q.UNEMP.PT_LF._T.Y._Z",
+        "Unemployment rate, seasonally adjusted, CHE", "Percent", _SA, "unemployment_rate",
+        "labour", "rate_percent", None, "lagging", _JOBS_REASON, "diff",
+        "OECD Key short-term economic indicators",
+    ),
+)  # fmt: skip
 OECD_FLOW_SERIES: tuple[OecdFlowSeries, ...] = (
     *_OECD_FLOW_READY,
     *INDIA_FLOWS,
     *CHINA_FLOWS,
+    *FX_FLOWS,
     *(
         OecdFlowSeries(
             f"OECD_BOP_{part}_{area}",
@@ -1657,6 +1838,10 @@ EARLIER_GEO: dict[str, str] = {"ESTAT_PPI_EA21": "EA20", "ESTAT_EA_PPI": "EA19"}
 # Turkey's balance of payments at the OECD opens with 1991 Q4, which holds the whole year 1991:
 # goods exports are 13,593 there against 3,303 to 4,161 in the quarters of 1992.
 NOT_THE_PERIOD: dict[str, frozenset[date]] = {
-    f"OECD_BOP_{k}_TUR": frozenset({date(1991, 10, 1)})
-    for k in ("GCRE", "GDEB", "SBAL", "SCRE", "SDEB")
+    # One spring survey a year before 2010: single second quarters, not a quarterly series.
+    "OECD_UNEMPLOYMENT_CHE": frozenset(date(y, 4, 1) for y in range(1999, 2010)),
+    **{
+        f"OECD_BOP_{k}_TUR": frozenset({date(1991, 10, 1)})
+        for k in ("GCRE", "GDEB", "SBAL", "SCRE", "SDEB")
+    },
 }

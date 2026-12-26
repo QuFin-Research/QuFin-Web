@@ -7,6 +7,7 @@ row here and the tag disappears (record the date in `docs/licence-register.md`, 
 """
 
 from app.data.aliases import catalog_id
+from app.data.commodity_ids import PRICE_SERIES
 from app.data.credits import short_name
 from app.data.macro_catalog import BY_ID
 
@@ -33,16 +34,23 @@ PENDING_PUBLISHERS: dict[str, str] = {
 }
 
 
+_REFINITIV = (
+    "The Riksbank's own data are free to reuse, but it names Refinitiv as the source of its "
+    "market rates: confirm Refinitiv's terms before any commercial use."
+)
+_PINK_SHEET = (
+    "World Bank price file: its page names no licence for it, and it lists Bloomberg, exchanges "
+    "and other price providers as sources (read 26 Dec 2026). Confirm before any commercial use."
+)
 # One series of a publisher that is otherwise cleared -> why its licence is still open.
 PENDING_SERIES: dict[str, str] = {
     "BCB_24369": (
         "Brazil's unemployment rate is produced by IBGE, and the central bank's open data portal "
         "does not list it. IBGE's terms could not be read (its site refused, 24 Dec 2026)."
     ),
-    "RIKSBANK_GVB_2Y": (
-        "The Riksbank's own data are free to reuse, but it names Refinitiv as the source of its "
-        "market rates: confirm Refinitiv's terms before any commercial use."
-    ),
+    "RIKSBANK_GVB_2Y": _REFINITIV,
+    "RIKSBANK_TB_3M": _REFINITIV,
+    **{s.id: _PINK_SHEET for s in PRICE_SERIES},
 }
 
 # Short publisher name -> what its terms ask for if QuFin is ever sold. No licence to obtain, but

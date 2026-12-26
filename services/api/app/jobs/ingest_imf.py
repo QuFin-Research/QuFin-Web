@@ -11,7 +11,7 @@ from app.connectors.base import SourceError
 from app.connectors.imf import IL_FLOW, ImfClient
 from app.connectors.sdmx import SdmxError
 from app.data.imf_calendar import imf_quarterly_release, imf_release
-from app.data.imf_flow_ids import IMF_FLOW_BY_ID
+from app.data.imf_flow_ids import IMF_FLOW_BY_ID, ImfFlowSeries
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.macro_ids import IMF_CPI, IMF_CPI_FLOW, IMF_CPI_KEY
 from app.data.reserves_ids import IMF_RESERVES
@@ -34,6 +34,32 @@ UNITS = {"USD": "U.S. Dollars"}
 PAUSE_SECONDS = 1.0
 
 
+def flow_observations(
+    client: ImfClient, spec: ImfFlowSeries, start: date | None
+) -> list[tuple[date, float]]:
+    """One table row, less `minus_key`, after the older table's unbroken months before it."""
+
+    def read(flow: str, key: str) -> dict[date, float]:
+        found = client.series(flow, key, start).observations
+        return {p: v for p, v in found if v is not None}
+
+    values = read(spec.flow, spec.key)
+    if spec.minus_key:
+        less = read(spec.flow, spec.minus_key)
+        values = {p: v - less[p] for p, v in values.items() if p in less}
+    if spec.older[0] and values:
+        first = min(values)
+        before = read(*spec.older)
+        month = first
+        while True:
+            year, m = (month.year - 1, 12) if month.month == 1 else (month.year, month.month - 1)
+            month = date(year, m, 1)
+            if month not in before:
+                break
+            values[month] = before[month]
+    return sorted(values.items())
+
+
 def _ingest_flow(
     client: ImfClient,
     store: MacroStore,
@@ -43,7 +69,7 @@ def _ingest_flow(
     older: Older,
 ) -> int:
     spec, entry = IMF_FLOW_BY_ID[series_id], BY_ID[series_id]
-    fetched = client.series(spec.flow, spec.key, start)
+    fetched = flow_observations(client, spec, start)
     meta = SeriesMeta(
         id=series_id,
         source="imf",
@@ -59,7 +85,7 @@ def _ingest_flow(
         release_name=spec.release,
     )
     observations = older(series_id, start)
-    observations += [(p, v) for p, v in fetched.observations if v is not None]
+    observations += fetched
     rule = imf_quarterly_release if spec.frequency == "Quarterly" else imf_release
     return store.record_latest(meta, observations, rule, today)
 

@@ -1355,6 +1355,12 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
   60 shared months and is not joined.
 - **Trader positioning (CFTC) joined the automatic refresh.** It was loaded by hand only and stood at
   17 Nov 2026; all 15 markets were brought to 21 Dec 2026.
+- **Trader positioning reaches back to the start of each report.** Commodities from January 1990
+  (natural gas April 1990, Brent October 2011), currencies from 13 June 2006, when the financial
+  report's history begins. The CFTC published that report on 3 December 2010, so older weeks count as
+  public only from then. Row counts, first dates and sums equal the CFTC's for all 18 contracts. The
+  Mexican peso, Brazilian real and South African rand were added. Release days before 2015 follow the
+  CFTC's rules of the time and err late.
 - **The release calendar rebuild no longer locks the database.** It compared every event with every
   other (about five minutes with the write lock held, so loads in that time failed). It now takes
   seconds and writes once, at the end; the result was compared with the old code's on a copy.
@@ -1381,3 +1387,23 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
 | China's January and February | Decision | Published together. Output growth is held in February and January is empty; retail sales are split into two equal halves, as the OECD's copy does. The two retail halves are not separate measurements |
 | China's retail sales amounts understate 2025 growth | Verified | The office lowered its 2024 base by about 0.9% without publishing months. Its own 2025 growth is about one point higher than the amounts give (November 2025: 1.3% against 0.3%). A break is recorded at January 2025; 2026 agrees |
 | China's output growth covers firms above a sales threshold | Verified | The group changed in 2007 and 2011 (yearbook 2012); both breaks are recorded. Other countries' indexes cover all industry |
+| China's and Hong Kong's reserves except gold are the IMF's reserve template less its gold | Verified | The IMF's usual table stopped in June 2026 for China and February 2024 for Hong Kong; the template runs to October. Over the shared months they agree within 0.05% and 0.3% (one month 1.0%), so the older table fills the months before the template begins |
+| Switzerland's producer prices come from the IMF's copy | Decision | From 1963, about a month behind the Federal Statistical Office, whose price tables were not found in its data service (26 Dec 2026). Close proxy: the index covers all producer prices, the US series final demand |
+| The United Kingdom has no 3-month government yield in QuFin | Open | The Bank of England's curve gives a 3-month point on 1 of 13 days in December 2026, so it cannot serve a daily series |
+| Mexico, Norway and South Africa: goods and services balances come from the IMF | Decision | On 26 Dec 2026 the IMF held a later quarter than the OECD for all three, and its quarters reach back to 1979, 1975 and 1960 against 2006, 2005 and 1960. Norway is empty at the IMF from 1992 Q1 to 1993 Q4, with no reason stated |
+| Korea's money supply is M2 on the definition of late 2025 | Verified | From November 2003. The Bank of Korea left fund shares out of M2. Older copies are about 9% and 43% higher over the shared months, so they are not joined |
+| South Africa's industrial production is manufacturing only | Decision | The OECD holds no total for industry; labelled a close proxy |
+| South Africa's employment before 2008 is not comparable with later quarters | Verified | Two quarters a year to 2007, then every quarter, with a rise of 21.7% where they meet. A break is recorded at 2008 Q1 |
+| Switzerland's survey unemployment rate starts in 2010 | Verified | The labour force survey was held in the second quarter only from 1991 to 2009 (Federal Statistical Office). Those single quarters are left out |
+| Money supply steps in Denmark (2003, 2004, 2010, 2011), Mexico (December 2000) and Sweden (December 1990, January 1999) | Unverified cause | The steps are in the OECD's figures, most of them in its older copy too. No document stating the causes was found; breaks are recorded and the figures are kept as published |
+| Mexico's retail sales for October 1992 | Suspect, kept | 30% above the months on either side in both copies of the OECD's figures; recorded as a suspect value |
+| World oil supply, demand, OECD stocks, OPEC output and spare capacity come from the EIA's Short-Term Energy Outlook | Decision | Its file runs to the end of the next year. A month is stored only after an outlook published once the month has ended, so no forecast is stored. The latest months are the EIA's estimates and are revised |
+| Outlook release days follow a rule | Verified for 2027 | First Tuesday after the first Thursday, Wednesday after a Monday holiday: equal to all twelve dates the EIA lists for 2027. The hour was not read and is left empty |
+| Gas storage release days | Verified for 2025 to 2027 | The EIA's schedule page. Other years move a holiday Thursday to the next working day |
+| World oil demand before 1993 | Unverified | The usual fall from December to January is smaller in 1991 and 1992 than in most later years. No note about it was found |
+| Metal, crop, gas and coal prices are the World Bank's monthly averages | Decision | One file with history to 1960. Copper, nickel, maize and coffee equal the IMF's copies on FRED (median difference 0.1% or less since 2010). Wheat (19%) and soybeans (13%) do not: the two publishers do not follow the same price, so they are not interchangeable |
+| Iron ore starts in 2006 | Verified | Before that the file holds yearly contract prices in US cents per 1% of iron. The column's unit label was never changed; the publisher's description says recent prices are in dollars per dry ton |
+| Changes of grade, place or source in a price | Verified | Taken from the publisher's description sheet and recorded as breaks for twelve prices |
+| Urea is not loaded | Open | In the same file its price doubles in June 2011 and swings by 80% in 1995 and 1996, with no note. Another source is needed to check it |
+| World Bank price release day | Design choice | The page gives only the next date (5 January 2027). The third working day of the month is used, which is a day late rather than early |
+| Energy and commodity prices are filed under the United States | Design choice | Like the oil prices held before. They are world markets, so no country is shown as missing them |

@@ -1100,3 +1100,243 @@ HISTORY_NOTES.update(
         ),
     }
 )
+
+# The 20 main currencies' gaps, checked on 26 Dec 2026 (rule 40).
+HISTORY_NOTES.update(
+    {
+        "IMF_IIP_NET_CHN": (
+            "Starts 2010 Q4: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 2004, a lower frequency, so they are not joined "
+            "(rule 16). No document stating why quarters begin in 2010 was found; annual "
+            "figures begin 2004."
+        ),
+        "IMF_IIP_ASSETS_CHN": (
+            "Starts 2010 Q4: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 2004, a lower frequency, so they are not joined "
+            "(rule 16). No document stating why quarters begin in 2010 was found; annual "
+            "figures begin 2004."
+        ),
+        "IMF_IIP_LIABILITIES_CHN": (
+            "Starts 2010 Q4: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 2004, a lower frequency, so they are not joined "
+            "(rule 16). No document stating why quarters begin in 2010 was found; annual "
+            "figures begin 2004."
+        ),
+        "IMF_IIP_NET_HKG": (
+            "Starts 2010 Q1: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 2000, a lower frequency, so they are not joined "
+            "(rule 16). No document stating why quarters begin in 2010 was found; annual "
+            "figures begin 2000."
+        ),
+        "IMF_IIP_ASSETS_HKG": (
+            "Starts 2010 Q1: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 2000, a lower frequency, so they are not joined "
+            "(rule 16). No document stating why quarters begin in 2010 was found; annual "
+            "figures begin 2000."
+        ),
+        "IMF_IIP_LIABILITIES_HKG": (
+            "Starts 2010 Q1: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 2000, a lower frequency, so they are not joined "
+            "(rule 16). No document stating why quarters begin in 2010 was found; annual "
+            "figures begin 2000."
+        ),
+        "IMF_IIP_NET_KOR": (
+            "Starts 1994 Q4: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 1994, a lower frequency, so they are not joined "
+            "(rule 16). The Bank of Korea first compiled these figures for the "
+            "fourth quarter of 1994."
+        ),
+        "IMF_IIP_ASSETS_KOR": (
+            "Starts 1994 Q4: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 1994, a lower frequency, so they are not joined "
+            "(rule 16). The Bank of Korea first compiled these figures for the "
+            "fourth quarter of 1994."
+        ),
+        "IMF_IIP_LIABILITIES_KOR": (
+            "Starts 1994 Q4: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 1994, a lower frequency, so they are not joined "
+            "(rule 16). The Bank of Korea first compiled these figures for the "
+            "fourth quarter of 1994."
+        ),
+        "IMF_IIP_NET_MEX": (
+            "Starts 2009 Q1: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 2001, a lower frequency, so they are not joined "
+            "(rule 16). No document stating why quarters begin in 2009 was found; annual "
+            "figures begin 2001."
+        ),
+        "IMF_IIP_ASSETS_MEX": (
+            "Starts 2009 Q1: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 2001, a lower frequency, so they are not joined "
+            "(rule 16). No document stating why quarters begin in 2009 was found; annual "
+            "figures begin 2001."
+        ),
+        "IMF_IIP_LIABILITIES_MEX": (
+            "Starts 2009 Q1: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 2001, a lower frequency, so they are not joined "
+            "(rule 16). No document stating why quarters begin in 2009 was found; annual "
+            "figures begin 2001."
+        ),
+        "IMF_IIP_NET_BRA": (
+            "Starts 2001 Q4: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 2001, a lower frequency, so they are not joined "
+            "(rule 16). The Central Bank of Brazil's own position series begin 31 "
+            "December 2001 (dadosabertos.bcb.gov.br)."
+        ),
+        "IMF_IIP_ASSETS_BRA": (
+            "Starts 2001 Q4: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 2001, a lower frequency, so they are not joined "
+            "(rule 16). The Central Bank of Brazil's own position series begin 31 "
+            "December 2001 (dadosabertos.bcb.gov.br)."
+        ),
+        "IMF_IIP_LIABILITIES_BRA": (
+            "Starts 2001 Q4: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 2001, a lower frequency, so they are not joined "
+            "(rule 16). The Central Bank of Brazil's own position series begin 31 "
+            "December 2001 (dadosabertos.bcb.gov.br)."
+        ),
+        "IMF_IIP_NET_ZAF": (
+            "Starts 2014 Q1: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 1956, a lower frequency, so they are not joined "
+            "(rule 16). The Reserve Bank's own quarterly tables were not read; annual "
+            "figures begin 1956."
+        ),
+        "IMF_IIP_ASSETS_ZAF": (
+            "Starts 2014 Q1: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 1956, a lower frequency, so they are not joined "
+            "(rule 16). The Reserve Bank's own quarterly tables were not read; annual "
+            "figures begin 1956."
+        ),
+        "IMF_IIP_LIABILITIES_ZAF": (
+            "Starts 2014 Q1: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 1956, a lower frequency, so they are not joined "
+            "(rule 16). The Reserve Bank's own quarterly tables were not read; annual "
+            "figures begin 1956."
+        ),
+        "IMF_IIP_NET_MYS": (
+            "Starts 2015 Q1: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 1980, a lower frequency, so they are not joined "
+            "(rule 16). The Department of Statistics' quarterly releases begin with the "
+            "first quarter of 2015 (archive on dosm.gov.my)."
+        ),
+        "IMF_IIP_ASSETS_MYS": (
+            "Starts 2015 Q1: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 1980, a lower frequency, so they are not joined "
+            "(rule 16). The Department of Statistics' quarterly releases begin with the "
+            "first quarter of 2015 (archive on dosm.gov.my)."
+        ),
+        "IMF_IIP_LIABILITIES_MYS": (
+            "Starts 2015 Q1: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 1980, a lower frequency, so they are not joined "
+            "(rule 16). The Department of Statistics' quarterly releases begin with the "
+            "first quarter of 2015 (archive on dosm.gov.my)."
+        ),
+        "IMF_CURRENT_ACCOUNT_HKG": (
+            "Starts 1999 Q1: the Census and Statistics Department compiles the quarterly "
+            "account from the first quarter of 1999 and the annual account from 1998 "
+            "(read 26 Dec 2026)."
+        ),
+        "IMF_CURRENT_ACCOUNT_MYS": (
+            "Starts 1999 Q1: checked 26 Dec 2026, the IMF's quarterly figures begin then "
+            "and its annual figures in 1974, a lower frequency, so they are not joined "
+            "(rule 16). No document stating why was found."
+        ),
+        "IMF_TRADE_BALANCE_HKG": (
+            "Starts 1999 Q1: the Census and Statistics Department compiles the quarterly "
+            "account from the first quarter of 1999 and the annual account from 1998 "
+            "(read 26 Dec 2026)."
+        ),
+        "IMF_RESERVES_XGOLD_HKG": (
+            "Starts December 1996: checked 26 Dec 2026, the IMF has only single year-ends and "
+            "quarters before, from December 1990. No document stating why was found."
+        ),
+        "IMF_BROAD_MONEY_MYS": (
+            "Starts December 2001: checked 26 Dec 2026, no Malaysian money measure at the "
+            "IMF begins earlier. Open: read Bank Negara Malaysia's own older tables."
+        ),
+        "IMF_EMPLOYMENT_ZAF": (
+            "Starts 2000 Q1: checked 26 Dec 2026, annual figures begin in 1994 and are a "
+            "lower frequency. Before 2008 the source holds two quarters a year, the first "
+            "and the third."
+        ),
+        "OECD_M3_KOR": (
+            "Starts November 2003: the Bank of Korea redefined M2 in late 2025, leaving "
+            "out fund shares. Older copies from 1970 and 1980 use other definitions (about 9% "
+            "and 43% higher), so they are not joined (compared 26 Dec 2026)."
+        ),
+        "OECD_M3_BRA": (
+            "Starts July 1994, the month the real was introduced; older figures are in "
+            "former currencies and an older definition (checked 26 Dec 2026)."
+        ),
+        "OECD_RETAIL_KOR": (
+            "Starts January 1995: checked 26 Dec 2026, no monthly source begins earlier; "
+            "quarterly growth exists from 1990, a lower frequency, not joined."
+        ),
+        "OECD_RETAIL_BRA": (
+            "Starts January 2000, when the retail survey became national; from 1995 it "
+            "covered only the Rio de Janeiro area (checked 26 Dec 2026)."
+        ),
+        "OECD_TRADE_BALANCE_CHN": (
+            "Starts 1998 Q1: checked 26 Dec 2026, the IMF's quarters begin in 2005 and "
+            "its annual figures in 1982, a lower frequency, not joined (rule 16)."
+        ),
+        "OECD_EMPLOYMENT_MEX": (
+            "Starts 2005 Q1, when the present labour survey (ENOE) replaced the former "
+            "surveys, which had another design (checked 26 Dec 2026)."
+        ),
+        "OECD_BCI_BALANCE_CAN": (
+            "Starts 1998 Q3: checked 26 Dec 2026, the OECD and FRED hold nothing older "
+            "and give no reason."
+        ),
+        "OECD_BCI_BALANCE_IND": (
+            "Starts 2000 Q2: checked 26 Dec 2026, the OECD and FRED hold nothing older; "
+            "single survey questions begin one quarter earlier."
+        ),
+        "OECD_CCI_BALANCE_BRA": (
+            "Starts June 1994: checked 26 Dec 2026, the OECD and FRED hold nothing older "
+            "and give no reason."
+        ),
+        "OECD_UNEMPLOYMENT_CHE": (
+            "Starts 2010 Q1: the labour force survey has been quarterly since then; from "
+            "1991 to 2009 it was held in the second quarter only (Federal Statistical "
+            "Office, read 26 Dec 2026)."
+        ),
+    }
+)
+MATCHES.update(
+    {
+        **{
+            f"OECD_M3_{area}": _close("Broad money M3; the US series is M2.")
+            for area in ("JPN", "SWE", "NOR", "DNK", "MEX", "BRA", "ZAF")
+        },
+        "IMF_PPI_CHE": _close(
+            "The national producer price index as sent to the IMF; the US series is final demand."
+        ),
+        "IMF_BROAD_MONEY_MYS": _close("The IMF's broad money; the US series is M2."),
+        "OECD_IP_ZAF": _close("Manufacturing only; the US series adds mining and utilities."),
+    }
+)
+HISTORY_NOTES.update(
+    {
+        "EIA_GAS_STORAGE": (
+            "Starts 2010: the EIA's weekly data service begins on 1 January 2010 for every "
+            "region. The EIA also has month-end stocks from 1973, a different measure, not joined."
+        ),
+        "EIA_WORLD_OIL_SUPPLY": (
+            "Starts 1993: the EIA's monthly world total for all liquids begins in January 1993, in "
+            "this outlook and in its international data. Crude oil alone goes back to 1973."
+        ),
+        "EIA_OECD_OIL_STOCKS": (
+            "Starts 2003: the EIA's monthly outlook begins in January 2003 for these stocks."
+        ),
+        "EIA_OPEC_SPARE_CAPACITY": (
+            "Starts 1993: the EIA's monthly outlook begins in January 1993 for this measure."
+        ),
+        "EIA_OPEC_CRUDE_OUTPUT": (
+            "Starts 1993: the EIA's monthly outlook begins in January 1993 for OPEC's output."
+        ),
+        "WB_PRICE_IRON_ORE": (
+            "Starts 2006: before that the file holds yearly contract prices in US cents per 1% of "
+            "iron, a different unit from the spot price in dollars per ton, so they are left out."
+        ),
+    }
+)

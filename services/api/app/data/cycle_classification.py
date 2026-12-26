@@ -17,6 +17,7 @@ from app.data.boc_ids import BOC_SERIES
 from app.data.boe_ids import BOE_SERIES
 from app.data.cb_yield_ids import CB_YIELDS
 from app.data.census_ids import CENSUS_SERIES
+from app.data.commodity_ids import ENERGY_SERIES, PRICE_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
 from app.data.estat_ids import ESTAT_SERIES
@@ -152,6 +153,8 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     **{s.id: (s.cycle, s.cycle_reason) for s in SNB_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in CB_YIELDS},
     **{s.id: (s.cycle, s.cycle_reason) for s in NBS_SERIES},
+    **{s.id: (s.cycle, s.cycle_reason) for s in ENERGY_SERIES},
+    **{s.id: ("leading", _COMMODITY) for s in PRICE_SERIES},
     **{f.id: ("leading", _MARKET) for f in FX_RATES},
     **{s.id: (s.cycle, s.cycle_reason) for s in HK_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in SG_SERIES},

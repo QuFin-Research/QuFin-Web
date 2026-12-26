@@ -25,6 +25,7 @@ from app.data.gap_ids import (
     BATCH_J_BCI,
     BATCH_J_CCI,
     CHINA_FLOWS,
+    FX_FLOWS,
     HICP_GEO,
     INDIA_FLOWS,
     OECD_FLOW_SERIES,
@@ -376,7 +377,8 @@ def _ecb_new(series_id: str, concept: str) -> BaselineDecision:
 
 
 _NEW_PAIR_FLOWS = frozenset(
-    {"OECD_CA_CAN", "OECD_CA_AUS", "OECD_CA_COL"} | {s.id for s in (*INDIA_FLOWS, *CHINA_FLOWS)}
+    {"OECD_CA_CAN", "OECD_CA_AUS", "OECD_CA_COL"}
+    | {s.id for s in (*INDIA_FLOWS, *CHINA_FLOWS, *FX_FLOWS)}
 )  # 12 Dec 2026: held by no source
 
 BASELINE: tuple[BaselineDecision, ...] = (

@@ -15,6 +15,7 @@ from app.data.boc_ids import BOC_SERIES
 from app.data.boe_ids import BOE_SERIES
 from app.data.cb_yield_ids import CB_YIELDS
 from app.data.census_ids import CENSUS_SERIES
+from app.data.commodity_ids import ENERGY_SERIES, PRICE_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
 from app.data.estat_ids import ESTAT_SERIES
@@ -333,10 +334,12 @@ SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in FSO_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in SNB_SERIES}
 SERIES_UNITS |= {s.id: ("rate_percent", None) for s in CB_YIELDS}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in NBS_SERIES}
+SERIES_UNITS |= {s.id: ("other", None) for s in ENERGY_SERIES}  # barrels, cubic feet
+SERIES_UNITS |= {s.id: ("price_per_unit", "USD") for s in PRICE_SERIES}
 SERIES_UNITS |= {f.id: ("price_per_unit", f.currency) for f in FX_RATES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in HK_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in SG_SERIES}
-SERIES_UNITS |= {p.id: ("amount_currency", p.currency) for p in IMF_FLOW_SERIES}
+SERIES_UNITS |= {p.id: (p.unit_kind, p.currency) for p in IMF_FLOW_SERIES}
 SERIES_UNITS |= {n.id: (n.unit_kind, n.currency) for n in NZ_SERIES}
 SERIES_UNITS |= {s.id: ("rate_percent", None) for s in BOC_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in ABS_SERIES}
