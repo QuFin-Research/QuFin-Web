@@ -25,15 +25,18 @@ judgement about the data in the [assumptions register](assumptions-register.md) 
 | Data Science Engineer | Main session | Connectors, loads, repairs, tests |
 | Full Stack Developer | Main session | The API and the web pages |
 | Trading Analyst | Main session | Joining several views into one thesis |
-| Data Analyst | Worker, planned | Coverage, start dates, gaps, breaks |
-| Macro Economist | Worker, planned | Which indicator matters, and why |
-| Macro Analyst | Worker, planned | A country brief |
+| Data Analyst | Worker | Coverage, start dates, gaps, breaks |
+| Macro Economist | Worker | Which indicator matters, and why |
+| Macro Analyst | Worker | A country brief |
 | FX Trading Analyst | Worker, planned | A currency or a pair |
 | Commodity Trading Analyst | Worker, planned | Energy, metals and crops |
 | Quant Analyst | Worker, planned | Scorecard, bias and backtests |
 | Fundamental Analyst | Worker, planned | Growth, fiscal and external strength of an economy |
 
-Until a planned worker exists, the main session takes the role itself.
+The Macro Economist and the Macro Analyst share one worker, because they read the same numbers. A
+worker cannot see the database: it is given an analyst pack, a file of dated numbers
+([country brief](procedures/country-brief.md), [coverage audit](procedures/coverage-audit.md)). Until a
+planned worker exists, the main session takes the role itself.
 
 ## What stops every role
 

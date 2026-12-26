@@ -14,16 +14,21 @@ These only read and can run at the same time:
 | `uv run python -m app.cli intake-check` | Problems in the intake records |
 | `uv run python -m app.cli held-loads` | Loads waiting for the owner |
 | `uv run python -m app.cli source-health` | Suppliers that are failing or blocked |
+| `uv run python -m app.cli analyst-pack --coverage` | One file with late series, unexplained starts, missing periods and gaps |
 
 `uv run python -m app.cli verify-coverage SERIES` reads a series at its source. It spends that
 supplier's request allowance (rule 28), so use it for the series in question, not for all.
 
 ## 2. Judge each finding
 
+The Data Analyst worker can read the coverage pack and return its findings. Check each one against the
+pack before using it.
+
 | Finding | Question to answer |
 |---|---|
 | Gap | Does the indicator exist there? Is a source known, and who must act? |
 | Late start | Is the reason the producer's own, or is it marked `OPEN` (rules 33, 40)? |
+| Not declared | The start was looked at, but no declaration says what the source offers (rule 41) |
 | Overdue | Is the publisher late, or did QuFin's own load fail? Look at the publisher. |
 | Proxy | Is it still the closest match (rule 39)? |
 | Break | Is it registered (rule 42)? |

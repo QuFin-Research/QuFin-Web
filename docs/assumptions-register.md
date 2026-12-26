@@ -1410,3 +1410,13 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
 | A balance of opinions counts as an index | Convention | A survey's share of positive minus negative answers is a pure number, as the Eurostat confidence series already declare |
 | World Bank price release day | Design choice | The page gives only the next date (5 January 2027). The third working day of the month is used, which is a day late rather than early |
 | Energy and commodity prices are filed under the United States | Design choice | Like the oil prices held before. They are world markets, so no country is shown as missing them |
+
+## Analyst pack and first audit by a worker, 26 Dec 2026
+
+| Assumption | State | Evidence |
+|---|---|---|
+| Open defect: FRED withdrew old daily energy prices on 16 Sep 2026 | Open | The latest view has no value for 1,768 days of `DHHNGSP` (1997 to 2011), 686 of `DCOILWTICO` and 882 of `DCOILBRENTEU` (both 1990 to 2015). Each day had a price until 15 Sep 2026 in the stored vintages. The producer, the EIA, refused the comparison (403), so whether it still publishes them is not known. Until then a chart or a backtest over those years has holes |
+| A note about missing periods is not a reason for a late start | Convention | 27 late series carried only a note such as "Only year ends to 1999"; the coverage pack no longer counts it as a start reason (rule 40) |
+| 96 late starts have an audit finding but no declaration | Open | Listed as `NOT DECLARED` by `analyst-pack --coverage`; the start was looked at on 25 Dec 2026 and rule 41 still wants what the source offers |
+| `WB_TRD_KHM` starts in 1993 but its declaration says 1960 | Open | The start-date audit says the World Bank has 1960 to 1970 and then nothing until 1993: load the early years or correct the record |
+| Three recorded notes do not explain the gap beside them | Open | `ABS_GFS_GROSS_DEBT` (2017 to 2019), `STATCAN_JOB_VACANCIES` (Apr to Sep 2020) and `SNB_BILL_3M` (1992 to 1993): the notes are about the start or the join (rule 40) |
