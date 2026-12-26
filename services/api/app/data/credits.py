@@ -66,6 +66,7 @@ CREDITS: dict[str, Credit] = {
         "This work includes Stats NZ's data which are licensed by Stats NZ for reuse under the "
         "Creative Commons Attribution 4.0 International licence.",
     ),
+    "National Bank of Ukraine": Credit("NBU", "https://bank.gov.ua/en/statistic/nbusurvey"),
     "Census and Statistics Department (C&SD)": Credit("C&SD", "https://www.censtatd.gov.hk"),
     "Hong Kong Monetary Authority (HKMA)": Credit("HKMA", "https://apidocs.hkma.gov.hk"),
     "Sveriges Riksbank": Credit("Riksbank", "https://www.riksbank.se/en-gb/statistics/"),

@@ -39,6 +39,7 @@ from app.data.reserves_ids import FRED_RESERVES, IMF_RESERVES
 from app.data.sg_ids import SG_SERIES
 from app.data.snb_ids import SNB_SERIES
 from app.data.statcan_ids import STATCAN_SERIES
+from app.data.ua_ids import UA_SERIES
 from app.data.worldbank_ids import WB_SERIES
 
 # Series id -> (unit kind, ISO currency or None for dimensionless).
@@ -161,6 +162,14 @@ SERIES_UNITS: dict[str, tuple[str, str | None]] = {
     "OECD_BCI_ISR": ("index", None),  # Index, long-term average = 100
     "OECD_BCI_COL": ("index", None),  # Index, long-term average = 100
     "OECD_BCI_CHN": ("index", None),  # Index, long-term average = 100
+    "OECD_BCI_USA": ("index", None),  # Index, long-term average = 100
+    "OECD_BCI_CHL": ("index", None),  # Index, long-term average = 100
+    "OECD_CCI_CHL": ("index", None),  # Index, long-term average = 100
+    "OECD_CCI_COL": ("index", None),  # Index, long-term average = 100
+    "OECD_CLI_BRA": ("index", None),  # Index, long-term average = 100
+    "OECD_CLI_ZAF": ("index", None),  # Index, long-term average = 100
+    "OECD_CLI_IDN": ("index", None),  # Index, long-term average = 100
+    "OECD_CLI_ESP": ("index", None),  # Index, long-term average = 100
     "OECD_CCI_CHN": ("index", None),  # Index, long-term average = 100
     "OECD_CCI_IND": ("index", None),  # Index, long-term average = 100
     "OECD_CCI_ZAF": ("index", None),  # Index, long-term average = 100
@@ -341,7 +350,8 @@ SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in HK_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in SG_SERIES}
 SERIES_UNITS |= {p.id: (p.unit_kind, p.currency) for p in IMF_FLOW_SERIES}
 SERIES_UNITS |= {n.id: (n.unit_kind, n.currency) for n in NZ_SERIES}
-SERIES_UNITS |= {s.id: ("rate_percent", None) for s in BOC_SERIES}
+SERIES_UNITS |= {u.id: ("index", None) for u in UA_SERIES}
+SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in BOC_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in ABS_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in RBA_SERIES}
 SERIES_UNITS[ECB_RESERVES_XGOLD.id] = ("amount_currency", "USD")

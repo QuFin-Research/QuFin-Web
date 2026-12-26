@@ -48,6 +48,15 @@ PENDING_SERIES: dict[str, str] = {
         "Brazil's unemployment rate is produced by IBGE, and the central bank's open data portal "
         "does not list it. IBGE's terms could not be read (its site refused, 24 Dec 2026)."
     ),
+    "STATCAN_NEW_HOME_SALES": (
+        "Canada Mortgage and Housing Corporation's data, under its own licence agreement. Its site "
+        "refused QuFin (26 Dec 2026), so the terms are not read."
+    ),
+    "OECD_BCI_USA": (
+        "The OECD builds this from the ISM manufacturing survey, which is proprietary: turned back "
+        "into a PMI it gives ISM's own figures, such as 29.4 for May 1980 (compared 26 Dec 2026). "
+        "Needs a licence from ISM for commercial use."
+    ),
     "RIKSBANK_GVB_2Y": _REFINITIV,
     "RIKSBANK_TB_3M": _REFINITIV,
     **{s.id: _PINK_SHEET for s in PRICE_SERIES},

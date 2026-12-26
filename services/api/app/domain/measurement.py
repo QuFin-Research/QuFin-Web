@@ -52,6 +52,7 @@ ORIGINAL_PRODUCERS = frozenset(
         "riksbank",
         "bundesbank",
         "nbs",
+        "nbu",
     }
 )
 

@@ -46,9 +46,11 @@ def test_a_weak_proxy_sits_under_its_own_canadian_concept_and_names_what_it_stan
 
 def test_the_gap_a_weak_proxy_stands_in_for_stays_a_gap_and_says_so(db_session):
     cells = coverage_matrix.build(db_session)
-    gap = next(c for c in cells if c.iso3 == "CAN" and c.concept_key == "new_home_sales")
+    gap = next(
+        c for c in cells if c.iso3 == "CAN" and c.concept_key == "commercial_property_prices"
+    )
     assert gap.status == "GAP" and gap.match_quality == "GAP"
-    assert "STATCAN_NEW_HOUSING_PRICES" in gap.match_note
+    assert "STATCAN_COMMERCIAL_CONSTRUCTION_PRICES" in gap.match_note
 
 
 def test_every_recorded_history_limit_is_a_catalogued_series_with_a_stated_reason():

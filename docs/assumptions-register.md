@@ -1476,3 +1476,39 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
 | Iran's debt rises from 11 to 46% of GDP in 2015 and 2016 because arrears were counted | Verified in part | The IMF's visit statement of October 2016 speaks of 40% once arrears are recognised. Read as a search extract: the IMF's site refuses QuFin |
 | Other large jumps are real events | Open | Currency falls (Argentina, Russia, Ukraine, Ghana, Nigeria 1999), debt relief (Congo, Cameroon, Serbia), wars (Kuwait, Ukraine), 2009 and 2020. Judged from exchange rates and the IMF's older debt table, not from a document for each |
 | Eight series with an unexplained jump are not loaded | Open | `HELD_BACK` in `imf_outlook_ids.py` |
+
+## Business confidence and leading indicators, 27 Dec 2026
+
+| Statement | Status | Evidence |
+|---|---|---|
+| The OECD's US business confidence is the ISM manufacturing survey | Verified | The OECD's US balance turned back into a PMI (half the balance plus 50) gives 29.4 for May 1980 and 41.5 for April 2020, ISM's published figures. So the series is tagged License |
+| Canada is not missing | Verified | `OECD_BCI_BALANCE_CAN` is held from 1998 Q3. The OECD has no monthly version |
+| US consumer confidence from the OECD is not loaded | Decision | It is built from the Michigan survey, already stored (rule 16) |
+| Russia's two OECD surveys are not loaded | Verified | Business confidence stopped in January 2022 and consumer confidence in May 2023 |
+| Hong Kong's 2009 to 2011 quarters come from twelve press releases | Verified | Better minus worse, all surveyed sectors. The releases equal the table in the five shared quarters compared (2012 Q1 to 2013 Q1), and the table's balance is better minus worse in all 60 quarters |
+| Hong Kong cannot start earlier | Verified in part | The releases read for 2007 Q4 to 2008 Q4 give words, not percentages. The full survey reports were not read |
+| Ukraine's index starts in 2008 Q2 because one of its five questions does | Verified | Recomputed from the five questions, equal in all 74 quarters |
+| Hong Kong and Ukraine are close matches, not the same measure | Decision | Both cover all sectors and look ahead; the shared series is manufacturing (rule 18) |
+
+Looked for and not loaded, 27 Dec 2026:
+
+| Economy | What exists | Why not |
+|---|---|---|
+| Malaysia | Confidence indicator, quarterly (Department of Statistics) | Published in PDF statements only; the latest shows two years, no table file found |
+| Russia | Business climate indicator, monthly (Bank of Russia) | No data file found on its page |
+| Saudi Arabia | Business confidence index, monthly (GASTAT) | The site refused QuFin's client |
+| Argentina | Business tendency survey, monthly (INDEC) | The site did not answer |
+| Nigeria | Business expectations survey (Central Bank) | PDF reports only |
+| Iceland, Armenia, Uzbekistan | Quarterly surveys | PDF reports, or the site did not answer |
+| Azerbaijan, Moldova, Ghana, Kenya, Egypt | Nothing found | Web search only |
+| Belarus | Survey stopped in 2014 | Discontinued |
+
+## Canada's four open indicators, 27 Dec 2026
+
+| Statement | Status | Evidence |
+|---|---|---|
+| Canada's factory prices are not missing | Verified | `STATCAN_IPPI` (table 18-10-0265-01) is held from 1990, under industrial producer prices, the measure the US holds as `PPIIDC`. The row "producer prices" is US final demand, which Canada does not publish |
+| Canada has a financial stress index | Verified | The Bank of Canada's own (`FVI_FSI_CAN`), monthly from January 1981, no month missing |
+| The stress index's publication day is not stated | Convention | November 2026 was there on 26 December. Dated the 10th of the second month after (rule 9) |
+| New homes sold and finished are a close match for US new home sales | Decision | Both count newly built homes sold. Canada counts them when finished, detached and semi-detached, in metropolitan areas; the US counts signed contracts |
+| Canada has no commercial property price index | Verified in part | Table 18-10-0276-01 is a building cost index that stopped in 2024 Q2. No table on commercial property prices was found in Statistics Canada's full list, and the BIS has none for Canada. The gap stays, with building costs as a weak stand-in |

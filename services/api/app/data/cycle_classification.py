@@ -41,6 +41,7 @@ from app.data.reserves_ids import RESERVES
 from app.data.sg_ids import SG_SERIES
 from app.data.snb_ids import SNB_SERIES
 from app.data.statcan_ids import STATCAN_SERIES
+from app.data.ua_ids import UA_SERIES
 from app.data.worldbank_ids import WB_SERIES
 
 Cycle = Literal["leading", "coincident", "lagging"]
@@ -160,6 +161,7 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     **{s.id: (s.cycle, s.cycle_reason) for s in SG_SERIES},
     **{p.id: (p.cycle, p.cycle_reason) for p in IMF_FLOW_SERIES},
     **{n.id: (n.cycle, n.cycle_reason) for n in NZ_SERIES},
+    **{u.id: ("leading", "Firms' expectations turn before their output does.") for u in UA_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in BOC_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in ABS_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in RBA_SERIES},

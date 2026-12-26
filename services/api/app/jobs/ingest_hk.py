@@ -32,6 +32,16 @@ def release_date(spec: HkSeries, period: date) -> date:
     return due
 
 
+def joined(
+    spec: HkSeries, observations: list[tuple[date, float]], start: date
+) -> list[tuple[date, float]]:
+    """The older periods from `start`, then the table, which wins every period it holds."""
+    if not observations:
+        return observations
+    first = min(p for p, _ in observations)
+    return [(p, v) for p, v in spec.older if start <= p < first] + observations
+
+
 def ingest(
     client: CensTatdClient | HkmaClient,
     session: Session,
@@ -53,6 +63,7 @@ def ingest(
                 observations = client.series(
                     spec.locator, spec.freq, spec.sv, spec.sv_desc, spec.extra, first
                 )
+                observations = joined(spec, observations, first)
             else:
                 observations = client.series(spec.locator, spec.sv, first)
             meta = SeriesMeta(
