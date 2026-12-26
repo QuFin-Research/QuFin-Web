@@ -23,6 +23,7 @@ class CommodityView:
     gaps: tuple[str, ...] = ()
 
 
+DOLLAR_INDEX = "DTWEXBGS"  # the Federal Reserve's broad, trade-weighted index
 _DOLLAR = ("trade_weighted_currency", "USA")
 _REAL_YIELD = ("real_yield_10y", "USA")
 _CHINA = (("industrial_production", "CHN"), ("real_gdp", "CHN"))

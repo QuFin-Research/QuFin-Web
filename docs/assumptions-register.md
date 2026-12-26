@@ -1441,3 +1441,14 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
 | `HKMA_HIBOR_3M` stands for the 3-month yield | Close proxy | It is an interbank rate and the US side is a Treasury bill; it had no note and now has one (rule 39) |
 | Stocks are compared with the mean of the nearest week in each of the last five years | Convention | Five values are needed, within four days of the date; otherwise it is left out |
 | The indicators watched beside each commodity are a choice, not a finding | Convention | `app/data/market_views.py`; no test of cause has been made |
+
+## Fundamental and scorecard packs, 26 Dec 2026
+
+| Assumption | State | Evidence |
+|---|---|---|
+| The replay store gives the same scores as the database | Verified | 30 readings from 2012 to 2026, seen and complete, every indicator identical; held by `tests/test_quant_pack.py` |
+| The scorecard is tested against the broad dollar index only, overall score, 1 and 3 months | Convention | Fixed before the result was read. Two tests in all; a new one is added here first. Results are private (rule 20) |
+| Results that share months count once | Convention | A 3-month test has a third as many separate results; the margin uses that number |
+| Past scores use today's recipe | Open | It was written knowing those years, so they are not a record of forecasts. Only live snapshots are (`score_snapshots`) |
+| Economies are placed only with the same publisher, unit, frequency, adjustment and period | Convention | At least eight; the euro area is left out (rule 23) |
+| Reserves in months of imports need reserves and quarterly imports in dollars | Convention | Held for 14 economies; reserves can exclude gold |
