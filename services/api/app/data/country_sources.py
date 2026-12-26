@@ -112,7 +112,14 @@ _SOURCES: tuple[CountrySources, ...] = (
             "free_key",
             "QUFIN_DESTATIS_API_KEY",
         ),
-        _p("Deutsche Bundesbank", "https://api.statistiken.bundesbank.de", "keyless"),
+        _p(
+            "Deutsche Bundesbank",
+            "https://api.statistiken.bundesbank.de",
+            "keyless",
+            terms=date(2026, 12, 26),
+            verified=date(2026, 12, 26),
+            note="connector `bundesbank` (SDMX CSV); in use: 2-year Federal securities yield",
+        ),
     ),
     CountrySources(
         "ITA",
@@ -205,7 +212,15 @@ _SOURCES: tuple[CountrySources, ...] = (
     ),
     CountrySources(
         "CHN",
-        _p("National Bureau of Statistics", "https://data.stats.gov.cn", "bulk_file"),
+        _p(
+            "National Bureau of Statistics",
+            "https://www.stats.gov.cn/english/PressRelease/",
+            "bulk_file",
+            terms=date(2026, 12, 26),
+            verified=date(2026, 12, 26),
+            note="connector `nbs` reads the monthly release pages; its database "
+            "(data.stats.gov.cn) refuses automated requests; in use: output growth, retail sales",
+        ),
         _p("People's Bank of China", "http://www.pbc.gov.cn", "bulk_file"),
     ),
     CountrySources(
@@ -303,9 +318,11 @@ _ADDED_SOURCES = (
         _p(
             "Sveriges Riksbank",
             "https://api.riksbank.se",
-            "free_key",
-            "QUFIN_RIKSBANK_API_KEY",
-            note=_FROM_TABLE,
+            "keyless",
+            terms=date(2026, 12, 26),
+            verified=date(2026, 12, 26),
+            note="connector `riksbank` (JSON), a key only raises the call limit; in use: 2-year "
+            "government bond yield",
         ),
     ),
     CountrySources(

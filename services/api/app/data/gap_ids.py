@@ -117,6 +117,13 @@ FRED_ADDITIONS = (
         "IRLTLT01NZM156N", "NZ", "markets", "yield_10y", "rate_percent", None, "leading",
         "Bond yields price expected growth and policy before they show in the data.", "diff",
     ),
+    *(
+        FredAddition(
+            f"IRLTLT01{iso2}M156N", iso2, "markets", "yield_10y", "rate_percent", None, "leading",
+            "Bond yields price expected growth and policy before they show in the data.", "diff",
+        )
+        for iso2 in ("NO", "KR", "ZA")
+    ),
     FredAddition(
         "IR3TIB01NZM156N", "NZ", "markets", "yield_3m", "rate_percent", None, "leading",
         "Short rates follow policy, which moves ahead of growth.", "diff",
@@ -938,6 +945,7 @@ class OecdFlowSeries:
     change: Literal["pct", "diff"]
     release: str
     frequency: Literal["Monthly", "Quarterly"] = "Quarterly"
+    published_as_change: bool = False  # already a growth rate: never changed again
 
 
 # Batch C, 22 Nov 2026: the OECD's quarterly national accounts (real GDP, chained volumes,
@@ -1184,9 +1192,23 @@ INDIA_FLOWS: tuple[OecdFlowSeries, ...] = (
         "OECD Composite leading indicators", "Monthly",
     ),
 )  # fmt: skip
+# China, 26 Dec 2026: the growth rate the statistics office publishes, not the OECD's amounts. The
+# amounts begin in 2011 and change price basis in 2026 without the earlier years being restated:
+# they give 9.5% growth for the first quarter of 2026 where 5.0% is published.
+CHINA_FLOWS: tuple[OecdFlowSeries, ...] = (
+    OecdFlowSeries(
+        "OECD_GDP_YOY_CHN", "CN", "OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA,",
+        "Q.Y.CHN.S1.S1.B1GQ._Z._Z._Z.PC.L.GY.T0102",
+        "Real GDP, growth on the same quarter of the previous year, CHN",
+        "Percentage change", _SA, "real_gdp", "growth", "rate_percent", None, "coincident",
+        "Output is the cycle itself: real GDP moves with it.", "diff",
+        "OECD Quarterly national accounts", published_as_change=True,
+    ),
+)  # fmt: skip
 OECD_FLOW_SERIES: tuple[OecdFlowSeries, ...] = (
     *_OECD_FLOW_READY,
     *INDIA_FLOWS,
+    *CHINA_FLOWS,
     *(
         OecdFlowSeries(
             f"OECD_BOP_{part}_{area}",

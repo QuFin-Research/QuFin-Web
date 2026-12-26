@@ -18,12 +18,14 @@ from app.data.bea_ids import BEA_COUNTRY, BEA_HISTORY_START, BEA_SERIES
 from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES, MEASURES, NEW_CODES
 from app.data.boc_ids import BOC_COUNTRY, BOC_SERIES
 from app.data.boe_ids import BOE_COUNTRY, BOE_SERIES
+from app.data.cb_yield_ids import CB_YIELDS
 from app.data.census_ids import CENSUS_COUNTRY, CENSUS_HISTORY_START, CENSUS_SERIES
 from app.data.cycle_classification import QUFIN_CYCLE
 from app.data.ecb_bop_ids import ECB_BOP
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
 from app.data.estat_ids import ESTAT_COUNTRY, ESTAT_SERIES
 from app.data.fso_ids import FSO_COUNTRY, FSO_SERIES
+from app.data.fx_ids import FX_RATES
 from app.data.gap_ids import (
     BCB_COUNTRY,
     BCB_SERIES,
@@ -44,6 +46,7 @@ from app.data.imf_flow_ids import IMF_FLOW_SERIES
 from app.data.macro_ids import IMF_CPI, MACRO_COUNTRY, OECD_MACRO
 from app.data.mlit_ids import MLIT_COUNTRY, MLIT_SERIES
 from app.data.mof_ids import MOF_COUNTRY, MOF_SERIES
+from app.data.nbs_ids import NBS_COUNTRY, NBS_SERIES
 from app.data.nz_ids import NZ_COUNTRY, NZ_SERIES
 from app.data.reserves_ids import FRED_RESERVES, RESERVES
 from app.data.sg_ids import SG_COUNTRY, SG_SERIES
@@ -108,6 +111,9 @@ class CatalogSeries:
         "snb",
         "censtatd",
         "hkma",
+        "riksbank",
+        "bundesbank",
+        "nbs",
     ]
     country: str
     dimension: Dimension
@@ -595,6 +601,31 @@ _DECLARED: tuple[CatalogSeries, ...] = (
         CatalogSeries(
             s.id,
             s.source,
+            s.country,
+            s.dimension,
+            s.cycle,
+            change="diff",
+            history_start=HISTORY_START,
+        )
+        for s in CB_YIELDS
+    ),
+    *(
+        CatalogSeries(
+            s.id,
+            "nbs",
+            NBS_COUNTRY,
+            s.dimension,
+            s.cycle,
+            change=s.change,
+            published_as_change=s.published_as_change,
+            history_start=HISTORY_START,
+        )
+        for s in NBS_SERIES
+    ),
+    *(
+        CatalogSeries(
+            s.id,
+            s.source,
             HK_COUNTRY,
             s.dimension,
             s.cycle,
@@ -745,6 +776,7 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             o.dimension,
             o.cycle,
             change=o.change,
+            published_as_change=o.published_as_change,
             history_start=HISTORY_START,
         )
         for o in OECD_FLOW_SERIES
@@ -819,6 +851,7 @@ _DECLARED: tuple[CatalogSeries, ...] = (
     _us("DEXUSNZ", "markets", market=True),  # NZDUSD
     _us("DEXCAUS", "markets", market=True),  # USDCAD
     _us("DEXSZUS", "markets", market=True),  # USDCHF
+    *(_us(f.id, "markets", market=True) for f in FX_RATES),  # the other H.10 currencies
     # EIA spot prices (public domain).
     _us("DCOILWTICO", "markets", market=True),  # WTI, Cushing
     _us("DCOILBRENTEU", "markets", market=True),  # Brent, Europe

@@ -20,11 +20,13 @@ from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES
 from app.data.boc_ids import BOC_SERIES
 from app.data.boe_ids import BOE_SERIES
+from app.data.cb_yield_ids import CB_YIELDS
 from app.data.census_ids import CENSUS_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
 from app.data.estat_ids import ESTAT_SERIES
 from app.data.fso_ids import FSO_SERIES
+from app.data.fx_ids import FX_RATES
 from app.data.gap_ids import (
     BCB_COUNTRY,
     BCB_SERIES,
@@ -41,6 +43,7 @@ from app.data.macro_catalog import BY_ID, OECD_SERIES
 from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
+from app.data.nbs_ids import NBS_COUNTRY, NBS_SERIES
 from app.data.nz_ids import NZ_SERIES
 from app.data.reserves_ids import RESERVES
 from app.data.sg_ids import SG_SERIES
@@ -655,6 +658,7 @@ CONCEPTS: dict[str, Concept] = {
     "fx_nzdusd": Concept("NZD/USD", "US dollars per New Zealand dollar."),
     "fx_usdcad": Concept("USD/CAD", "Canadian dollars per US dollar."),
     "fx_usdchf": Concept("USD/CHF", "Swiss francs per US dollar."),
+    **{f.concept: Concept(f.pair, f.explanation) for f in FX_RATES},
     "crude_oil_wti": Concept("WTI Crude Oil", "US benchmark crude price at Cushing, Oklahoma."),
     "crude_oil_brent": Concept("Brent Crude Oil", "International benchmark crude price."),
     "natural_gas": Concept("Natural Gas (Henry Hub)", "US benchmark natural gas price."),
@@ -897,6 +901,9 @@ SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MLIT_SERIES}
 SERIES_CONCEPTS |= {("CA", s.id): s.concept for s in STATCAN_SERIES}
 SERIES_CONCEPTS |= {("CH", s.id): s.concept for s in FSO_SERIES}
 SERIES_CONCEPTS |= {("CH", s.id): s.concept for s in SNB_SERIES}
+SERIES_CONCEPTS |= {(s.country, s.id): s.concept for s in CB_YIELDS}
+SERIES_CONCEPTS |= {(NBS_COUNTRY, s.id): s.concept for s in NBS_SERIES}
+SERIES_CONCEPTS |= {("US", f.id): f.concept for f in FX_RATES}
 SERIES_CONCEPTS |= {("HK", s.id): s.concept for s in HK_SERIES}
 SERIES_CONCEPTS |= {("SG", s.id): s.concept for s in SG_SERIES}
 SERIES_CONCEPTS |= {(p.country, p.id): p.concept for p in IMF_FLOW_SERIES}
@@ -1072,11 +1079,13 @@ COMPARED_AS: dict[str, str] = {
         "exclude gold, as the IMF's and FRED's do"
     ),
     "industrial_production": (
-        "Year-on-year change: the US index is 2017=100, Eurostat's is 2021=100"
+        "Year-on-year change: the US index is 2017=100, Eurostat's is 2021=100. China publishes "
+        "the growth rate itself, for enterprises above a sales threshold"
     ),
     "real_gdp": (
         "Year-on-year growth: each country's real GDP is an amount in its own currency and chained "
-        "base year, and the US series is a seasonally adjusted annual rate"
+        "base year, and the US series is a seasonally adjusted annual rate. China's is the growth "
+        "rate its statistics office publishes"
     ),
     "central_bank_balance_sheet": (
         "Year-on-year change: the US series is an amount in dollars, the BIS series of the other "

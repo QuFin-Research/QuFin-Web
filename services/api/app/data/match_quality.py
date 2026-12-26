@@ -843,6 +843,21 @@ HISTORY_NOTES.update(
             )
             for series_id, gap in _SIC.items()
         },
+        "DEXMXUS": (
+            "Starts 8 November 1993: the Federal Reserve's own history table for the Mexican peso "
+            "begins that day. Monthly averages before it are another frequency, not joined."
+        ),
+        "DEXBZUS": (
+            "Starts 2 January 1995: the Federal Reserve's own history table marks every earlier "
+            "day as no data for the Brazilian real."
+        ),
+        "IRLTLT01KRM156N": (
+            "Starts October 2000: South Korea first issued 10-year Treasury bonds in 2000."
+        ),
+        "BBK_YIELD_2Y": (
+            "Starts 7 August 1997, the Bundesbank's first daily curve. It holds month-end figures "
+            "from 1972, another frequency, not joined."
+        ),
         "SNB_BILL_3M": (
             "The Swiss National Bank's portal starts January 1992. 1990 and 1991 are from its own "
             "historical workbook, equal in all 184 shared months."
@@ -1065,5 +1080,23 @@ HISTORY_NOTES.update(
         f"ESTAT_PPI_{geo}": _ppi_note(geo, first)
         for first, geos in _PPI_START.items()
         for geo in geos
+    }
+)
+HISTORY_NOTES.update(
+    {
+        "OECD_GDP_YOY_CHN": (
+            "Starts 1993 Q1: the statistics office says its quarterly GDP is comparable from the "
+            "first quarter of 1992, so growth on a year earlier begins in 1993 (read 26 Dec 2026)."
+        ),
+        "NBS_INDUSTRIAL_OUTPUT_YOY": (
+            "Starts January 1999. This group of firms, those above a sales threshold, was defined "
+            "in 1998 (yearbook 2012), so growth on a year earlier begins in 1999. January is empty "
+            "in most years: the office publishes January and February together, held in February."
+        ),
+        "NBS_RETAIL_SALES": (
+            "Starts January 1993: earlier figures measure retail sales of commodities, another "
+            "definition (yearbook 2009). January and February are published as one sum since "
+            "2012 and split here into equal halves."
+        ),
     }
 )

@@ -30,6 +30,16 @@ _CURRENCIES = (
     ("canadian dollar", "CAD"),
     ("japanese yen", "JPY"),
     ("swiss franc", "CHF"),
+    ("swedish kron", "SEK"),
+    ("norwegian kron", "NOK"),
+    ("danish kron", "DKK"),
+    ("chinese yuan", "CNY"),
+    ("indian rupee", "INR"),
+    ("mexican peso", "MXN"),
+    ("brazilian real", "BRL"),
+    ("south african rand", "ZAR"),
+    ("south korean won", "KRW"),
+    ("malaysian ringgit", "MYR"),
     ("hong kong dollar", "HKD"),
     ("singapore dollar", "SGD"),
     ("u.s. dollar", "USD"),
@@ -75,6 +85,8 @@ def _national_amount(text: str, country: str) -> str | None:
     """Amounts in a country currency the source names as national or domestic."""
     if re.search(r"yen", text):
         return "JPY"
+    if _AMOUNT_OF.match(text) and text.endswith(" of chinese yuan"):
+        return "CNY"
     if _POUNDS.match(text):
         return "GBP"
     if "national currency" in text or ("domestic currency" in text and _AMOUNT_OF.match(text)):

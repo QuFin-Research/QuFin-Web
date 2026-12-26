@@ -43,6 +43,20 @@ MOF_SERIES: tuple[MofSeries, ...] = (
         "diff",
         "MoF JGB interest rates",
     ),
+    MofSeries(
+        "MOF_JGB_10Y",
+        "10Y",
+        "Daily",
+        "Japanese government bond benchmark yield, 10-year (interest rate table)",
+        "Percent per annum",
+        "yield_10y",
+        "policy",
+        "rate_percent",
+        "leading",
+        "Bond yields price expected growth and policy before they show in the data.",
+        "diff",
+        "MoF JGB interest rates",
+    ),
     # The quarterly estimate of Japan's international investment position (billions of yen,
     # unadjusted stocks), end of March 2015 to end of September 2026 on 16 Dec 2026. The
     # Ministry's file starts in 2015; the Bank of Japan holds 2014 too (`earlier`), equal to the

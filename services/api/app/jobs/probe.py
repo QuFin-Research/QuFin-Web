@@ -9,47 +9,68 @@ from dataclasses import dataclass
 from datetime import date
 
 from app.connectors.bis import BisClient
+from app.connectors.boe_yields import BoeYieldClient
+from app.connectors.bundesbank import BundesbankClient
 from app.connectors.censtatd import CensTatdClient
 from app.connectors.eurostat import EurostatClient
 from app.connectors.fred import FredClient
 from app.connectors.hkma import HkmaClient
 from app.connectors.imf import ImfClient
+from app.connectors.mof import MofClient
+from app.connectors.nbs import NbsClient
 from app.connectors.oecd import OecdClient
+from app.connectors.riksbank import RiksbankClient
 from app.connectors.singstat import SingStatClient
 from app.connectors.snb import SnbClient
 from app.connectors.statsnz import StatsNzClient
 from app.data.bis_ids import BIS_SERIES, MEASURES
+from app.data.boe_ids import BOE_BY_ID
+from app.data.cb_yield_ids import CB_YIELD_BY_ID
+from app.data.fx_ids import FX_BY_ID
 from app.data.gap_ids import EUROSTAT_BY_ID, FRED_ADDITION_BY_ID, OECD_FLOW_BY_ID
 from app.data.hk_ids import HK_BY_ID
 from app.data.imf_flow_ids import IMF_FLOW_BY_ID
+from app.data.mof_ids import MOF_BY_ID
+from app.data.nbs_ids import NBS_BY_ID, NBS_RELEASES
 from app.data.nz_ids import NZ_BY_ID
 from app.data.sg_ids import SG_BY_ID
 from app.data.snb_ids import SNB_BY_ID
 from app.domain.intake import DEFAULT_START, missing_periods
 from app.jobs.ingest_eurostat import joined_series
 from app.jobs.ingest_national import singapore_observations
+from app.jobs.ingest_nbs import observations as nbs_observations
 from app.jobs.older_history import older_from_fred
 
 PROBE_SOURCES = (
     "bis",
+    "boe",
+    "bundesbank",
     "censtatd",
     "eurostat",
     "fred",
     "hkma",
     "imf",
+    "mof",
+    "nbs",
     "oecd",
+    "riksbank",
     "singstat",
     "snb",
     "statsnz",
 )
 type ProbeClient = (
     BisClient
+    | BoeYieldClient
+    | BundesbankClient
     | CensTatdClient
     | EurostatClient
     | FredClient
     | HkmaClient
     | ImfClient
+    | MofClient
+    | NbsClient
     | OecdClient
+    | RiksbankClient
     | SingStatClient
     | SnbClient
     | StatsNzClient
@@ -95,8 +116,16 @@ def source_of(series_id: str) -> str | None:
         return "statsnz"
     if series_id in IMF_FLOW_BY_ID:
         return "imf"
-    if series_id in FRED_ADDITION_BY_ID:
+    if series_id in FRED_ADDITION_BY_ID or series_id in FX_BY_ID:
         return "fred"
+    if series_id in NBS_BY_ID:
+        return "nbs"
+    if series_id in CB_YIELD_BY_ID:
+        return CB_YIELD_BY_ID[series_id].source
+    if series_id in BOE_BY_ID and BOE_BY_ID[series_id].months is not None:
+        return "boe"
+    if series_id in MOF_BY_ID and MOF_BY_ID[series_id].kind == "jgb":
+        return "mof"
     if series_id in EUROSTAT_BY_ID:
         return "eurostat"
     if series_id in BIS_SERIES:
@@ -132,8 +161,29 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
         obs = older_from_fred(series_id)
         obs += client.series(nz.file, nz.reference, nz.frequency, None, nz.member)
         return summarise(obs, nz.frequency)
-    if isinstance(client, FredClient) and series_id in FRED_ADDITION_BY_ID:
-        latest = {v.period: v.value for v in client.vintages(series_id) if v.value is not None}
+    if isinstance(client, NbsClient) and series_id in NBS_BY_ID:
+        kind = NBS_BY_ID[series_id].kind
+        merged = dict(older_from_fred(series_id))
+        merged |= dict(
+            nbs_observations(kind, client.releases(kind, DEFAULT_START, NBS_RELEASES[kind]))
+        )
+        return summarise(sorted(merged.items()), "Monthly")
+    if isinstance(client, RiksbankClient | BundesbankClient) and series_id in CB_YIELD_BY_ID:
+        cb = CB_YIELD_BY_ID[series_id]
+        # The Riksbank needs a range: its database starts after 1950.
+        return summarise(client.series(cb.code, date(1950, 1, 1), date.today()), cb.frequency)
+    if isinstance(client, BoeYieldClient) and series_id in BOE_BY_ID:
+        months = BOE_BY_ID[series_id].months
+        if months is not None:
+            return summarise(client.nominal_spot(months, _EARLIEST), "Daily")
+    if isinstance(client, MofClient) and series_id in MOF_BY_ID:
+        return summarise(client.jgb_yield(MOF_BY_ID[series_id].column, _EARLIEST), "Daily")
+    if isinstance(client, FredClient) and (
+        series_id in FRED_ADDITION_BY_ID or series_id in FX_BY_ID
+    ):
+        # The newest vintage decides: a value the publisher has since withdrawn is not offered.
+        newest = {v.period: v.value for v in client.vintages(series_id)}
+        latest = {p: v for p, v in newest.items() if v is not None}
         frequency = client.series(series_id).frequency.split(",")[0]  # "Quarterly, End of Period"
         return summarise(sorted(latest.items()), frequency)
     if isinstance(client, EurostatClient) and series_id in EUROSTAT_BY_ID:

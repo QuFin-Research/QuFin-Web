@@ -92,6 +92,14 @@ def test_the_two_year_column_is_found_by_its_months_and_blank_days_are_skipped()
     assert out == [(date(2026, 12, 1), 4.25), (date(2026, 12, 3), 4.5)]
 
 
+def test_the_ten_year_column_comes_from_the_full_curve_in_years():
+    rows = [["Maturity"], ["years:", 0.5, 2, 10], [46357, 4.3, 4.7, 5.1], [46358, 4.3, 4.7, None]]
+    book = workbook(rows, sheet="4. spot curve")
+    assert spot_column(book, 120) == [(date(2026, 12, 1), 5.1)]
+    with pytest.raises(BoeYieldError):
+        spot_column(book, 24)  # the two-year point is read from the short-end sheet only
+
+
 def test_a_workbook_without_the_curve_sheet_or_the_maturity_is_an_error():
     with pytest.raises(BoeYieldError):
         spot_column(workbook(ROWS, sheet="info"), 24)

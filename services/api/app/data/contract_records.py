@@ -125,6 +125,27 @@ BREAKS: tuple[Break, ...] = (
         "than 1.0% in the first 60 shared months. No change is calculated across it.",
     ),
     Break(
+        "NBS_RETAIL_SALES",
+        date(2025, 1, 1),
+        "base revision",
+        "NBS monthly releases, amounts and growth compared on 2026-12-26",
+        "The office lowered its 2024 figures by about 0.9% without publishing them by month: its "
+        "2025 growth rates are about one point higher than these amounts give.",
+    ),
+    *(
+        Break(
+            "NBS_INDUSTRIAL_OUTPUT_YOY",
+            date(year, 1, 1),
+            "scope change",
+            "NBS China Statistical Yearbook 2012, industry notes, read on 2026-12-26",
+            text,
+        )
+        for year, text in (
+            (2007, "State firms with sales of 5 million yuan or less leave the group."),
+            (2011, "The sales threshold rises from 5 to 20 million yuan."),
+        )
+    ),
+    Break(
         "ESTAT_EMP_RO",
         date(2002, 1, 1),
         "method change",
@@ -443,13 +464,29 @@ BREAKS: tuple[Break, ...] = (
         "RBA retired history file f01dhist, then the current table F1",
         "Same series id; no difference found where the files meet.",
     ),
-    Break(
-        "BOE_GLC_NOM_2Y",
-        date(2026, 12, 18),
-        "provider change",
-        "Bank of England gilt nominal spot curve: the Bank changes its market data provider "
-        "(Bloomberg and Tradeweb to LSEG and Tullett Prebon) from the curve of 18 Dec 2026",
-        "The Bank states the curves stay broadly comparable (0.5 to 2 basis points on average).",
+    *(
+        Break(
+            f"BOE_GLC_NOM_{years}Y",
+            date(2026, 12, 18),
+            "provider change",
+            "Bank of England gilt nominal spot curve: the Bank changes its market data provider "
+            "(Bloomberg and Tradeweb to LSEG and Tullett Prebon) from the curve of 18 Dec 2026",
+            "The Bank states the curves stay broadly comparable (0.5 to 2 basis points on "
+            "average).",
+        )
+        for years in (2, 10)
+    ),
+    *(
+        Break(
+            f"SNB_YIELD_{years}Y",
+            date(2025, 8, 1),
+            "measure change",
+            "Swiss National Bank spot rates on Confederation bonds: the 2002 method to July 2025, "
+            "then a new method",
+            "One table from the Bank holds both; it equals the closed table in every month to "
+            "July 2025.",
+        )
+        for years in (2, 10)
     ),
     Break(
         "ABS_TRIMMED_MEAN",

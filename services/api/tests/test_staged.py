@@ -656,7 +656,7 @@ def test_oecd_goods_trade_candidate_keeps_the_usd_million_scale():
 
 
 def test_batch_c_series_are_in_the_catalog_with_a_unit_a_cycle_a_concept_and_a_decision():
-    from app.data.gap_ids import EUROSTAT_SERIES, INDIA_FLOWS, OECD_FLOW_SERIES
+    from app.data.gap_ids import CHINA_FLOWS, EUROSTAT_SERIES, INDIA_FLOWS, OECD_FLOW_SERIES
     from app.data.indicator_concepts import SERIES_CONCEPTS
     from app.data.series_units import SERIES_UNITS
     from app.data.source_baseline import BASELINE
@@ -672,6 +672,7 @@ def test_batch_c_series_are_in_the_catalog_with_a_unit_a_cycle_a_concept_and_a_d
         if not s.id.startswith("OECD_BOP_")
         and s.frequency == "Quarterly"
         and s not in INDIA_FLOWS  # tests/test_india.py
+        and s not in CHINA_FLOWS  # tests/test_china.py
     ]
     assert len(new) == 18 and len(flows) == 18  # New Zealand's GDP left on 24 Dec 2026
     for s in [*new, *flows]:

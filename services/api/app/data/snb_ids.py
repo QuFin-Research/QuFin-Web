@@ -108,5 +108,30 @@ SNB_SERIES: tuple[SnbSeries, ...] = (
         (1, 2),
         "Monthly",
     ),
+    # Month-end spot rates. The cube starts in January 1988, equals the closed cube `rendoblim` (the
+    # 2002 method) in all 451 shared months, and uses a new method from August 2025 (26 Dec 2026).
+    *(
+        SnbSeries(
+            f"SNB_YIELD_{years}Y",
+            "rendeiduebm",
+            ("CHF", f"{years}J"),
+            f"Spot interest rate on Swiss Confederation bonds, {years} years, month-end",
+            "Percent",
+            f"yield_{years}y",
+            "policy",
+            "rate_percent",
+            None,
+            "leading",
+            reason,
+            "diff",
+            "SNB bond yields",
+            (1, 2),
+            "Monthly",
+        )
+        for years, reason in (
+            (2, "The 2-year yield prices the expected policy path ahead of the data."),
+            (10, "Bond yields price expected growth and policy before they show in the data."),
+        )
+    ),
 )
 SNB_BY_ID = {s.id: s for s in SNB_SERIES}

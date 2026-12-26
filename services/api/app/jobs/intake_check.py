@@ -21,7 +21,7 @@ from app.domain.intake import (
     record_problems,
 )
 from app.jobs.probe import PROBE_SOURCES
-from app.stores.macro import MacroObservationRow, MacroSeriesRow
+from app.stores.macro import OPEN_END, MacroObservationRow, MacroSeriesRow
 
 _NOTHING_EARLIER = ("nothing earlier", "no earlier")
 
@@ -92,10 +92,16 @@ def static_problems(
 
 
 def stored_periods(session: Session, series_id: str) -> list[date]:
+    """The periods with a value today. A stored "no value" (a holiday the source lists, or a figure
+    it has withdrawn) is not a held period, as the probe counts it."""
     return sorted(
         session.scalars(
             select(MacroObservationRow.period)
-            .where(MacroObservationRow.series_id == series_id)
+            .where(
+                MacroObservationRow.series_id == series_id,
+                MacroObservationRow.realtime_end == OPEN_END,
+                MacroObservationRow.value.is_not(None),
+            )
             .distinct()
         )
     )
