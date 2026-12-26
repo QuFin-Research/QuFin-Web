@@ -112,7 +112,14 @@ _SOURCES: tuple[CountrySources, ...] = (
             "free_key",
             "QUFIN_DESTATIS_API_KEY",
         ),
-        _p("Deutsche Bundesbank", "https://api.statistiken.bundesbank.de", "keyless"),
+        _p(
+            "Deutsche Bundesbank",
+            "https://api.statistiken.bundesbank.de",
+            "keyless",
+            terms=date(2026, 12, 26),
+            verified=date(2026, 12, 26),
+            note="connector `bundesbank` (SDMX CSV); in use: 2-year Federal securities yield",
+        ),
     ),
     CountrySources(
         "ITA",
@@ -303,9 +310,11 @@ _ADDED_SOURCES = (
         _p(
             "Sveriges Riksbank",
             "https://api.riksbank.se",
-            "free_key",
-            "QUFIN_RIKSBANK_API_KEY",
-            note=_FROM_TABLE,
+            "keyless",
+            terms=date(2026, 12, 26),
+            verified=date(2026, 12, 26),
+            note="connector `riksbank` (JSON), a key only raises the call limit; in use: 2-year "
+            "government bond yield",
         ),
     ),
     CountrySources(

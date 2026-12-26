@@ -66,6 +66,8 @@ CREDITS: dict[str, Credit] = {
     ),
     "Census and Statistics Department (C&SD)": Credit("C&SD", "https://www.censtatd.gov.hk"),
     "Hong Kong Monetary Authority (HKMA)": Credit("HKMA", "https://apidocs.hkma.gov.hk"),
+    "Sveriges Riksbank": Credit("Riksbank", "https://www.riksbank.se/en-gb/statistics/"),
+    "Deutsche Bundesbank": Credit("Bundesbank", "https://statistiken.bundesbank.de"),
     "Reserve Bank of Australia": Credit("RBA", "https://www.rba.gov.au"),
     # Joined series: the older periods come from the Bank's API, whose notice asks for this text.
     "Ministry of Finance, Japan; Bank of Japan": Credit(

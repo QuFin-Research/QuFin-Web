@@ -42,5 +42,7 @@ def older_from_fred(series_id: str, start: date | None = None) -> list[tuple[dat
         raise FredError(f"{series_id}: its older periods need QUFIN_FRED_API_KEY")
     with FredClient(settings.fred_api_key.get_secret_value(), settings.fred_base_url) as client:
         vintages = client.vintages(copy.fred_id, start)
-    latest = {v.period: v.value for v in vintages if v.value is not None}
-    return [(p, v * copy.factor) for p, v in sorted(latest.items()) if p < copy.before]
+    newest = {v.period: v.value for v in vintages}  # a value withdrawn since is not used
+    return [
+        (p, v * copy.factor) for p, v in sorted(newest.items()) if v is not None and p < copy.before
+    ]

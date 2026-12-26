@@ -125,7 +125,10 @@ def test_stock_uses_the_last_rate_on_or_before_the_period_end():
 
 def test_unconvertible_currency_is_logged_and_returns_unusable_points(caplog):
     result = CurrencyService(Store({})).convert_points(
-        [(date(2026, 1, 1), 10.0)], "BRL", "Monthly", is_flow=True
+        [(date(2026, 1, 1), 10.0)],
+        "TRY",
+        "Monthly",
+        is_flow=True,  # not in the Fed's H.10
     )[0]
     assert not result.usable and result.value_usd is None
     assert result.reason and "Rule 37" in result.reason

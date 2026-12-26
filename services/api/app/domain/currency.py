@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 
+from app.data.fx_ids import FX_RATES
 from app.data.macro_catalog import BY_ID
 from app.data.series_units import SERIES_UNITS
 from app.stores.macro import MacroStore
@@ -20,6 +21,7 @@ _DECLARED_FX_SERIES: dict[str, tuple[str, bool]] = {
     "AUD": ("DEXUSAL", False),
     "CHF": ("DEXSZUS", True),
     "NZD": ("DEXUSNZ", False),
+    **{f.currency: (f.id, True) for f in FX_RATES},
 }
 
 # Never request an FX feed that is absent from the live macro catalog.

@@ -117,6 +117,13 @@ FRED_ADDITIONS = (
         "IRLTLT01NZM156N", "NZ", "markets", "yield_10y", "rate_percent", None, "leading",
         "Bond yields price expected growth and policy before they show in the data.", "diff",
     ),
+    *(
+        FredAddition(
+            f"IRLTLT01{iso2}M156N", iso2, "markets", "yield_10y", "rate_percent", None, "leading",
+            "Bond yields price expected growth and policy before they show in the data.", "diff",
+        )
+        for iso2 in ("NO", "KR", "ZA")
+    ),
     FredAddition(
         "IR3TIB01NZM156N", "NZ", "markets", "yield_3m", "rate_percent", None, "leading",
         "Short rates follow policy, which moves ahead of growth.", "diff",

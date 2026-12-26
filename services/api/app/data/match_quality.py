@@ -843,6 +843,21 @@ HISTORY_NOTES.update(
             )
             for series_id, gap in _SIC.items()
         },
+        "DEXMXUS": (
+            "Starts 8 November 1993: the Federal Reserve's own history table for the Mexican peso "
+            "begins that day. Monthly averages before it are another frequency, not joined."
+        ),
+        "DEXBZUS": (
+            "Starts 2 January 1995: the Federal Reserve's own history table marks every earlier "
+            "day as no data for the Brazilian real."
+        ),
+        "IRLTLT01KRM156N": (
+            "Starts October 2000: South Korea first issued 10-year Treasury bonds in 2000."
+        ),
+        "BBK_YIELD_2Y": (
+            "Starts 7 August 1997, the Bundesbank's first daily curve. It holds month-end figures "
+            "from 1972, another frequency, not joined."
+        ),
         "SNB_BILL_3M": (
             "The Swiss National Bank's portal starts January 1992. 1990 and 1991 are from its own "
             "historical workbook, equal in all 184 shared months."

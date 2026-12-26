@@ -39,6 +39,10 @@ PENDING_SERIES: dict[str, str] = {
         "Brazil's unemployment rate is produced by IBGE, and the central bank's open data portal "
         "does not list it. IBGE's terms could not be read (its site refused, 24 Dec 2026)."
     ),
+    "RIKSBANK_GVB_2Y": (
+        "The Riksbank's own data are free to reuse, but it names Refinitiv as the source of its "
+        "market rates: confirm Refinitiv's terms before any commercial use."
+    ),
 }
 
 # Short publisher name -> what its terms ask for if QuFin is ever sold. No licence to obtain, but
@@ -48,6 +52,7 @@ COMMERCIAL_CONDITIONS: dict[str, str] = {
         "Paying customers must be told, before they buy, that this data comes from the Bank of "
         "Canada's free website."
     ),
+    "Bundesbank": "Commercial use allowed. Name the source and leave the figures unmodified.",
     "BIS": "No extra charge for BIS data: it must not be a separately priced item.",
     "SingStat": (
         "Commercial use allowed. Name the source, link the Singapore Open Data Licence, and "

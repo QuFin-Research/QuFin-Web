@@ -19,6 +19,8 @@ uv run python -m app.cli ingest-eurostat             # Eurostat: industrial prod
 uv run python -m app.cli ingest-worldbank           # World Bank annual indicators (new economies)
 uv run python -m app.cli ingest-bcb                  # Brazil: unemployment, goods trade balance
 uv run python -m app.cli ingest-singstat             # Singapore: every SingStat series
+uv run python -m app.cli ingest-riksbank             # Sweden: 2-year government bond yield
+uv run python -m app.cli ingest-bundesbank           # Germany: 2-year Federal securities yield
 uv run python -m app.cli ingest-statsnz              # New Zealand: every Stats NZ series
 uv run python -m app.cli ingest-census               # US Census: retail, orders, housing
 uv run python -m app.cli ingest-bea                  # US international accounts (BEA)
@@ -85,6 +87,7 @@ from app.connectors.bls import BlsClient
 from app.connectors.boc import BocClient
 from app.connectors.boe import BoeClient
 from app.connectors.boe_yields import BoeYieldClient
+from app.connectors.bundesbank import BundesbankClient
 from app.connectors.censtatd import CensTatdClient
 from app.connectors.census import CensusCalendarClient, CensusClient
 from app.connectors.cftc import CftcClient
@@ -102,6 +105,7 @@ from app.connectors.mof import MofClient
 from app.connectors.oecd import OecdClient
 from app.connectors.ons import OnsCalendarClient, OnsClient
 from app.connectors.rba_csv import RbaCsvClient
+from app.connectors.riksbank import RiksbankClient
 from app.connectors.singstat import SingStatClient
 from app.connectors.snb import SnbClient
 from app.connectors.statcan import StatcanClient
@@ -644,6 +648,21 @@ def _ingest_snb(args: argparse.Namespace) -> int:
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
 
 
+def _ingest_cb_yields(args: argparse.Namespace, source: str, client_type: type) -> int:
+    from app.jobs import ingest_cb_yields
+
+    upgrade_to_head(get_engine())
+    series_ids = args.series or [s.id for s in CATALOG if s.source == source]
+    with client_type(raw=_raw_zone()) as client, session_scope() as session:
+        results = ingest_cb_yields.ingest(client, session, series_ids, args.start)
+        checks = _release_check(session)
+    for r in results:
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
+        print(f"{r.series_id:<28} {status}")
+    _finish_report(checks)
+    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
 def _ingest_hk(args: argparse.Namespace, source: str, client_type: type) -> int:
     upgrade_to_head(get_engine())
     series_ids = args.series or [s.id for s in CATALOG if s.source == source]
@@ -678,6 +697,10 @@ def _probe_client(source: str) -> Any:
             settings.fred_api_key.get_secret_value(), settings.fred_base_url, raw=_raw_zone()
         )
     clients: dict[str, Any] = {
+        "boe": BoeYieldClient,
+        "bundesbank": BundesbankClient,
+        "mof": MofClient,
+        "riksbank": RiksbankClient,
         "bis": BisFileClient,  # the whole history in one file; answers while the API is down
         "censtatd": CensTatdClient,
         "eurostat": EurostatClient,
@@ -1634,6 +1657,15 @@ def main(argv: list[str] | None = None) -> int:
         "--start", type=date.fromisoformat, default=DEFAULT_OBSERVATION_START, help="first period"
     )
     snb.set_defaults(func=_ingest_snb)
+
+    for name, source, client_type, text in (
+        ("ingest-riksbank", "riksbank", RiksbankClient, "Sweden: the Riksbank's bond yields"),
+        ("ingest-bundesbank", "bundesbank", BundesbankClient, "Germany: Bundesbank bond yields"),
+    ):
+        cb = sub.add_parser(name, help=text)
+        cb.add_argument("series", nargs="*", help="series ids (default: every one)")
+        cb.add_argument("--start", type=date.fromisoformat, default=DEFAULT_OBSERVATION_START)
+        cb.set_defaults(func=lambda args, s=source, c=client_type: _ingest_cb_yields(args, s, c))
 
     pb = sub.add_parser("publish", help="make new series live once every check passes (rule 45)")
     pb.add_argument("series", nargs="*", help="series ids (default: every one in staging)")

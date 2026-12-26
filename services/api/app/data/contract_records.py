@@ -443,13 +443,29 @@ BREAKS: tuple[Break, ...] = (
         "RBA retired history file f01dhist, then the current table F1",
         "Same series id; no difference found where the files meet.",
     ),
-    Break(
-        "BOE_GLC_NOM_2Y",
-        date(2026, 12, 18),
-        "provider change",
-        "Bank of England gilt nominal spot curve: the Bank changes its market data provider "
-        "(Bloomberg and Tradeweb to LSEG and Tullett Prebon) from the curve of 18 Dec 2026",
-        "The Bank states the curves stay broadly comparable (0.5 to 2 basis points on average).",
+    *(
+        Break(
+            f"BOE_GLC_NOM_{years}Y",
+            date(2026, 12, 18),
+            "provider change",
+            "Bank of England gilt nominal spot curve: the Bank changes its market data provider "
+            "(Bloomberg and Tradeweb to LSEG and Tullett Prebon) from the curve of 18 Dec 2026",
+            "The Bank states the curves stay broadly comparable (0.5 to 2 basis points on "
+            "average).",
+        )
+        for years in (2, 10)
+    ),
+    *(
+        Break(
+            f"SNB_YIELD_{years}Y",
+            date(2025, 8, 1),
+            "measure change",
+            "Swiss National Bank spot rates on Confederation bonds: the 2002 method to July 2025, "
+            "then a new method",
+            "One table from the Bank holds both; it equals the closed table in every month to "
+            "July 2025.",
+        )
+        for years in (2, 10)
     ),
     Break(
         "ABS_TRIMMED_MEAN",

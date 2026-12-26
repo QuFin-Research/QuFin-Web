@@ -64,6 +64,24 @@ BOE_SERIES: tuple[BoeSeries, ...] = (
         months=24,
         adjustment="Not Seasonally Adjusted",
     ),
+    # The 10-year point of the same curve, from the sheet "spot curve" (maturities in years).
+    BoeSeries(
+        "BOE_GLC_NOM_10Y",
+        "GLC nominal spot 10 years",
+        "Daily",
+        "UK government liability (gilt) nominal spot curve, 10-year maturity",
+        "Percent per annum",
+        "yield_10y",
+        "policy",
+        "rate_percent",
+        None,
+        "leading",
+        "Bond yields price expected growth and policy before they show in the data.",
+        "diff",
+        "Bank of England yield curves",
+        months=120,
+        adjustment="Not Seasonally Adjusted",
+    ),
 )
 BOE_BY_ID = {s.id: s for s in BOE_SERIES}
 

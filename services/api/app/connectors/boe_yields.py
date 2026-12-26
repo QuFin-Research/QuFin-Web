@@ -4,7 +4,8 @@ The Bank publishes the curves as zip files of .xlsx workbooks at
 https://www.bankofengland.co.uk/statistics/yield-curves (read 16 Dec 2026): an archive of the daily
 curve since 1979 in eight workbooks, updated at the start of each month, and a small file with the
 current month. The Database (IADB) holds only the 5, 10 and 20 year points, so the 2-year point
-comes from the sheet "spot, short end" (maturities in months). The archive zip is 39 MB; it supports
+comes from the sheet "spot, short end" (maturities in months) and longer ones from the sheet "spot
+curve" (maturities in years). The archive zip is 39 MB; it supports
 HTTP range requests, so only the workbooks that cover the period asked for are fetched.
 
 Terms: the Bank's yield-curve FAQ allows storing the data under the copyright page, which puts
@@ -29,7 +30,11 @@ ARCHIVE = _DIR + "glcnominalddata.zip"
 LATEST = _DIR + "latest-yield-curve-data.zip"
 LATEST_MEMBER = "GLC Nominal daily data current month.xlsx"
 _ARCHIVE_MEMBER = re.compile(r"GLC Nominal daily data_(\d{4}) to (\d{4}|present)\.xlsx")
-_SHEET = re.compile(r"3\. (nominal )?spot, short end")
+# A maturity up to five years is on the short-end sheet, in months; a longer one on the full curve,
+# in years.
+SHORT_END_MONTHS = 60
+_SHORT = (r"3\. (nominal )?spot, short end", "months:", 1)
+_LONG = (r"4\. (nominal )?spot curve", "years:", 12)
 
 
 class BoeYieldError(SourceError):
@@ -37,10 +42,11 @@ class BoeYieldError(SourceError):
 
 
 def spot_column(workbook: bytes, months: int) -> list[tuple[date, float]]:
-    """The values of one maturity (in months) from a workbook's "spot, short end" sheet."""
+    """The values of one maturity (in months) from the workbook's sheet that holds it."""
+    pattern, header, scale = _SHORT if months <= SHORT_END_MONTHS else _LONG
     try:
         table = open_table(workbook)
-        sheet = table.find_sheet(_SHEET.pattern)
+        sheet = table.find_sheet(pattern)
     except TableError as exc:
         raise BoeYieldError(
             f"The Bank of England workbook has no usable curve sheet: {exc}"
@@ -50,10 +56,12 @@ def spot_column(workbook: bytes, months: int) -> list[tuple[date, float]]:
     try:
         for row in table.rows(sheet):
             first = (row[0] if row else None) or ""
-            if first.strip().lower() == "months:":
+            if first.strip().lower() == header:
                 try:
                     column = next(
-                        i for i, h in enumerate(row) if i and h and abs(float(h) - months) < 0.01
+                        i
+                        for i, h in enumerate(row)
+                        if i and h and abs(float(h) * scale - months) < 0.01
                     )
                 except (StopIteration, ValueError):
                     raise BoeYieldError(f"The sheet has no {months}-month column") from None

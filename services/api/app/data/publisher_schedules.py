@@ -55,11 +55,12 @@ WEEKLY: dict[str, WeeklyRelease] = {"RBA_YIELD_2Y": _RBA_F2, "RBA_YIELD_10Y": _R
 # Read 25 Dec 2026: no curves over Christmas and New Year; on 4 January 2027 the Bank publishes the
 # missing days with the latest ones, from the curve of 18 December on its new data providers.
 PAUSES: dict[str, Pause] = {
-    "BOE_GLC_NOM_2Y": Pause(
+    series_id: Pause(
         last_value=date(2026, 12, 17),
         resumes=date(2027, 1, 4),
         source="Bank of England, yield curves page (bankofengland.co.uk/statistics/yield-curves)",
     )
+    for series_id in ("BOE_GLC_NOM_2Y", "BOE_GLC_NOM_10Y")
 }
 
 _CHECKED = date(2026, 12, 25)

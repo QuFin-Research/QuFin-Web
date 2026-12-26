@@ -13,11 +13,13 @@ from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_SERIES
 from app.data.boc_ids import BOC_SERIES
 from app.data.boe_ids import BOE_SERIES
+from app.data.cb_yield_ids import CB_YIELDS
 from app.data.census_ids import CENSUS_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
 from app.data.estat_ids import ESTAT_SERIES
 from app.data.fso_ids import FSO_SERIES
+from app.data.fx_ids import FX_RATES
 from app.data.gap_ids import (
     BCB_SERIES,
     EUROSTAT_SERIES,
@@ -328,6 +330,8 @@ SERIES_UNITS |= {s.id: ("index", None) for s in MLIT_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in STATCAN_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in FSO_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in SNB_SERIES}
+SERIES_UNITS |= {s.id: ("rate_percent", None) for s in CB_YIELDS}
+SERIES_UNITS |= {f.id: ("price_per_unit", f.currency) for f in FX_RATES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in HK_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in SG_SERIES}
 SERIES_UNITS |= {p.id: ("amount_currency", p.currency) for p in IMF_FLOW_SERIES}

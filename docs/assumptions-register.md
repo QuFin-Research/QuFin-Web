@@ -154,7 +154,7 @@ derived to a known kind, matching their declarations.
 | "Percentage change" (ECB HICP annual rate) is a percent rate | Verified | ECB UNIT; the series is published as a change (rule 13) |
 | "Percent of GDP" is a ratio, not a rate | Design choice | A share of a denominator; compares only with other % of GDP |
 | An FX rate "A to One B" is a price per unit in currency A | Verified | FRED H.10 units; e.g. CAD per USD for DEXCAUS |
-| USD conversion uses only the seven catalogued FRED H.10 pairs: EUR, GBP, JPY, CAD, AUD, CHF and NZD | Verified | `DEXUSEU`, `DEXUSUK`, `DEXJPUS`, `DEXCAUS`, `DEXUSAL`, `DEXSZUS`, `DEXUSNZ`; each is already declared in the macro catalog |
+| USD conversion uses only the 19 catalogued FRED H.10 rates: EUR, GBP, JPY, CAD, AUD, CHF and NZD, and since 26 Dec 2026 SEK, NOK, DKK, CNY, INR, MXN, BRL, ZAR, KRW, HKD, SGD and MYR | Verified | The seven majors and the list in `app/data/fx_ids.py`; each is declared in the macro catalog |
 | Inverse quotes are inverted per observation before averaging; monthly/quarterly flows are summed in native currency before applying the display-period average FX rate; stocks use the period-end rate | Design choice | Rule 23 and `app/domain/currency.py`; preserves the chosen aggregation order and avoids averaging an inverse quote incorrectly |
 | Catalog currencies without one of those FX pairs are not converted or fetched implicitly; they return no converted points and are logged as Rule 37 gaps | Unverified | No eligible USD rate is catalogued for AED, ARS, BRL, CLP, CNY, COP, CZK, DKK, HUF, INR, MKD, MXN, MYR, NOK, PLN, SAR, SEK, SGD, TRY or ZAR; candidate sources have not yet been checked |
 | Barrels, barrels per day, hours and weeks are `other` (physical or time units) | Design choice | The seven unit kinds have no physical-quantity kind |
@@ -1363,3 +1363,16 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
 - **Open, owner's decision:** US factory series on the older classification (1958 to 2001) are 2 to
   7% higher than today's. Canada's older tables were joined with gaps of up to 6.3%; one rule should
   apply to both.
+
+## Currency data: yields and exchange rates, 26 Dec 2026
+
+| Assumption or decision | Status | Evidence |
+|---|---|---|
+| Twelve more exchange rates against the dollar | Decision | The Fed's H.10 release, read through FRED (`app/data/fx_ids.py`). Reference prices, shown and never scored, like the seven majors. The large steps are real events (China 1994, Mexico 1994, Korea 1997), not breaks. Mexico starts on 8 November 1993 and Brazil on 2 January 1995 in the Fed's own history tables |
+| Ten-year yields for the UK and Japan from the Bank of England and the Ministry of Finance | Verified | The same files as the two-year yields already served. The Ministry's figures are 0.04 points from the OECD's monthly copy on average, in 455 shared months |
+| Swiss two- and ten-year yields from the Swiss National Bank | Verified | Cube `rendeiduebm`, month-end. It equals the closed cube `rendoblim` in all 451 shared months; the Bank's new method from August 2025 is a registered break |
+| Swedish two-year yield from the Riksbank | Verified | Daily. The Riksbank names Refinitiv as its source, so the series carries the "License" tag. Empty at the source from 23 January to 18 February 1990 for the ten-year bond too; no reason is stated |
+| German two-year yield from the Bundesbank | Verified | Daily from 7 August 1997. The Bundesbank holds month-end figures from 1972: another frequency, not joined |
+| Ten-year yields for Norway, South Korea and South Africa from the OECD, through FRED | Decision | As New Zealand's. Korea starts in October 2000: ten-year Treasury bonds were first issued that year (Asian Development Bank, bond market guide for Korea) |
+| Mexico's ten-year yield is not loaded | Open | The OECD's copy misses a month in 60 places since 2001. The Bank of Mexico is the producer and needs a free key |
+| Norway's central bank data portal is not used | Open, owner's decision | Its robots.txt refuses several automated programs. Read 26 Dec 2026; no other request was made |
