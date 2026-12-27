@@ -1,6 +1,6 @@
 # QuFin Rule Book (master)
 
-**Version 3.18 — 24 December 2026.** This rule book is the property of QuFin (the QuFin-Web repository). It stands on its own: no rule depends on any tool, vendor or person, and it remains in force whoever or whatever builds or maintains QuFin. Everything that builds, tests or reviews QuFin follows it, and a change that breaks a rule is a defect, however convenient. Each subject is ruled once, in one place. Terms used in more than one rule are defined once, in Part 0. Where two rules ever seem to disagree, the stricter reading applies until the rule book is corrected (rule 26); a disagreement is a defect.
+**Version 3.19 — 27 December 2026.** This rule book is the property of QuFin (the QuFin-Web repository). It stands on its own: no rule depends on any tool, vendor or person, and it remains in force whoever or whatever builds or maintains QuFin. Everything that builds, tests or reviews QuFin follows it, and a change that breaks a rule is a defect, however convenient. Each subject is ruled once, in one place. Terms used in more than one rule are defined once, in Part 0. Where two rules ever seem to disagree, the stricter reading applies until the rule book is corrected (rule 26); a disagreement is a defect.
 
 QuFin is a data-extensive trading assistant. Its trading ideas, scores and backtests rest on the data, so the rules below put data integrity first, then comparability, then transparency.
 
@@ -174,7 +174,7 @@ These rules apply to every data source and every series, existing or new.
 
 **Force:** Mandatory.
 
-**Text:** Some sources (rule 4) restrict use in a product sold to others, whatever channel the data arrives through. The University of Michigan survey (UMCSENT) is free only for research or strictly internal use; a platform, dashboard or investment advisory needs a licence from umsurvey@umich.edu. Moody's data (BAA10Y) carries a similar proprietary notice. Record such limits in the catalog.
+**Text:** Some sources (rule 4) restrict use in a product sold to others, whatever channel the data arrives through. The University of Michigan survey (UMCSENT) is free only for research or strictly internal use; a platform, dashboard or investment advisory needs a licence from umsurvey@umich.edu. Moody's data (BAA10Y) carries a similar proprietary notice. Record such limits in the catalog. While QuFin is non-commercial, a series that needs a commercial licence is loaded and tagged License. A licence limit alone is not a reason to leave a gap. If QuFin becomes commercial, tagged series are licensed or removed first.
 
 **Cross-references:**
 - Depends on: 4
@@ -991,6 +991,7 @@ Fixed columns: **Date | Rules touched | Change | Reason | Approved by**. The Rul
 | 23 Dec 2026 | 36, 40, 45, B (index) | v3.16. New rule 45: no series is loaded before its intake record (first and last period offered by the source, holes with reasons, the search for older data, late-start reason, latest-release check, terms, one source per concept, breaks) is verified at the source; `intake-check` and the doctor's source probe (`verify-coverage`) enforce it from 23 Dec 2026 for every new series; the existing series stay under rules 40 and 41 and Appendix D until revisited. Rule 36 gains assertion (j); rule 40.3 points to the intake record. | A late start was accepted without the search for older data, and holes were not found, twice (Switzerland, Hong Kong), each time only after the owner pointed it out (rule 44). | Owner |
 | 23 Dec 2026 | 0.1 (term: Staging), 36, 41, 45, B (index) | v3.17. The gates act before the data is live. Rule 41: every load is checked before it is written, and a suspicious one is held for the owner while the last good data serves. Rule 45: the store refuses a new series without a valid intake record; the first load goes into staging and `publish` makes it live once every check passes; what is held is recorded as of the load, so a routine update is no longer an error; the list of exempt older series is closed. Rule 36: `daily-check` runs on its own schedule, `doctor-selftest` runs in continuous integration, and assertion (k) reports held loads and scheduled jobs gone quiet. | A review tried to break each gate: a record was not needed to load, a series could be added to the exempt list, repeated or empty searches passed, and a load cut to 3 periods, multiplied by 1,000 or dated 2031 was written. The doctor ran neither in continuous integration nor on a schedule, although rule 36 said so (rule 44). | Owner |
 | 24 Dec 2026 | 16, 38, B (index) | v3.18. Rule 16, *Replacing a series*: before a series is retired, it is compared with the new one number by number (apples to apples); a difference is stated and approved; the new one must be fresher and more complete; the old one is then retired in the same step, kept, never deleted, and raises no error in the doctor. Rule 38 points to it. `publish` refuses a replacement that fails, and `prune-stale` no longer deletes a replaced series. | Owner instruction: a swap was proposed for Singapore from the dates alone, and Hong Kong's replaced series had been deleted instead of retired. | Owner |
+| 27 Dec 2026 | 7 | v3.19. While QuFin is non-commercial, a series that needs a commercial licence is loaded and tagged License; a licence limit alone is not a reason to leave a gap; if QuFin becomes commercial, tagged series are licensed or removed first. | The rule was not updated when the owner declared QuFin non-commercial on 23 Dec 2026, and US business confidence was left out because of its licence. | Owner |
 
 ---
 
@@ -1023,4 +1024,4 @@ Rules 41–43 require catalog data that does not exist at install time: coverage
 
 ---
 
-*End of QuFin Rule Book v3.18.*
+*End of QuFin Rule Book v3.19.*
