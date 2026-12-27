@@ -44,7 +44,6 @@ def _weak(note: str) -> Match:
 # The shared indicator each weak proxy stands in for. The gap stays a GAP in the matrix (rule 37);
 # its note names the proxy so the pair is not mistaken for a missing one.
 PROXY_FOR: dict[str, tuple[str, str]] = {
-    "STATCAN_NEW_HOUSING_PRICES": ("CA", "new_home_sales"),
     "STATCAN_COMMERCIAL_CONSTRUCTION_PRICES": ("CA", "commercial_property_prices"),
     "STATCAN_RAW_MATERIALS_PRICES": ("CA", "producer_prices"),
 }
@@ -72,7 +71,9 @@ MATCHES: dict[str, Match] = {
     "STATCAN_JOB_VACANCIES": _close("Job Vacancy and Wage Survey; the US series is JOLTS."),
     "STATCAN_IPPI": _close("Industrial product prices; scope differs from Eurostat's and BLS's."),
     # Weak proxies: a different measure for an indicator Canada has no series for
-    "STATCAN_NEW_HOUSING_PRICES": _weak("New home prices, not sales; proxy for new_home_sales."),
+    "STATCAN_NEW_HOME_SALES": _close(
+        "Counted when sold and finished, in metropolitan areas; the US counts signed contracts."
+    ),
     "STATCAN_COMMERCIAL_CONSTRUCTION_PRICES": _weak(
         "Construction costs of commercial buildings, not property values; proxy for "
         "commercial_property_prices."
@@ -1358,3 +1359,48 @@ HISTORY_NOTES.update(HISTORY)
 MATCHES.update({series_id: _close(what) for series_id, what in DIFFERS.items()})
 HISTORY_NOTES.update(OUTLOOK_HISTORY)
 MATCHES.update({series_id: _close(what) for series_id, what in OUTLOOK_DIFFERS.items()})
+HISTORY_NOTES.update(
+    {
+        "OECD_BCI_CHL": (
+            "Starts November 2003, when the monthly survey behind it (IMCE, by ICARE and "
+            "Universidad Adolfo Ibanez) was first held. The OECD's archive begins in the same "
+            "month (checked 26 Dec 2026)."
+        ),
+        "OECD_CCI_CHL": (
+            "Starts March 2002: the survey behind it (IPEC, by Adimark) became monthly in 2002. It "
+            "was yearly from 1981 and quarterly from 1986, a lower frequency, not joined. The "
+            "OECD's archive begins in the same month (checked 26 Dec 2026)."
+        ),
+        "OECD_CCI_COL": (
+            "Starts November 2001, when Fedesarrollo held its first consumer survey. The OECD's "
+            "archive begins in the same month (checked 26 Dec 2026)."
+        ),
+        "OECD_CLI_IDN": (
+            "Starts January 1994: one of the parts the OECD builds it from, a monthly tax series, "
+            "begins in that month in its archive, and so does the archived index (checked "
+            "26 Dec 2026)."
+        ),
+        "CSD_BUSINESS_SITUATION": (
+            "Starts 2009 Q1: the Department's first percentages, when the survey moved "
+            "to the present industry classification. The releases read for 2007 Q4 to 2008 Q4 give "
+            "words only (checked 26 Dec 2026). To 2011 Q4 the figures come from the press "
+            "releases, then from table 330-41001."
+        ),
+    }
+)
+MATCHES.update(
+    {
+        "CSD_BUSINESS_SITUATION": _close(
+            "Net balance of all large firms' outlook for the coming quarter; the shared series is "
+            "manufacturing, as an index around 100."
+        ),
+    }
+)
+HISTORY_NOTES["NBU_BUSINESS_OUTLOOK"] = (
+    "Starts 2008 Q2: the index averages five questions, and the one on construction spending was "
+    "first asked then. The survey itself began in 2006 (the National Bank's long file, checked "
+    "26 Dec 2026)."
+)
+MATCHES["NBU_BUSINESS_OUTLOOK"] = _close(
+    "All sectors, the next 12 months; the shared series is manufacturing."
+)

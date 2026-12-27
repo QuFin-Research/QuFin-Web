@@ -10,6 +10,7 @@ API (23 Dec 2026), recorded in docs/licence-register.md; the series carry the "L
 """
 
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Literal
 
 HK_COUNTRY = "HK"
@@ -39,12 +40,27 @@ class HkSeries:
     frequency: Literal["Monthly", "Quarterly"]
     adjustment: str = "Not Seasonally Adjusted"
     extra: dict[str, str] = field(default_factory=dict)
+    # Earlier periods from the same producer's own releases; the table wins every period it holds.
+    older: tuple[tuple[date, float], ...] = ()
 
 
 _GDP = "C&SD gross domestic product"
 _CPI = "C&SD consumer price indices"
 _LFS = "C&SD labour force statistics"
 _RETAIL = "C&SD retail sales"
+_TENDENCY = "C&SD Quarterly Business Tendency Survey"
+# Percent better and percent worse, all surveyed sectors, 2009 Q1 to 2011 Q4, from the
+# Department's twelve press releases (info.gov.hk, read 26 Dec 2026). The releases for 2012 Q1 to
+# 2013 Q1 equal the table. Before 2009 Q1 the releases give words, not percentages.
+_BETTER_WORSE = (
+    *((6, 59), (11, 47), (20, 28), (30, 17)),
+    *((29, 10), (33, 6), (32, 6), (28, 6)),
+    *((26, 9), (27, 11), (25, 7), (19, 17)),
+)
+_SITUATION_BEFORE_2012 = tuple(
+    (date(2009 + i // 4, i % 4 * 3 + 1, 1), float(better - worse))
+    for i, (better, worse) in enumerate(_BETTER_WORSE)
+)
 HK_SERIES: tuple[HkSeries, ...] = (
     HkSeries(
         "CSD_REAL_GDP",
@@ -189,6 +205,28 @@ HK_SERIES: tuple[HkSeries, ...] = (
         _RETAIL,
         (2, 5),
         "Monthly",
+    ),
+    HkSeries(
+        "CSD_BUSINESS_SITUATION",
+        "censtatd",
+        "330-41001",
+        "Q",
+        "HC_PERCENT",
+        "(%)",
+        "Expected change in business situation, all sectors, net balance",
+        "Percentage balance of opinions",
+        "business_confidence",
+        "growth",
+        "index",
+        None,
+        "leading",
+        "Firms' expectations turn before their output does.",
+        "diff",
+        _TENDENCY,
+        (0, 28),  # published in the quarter it is about: 23 Jan, 24 Apr, 17 Jul, 16 Oct 2026
+        "Quarterly",
+        extra={"IND": "", "CCBSDesc": "Net balance = Better - Worse"},
+        older=_SITUATION_BEFORE_2012,
     ),
     HkSeries(
         "HKMA_HIBOR_3M",

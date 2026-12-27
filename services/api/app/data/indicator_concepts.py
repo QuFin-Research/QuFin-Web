@@ -50,6 +50,7 @@ from app.data.reserves_ids import RESERVES
 from app.data.sg_ids import SG_SERIES
 from app.data.snb_ids import SNB_SERIES
 from app.data.statcan_ids import STATCAN_SERIES
+from app.data.ua_ids import UA_SERIES
 from app.data.worldbank_ids import WB_SERIES
 
 # Globally recognised indicator acronyms and the full names they stand for. An indicator is known
@@ -921,6 +922,7 @@ SERIES_CONCEPTS |= {("HK", s.id): s.concept for s in HK_SERIES}
 SERIES_CONCEPTS |= {("SG", s.id): s.concept for s in SG_SERIES}
 SERIES_CONCEPTS |= {(p.country, p.id): p.concept for p in IMF_FLOW_SERIES}
 SERIES_CONCEPTS |= {("NZ", n.id): n.concept for n in NZ_SERIES}
+SERIES_CONCEPTS |= {("UA", u.id): u.concept for u in UA_SERIES}
 SERIES_CONCEPTS |= {("CA", s.id): s.concept for s in BOC_SERIES}
 SERIES_CONCEPTS |= {("AU", s.id): s.concept for s in ABS_SERIES}
 SERIES_CONCEPTS |= {("AU", s.id): s.concept for s in RBA_SERIES}
@@ -1067,7 +1069,7 @@ COMPARED_AS: dict[str, str] = {
     "financial_stress": (
         "Standardised against each series' own history: the St. Louis Fed index is centred on zero "
         "(above zero is more stress than usual), the ECB's composite runs from 0 (calm) to 1 "
-        "(severe)"
+        "(severe), and the Bank of Canada's starts at 0 and rises with stress"
     ),
     "real_consumer_spending": (
         "Year-on-year growth: the US amount is in chained 2017 dollars, the euro area's in euro "

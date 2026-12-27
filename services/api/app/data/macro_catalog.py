@@ -53,6 +53,7 @@ from app.data.reserves_ids import FRED_RESERVES, RESERVES
 from app.data.sg_ids import SG_COUNTRY, SG_SERIES
 from app.data.snb_ids import SNB_COUNTRY, SNB_SERIES
 from app.data.statcan_ids import STATCAN_COUNTRY, STATCAN_SERIES
+from app.data.ua_ids import UA_COUNTRY, UA_SERIES
 from app.data.worldbank_ids import WB_SERIES
 
 # The five scored pillars, plus external and fiscal (stored and shown; scored once the
@@ -115,6 +116,7 @@ class CatalogSeries:
         "riksbank",
         "bundesbank",
         "nbs",
+        "nbu",
     ]
     country: str
     dimension: Dimension
@@ -246,10 +248,11 @@ def _bls(id: str) -> CatalogSeries:
 # Switzerland, Norway, Sweden, Denmark, Czechia, Hungary, Poland); Canadian and Norwegian
 # business confidence (last April and June 2026: behind schedule); Norwegian consumer
 # confidence (not published). Consumer confidence for Switzerland, Sweden, Denmark, Czechia,
-# Hungary and Korea was verified live on 7 Nov 2026. US business and consumer confidence are
-# left out: the OECD builds them from ISM and Michigan data (licence limits), and Michigan
-# sentiment is already stored (rule 16). The US leading indicator comes from FRED, which
-# carries it live with vintages (old rule 17, not re-measured under rule 38).
+# Hungary and Korea was verified live on 7 Nov 2026. US consumer confidence is left out: the OECD
+# builds it from Michigan data, already stored (rule 16). US business confidence is built from the
+# ISM survey, so it is loaded for non-commercial use and tagged "License" (26 Dec 2026). The US
+# leading indicator comes from FRED, which carries it live with vintages (old rule 17, not
+# re-measured under rule 38).
 _OECD_ISO2 = {
     "DEU": "DE",
     "FRA": "FR",
@@ -276,6 +279,10 @@ _OECD_ISO2 = {
     "ISR": "IL",
     "COL": "CO",
     "IND": "IN",
+    # 26 Dec 2026
+    "USA": "US",
+    "CHL": "CL",
+    "ESP": "ES",
 }
 # Batch B, 22 Nov 2026 (docs/assumptions-register.md, section 5e): the OECD's own series for
 # economies that had none, each staged and loaded first (no missing month, latest 2026-09 or
@@ -325,7 +332,16 @@ _OECD_LIVE = {
         "KOR",
     ),
 }
-_OECD_LIVE = {m: (*_OECD_LIVE[m], *_OECD_BATCH_B.get(m, ())) for m in _OECD_LIVE}
+# 26 Dec 2026: every month from the first to the last is there, latest October or November 2026.
+# Russia is left out: business confidence stopped in January 2022 and consumer in May 2023.
+_OECD_LEADING_GAPS = {
+    "LI": ("BRA", "ZAF", "IDN", "ESP"),
+    "BCICP": ("USA", "CHL"),
+    "CCICP": ("CHL", "COL"),
+}
+_OECD_LIVE = {
+    m: (*_OECD_LIVE[m], *_OECD_BATCH_B.get(m, ()), *_OECD_LEADING_GAPS[m]) for m in _OECD_LIVE
+}
 _OECD_DIMENSION: dict[str, Dimension] = {"LI": "growth", "BCICP": "growth", "CCICP": "sentiment"}
 _OECD_ID = {"LI": "CLI", "BCICP": "BCI", "CCICP": "CCI"}
 
@@ -652,7 +668,7 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             s.id,
             "boc",
             BOC_COUNTRY,
-            "markets",
+            s.dimension,
             s.cycle,
             change="diff",
             history_start=HISTORY_START,
@@ -805,6 +821,18 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for n in NZ_SERIES
+    ),
+    *(
+        CatalogSeries(
+            u.id,
+            "nbu",
+            UA_COUNTRY,
+            "growth",
+            "leading",
+            change="diff",
+            history_start=HISTORY_START,
+        )
+        for u in UA_SERIES
     ),
     *(
         CatalogSeries(

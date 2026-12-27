@@ -36,6 +36,12 @@ UNIT, ADJUSTMENT, TRANSFORMATION, METHODOLOGY = "IX", "AA", "IX", "H"
 PAUSE_SECONDS = 3.0
 
 
+def indicator_key(series_id: str) -> str:
+    """The key of a leading indicator or confidence survey in the OECD's `CLI_FLOW`."""
+    area, measure = OECD_SERIES[series_id]
+    return f"{area}.M.{measure}.{UNIT}..{ADJUSTMENT}.{TRANSFORMATION}..{METHODOLOGY}"
+
+
 def _check_complete(
     series_id: str, observations: Sequence[tuple[date, float]], step: int = 1
 ) -> None:
@@ -84,8 +90,7 @@ def ingest(
             flow, key = UNE_FLOW, UNE_KEY.format(area=OECD_MACRO[series_id].area)
         else:
             area, measure = OECD_SERIES[series_id]
-            flow = CLI_FLOW
-            key = f"{area}.M.{measure}.{UNIT}..{ADJUSTMENT}.{TRANSFORMATION}..{METHODOLOGY}"
+            flow, key = CLI_FLOW, indicator_key(series_id)
         try:
             fetched = client.series(flow, key, start_for(series_id, start))
             wrong = NOT_THE_PERIOD.get(series_id, frozenset())

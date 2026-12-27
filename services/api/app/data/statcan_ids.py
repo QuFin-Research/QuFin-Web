@@ -140,6 +140,13 @@ STATCAN_SERIES: tuple[StatcanSeries, ...] = (
         "Statistics Canada central government operations", (3, 1), "Not Seasonally Adjusted",
     ),
     StatcanSeries(
+        "STATCAN_NEW_HOME_SALES", 1930469, "34-10-0149-01",
+        "New homes sold and finished (absorptions), detached and semi-detached, metropolitan areas",
+        "Units", 0, "new_home_sales", "housing", "count", None,
+        "coincident", "Homes are counted once sold and built, so later than the contract.", "pct",
+        "Statistics Canada new home absorptions", (1, 20), "Not Seasonally Adjusted",
+    ),
+    StatcanSeries(
         "STATCAN_IPPI", 1230995983, "18-10-0265-01",
         "Industrial product price index, total, monthly",
         "Index, 2020=100", 0, "industrial_producer_prices", "inflation", "index", None,

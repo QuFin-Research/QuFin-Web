@@ -12,6 +12,7 @@ from datetime import date
 from app.data.au_ids import ABS_SERIES, RBA_SERIES
 from app.data.commodity_ids import PRICE_SERIES
 from app.data.gap_ids import EARLIER_BASE
+from app.data.hk_ids import HK_SERIES
 from app.data.imf_outlook_ids import OUTLOOK_BREAKS
 from app.data.mof_ids import MOF_SERIES
 from app.data.oecd_bop_archive import ARCHIVE, JOINS
@@ -287,6 +288,14 @@ BREAKS: tuple[Break, ...] = (
             f"Equal in the first {equal} shared quarters.",
         )
         for series_id, (joined, equal) in JOINS.items()
+    ),
+    Break(
+        "CSD_BUSINESS_SITUATION",
+        date(2012, 1, 1),
+        "table boundary",
+        "C&SD press releases (info.gov.hk), then table 330-41001, compared on 2026-12-26",
+        "Older quarters are the producer's published percentages, better minus worse. The releases "
+        "equal the table in the five shared quarters compared, 2012 Q1 to 2013 Q1.",
     ),
     Break(
         "ESTAT_RETAIL_IE",
@@ -753,6 +762,9 @@ def expected_break_series() -> dict[str, str]:
     for rba in RBA_SERIES:
         if rba.history:
             joined[rba.id] = "joined to a retired RBA history file"
+    for hk in HK_SERIES:
+        if hk.older:
+            joined[hk.id] = "joined to the producer's earlier press releases"
     for sg in SG_SERIES:
         if sg.earlier:
             joined[sg.id] = "joined to a discontinued SingStat table"

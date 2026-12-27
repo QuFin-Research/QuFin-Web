@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.connectors.base import SourceError
 from app.connectors.bcb import BcbClient, BcbError
+from app.connectors.nbu import NbuClient
 from app.connectors.singstat import SingStatClient, SingStatError
 from app.connectors.statsnz import StatsNzClient
 from app.data.gap_ids import BCB_BY_ID, BCB_COUNTRY, SINGSTAT_BY_ID, SINGSTAT_COUNTRY
@@ -22,6 +23,7 @@ from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.national_calendar import brazil_release, singapore_quarterly_release
 from app.data.nz_ids import NZ_BY_ID, NZ_COUNTRY, NzSeries
 from app.data.sg_ids import SG_BY_ID, SG_COUNTRY, SgSeries
+from app.data.ua_ids import NBU_PUBLISHER, UA_BY_ID, UA_COUNTRY, UaSeries
 from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.jobs.older_history import Older, older_from_fred
@@ -81,7 +83,7 @@ def ingest_bcb(
     return results
 
 
-def sg_release(spec: SgSeries | NzSeries, period: date) -> date:
+def sg_release(spec: SgSeries | NzSeries | UaSeries, period: date) -> date:
     """The period's release: `spec.release` months after its first month, on that day, or the
     next business day (rule 9: late is safe)."""
     months, day = spec.release
@@ -226,6 +228,49 @@ def ingest_statsnz(
         except (SourceError, LoadHeld) as exc:
             session.rollback()
             log.warning("Stats NZ ingest of %s failed: %s", series_id, exc)
+            results.append(IngestResult(series_id, None, str(exc)))
+            continue
+        results.append(IngestResult(series_id, rows))
+    store.analyze()
+    return results
+
+
+def ingest_nbu(
+    client: NbuClient,
+    session: Session,
+    series_ids: Iterable[str],
+    start: date = DEFAULT_OBSERVATION_START,
+    today: date | None = None,
+) -> list[IngestResult]:
+    """Ukraine's business outlook index, from the National Bank's own workbook."""
+    today = today or datetime.now(UTC).date()
+    store = MacroStore(session)
+    results: list[IngestResult] = []
+    for series_id in series_ids:
+        entry, spec = BY_ID.get(series_id), UA_BY_ID.get(series_id)
+        if entry is None or spec is None:
+            results.append(IngestResult(series_id, None, "not an NBU series in the catalog"))
+            continue
+        meta = SeriesMeta(
+            id=spec.id,
+            source="nbu",
+            title=spec.title,
+            units=spec.units,
+            frequency="Quarterly",
+            seasonal_adjustment="Not Seasonally Adjusted",
+            country=UA_COUNTRY,
+            dimension=entry.dimension,
+            last_updated=None,
+            cycle=entry.cycle,
+            source_name=NBU_PUBLISHER,
+            release_name=spec.release_name,
+        )
+        try:
+            observations = client.series(spec.row, start_for(series_id, start))
+            rows = store.record_latest(meta, observations, partial(sg_release, spec), today)
+        except (SourceError, LoadHeld) as exc:
+            session.rollback()
+            log.warning("NBU ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))
             continue
         results.append(IngestResult(series_id, rows))

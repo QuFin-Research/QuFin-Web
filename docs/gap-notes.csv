@@ -30,3 +30,4 @@ commodities,Gas in storage in Europe,,Open,Drives European gas prices,Not checke
 commodities,Trader positions in copper and crops,,Open,"Show crowded trades; QuFin has gold, silver, oil and gas",The CFTC publishes them and the connector exists. Contract codes are to be confirmed.
 commodities,US drilling rigs,,Open,Early sign of US supply,Not checked yet.
 commodities,Fertiliser prices,,Open,Food costs,"The World Bank prices of urea and DAP have unexplained jumps in 2011, so they were left out. Another source is needed."
+fx,MYR,Business confidence,Blocked,,The Department of Statistics publishes it in PDF statements only. No table file was found (27 Dec 2026).

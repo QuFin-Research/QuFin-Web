@@ -79,7 +79,8 @@ def test_oecd_series_are_leading_unscored_and_share_us_names():
     assert all(BY_ID[s].cycle == "leading" and BY_ID[s].change == "diff" for s in OECD_SERIES)
     assert concept_for("JP", "OECD_CLI_JPN") == concept_for("US", "USALOLITOAASTSAM")
     assert concept_for("CA", "OECD_CCI_CAN") == concept_for("US", "UMCSENT")
-    assert not any(area == "USA" for area, _ in OECD_SERIES.values())  # US comes from FRED
+    # The US leading indicator comes from FRED and US consumer sentiment from Michigan (rule 16).
+    assert [i for i, (area, _) in OECD_SERIES.items() if area == "USA"] == ["OECD_BCI_USA"]
 
 
 def test_ingest_requests_each_series_alone_and_rejects_gaps(db_session):  # noqa: F811
