@@ -1057,6 +1057,10 @@ NOT_PUBLISHED_FOR: dict[str, frozenset[str]] = {
 # The Monetary Authority of Singapore steers the exchange rate and sets no policy interest rate
 # (mas.gov.sg, "Singapore's Monetary Policy Framework", checked 24 Dec 2026).
 NOT_PUBLISHED_FOR["policy_rate"] = frozenset({"SG"})
+# Canada has no official index of commercial property prices: the BIS has none, and Statistics
+# Canada publishes building costs (18-10-0289-01) and rents (18-10-0260-01) only (checked 27 Dec
+# 2026).
+NOT_PUBLISHED_FOR["commercial_property_prices"] = frozenset({"CA"})
 
 BATCH_US: dict[str, tuple[str, ...]] = {
     code: ("US",)
