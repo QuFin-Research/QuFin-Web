@@ -131,7 +131,7 @@ def _reason_open(series_id: str, records: Mapping[str, IntakeRecord]) -> bool:
 
 def late_series(checks: list[DataCheck], cells: list[Cell]) -> list[LateSeries]:
     """Every series that is not usable today, with the reason, by source."""
-    known = {c.series_id: c for c in cells if c.series_id}
+    known = {c.series_id: c for c in cells if c.series_id and not c.through}
     late = []
     for check in checks:
         freshness = check.status.freshness
@@ -163,8 +163,10 @@ def coverage_summary(session: Session, today: date, now: datetime | None = None)
         ProxySeries(
             iso3=c.iso3,
             country=c.country,
-            indicator=c.indicator,
-            stands_for=names.get(PROXY_FOR.get(c.series_id, ("", ""))[1], ""),
+            indicator=names[c.through or c.concept_key],
+            stands_for=c.indicator
+            if c.through
+            else names.get(PROXY_FOR.get(c.series_id, ("", ""))[1], ""),
             series_id=c.series_id,
             quality="WEAK_PROXY" if c.match_quality == "WEAK_PROXY" else "CLOSE_PROXY",
             reason=c.match_note,
@@ -188,6 +190,7 @@ def coverage_summary(session: Session, today: date, now: datetime | None = None)
         for c in sorted(cells, key=lambda c: (c.country, c.series_id))
         if (c.series_id in HISTORY_NOTES or c.series_id in OPEN_DECISIONS)
         and c.status in ("HAVE", "OVERDUE")
+        and not c.through
     ]
     return CoverageSummary(
         generated_at=now or datetime.now(UTC),

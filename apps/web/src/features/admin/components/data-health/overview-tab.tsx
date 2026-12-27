@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { cn } from '@/lib/utils';
 import type { OpsAlert, CoverageSummary } from '../../api/types';
 import {
+  closedByCloseMatch,
   collectNext,
   filterCells,
   groupBy,
@@ -114,6 +115,7 @@ export function OverviewTab({
         b.count.missing - a.count.missing
     )
     .slice(0, COUNTRIES);
+  const closed = closedByCloseMatch(coverage.proxies, new Set(scoped.map((c) => c.country.iso3)));
   const open = coverage.historyLimits.filter((h) => h.reasonOpen || h.openDecision).length;
   const blocked = coverage.sourceHealth.filter((s) => s.breakerTripped).length;
   const openMissing = (over: Partial<typeof view>) =>
@@ -151,7 +153,7 @@ export function OverviewTab({
         <Tile
           label='Held'
           value={`${heldShare(total)}%`}
-          note={`${total.held.toLocaleString()} country-indicator pairs`}
+          note={`${total.held.toLocaleString()} country-indicator pairs; ${closed} gaps closed via close match, no new data loaded`}
           onOpen={() => openMissing({ by: 'country' })}
         />
         <Tile

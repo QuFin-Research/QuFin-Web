@@ -72,7 +72,7 @@ def held_pairs(session: Session, today: date) -> dict[str, set[str]]:
     """Concept -> ISO3 of the economies QuFin holds a series for."""
     held: dict[str, set[str]] = defaultdict(set)
     for cell in coverage_matrix.build(session, today):
-        if cell.status in HELD_STATUSES:
+        if cell.status in HELD_STATUSES and not cell.through:  # a wider series is still wanted
             held[cell.concept_key].add(cell.iso3)
     return held
 

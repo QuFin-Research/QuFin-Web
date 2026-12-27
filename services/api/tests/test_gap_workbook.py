@@ -115,6 +115,8 @@ def test_the_workbook_marks_each_cell(cells, tmp_path):
     assert "gold_price" in [c.value for c in book["Commodities"]["A"]]
     text = [c.value for c in book["Summary"]["A"]]
     assert "Since 19 Dec 2026" in text  # not today's own count
+    assert "gaps closed via close match, no new data loaded" in book["Summary"]["E7"].value
+    assert gw.STAND_IN_NOTE in [c.value for c in sheet["A"]]
 
 
 def test_the_check_wants_calculated_totals_that_match(cells, tmp_path):

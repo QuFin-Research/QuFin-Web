@@ -8,8 +8,12 @@ from datetime import date, timedelta
 
 import pytest
 
+from app.data.match_quality import STAND_IN_NOTE
 from app.data.taxonomy import COUNTRIES
 from app.jobs import coverage_matrix, doctor
+from app.jobs.admin_status import coverage_summary
+from app.jobs.analyst_pack import country_lines
+from app.jobs.discover import held_pairs
 from app.stores.macro import MacroStore, SeriesMeta, Vintage
 from tests.test_macro_api import db_session  # noqa: F401  (fixture)
 
@@ -123,7 +127,7 @@ def test_the_csv_has_one_row_per_cell_and_the_documented_columns(db_session, tmp
     assert list(rows[0]) == [
         "concept_key", "indicator", "iso3", "country", "scope", "status", "series_id",
         "source", "frequency", "first_period", "last_period", "pillar", "tier3_portal",
-        "match_quality", "match_note",
+        "match_quality", "match_note", "through",
     ]  # fmt: skip
     assert {r["status"] for r in rows} <= set(coverage_matrix.STATUSES)
 
@@ -172,3 +176,41 @@ def test_the_admin_summary_lists_proxy_series_with_their_reason(db_session):
         assert row.quality in ("CLOSE_PROXY", "WEAK_PROXY") and row.reason, row.series_id
     qualities = [row.quality for row in summary.proxies]
     assert qualities == sorted(qualities, key=lambda q: q != "WEAK_PROXY")  # weak ones first
+
+
+def test_factory_prices_fill_the_ppi_cell_only_where_a_country_has_no_wider_index(db_session):
+    """Owner's decision, 27 Dec 2026: a close match, labelled, after a country's own."""
+    for series_id, country in (("STATCAN_IPPI", "CA"), ("PPIIDC", "US"), ("PPIFIS", "US")):
+        put(db_session, series_id, country)
+    cells = coverage_matrix.build(db_session, TODAY)
+    canada = cell(cells, "producer_prices", "CAN")
+    assert canada.series_id == "STATCAN_IPPI" and canada.status in ("HAVE", "OVERDUE")
+    assert (canada.match_quality, canada.through) == ("CLOSE_PROXY", "industrial_producer_prices")
+    assert canada.match_note.startswith(STAND_IN_NOTE)
+    own = cell(cells, "industrial_producer_prices", "CAN")
+    assert (own.series_id, own.through) == ("STATCAN_IPPI", "")
+    usa = cell(cells, "producer_prices", "USA")
+    assert (usa.series_id, usa.match_quality, usa.through) == ("PPIFIS", "DIRECT", "")
+    assert cell(cells, "producer_prices", "JPN").status == "GAP"  # no factory prices either
+
+
+def test_a_wider_index_still_to_be_loaded_is_not_hidden_by_factory_prices(db_session):
+    put(db_session, "PPIIDC")
+    usa = cell(coverage_matrix.build(db_session, TODAY), "producer_prices", "USA")
+    assert (usa.status, usa.series_id, usa.through) == ("NOT_LOADED", "PPIFIS", "")
+
+
+def test_a_series_that_fills_two_cells_is_listed_once_and_its_wider_index_still_sought(db_session):
+    put(db_session, "STATCAN_IPPI", "CA")
+    cells = [c for c in coverage_matrix.build(db_session, TODAY) if c.iso3 == "CAN"]
+    lines = country_lines(db_session, cells, TODAY)
+    assert [(x.series.meta.id, x.indicator) for x in lines] == [
+        ("STATCAN_IPPI", "Industrial Producer Prices")
+    ]
+    assert "CAN" not in held_pairs(db_session, TODAY).get("producer_prices", set())
+    [row] = [
+        p
+        for p in coverage_summary(db_session, TODAY).proxies
+        if p.quality == "CLOSE_PROXY" and p.stands_for
+    ]
+    assert row.indicator == "Industrial Producer Prices" and "PPI" in row.stands_for

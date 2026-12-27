@@ -48,6 +48,15 @@ PROXY_FOR: dict[str, tuple[str, str]] = {
     "STATCAN_RAW_MATERIALS_PRICES": ("CA", "producer_prices"),
 }
 
+# Indicator -> the narrower one that fills its cell where a country has no series of its own
+# (owner's decision, 27 Dec 2026). The series keeps its own name and indicator and is stored once
+# (rule 16): only the coverage cell counts it, as a close match. A country's own series comes first.
+STANDS_IN: dict[str, str] = {"producer_prices": "industrial_producer_prices"}
+STAND_IN_NOTE = (
+    "Close match: national Industrial Producer Price Index used where a broader PPI/Final Demand "
+    "series is unavailable."
+)
+
 MATCHES: dict[str, Match] = {
     # Canada (Statistics Canada, Bank of Canada), against the US or euro-area series
     "STATCAN_ULC": _close("Business sector; the US series is manufacturing only."),
@@ -549,6 +558,11 @@ MATCHES.update(
 def match_of(series_id: str) -> Match:
     """The match of a series; DIRECT when no decision says otherwise."""
     return MATCHES.get(series_id, DIRECT_MATCH)
+
+
+def stand_in_match(series_id: str) -> Match:
+    """The match of a series counted for a wider indicator, with its own difference if any."""
+    return _close(f"{STAND_IN_NOTE} {match_of(series_id).note}".strip())
 
 
 def usable_across_countries(qualities: list[MatchQuality], allow_close: bool = False) -> bool:

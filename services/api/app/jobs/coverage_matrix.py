@@ -26,6 +26,10 @@ Each cell has one status:
 - `NOT_APPLICABLE`: the indicator is not global and the country is not its owner, or its producer
   publishes it for other economies only (`PUBLISHED_FOR`).
 
+A cell with `through` set has no series of its own: the narrower indicator named there fills it as a
+close match (`STANDS_IN`). It counts as held, but the series is one series: anything that lists,
+ranks or searches for series skips these cells.
+
 Coverage is `HAVE` over every cell of a global indicator (rule 34), not over the whole grid.
 """
 
@@ -43,7 +47,14 @@ from app.data.bis_ids import NOT_PUBLISHED_FOR, PUBLISHED_FOR
 from app.data.country_sources import portal_label
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID
-from app.data.match_quality import DIRECT_MATCH, PROXY_FOR, Match, match_of
+from app.data.match_quality import (
+    DIRECT_MATCH,
+    PROXY_FOR,
+    STANDS_IN,
+    Match,
+    match_of,
+    stand_in_match,
+)
 from app.data.taxonomy import COUNTRIES, pillar_for
 from app.jobs.check_data import LAG_WINDOW, macro_status
 from app.stores.jobs import BlockStore
@@ -114,6 +125,7 @@ class Cell:
     tier3_portal: str
     match_quality: str = ""  # DIRECT, CLOSE_PROXY or WEAK_PROXY for a held series (rule 39)
     match_note: str = ""
+    through: str = ""  # the narrower indicator whose series fills this cell
 
 
 def concept_scopes() -> dict[str, tuple[Scope, str | None]]:
@@ -174,6 +186,10 @@ def build(session: Session, today: date | None = None) -> list[Cell]:
             if series is None and key in DERIVED_FROM:
                 component, derived = DERIVED_FROM[key]
                 series = stored.get((component, place.iso2))
+            through = ""
+            if series is None and key not in declared and concept in STANDS_IN:
+                series = stored.get((STANDS_IN[concept], place.iso2))
+                through = STANDS_IN[concept] if series else ""
             series_id = source = frequency = first = last = ""
             if series is not None:
                 meta = series.meta
@@ -207,6 +223,8 @@ def build(session: Session, today: date | None = None) -> list[Cell]:
                 )
             elif status == "GAP" and (place.iso2, concept) in PROXIED:
                 match = Match("GAP", "Weak proxy held: " + PROXIED[(place.iso2, concept)])
+            elif match and through:
+                match = stand_in_match(series_id)
             if match and derived:
                 match = DIRECT_MATCH  # an exact identity of stored series (rule 16)
             cells.append(
@@ -226,6 +244,7 @@ def build(session: Session, today: date | None = None) -> list[Cell]:
                     portal_label(place.iso3) if status in ("GAP", "NOT_LOADED", "OVERDUE") else "",
                     match.quality if match else "",
                     match.note if match else "",
+                    through,
                 )
             )
     return cells

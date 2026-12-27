@@ -22,6 +22,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.worksheet import Worksheet
 
 from app.data.candidates import CANDIDATES
+from app.data.match_quality import STAND_IN_NOTE
 from app.data.positioning_catalog import COT_CONTRACTS
 from app.data.taxonomy import COUNTRIES
 from app.jobs.coverage_matrix import Cell
@@ -412,6 +413,8 @@ class _Book:
         for n, (text, fill, meaning) in enumerate(legend, start + 1):
             _put(sheet, n, FIRST_COUNTRY, text, fill=fill, align=MIDDLE)
             _put(sheet, n, FIRST_COUNTRY + 1, meaning)
+        _put(sheet, start + 1, 1, "PPI row, blue cells", BOLD)
+        _put(sheet, start + 2, 1, STAND_IN_NOTE)
 
     def name_sheets(self) -> None:
         sheet = self.sheets["Country names"]
@@ -614,6 +617,9 @@ class _Book:
             _put(sheet, n, 2, has, number=COUNT)
             _put(sheet, n, 3, lacks, number=COUNT)
             _put(sheet, n, 4, _share(f"B{n}", f"C{n}"), number=SHARE)
+        # Beside the total, so the gaps closed without new data are never read as new data.
+        closed = f"COUNTIF('Match quality'!E2:E{len(self.cells) + 1},\"{STAND_IN_NOTE[:40]}*\")"
+        _put(sheet, 7, 5, f'={closed}&" gaps closed via close match, no new data loaded"', REMARK)
         label = "Of those still needed: indicators that three countries or fewer have"
         _put(sheet, 8, 1, label)
         _put(sheet, 8, 3, f'=SUMIFS({needed},{held},"<=3")', number=COUNT)

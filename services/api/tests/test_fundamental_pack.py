@@ -38,7 +38,9 @@ class Store:
 
 
 def cell(iso3, series_id, concept="unemployment_rate"):
-    return SimpleNamespace(concept_key=concept, iso3=iso3, series_id=series_id, status="HAVE")
+    return SimpleNamespace(
+        through="", concept_key=concept, iso3=iso3, series_id=series_id, status="HAVE"
+    )
 
 
 def peers(**changed):
