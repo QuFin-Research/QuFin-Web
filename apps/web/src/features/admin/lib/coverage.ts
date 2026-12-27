@@ -123,6 +123,10 @@ export function collectNext(cells: Cell[], timing: Timing | 'all', limit: number
 export const yearsShort = (firstPeriod: string) =>
   firstPeriod ? Math.max(0, Number(firstPeriod.slice(0, 4)) - 1990) : 0;
 
+/** Gaps filled by a series QuFin already held for a narrower indicator: no new data. */
+export const closedByCloseMatch = (proxies: ProxySeries[], iso3s: Set<string>) =>
+  proxies.filter((p) => p.quality === 'CLOSE_PROXY' && p.standsFor && iso3s.has(p.iso3)).length;
+
 export type NotesGroup<T> = { iso3: string; country: string; rows: T[] };
 
 /** One group per country, the largest first, for the lists that open country by country. */

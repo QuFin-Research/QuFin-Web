@@ -94,7 +94,9 @@ def read_only(session: Session) -> None:
 
 
 def country_lines(session: Session, cells: Sequence[Cell], today: date) -> list[Line]:
-    wanted = [(c.series_id, c.indicator, c.pillar) for c in cells if c.status in HELD]
+    wanted = [
+        (c.series_id, c.indicator, c.pillar) for c in cells if c.status in HELD and not c.through
+    ]
     return sorted(series_lines(session, wanted, today), key=lambda x: (x.pillar, x.indicator))
 
 

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { CountryGap, HistoryLimit, IndicatorGap, Timing } from '../api/types';
+import type { CountryGap, HistoryLimit, IndicatorGap, ProxySeries, Timing } from '../api/types';
 import {
   buildCells,
   byCountry,
+  closedByCloseMatch,
   collectNext,
   filterCells,
   heldShare,
@@ -68,6 +69,22 @@ describe('coverage cells', () => {
       ['gdp', [], 2]
     ]);
     expect(collectNext(cells, 'coincident', 5)).toHaveLength(1);
+  });
+});
+
+const proxy = (iso3: string, quality: ProxySeries['quality'], standsFor: string) =>
+  ({ iso3, quality, standsFor }) as ProxySeries;
+
+describe('close matches', () => {
+  it('counts only close matches that fill another indicator, in the economies shown', () => {
+    const rows = [
+      proxy('CAN', 'CLOSE_PROXY', 'PPI'),
+      proxy('CAN', 'CLOSE_PROXY', ''),
+      proxy('CAN', 'WEAK_PROXY', 'PPI'),
+      proxy('POL', 'CLOSE_PROXY', 'PPI')
+    ];
+    expect(closedByCloseMatch(rows, new Set(['CAN', 'POL']))).toBe(2);
+    expect(closedByCloseMatch(rows, new Set(['CAN']))).toBe(1);
   });
 });
 

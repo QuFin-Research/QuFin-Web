@@ -146,7 +146,7 @@ export function HistoryTab({ coverage }: { coverage: CoverageSummary }) {
                   <ul className='divide-y'>
                     {rows.map((row) =>
                       'quality' in row ? (
-                        <ProxyRow key={row.seriesId} row={row} />
+                        <ProxyRow key={`${row.seriesId} ${row.standsFor}`} row={row} />
                       ) : (
                         <HistoryRow key={row.seriesId} row={row} />
                       )

@@ -1507,9 +1507,10 @@ Looked for and not loaded, 27 Dec 2026:
 
 | Statement | Status | Evidence |
 |---|---|---|
+| Factory prices count as PPI where a country has no wider index | Decision | The owner's, 27 Dec 2026: 37 economies, shown blue as a close match (`STANDS_IN` in `app/data/match_quality.py`). The series keeps its own name, is stored once and is never ranked beside a wider index. The US, Australia, New Zealand and Switzerland keep their own. 37 gaps closed via close match, no new data loaded |
 | Canada's factory prices are not missing | Verified | `STATCAN_IPPI` (table 18-10-0265-01) is held from 1990, under industrial producer prices, the measure the US holds as `PPIIDC`. The row "producer prices" is US final demand, which Canada does not publish |
 | Canada has a financial stress index | Verified | The Bank of Canada's own (`FVI_FSI_CAN`), monthly from January 1981, no month missing |
 | The stress index's publication day is not stated | Convention | November 2026 was there on 26 December. Dated the 10th of the second month after (rule 9) |
 | New homes sold and finished are a close match for US new home sales | Decision | Both count newly built homes sold. Canada counts them when finished, detached and semi-detached, in metropolitan areas; the US counts signed contracts |
 | Canada has no commercial property price index | Verified | Statistics Canada publishes building costs (18-10-0289-01, which replaced 18-10-0276-01 in 2024) and commercial rents (18-10-0260-01), not sale prices. The BIS has none for Canada. Marked as not published, no longer a gap; building costs stay held as a weak stand-in |
-| Canada's real income without transfers stays a gap | Decision | Not US-only: Statistics Canada publishes "Primary household income" (36-10-0112-01, quarterly from 1961), which is income before transfers. It is not adjusted for inflation, so it would be a stand-in, not a match |
+| Canada's real income without transfers stays a gap | Decision | Not US-only: Statistics Canada publishes "Primary household income" (36-10-0112-01, quarterly from 1961), which is income before transfers. It is not adjusted for inflation, so it would be a stand-in, not a match. Not loaded, for that reason (owner, 27 Dec 2026) |

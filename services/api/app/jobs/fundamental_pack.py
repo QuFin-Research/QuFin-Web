@@ -125,7 +125,7 @@ def place(store: MacroStore, own: Cell, cells: Sequence[Cell]) -> Place | None:
     last = max(points)
     values = [points[last]]
     for cell in cells:
-        if cell.concept_key != own.concept_key or cell.iso3 in (own.iso3, "EMU"):
+        if cell.concept_key != own.concept_key or cell.through or cell.iso3 in (own.iso3, "EMU"):
             continue
         meta = store.get_series(cell.series_id) if cell.status in HELD else None
         if meta is None or _definition(meta) != _definition(mine):
