@@ -113,3 +113,8 @@ def test_store_derives_and_api_returns_unit_kind_and_currency(client, ingested):
     [series] = client.get("/v1/macro/series").json()
     assert (series["unitKind"], series["currency"]) == ("rate_percent", None)
     assert replace(_meta("UNRATE", "Percent")).unit_kind is None  # ingest jobs never set it
+
+
+def test_a_scaled_amount_of_hours_reads_as_hours():
+    """Canada's hours worked are in "Thousands of hours"; the scale does not change the kind."""
+    assert classify("Thousands of hours", "CA").kind == classify("Hours", "US").kind == "other"

@@ -408,6 +408,31 @@ CONCEPTS: dict[str, Concept] = {
         "Canada: Raw Materials Price Index",
         "What producers pay for raw materials; a weak proxy for producer prices.",
     ),
+    "ca_monthly_gdp": Concept(
+        "Canada: Monthly GDP",
+        "Output of every industry after inflation, each month; the earliest full view of growth.",
+    ),
+    "ca_population_15_and_over": Concept(
+        "Canada: Population Aged 15 and Over",
+        "People of working age or older; shows whether jobs keep up with the number of people.",
+    ),
+    "ca_participation_rate": Concept(
+        "Canada: Participation Rate",
+        "Share of people aged 15 and over who have a job or are looking for one.",
+    ),
+    "ca_hours_worked": Concept(
+        "Canada: Total Hours Worked",
+        "Hours actually worked by everyone in a job; they can fall before jobs are cut.",
+    ),
+    "ca_employment_insurance_claims": Concept(
+        "Canada: Employment Insurance Claims",
+        "New and renewed claims for unemployment benefits; a rise warns of layoffs, but the jump "
+        "of January 2007 is unexplained.",
+    ),
+    "ca_primary_household_income": Concept(
+        "Canada: Primary Household Income",
+        "Household income before government payments and tax, not adjusted for inflation.",
+    ),
     "au_real_unit_labour_costs": Concept(
         "Australia: Real Unit Labour Costs",
         "Labour costs per unit of output relative to prices; a weak proxy for unit labour costs.",

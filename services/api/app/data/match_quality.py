@@ -46,6 +46,8 @@ def _weak(note: str) -> Match:
 PROXY_FOR: dict[str, tuple[str, str]] = {
     "STATCAN_COMMERCIAL_CONSTRUCTION_PRICES": ("CA", "commercial_property_prices"),
     "STATCAN_RAW_MATERIALS_PRICES": ("CA", "producer_prices"),
+    "STATCAN_PRIMARY_INCOME": ("CA", "real_income_excl_transfers"),
+    "STATCAN_EI_CLAIMS": ("CA", "initial_jobless_claims"),
 }
 
 # Indicator -> the narrower one that fills its cell where a country has no series of its own
@@ -89,6 +91,14 @@ MATCHES: dict[str, Match] = {
     ),
     "STATCAN_RAW_MATERIALS_PRICES": _weak(
         "Input prices paid by producers, not the prices they receive; proxy for producer_prices."
+    ),
+    "STATCAN_EI_CLAIMS": _weak(
+        "Monthly, and counts renewals as well as first claims; the jump of January 2007 is "
+        "unexplained; proxy for initial_jobless_claims."
+    ),
+    "STATCAN_PRIMARY_INCOME": _weak(
+        "Income before government transfers, not adjusted for inflation and quarterly; proxy for "
+        "real_income_excl_transfers."
     ),
     # United States and euro area series merged under one concept on 16 Dec 2026
     "ESTAT_EA_HHCONS": _close("Quarterly, in euro; the US series is monthly real PCE."),
@@ -231,6 +241,18 @@ HISTORY_NOTES: dict[str, str] = {
     "STATCAN_UNEMP_DURATION": (
         "Starts 1997: table 14-10-0342-01 states duration was top-coded at 99 weeks before the "
         "1997 Labour Force Survey redesign and gives no data before it."
+    ),
+    "STATCAN_EI_CLAIMS": (
+        "WARNING: the fall of 23% in December 2006 and the rise of 38% in January 2007 are not "
+        "explained at the source; loaded as the owner's exception. No values for March to "
+        "September 2020, when the programme's statistics were suspended; October 2020 is about "
+        "seven times February. July 2016 holds about 87,000 one-time automatic renewals. OPEN: "
+        "the adjusted series starts January 1997; unadjusted claims go back to 1943."
+    ),
+    "STATCAN_GDP_MONTHLY": (
+        "Starts January 1997 with the current industry table. OPEN: archived table 36-10-0390-01 "
+        "has a monthly total from 1981 to July 2007 in 1997 dollars (yearly changes 0.3 points "
+        "apart on average, 0.9 at most). Joining it would need rescaling, so it is not joined."
     ),
     "STATCAN_JOB_VACANCIES": (
         "Starts 2015-04: the Job Vacancy and Wage Survey began in 2015; the older Job Vacancy "
