@@ -1527,3 +1527,16 @@ Looked for and not loaded, 27 Dec 2026:
 | Population and claims lead; participation, hours and primary income move with the economy | Unverified | Expected from how they work; not tested on figures as first published |
 | Release days are dated late | Convention | Claims: the 28th of the second month after; October came out on 16 December. The rest are the same releases as series already held: GDP by industry, Labour Force Survey, national accounts. On 28 Dec 2026 the last came out on 23 Dec, 4 Dec and 30 Nov (rule 9) |
 | "Thousands of hours" is a unit of hours | Convention | Read as "other", like the US workweek (`app/domain/units.py`) |
+
+## Euro area gaps filled, 29 Dec 2026
+
+| Statement | Status | Evidence |
+|---|---|---|
+| Eight euro area series are loaded | Decision | The owner's, 29 Dec 2026, after all 19 gaps were read at Eurostat and the ECB. All stored values equalled the source on loading |
+| Each is a close match, not the same measure | Judgement | The difference is stated beside each series (`match_quality.py`): for example a vacancy rate for openings, and turnover indexes for sales in money |
+| Loans and consumer credit are the seasonally adjusted stocks from 2003 | Decision | Rule 29 prefers the adjusted series; unadjusted stocks from September 1997 are not joined |
+| Large moves in those stocks are not all lending | Verified | ECB BSI stock change against the transactions series, read 29 Dec 2026; eight months registered as breaks |
+| The December 2005 jump in permits is Greece | Verified | Greek index 825 to 2757 to 408. That new VAT caused it is an inference from timing |
+| Permits and wholesale turnover are dated later than other short-term series | Convention | On 23 Dec 2026 permits ended in August and wholesale in September (rule 9) |
+| The euro area current account is not stored | Verified | It equals goods, services, primary and secondary income balances within 0.0001 million euro over 166 months (rule 16). How to show it is open |
+| Five euro area gaps have only a stand-in; four had no current series | Open | Stand-ins: household income, company operating surplus, long-term unemployment rate, motor trade turnover, sentiment indicator. Not found: factory orders, housing starts, new home sales, commercial property prices (ECB series ends 2018 Q2) |

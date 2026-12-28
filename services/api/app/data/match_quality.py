@@ -103,6 +103,24 @@ MATCHES: dict[str, Match] = {
     # United States and euro area series merged under one concept on 16 Dec 2026
     "ESTAT_EA_HHCONS": _close("Quarterly, in euro; the US series is monthly real PCE."),
     "ESTAT_EA_SERV": _close("HICP services; the US series is CPI services."),
+    "ESTAT_EA_LCI": _close(
+        "Labour cost per hour in the business economy; the US index holds the job mix fixed."
+    ),
+    "ESTAT_EA_VACANCY_RATE": _close("A vacancy rate, not the number of openings."),
+    "ESTAT_EA_BUILDING_PERMITS": _close(
+        "An index of dwellings permitted, not a count; residential buildings only."
+    ),
+    "ESTAT_EA_ULC": _close("Whole economy; the US series is manufacturing."),
+    "ESTAT_EA_WHOLESALE": _close("Turnover index, not an amount of money."),
+    "ESTAT_EA_RETAIL_VALUE": _close(
+        "Retail turnover index without restaurants and cafes; the US series includes them."
+    ),
+    "BSI.M.U2.Y.U.A20.A.1.U2.2240.Z01.E": _close(
+        "All bank loans to companies, not only commercial and industrial loans."
+    ),
+    "BSI.M.U2.Y.U.A21.A.1.U2.2250.Z01.E": _close(
+        "Consumer loans from banks only; the US total includes other lenders."
+    ),
     "STLFSI4": _close("St. Louis Fed index; the euro area's is the ECB's composite (CISS)."),
     "PPIIDC": _close(
         "Industrial commodities incl. energy fuels; Eurostat's covers mining to utilities."
@@ -203,6 +221,35 @@ PROXY_FOR["ABS_COMPENSATION_OF_EMPLOYEES"] = ("AU", "personal_income")
 # Why a series' history is shorter than the indicator's, or has a hole, where that was checked at
 # the publisher (shown in the admin dashboard beside the indicator).
 HISTORY_NOTES: dict[str, str] = {
+    "ESTAT_EA_LCI": (
+        "Starts January 2010 for the euro area of 21 in this unit and definition. OPEN: older "
+        "euro-area compositions and units were not read."
+    ),
+    "ESTAT_EA_VACANCY_RATE": (
+        "Starts 2006 in the current activity classification (NACE Rev. 2.1). OPEN: the closed "
+        "Rev. 2 table ends in 2025 and is not joined."
+    ),
+    "ESTAT_EA_BUILDING_PERMITS": (
+        "Starts January 2005 for the euro area. The December 2005 jump is Greece, ahead of "
+        "VAT on new buildings (an inference from timing). OPEN: quarterly permits from 1992 "
+        "were not read for the euro area."
+    ),
+    "ESTAT_EA_ULC": (
+        "Starts 1995 with the European national accounts. OPEN: older national figures were "
+        "not joined."
+    ),
+    "ESTAT_EA_WHOLESALE": ("Starts January 2000. OPEN: no older euro-area turnover was read."),
+    "ESTAT_EA_RETAIL_VALUE": ("Starts January 2000. OPEN: no older euro-area turnover was read."),
+    "BSI.M.U2.Y.U.A20.A.1.U2.2240.Z01.E": (
+        "Starts January 2003, where the seasonally adjusted series starts; unadjusted stocks "
+        "run from September 1997 and are not joined (rule 29). The ECB reclassifies loans at "
+        "times, and the euro area gains members."
+    ),
+    "BSI.M.U2.Y.U.A21.A.1.U2.2250.Z01.E": (
+        "Starts January 2003, where the seasonally adjusted series starts; unadjusted stocks "
+        "run from September 1997 and are not joined (rule 29). Large moves are ECB "
+        "reclassifications, and the euro area gains members."
+    ),
     # Checked at the producer on 19 Dec 2026 (rule 40); sources in docs/assumptions-register.md.
     "STATCAN_RETAIL_SALES": (
         "From 1991 by joining archived table 20-10-0008-01 to the current 20-10-0067-01 at January "

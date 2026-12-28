@@ -739,6 +739,7 @@ def _probe_client(source: str) -> Any:
         "nbs": NbsClient,
         "nbu": NbuClient,
         "riksbank": RiksbankClient,
+        "ecb": EcbClient,
         "bis": BisFileClient,  # the whole history in one file; answers while the API is down
         "censtatd": CensTatdClient,
         "eurostat": EurostatClient,

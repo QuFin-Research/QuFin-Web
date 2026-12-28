@@ -13,6 +13,7 @@ from app.connectors.boc import BocClient
 from app.connectors.boe_yields import BoeYieldClient
 from app.connectors.bundesbank import BundesbankClient
 from app.connectors.censtatd import CensTatdClient
+from app.connectors.ecb import EcbClient
 from app.connectors.eia import EiaClient
 from app.connectors.eurostat import EurostatClient
 from app.connectors.fred import FredClient
@@ -69,6 +70,7 @@ PROBE_SOURCES = (
     "boe",
     "bundesbank",
     "censtatd",
+    "ecb",
     "eia",
     "eurostat",
     "fred",
@@ -92,6 +94,7 @@ type ProbeClient = (
     | BoeYieldClient
     | BundesbankClient
     | CensTatdClient
+    | EcbClient
     | EiaClient
     | EurostatClient
     | FredClient
@@ -175,6 +178,8 @@ def source_of(series_id: str) -> str | None:
         return "mof"
     if series_id in EUROSTAT_BY_ID:
         return "eurostat"
+    if series_id.startswith("BSI."):  # ECB bank balance sheets; other ECB flows have none yet
+        return "ecb"
     if series_id in BIS_SERIES:
         return "bis"
     return None
@@ -207,6 +212,10 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
         return summarise(obs, flow.frequency)
     if isinstance(client, OecdClient) and series_id in OECD_SERIES:
         found = client.series(CLI_FLOW, indicator_key(series_id)).observations
+        return summarise([(p, v) for p, v in found if v is not None], "Monthly")
+    if isinstance(client, EcbClient) and series_id.startswith("BSI."):
+        flow_id, key = series_id.split(".", 1)
+        found = client.series(flow_id, key).observations
         return summarise([(p, v) for p, v in found if v is not None], "Monthly")
     if isinstance(client, OnsClient) and series_id in ONS_BY_ID:
         uk = ONS_BY_ID[series_id]

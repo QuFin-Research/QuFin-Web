@@ -117,6 +117,8 @@ SERIES_UNITS: dict[str, tuple[str, str | None]] = {
     "HICP.M.U2.N.000000.4D0.ANR": ("rate_percent", None),  # Percentage change
     "HICP.M.U2.N.XEF000.4D0.ANR": ("rate_percent", None),  # Percentage change
     "BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E": ("amount_currency", "EUR"),  # Millions of Euro
+    "BSI.M.U2.Y.U.A20.A.1.U2.2240.Z01.E": ("amount_currency", "EUR"),
+    "BSI.M.U2.Y.U.A21.A.1.U2.2250.Z01.E": ("amount_currency", "EUR"),
     "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y": ("rate_percent", None),  # Percent per annum
     "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y": ("rate_percent", None),  # Percent per annum
     "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M": ("rate_percent", None),  # Percent per annum
