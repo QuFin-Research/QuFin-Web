@@ -130,7 +130,7 @@ def classify(units: str, country: str, source: str = "") -> UnitInfo:
         return UnitInfo("amount_currency" if currency else "unknown", currency, basis)
     if basis in {"persons", "units", "number", ""} or text in {"thousands", "level in thousands"}:
         return UnitInfo("count", None, basis or "number")
-    if "barrels" in text or text in {"hours", "weeks"} or text.startswith("months"):
+    if "barrels" in text or basis in {"hours", "weeks"} or text.startswith("months"):
         return UnitInfo("other", None, basis)
     if "cubic feet" in text:  # natural gas
         return UnitInfo("other", None, basis)

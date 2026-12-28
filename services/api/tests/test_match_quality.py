@@ -44,6 +44,22 @@ def test_a_weak_proxy_sits_under_its_own_canadian_concept_and_names_what_it_stan
         assert own.startswith(("ca_", "au_")) and own != shared
 
 
+def test_canadas_claims_carry_their_unexplained_jump_wherever_they_are_read():
+    """The owner's exception of 28 Dec 2026: loaded only with the warning beside it."""
+    from app.data.contract_records import BREAKS
+    from app.data.indicator_concepts import CONCEPTS
+    from app.data.match_quality import HISTORY_NOTES
+
+    series_id = "STATCAN_EI_CLAIMS"
+    shown = (
+        CONCEPTS["ca_employment_insurance_claims"].explanation,
+        match_of(series_id).note,
+        HISTORY_NOTES[series_id],
+    )
+    assert all("January 2007" in text and "explained" in text for text in shown)
+    assert any(b.series_id == series_id and b.kind == "unexplained jump" for b in BREAKS)
+
+
 def test_the_gap_a_weak_proxy_stands_in_for_stays_a_gap_and_says_so(db_session, monkeypatch):
     monkeypatch.setitem(coverage_matrix.NOT_PUBLISHED_FOR, "commercial_property_prices", ())
     cells = coverage_matrix.build(db_session)

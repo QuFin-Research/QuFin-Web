@@ -1514,3 +1514,16 @@ Looked for and not loaded, 27 Dec 2026:
 | New homes sold and finished are a close match for US new home sales | Decision | Both count newly built homes sold. Canada counts them when finished, detached and semi-detached, in metropolitan areas; the US counts signed contracts |
 | Canada has no commercial property price index | Verified | Statistics Canada publishes building costs (18-10-0289-01, which replaced 18-10-0276-01 in 2024) and commercial rents (18-10-0260-01), not sale prices. The BIS has none for Canada. Marked as not published, no longer a gap; building costs stay held as a weak stand-in |
 | Canada's real income without transfers stays a gap | Decision | Not US-only: Statistics Canada publishes "Primary household income" (36-10-0112-01, quarterly from 1961), which is income before transfers. It is not adjusted for inflation, so it would be a stand-in, not a match. Not loaded, for that reason (owner, 27 Dec 2026) |
+
+## Canada's own indicators, 28 Dec 2026
+
+| Statement | Status | Evidence |
+|---|---|---|
+| Canada's own measures are loaded even where the US has no match | Decision | The owner's, 28 Dec 2026. Monthly GDP, population 15 and over, participation rate, hours worked, primary household income and insurance claims, each under a Canadian indicator and judged on Canada's own history (rule 39) |
+| Primary household income is loaded | Decision | Reopens the owner's decision of 27 Dec 2026. Being nominal is no reason to leave a series out (rule 10). It is a weak stand-in: real income excluding transfers stays a gap and names it |
+| Primary income says something disposable income does not | Verified | After inflation (`IMF_CPI_CAN`), the two moved in opposite directions in 29 of 147 quarters, 1990 to 2026 Q3, revised data. In 2020 Q2 primary fell 5.5% and disposable rose 13.9% on the year |
+| Employment insurance claims are loaded with an unexplained jump | Decision | The owner's exception of 28 Dec 2026 to step 2 of `docs/procedures/load-series.md` (an unexplained jump is not loaded). Vector 1992295, table 14-10-0005-01: down 23% in December 2006, up 38% in January 2007, in Ontario and Quebec too, no reason found at the source. The jump is a registered break and a warning beside the series. The gap of March to September 2020 (programme suspended, table note 5) and July 2016 (about 87,000 automatic renewals, The Daily, 22 Sep 2016) are explained |
+| Monthly GDP before 1997 is not joined | Open | Table 36-10-0390-01 runs from 1981 to July 2007 in 1997 dollars; yearly changes differ by 0.30 points on average, 0.92 at most, over 115 months. Joining needs rescaling |
+| Population and claims lead; participation, hours and primary income move with the economy | Unverified | Expected from how they work; not tested on figures as first published |
+| Release days are dated late | Convention | Claims: the 28th of the second month after; October came out on 16 December. The rest are the same releases as series already held: GDP by industry, Labour Force Survey, national accounts. On 28 Dec 2026 the last came out on 23 Dec, 4 Dec and 30 Nov (rule 9) |
+| "Thousands of hours" is a unit of hours | Convention | Read as "other", like the US workweek (`app/domain/units.py`) |
