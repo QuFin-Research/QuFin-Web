@@ -82,5 +82,25 @@ RELEASES: dict[str, Callable[[date], date]] = {
 }
 
 
-def release_of(dataset: str) -> Callable[[date], date]:
-    return RELEASES[dataset]
+def permits_release(period: date) -> date:
+    """Building permits are slow: on 23 Dec 2026 the euro area ended in August, so the last
+    weekday of the fourth month after (rule 9, err late)."""
+    return _last_weekday_before(_first_of(period.year, period.month + 5))
+
+
+def wholesale_release(period: date) -> date:
+    """Wholesale turnover ended in September on 23 Dec 2026, a month behind retail."""
+    return _last_weekday_before(_first_of(period.year, period.month + 4))
+
+
+RELEASES |= {
+    "sts_cobp_m": permits_release,
+    "jvs_q_r21": quarterly_release,  # vacancies: about 75 days after the quarter
+    "namq_10_lp_ulc": quarterly_release,  # productivity: with the national accounts
+}
+# A series that comes out later than the rest of its dataset.
+SERIES_RELEASES = {"ESTAT_EA_WHOLESALE": wholesale_release}
+
+
+def release_of(dataset: str, series_id: str = "") -> Callable[[date], date]:
+    return SERIES_RELEASES.get(series_id) or RELEASES[dataset]

@@ -788,6 +788,8 @@ EA_SERIES_CONCEPTS: dict[str, str] = {
     "HICP.M.U2.N.000000.4D0.ANR": "consumer_prices",
     "HICP.M.U2.N.XEF000.4D0.ANR": "core_consumer_prices",
     "BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E": "money_supply",
+    "BSI.M.U2.Y.U.A20.A.1.U2.2240.Z01.E": "business_loans",
+    "BSI.M.U2.Y.U.A21.A.1.U2.2250.Z01.E": "consumer_credit",
     "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y": "yield_2y",  # as the US 2-year yield (rule 18)
     "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y": "yield_10y",
     "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M": "yield_3m",

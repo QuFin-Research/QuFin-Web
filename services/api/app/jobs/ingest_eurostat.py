@@ -87,7 +87,7 @@ def ingest(
                 source_name=PUBLISHER,
                 release_name=spec.release,
             )
-            rows = store.record_latest(meta, observations, release_of(spec.dataset), today)
+            rows = store.record_latest(meta, observations, release_of(spec.dataset, spec.id), today)
         except (EurostatError, LoadHeld) as exc:
             session.rollback()
             log.warning("Eurostat ingest of %s failed: %s", series_id, exc)

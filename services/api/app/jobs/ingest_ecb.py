@@ -101,6 +101,20 @@ SERIES: dict[str, EcbSeries] = {
         "Monetary developments in the euro area",
         m3_release,
     ),
+    # Loans come out with the monetary developments release.
+    **{
+        series_id: EcbSeries(
+            "Monthly",
+            "Seasonally and Working Day Adjusted",
+            "European Central Bank",
+            "Monetary developments in the euro area",
+            m3_release,
+        )
+        for series_id in (
+            "BSI.M.U2.Y.U.A20.A.1.U2.2240.Z01.E",
+            "BSI.M.U2.Y.U.A21.A.1.U2.2250.Z01.E",
+        )
+    },
 }
 
 

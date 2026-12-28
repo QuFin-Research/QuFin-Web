@@ -89,6 +89,14 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     "WALCL": ("lagging", "The central bank changes its balance sheet in response to conditions."),
     "M2SL": ("leading", "Money growth tends to lead activity."),
     "BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E": ("leading", "Money growth tends to lead activity."),
+    "BSI.M.U2.Y.U.A20.A.1.U2.2240.Z01.E": (
+        "lagging",
+        "Bank loans to companies keep growing late into an upturn.",
+    ),
+    "BSI.M.U2.Y.U.A21.A.1.U2.2250.Z01.E": (
+        "coincident",
+        "Households borrow to spend as the cycle runs.",
+    ),
     "CP": ("leading", "Corporate profits turn down before recessions."),
     # --- Currencies ---------------------------------------------------------------------------
     "DEXUSEU": ("leading", _MARKET),

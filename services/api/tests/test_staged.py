@@ -827,8 +827,10 @@ def test_the_seven_euro_area_analogues_are_in_the_catalog_with_a_concept_a_pilla
     from app.data.taxonomy import pillar_for
     from app.domain.units import classify
 
-    ids = [i for i in BY_ID if i.startswith("ESTAT_EA_")]
-    assert len(ids) == 7
+    ids = [
+        f"ESTAT_EA_{m}" for m in ("EMP", "RETAIL", "HHCONS", "PPI", "SERV", "CCI", "ICI")
+    ]  # batch H
+    assert set(ids) <= set(BY_ID)
     decided = {b.series_id: b for b in BASELINE}
     expected_pillar = {
         "employment": "LABOR", "retail_trade_volume": "CONSUMPTION",
@@ -852,6 +854,29 @@ def test_the_seven_euro_area_analogues_are_in_the_catalog_with_a_concept_a_pilla
     from app.data.candidates import CANDIDATE_BY_ID
 
     assert not [i for i in ids if f"CAND_{i.removeprefix('ESTAT_')}" in CANDIDATE_BY_ID]
+
+
+def test_the_euro_area_gaps_filled_on_29_dec_each_have_one_series_and_say_how_they_differ():
+    from app.data.gap_ids import EUROSTAT_BY_ID
+    from app.data.indicator_concepts import SERIES_CONCEPTS
+    from app.data.match_quality import HISTORY_NOTES, match_of
+    from app.data.series_units import SERIES_UNITS
+    from app.domain.units import classify
+
+    estat = ("LCI", "VACANCY_RATE", "BUILDING_PERMITS", "ULC", "WHOLESALE", "RETAIL_VALUE")
+    ids = [f"ESTAT_EA_{m}" for m in estat] + [
+        f"BSI.M.U2.Y.U.{item}.A.1.U2.{sector}.Z01.E"
+        for item, sector in (("A20", "2240"), ("A21", "2250"))
+    ]
+    concepts = [SERIES_CONCEPTS[("EA", i)] for i in ids]
+    assert len(set(concepts)) == len(ids) == 8
+    held = [c for (area, sid), c in SERIES_CONCEPTS.items() if area == "EA" and sid not in ids]
+    assert not set(concepts) & set(held)  # one series per economy and concept (rule 16)
+    for i in ids:
+        assert match_of(i).note and HISTORY_NOTES[i]
+        if i in EUROSTAT_BY_ID:
+            unit = classify(EUROSTAT_BY_ID[i].units, "EA", "eurostat")
+            assert (unit.kind, unit.currency) == SERIES_UNITS[i]
 
 
 def test_a_staged_candidate_is_asked_at_its_pairs_release_moment_every_two_minutes(
