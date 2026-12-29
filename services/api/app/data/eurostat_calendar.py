@@ -95,6 +95,7 @@ def wholesale_release(period: date) -> date:
 
 RELEASES |= {
     "sts_cobp_m": permits_release,
+    "sts_cobp_q": quarterly_release,  # quarterly permits: out within three months
     "jvs_q_r21": quarterly_release,  # vacancies: about 75 days after the quarter
     "namq_10_lp_ulc": quarterly_release,  # productivity: with the national accounts
 }

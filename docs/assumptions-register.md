@@ -1552,3 +1552,14 @@ Looked for and not loaded, 27 Dec 2026:
 | Wage costs are industry, construction and market services from 2002 | Decision | The owner's; the series with public services starts in 2010 and was replaced. A view dated before 29 Dec 2026 still shows the earlier composition from 2010, beside the new one for 2002 to 2009 |
 | Some countries publish new dwelling sales | Verified | Eurostat `prc_hpi_hsnq` and national sources, read 29 Dec 2026; no euro area total. Nothing loaded |
 | Car registration figures are not cleared for use | Open | The ECB's terms exclude third-party data without the originator's permission, and ACEA's release asks for written consent |
+
+## Leading indicators loaded outside the United States, 29 Dec 2026
+
+| Statement | Status | Evidence |
+|---|---|---|
+| Ten leading series are loaded | Decision | The owner's, 29 Dec 2026: building permits for Norway, Sweden and Denmark; job vacancies for those three, the United Kingdom and Hong Kong; Hong Kong's 2-year yield; Brazil's household debt service. All stored periods agreed with the source on loading |
+| Mexico's 10-year yield from the OECD is not loaded | Verified | 66 months from July 2001 are not served |
+| Brazil's 10-year yield from the OECD is not loaded | Judgement | Values near 9 per cent and repeated month to month do not look like Brazil's government bond yield; its definition was not read |
+| Large jumps in Nordic permits are project lumpiness or policy deadlines | Assumption | They reverse or follow the cycle; the Swedish one of December 2006 is read as the end of a subsidy, an inference |
+| Sources QuFin does not yet connect to are left for later | Open | Statistics Sweden, Statistics Norway and Malaysia's data portal each need onboarding and their terms read |
+| The Bank of England's robots rules list the database page the money supply connector calls | Open | Read 29 Dec 2026; not changed |

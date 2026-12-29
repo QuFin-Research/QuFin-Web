@@ -34,6 +34,7 @@ RELEASES = {
     "J5EK": "ONS Retail sales",
     "MGRZ": "ONS Labour market overview",
     "GB7S": "ONS Producer price inflation",
+    "AP2Y": "ONS Labour market overview",
 }
 PAUSE_SECONDS = 2.0
 
