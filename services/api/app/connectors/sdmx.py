@@ -5,6 +5,7 @@ one client fetches and parses them all; each connector sets its base URL and sou
 on the connector framework (retries, raw zone, errors without URLs or keys).
 """
 
+import json
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any
@@ -43,6 +44,36 @@ def parse_period(period: str) -> date:
     if len(period) == 4:  # 2026
         return date(int(period), 1, 1)
     raise SdmxError(f"Unsupported SDMX period {period!r}")
+
+
+def _join_repeats(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """One JSON object. The OECD writes a series in pieces, repeating its key within one reply when
+    several series are asked for (seen 29 Dec 2026), and a plain reader keeps only the last piece.
+    The pieces' observations are joined; any other repeated name, or a period given twice with
+    different values, is an error rather than a silent loss."""
+    out: dict[str, Any] = {}
+    for name, value in pairs:
+        if name not in out:
+            out[name] = value
+            continue
+        first = out[name]
+        if not (
+            isinstance(first, dict)
+            and isinstance(value, dict)
+            and "observations" in first
+            and "observations" in value
+        ):
+            raise SdmxError(f"The reply repeats {name!r}, which is not a series")
+        for period, obs in value["observations"].items():
+            if first["observations"].setdefault(period, obs) != obs:
+                raise SdmxError(f"Series {name} gives one period two values")
+    return out
+
+
+def read_json(content: bytes) -> Any:
+    """An SDMX-JSON reply, with a series written in pieces joined."""
+    # utf-8-sig: the IMF starts its JSON with a byte-order mark.
+    return json.loads(content.decode("utf-8-sig"), object_pairs_hook=_join_repeats)
 
 
 def _value(values: list[dict], index: Any) -> str | None:
@@ -120,4 +151,8 @@ class SdmxClient(HttpSource):
         params: dict[str, Any] = {"format": "jsondata"}
         if start is not None:
             params["startPeriod"] = start.isoformat()
-        return self.get_json(f"/data/{flow}/{key}", params, f"{flow}.{key}")
+        res = self.get(f"/data/{flow}/{key}", params, f"{flow}.{key}")
+        try:
+            return read_json(res.content)
+        except ValueError:
+            raise self.error(f"{self.source} returned a response that is not JSON") from None
