@@ -10,12 +10,13 @@ from sqlalchemy.orm import Session
 
 from app.connectors.statcan import StatcanClient, StatcanError
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
-from app.data.statcan_ids import EARLIER, STATCAN_BY_ID, StatcanSeries
+from app.data.statcan_ids import EARLIER, STATCAN_BY_ID, EarlierTable, StatcanSeries
 from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
 log = logging.getLogger(__name__)
+REBASED = 0.02  # more than revisions move the months both tables hold
 
 PUBLISHER = "Statistics Canada"
 
@@ -30,6 +31,17 @@ def release_date(spec: StatcanSeries, period: date) -> date:
     while due.weekday() > 4:
         due += timedelta(days=1)
     return due
+
+
+def check_factor(
+    table: list[tuple[date, float]], now: list[tuple[date, float]], older: EarlierTable
+) -> None:
+    """A new base year of the present table would leave the older months at a false level."""
+    held = dict(now)
+    year = min((p.year for p, _ in table if held.get(p)), default=0)  # the year it was taken from
+    shared = [(v, held[p]) for p, v in table if held.get(p) and p.year == year]
+    if not shared or abs(sum(v for v, _ in shared) / sum(n for _, n in shared) - 1) > REBASED:
+        raise StatcanError(f"table {older.table} no longer fits by its factor {older.factor}")
 
 
 def ingest(
@@ -52,12 +64,13 @@ def ingest(
             observations = client.vector(spec.vector, spec.scalar, first)
             for older in EARLIER.get(series_id, ()):
                 have = min(p for p, _ in observations)
-                factor = 10.0 ** (older.scalar - spec.scalar)
-                observations = [
-                    (p, v * factor)
-                    for p, v in client.vector(older.vector, older.scalar, first)
-                    if p < have
-                ] + observations
+                factor = 10.0 ** (older.scalar - spec.scalar) * older.factor
+                table = [
+                    (p, v * factor) for p, v in client.vector(older.vector, older.scalar, first)
+                ]
+                if older.factor != 1.0:
+                    check_factor(table, observations, older)
+                observations = [(p, v) for p, v in table if p < have] + observations
             meta = SeriesMeta(
                 id=series_id,
                 source="statcan",

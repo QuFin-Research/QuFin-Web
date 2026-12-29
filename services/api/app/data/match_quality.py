@@ -2300,14 +2300,6 @@ MATCHES.update(
             "Not seasonally adjusted: it falls at the Lunar New Year and jumps after it. Compare "
             "with the same month a year before."
         ),
-        "DOSM_EXPORT_VOLUME": _close(
-            "The department does not say whether it is adjusted; it moves with the season. Compare "
-            "with the same month a year before."
-        ),
-        "DOSM_IMPORT_VOLUME": _close(
-            "The department does not say whether it is adjusted; it moves with the season. Compare "
-            "with the same month a year before."
-        ),
     }
 )
 HISTORY_NOTES.update(
@@ -2320,6 +2312,10 @@ HISTORY_NOTES.update(
             )
             for iso2 in LABOUR_COST_ECONOMIES
         },
+        "ESTAT_LCI_DE": (
+            "Starts 1997 Q1. Germany's statistics office publishes its own index from 1997 Q3 "
+            "only. Eurostat has 1996 for a wider measure with public services, which is not joined."
+        ),
         "ESTAT_IP_BE": (
             "Starts January 2000 in Eurostat's table. OPEN: the OECD has yearly changes from 1956, "
             "not a level, and Belgium's own older index was not read."
@@ -2346,9 +2342,9 @@ HISTORY_NOTES.update(
             "figures were not read.",
         ),
         **dict.fromkeys(
-            ("DOSM_EXPORT_VOLUME", "DOSM_IMPORT_VOLUME"),
-            "Starts January 2015, the first month of the department's file. The WTO has quarterly "
-            "figures from 2005 on another base, not joined.",
+            ("DOSM_EXPORT_VOLUME_SA", "DOSM_IMPORT_VOLUME_SA"),
+            "Starts 2005 Q1, the first quarter the WTO holds. Before 2015 the department published "
+            "the volumes by year only (1999 to 2014). OPEN: quarters before 2005 were not found.",
         ),
         **dict.fromkeys(
             ("STATSNZ_EXPORT_VOLUME", "STATSNZ_IMPORT_VOLUME"),

@@ -17,6 +17,7 @@ from app.connectors.census_real_trade import CensusRealTradeClient
 from app.connectors.dosm import DosmClient
 from app.connectors.ssb import SsbClient
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
+from app.data.trade_volume_archive import OLDER_QUARTERS
 from app.data.trade_volume_ids import TRADE_VOLUME_BY_ID, TradeVolume
 from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
@@ -41,7 +42,9 @@ def trade_observations(
     if isinstance(client, SsbClient):
         codes = {"ImpEks": spec.key, "ImpEkspGr": "-", "ContentsCode": "VolumindJus"}
         return client.series(SSB_TABLE, codes, start)
-    return client.series(spec.key, start)
+    held = client.series(spec.key, start)
+    begins = min((p for p, _ in held), default=start)
+    return [o for o in OLDER_QUARTERS.get(spec.id, ()) if start <= o[0] < begins] + held
 
 
 def ingest(
@@ -74,7 +77,8 @@ def ingest(
             release_name=spec.release_name,
         )
         try:
-            observations = trade_observations(client, spec, start_for(series_id, start))
+            first = start_for(series_id, start)
+            observations = trade_observations(client, spec, first)
             rows = store.record_latest(meta, observations, partial(sg_release, spec), today)
         except (SourceError, LoadHeld) as exc:
             session.rollback()

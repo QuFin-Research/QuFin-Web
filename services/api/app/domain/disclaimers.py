@@ -30,6 +30,7 @@ from app.data.producer_price_archive import OLDER_MONTHS
 from app.data.public_finance_archive import OLDER_QUARTERS as OLDER_FINANCES
 from app.data.se_ids import SE_BY_ID
 from app.data.statcan_ids import BOC_EARLIER, EARLIER
+from app.data.trade_volume_archive import OLDER_QUARTERS as OLDER_VOLUMES
 from app.domain.intake import load_records
 from app.jobs.older_history import OLDER_COPIES
 
@@ -84,6 +85,7 @@ MERGED: frozenset[str] = frozenset(
         *OLDER_COPIES,
         *OLDER_BALANCES,
         *OLDER_FINANCES,
+        *OLDER_VOLUMES,
         *OLDER_MONTHS,
         *OLDER_YEARS,
         *EARLIER,

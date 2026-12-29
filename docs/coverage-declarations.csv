@@ -1845,6 +1845,7 @@ STATCAN_RETAIL_SALES,1991-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-
 STATCAN_SERVICES_CPI,1990-01-01,2026-11-01,Monthly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 STATCAN_ULC,1990-01-01,2026-07-01,Quarterly,2026-12-25,"docs/assumptions-register.md: Coverage declared 25 Dec 2026, held from the required 1990 start"
 STATCAN_UNEMP_DURATION,1997-01-01,2026-11-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, reason found at the producer (HISTORY_NOTES)"
+STATCAN_IP,1990-01-01,2026-10-01,Monthly,2026-12-29,"docs/assumptions-register.md: National source first, 29 Dec 2026, older table joined"
 STATCAN_WHOLESALE_SALES,1990-01-01,2026-10-01,Monthly,2026-12-19,"docs/assumptions-register.md: Completeness audit 19 Dec 2026, reason found at the producer (HISTORY_NOTES)"
 STATSNZ_CAR_REGISTRATIONS,1990-01-01,2026-10-01,Monthly,2026-12-24,docs/intake-records.csv: rule 45 intake record
 STATSNZ_CURRENT_ACCOUNT,1990-01-01,2026-07-01,Quarterly,2026-12-24,docs/intake-records.csv: rule 45 intake record
@@ -2939,8 +2940,8 @@ BOJ_REAL_EXPORTS,1990-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.cs
 BOJ_REAL_IMPORTS,1990-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
 CENSUS_REAL_EXPORTS,1994-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
 CENSUS_REAL_IMPORTS,1994-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
-DOSM_EXPORT_VOLUME,2015-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
-DOSM_IMPORT_VOLUME,2015-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+DOSM_EXPORT_VOLUME_SA,2005-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+DOSM_IMPORT_VOLUME_SA,2005-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
 SSB_EXPORT_VOLUME,1990-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
 SSB_IMPORT_VOLUME,1990-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
 ABS_GFS_DEBT_SECURITIES,2008-07-01,2024-07-01,Annual,2026-12-29,docs/intake-records.csv: rule 45 intake record

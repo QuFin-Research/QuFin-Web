@@ -1,6 +1,6 @@
 # QuFin Rule Book (master)
 
-**Version 3.20 — 29 December 2026.** This rule book is the property of QuFin (the QuFin-Web repository). It stands on its own: no rule depends on any tool, vendor or person, and it remains in force whoever or whatever builds or maintains QuFin. Everything that builds, tests or reviews QuFin follows it, and a change that breaks a rule is a defect, however convenient. Each subject is ruled once, in one place. Terms used in more than one rule are defined once, in Part 0. Where two rules ever seem to disagree, the stricter reading applies until the rule book is corrected (rule 26); a disagreement is a defect.
+**Version 3.21 — 29 December 2026.** This rule book is the property of QuFin (the QuFin-Web repository). It stands on its own: no rule depends on any tool, vendor or person, and it remains in force whoever or whatever builds or maintains QuFin. Everything that builds, tests or reviews QuFin follows it, and a change that breaks a rule is a defect, however convenient. Each subject is ruled once, in one place. Terms used in more than one rule are defined once, in Part 0. Where two rules ever seem to disagree, the stricter reading applies until the rule book is corrected (rule 26); a disagreement is a defect.
 
 QuFin is a data-extensive trading assistant. Its trading ideas, scores and backtests rest on the data, so the rules below put data integrity first, then comparability, then transparency.
 
@@ -271,13 +271,13 @@ Activity growth series are stored and scored in real terms. Where an eligible so
 
 **Text:** A country has at most one series per concept (`app/data/indicator_concepts.py`), and a series that can be derived exactly from stored ones is not stored. **A series is `REDUNDANT` (and not stored) only when it is an algebraic identity of stored series at the same frequency (e.g. the 10y-2y spread from the two yields), or a pure calendar aggregation of a higher-frequency series from the same producer where the producer applies no additional weighting, business-day adjustment or seasonal factor. A source-published aggregate that differs from such a computation for business-day, weighting or calendar reasons is a distinct official measure and is stored.** A **derived series** — one Rule 10 computes at scoring time and does not store — is not a stored series, so the duplicate comparison does not see it. Rule 10 is what keeps that deflated series unstored; a frequency aggregate is kept unstored by this rule and rule 30, not by rule 10.
 
-A country-indicator pair is served from one source at a time; rule 38 says which. When the source changes, the new source loads its full history (rule 33), and the previous source's history becomes a retired series (Part 0, §0.1): kept read-only for as-of reads before the change, never served as current and never spliced into the new series. `tests/test_indicator_concepts.py` fails otherwise. The release check (rule 2) also compares every stored series with every other, from any source: two that carry the same values, or the same values in other units, both fail as `review` (Part 0, §0.1) until one is removed. Two exemptions, and only these: a retired series is not compared with the later series of its own pair (they are expected to match), and staged series are not compared. A retired series is still compared with every other pair's series.
+A country-indicator pair is served from one source at a time; rule 38 says which. When the source changes, the new source loads its full history (rule 33), and the previous source's history becomes a retired series (Part 0, §0.1): kept read-only for as-of reads before the change and never served as current. Periods the serving source lacks are filled only as *Filling missing periods* in rule 40 allows; that is still one series from one serving source. `tests/test_indicator_concepts.py` fails otherwise. The release check (rule 2) also compares every stored series with every other, from any source: two that carry the same values, or the same values in other units, both fail as `review` (Part 0, §0.1) until one is removed. Two exemptions, and only these: a retired series is not compared with the later series of its own pair (they are expected to match), and staged series are not compared. A retired series is still compared with every other pair's series.
 
 *Replacing a series.* When fresher and fuller data for a pair is found at its original source (the country's own producer, Part 0, §0.1), these steps are taken in this order:
 
 1. **Apples to apples.** Before the old series is retired, the two are compared: what is measured, what it covers, the unit, the seasonal adjustment (rule 29) and the frequency, and the numbers over every shared period. They are the same series only when the numbers are equal, differ by one constant factor (another base year or unit), or one is the 12-month rate of the other. Matching dates or titles prove nothing.
 2. **A difference is stated, not hidden.** Where the numbers do not match, the source decision says what differs, by how much and why, or that the reason was not found, and the owner approves it. A series that measures something else is not a replacement: it is another indicator, or the pair keeps its old series.
-3. **Fresher and more complete.** The new series ends later than the old one, holds every period the old one holds from `DEFAULT_OBSERVATION_START`, and holds more periods, unless its history already reaches `DEFAULT_OBSERVATION_START` (rules 33 and 40). If either part fails, the old series stays.
+3. **Fresher and more complete.** The new series ends later than the old one, holds every period the old one holds from `DEFAULT_OBSERVATION_START` (periods filled under rule 40 count), and holds more periods, unless its history already reaches `DEFAULT_OBSERVATION_START` (rules 33 and 40). If either part fails, the old series stays.
 4. **Replace and retire in one step.** When steps 1 to 3 hold, the new series is served and the old one must be retired at the same time. The old one keeps its values and load dates and is never deleted.
 5. **No error for a retired series.** The doctor (rule 36) raises no error or warning for a retired series: it is not late, stale or missing. It does warn when a replaced series was not retired.
 
@@ -315,7 +315,7 @@ Source selection (rules 29–38) governs **how a source is chosen**; all other r
 
 **Force:** Mandatory.
 
-**Text:** Every series carries its adjustment as `SA`, `NSA`, or not applicable (`OTHER`, with the source's text and the reason: an annual series, a market price, or an adjustment other than seasonal). Rule 38 picks the source; this rule picks the variant within it: `SA` where the chosen source publishes it, otherwise `NSA`. A comparison across countries or indicators prefers `SA` series, and never mixes `SA` with `NSA` silently: a mix is shown with an explicit notice. Where the source chosen under rule 38 publishes only NSA, the series is NSA; a slower SA source is not substituted unless the owner records a source decision for it under rule 38 (Changing source). A flash admitted under S5 is treated as the first release (rule 38); the final figure replaces it under S5 and rule 6.
+**Text:** Every series carries its adjustment as `SA`, `NSA`, or not applicable (`OTHER`, with the source's text and the reason: an annual series, a market price, or an adjustment other than seasonal). Rule 38 picks the source; this rule picks the variant within it: `SA` where the chosen source publishes it, otherwise `NSA`. A comparison across countries or indicators prefers `SA` series, and never mixes `SA` with `NSA` silently: a mix is shown with an explicit notice. Where the source chosen under rule 38 publishes only NSA, the series is NSA; a slower SA source is not substituted unless the owner records a source decision for it under rule 38 (Changing source). For a national source the seasonally adjusted version is taken wherever it is published and current. Where it is not, and an international source publishes the same measure seasonally adjusted, current and with a fuller history, the pair is put to the owner for such a decision. A flash admitted under S5 is treated as the first release (rule 38); the final figure replaces it under S5 and rule 6.
 
 **Cross-references:**
 - Depends on: 0.1, 6, 38, S5
@@ -363,11 +363,11 @@ Source selection (rules 29–38) governs **how a source is chosen**; all other r
 
 ### Rule 33. Deep history: every series from 1990
 
-**Purpose:** Give every series the same comparison window, so indicators across countries line up over the same dates — while accepting that a source whose history is genuinely shallower is not padded from a second source.
+**Purpose:** Give every series the same comparison window, so indicators across countries line up over the same dates — while accepting that a history nobody publishes stays short.
 
 **Force:** Mandatory.
 
-**Text:** Every series, new or existing, loads the deepest history its source holds, targeting `1990-01-01` (`DEFAULT_OBSERVATION_START`), so all series share one start and indicators compare over the same dates (owner instruction, 13 Nov 2026). A source whose history begins after `1990-01-01` is loaded from its first available observation; a source whose first observation is after `2000-01-01` is accepted, after the search of rule 40, but recorded in the coverage report as shallow; a source whose history begins before `1990-01-01` is truncated to `1990-01-01`. The default start is `DEFAULT_OBSERVATION_START` in the catalog, so a routine run does not trim it. This holds for a new source after a source change too (rule 16 says how its overlap with the retired series is handled). A series whose source begins later keeps its own first date, stated in the coverage report; it is never spliced with older values from a second source (rule 16).
+**Text:** Every series, new or existing, loads the deepest history its source holds, targeting `1990-01-01` (`DEFAULT_OBSERVATION_START`), so all series share one start and indicators compare over the same dates (owner instruction, 13 Nov 2026). A source whose history begins after `1990-01-01` is loaded from its first available observation; a source whose first observation is after `2000-01-01` is accepted, after the search of rule 40, but recorded in the coverage report as shallow; a source whose history begins before `1990-01-01` is truncated to `1990-01-01`. The default start is `DEFAULT_OBSERVATION_START` in the catalog, so a routine run does not trim it. This holds for a new source after a source change too (rule 16 says how its overlap with the retired series is handled). A series whose source begins later keeps its own first date, stated in the coverage report; its missing years are filled only as rule 40 allows.
 
 **Cross-references:**
 - Depends on: 0.1, 0.2, 16, 40
@@ -429,7 +429,7 @@ Rule 28 governs where it differs: a `Retry-After` longer than a step is honoured
 
 **Force:** Mandatory.
 
-**Text:** For every `(country, indicator)` pair in the taxonomy the candidates are all of these, with no ranking by tier (rule 38 alone chooses, and its tie-break is the only place a native source, Part 0, §0.1, is preferred):
+**Text:** For every `(country, indicator)` pair in the taxonomy the candidates are all of these, with no ranking by tier (rule 38 alone chooses, and says when a native source, Part 0, §0.1, is preferred):
 - FRED/ALFRED;
 - the multilateral aggregators: BIS, IMF, OECD, Eurostat, ECB and the World Bank;
 - the country's official statistics office, central bank, agency or government open-data portal, each registered in `app/data/country_sources.py` with the date its terms and limits were read (rules 7 and 28), and, for the remaining economies, the UNECE and WTO statistical portals.
@@ -451,11 +451,13 @@ Each source has a source-health record: consecutive failures, whether the breake
 
 **Force:** Mandatory.
 
-**Text:** For every economy and every indicator, existing and to come, the source is chosen from the candidates of rule 37, whatever the source is: an aggregator, an agency or the original producer. No source is preferred for what it is, except in *Bloc aggregator first* and in the tie-break below.
+**Text:** For every economy and every indicator, existing and to come, the source is chosen from the candidates of rule 37, whatever the source is: an aggregator, an agency or the original producer. The national source (the original producer, Part 0, §0.1) is looked at first.
+
+*National source first.* For every pair the national source is searched for before any other, and it is checked for completeness (rule 40, point 1), timeliness (rule 40, point 2) and seasonal adjustment (rule 29). An international source mostly republishes national figures, so the national source is expected to be the earliest, and it is measured like any other. It serves the pair when it is the earliest, and also when an international source releases at the same time and no more often. Another source serves the pair only when it is measured to be earlier, or equally early and more frequent (measure (b)), when the national source is not eligible, or under *Bloc aggregator first*, or when the owner has decided so for its seasonal adjustment (rule 29); the source decision states which of the four it is. A national source that lacks older periods or has holes is not passed over for that: it serves the pair, and its missing periods are filled by *Filling missing periods* in rule 40.
 
 *Eligibility first.* A candidate is eligible only if all of these hold; an ineligible source is never chosen, however early it is:
 - its licence allows QuFin's use (rule 7);
-- it offers permitted machine access, an official API or bulk download, within its limits (rule 28);
+- it offers permitted machine access, an official API, a bulk download or a published document read under rule 47, within its limits (rule 28);
 - its definition, unit, adjustment and variant are verified at the source (rules 10, 12, 18, 29);
 - it has a live release schedule and is not a frozen mirror (rules 1 to 3, 37).
 
@@ -471,14 +473,14 @@ The best source meets both: it is the earliest and it releases at least as often
 
 *Ties.* If two or more sources are equal on both measures, the most native source wins (Part 0, §0.1): the original producer, then the aggregator of the economy's own country or bloc, then a global aggregator. For the United States it is FRED rather than the IMF or the World Bank (an economy Eurostat serves does not reach this paragraph for a pair Eurostat publishes). Sources equally native are ranked by the latest period at the probe recorded for the decision (rule 12): the fresher observation wins; if still tied, the source code in ascending order wins. The outcome never depends on load order. Nativeness only breaks a tie: it never outweighs eligibility, earliest or frequency.
 
-*New pairs.* A pair covered by *Bloc aggregator first* is served from Eurostat as soon as its eligibility prerequisites are verified in a reviewed pull request (rule 34); all responding candidates are staged first, but no release-lag comparison delays Eurostat or changes its priority. For any other pair, all responding candidates are staged before service (rule 34). Because "earliest" needs one release cycle to measure, the new pair is first served from the eligible candidate with the most recent period at the probe (frequency, then nativeness, breaks a tie): a provisional source decision (Part 0, §0.1), served and scored. The other eligible candidates are timed for one release cycle. If the measured winner is the provisional source, the decision is confirmed; otherwise the winner replaces it as a source change, below.
+*New pairs.* A pair covered by *Bloc aggregator first* is served from Eurostat as soon as its eligibility prerequisites are verified in a reviewed pull request (rule 34); all responding candidates are staged first, but no release-lag comparison delays Eurostat or changes its priority. For any other pair, all responding candidates are staged before service (rule 34). Because "earliest" needs one release cycle to measure, the new pair is first served from the national source, unless another eligible candidate holds a later period at the probe, or the same period at a higher frequency, which then serves it: a provisional source decision (Part 0, §0.1), served and scored. The other eligible candidates are timed for one release cycle. If the measured winner is the provisional source, the decision is confirmed; otherwise the winner replaces it as a source change, below.
 
 *Changing source.* The old and the new series are compared, and the old one retired, by *Replacing a series* in rule 16. Each decision is recorded in `docs/assumptions-register.md` with the candidates, the latest period, update timestamp and frequency of each, and the date checked. It is checked again at least once a quarter, and, for a measured pair, whenever the chosen source falls overdue or another one overtakes it. **Both triggers apply to measured pairs only; a pair under *Bloc aggregator first* follows *An outage* instead, which controls the timing of any source change for that pair.** **When the chosen source falls overdue, the pair is not served from a substitute until the new source decision is recorded by a reviewed pull request (rules 12 and 26) that updates `docs/assumptions-register.md` and the catalog source history; until that PR merges, the pair has no usable series under rule 3.** A change takes effect from a stated date and is a new source decision: from that date the new source serves the pair with its full history (rules 33 and 16); reads as of an earlier date use the retired series, so past scores and backtests do not change (rules 6 and 20). **If the new source supplies no vintages for periods before the effective date, those pre-switch periods are stamped with their derived release dates under rule 9, capped at the date first loaded by QuFin, and labelled un-vintage-stamped under rule 6; a backtest after the effective date never treats pre-load history as known before its release window.** **When the measured winner replaces a provisional decision, the staged observations, first-sight timestamps and vintage history promote into the active series; they are not discarded and re-fetched.**
 
-The chosen source is read as published (rule 6).
+The chosen source is read as published (rule 6); periods filled under rule 40 are marked as such.
 
 **Cross-references:**
-- Depends on: 0.1, 0.3, 1, 2, 3, 4, 6, 7, 9, 10, 12, 16, 18, 20, 23, 26, 28, 29, 30, 33, 34, 37, S2, S5
+- Depends on: 0.1, 0.3, 1, 2, 3, 4, 6, 7, 9, 10, 12, 16, 18, 20, 23, 26, 28, 29, 30, 33, 34, 37, 40, 47, S2, S5
 - Implementation: `app/domain/source_selection.py`, `app/stores/source_decisions.py`, `app/data/source_baseline.py`, `app/data/candidates.py`, `app/jobs/ingest_staged.py`, `app/stores/candidates.py`, `app/domain/measurement.py`, `app/jobs/measure_candidates.py`, `app/jobs/decide_sources.py`, `app/jobs/promote.py`
 - Tests: `tests/test_source_selection.py`, `tests/test_source_decisions.py`, `tests/test_staged.py`, `tests/test_measurement.py`, `tests/test_decide_sources.py`
 
@@ -508,14 +510,21 @@ Across countries (rule 30), the comparison uses only DIRECT series unless the us
 **Force:** Mandatory.
 
 **Text:** For every indicator the target is the whole, current, running dataset from the defined starting point (rule 33) through the latest available period. A short or stale series is a defect until this rule is satisfied, not a fact to accept.
-1. **Starting point.** Where only part of the history is found, the analyst makes every reasonable effort to locate the older data before accepting a shortened series: earlier releases or vintages of the same source (archived pages, earlier editions, retired files and tables that keep the same series ids), the producer's own historical files, and the producer's other products that carry the same measure (rule 38). A source that shows only its newest years is not the end of the search, and a small amount of data is never accepted by default, least of all for a large economy. Older values from a second producer are not spliced in (rules 16 and 33).
+1. **Starting point.** Where only part of the history is found, the analyst makes every reasonable effort to locate the older data before accepting a shortened series: earlier releases or vintages of the same source (archived pages, earlier editions, retired files and tables that keep the same series ids), the producer's own historical files, and the producer's other products that carry the same measure (rule 38). A source that shows only its newest years is not the end of the search, and a small amount of data is never accepted by default, least of all for a large economy.
 2. **Ending point.** The series must be current: its latest period is checked against the producer's latest release as of the day of ingestion (day, month and year), and the series must come from the running product, not a retired, ceased or superseded table or series id. A series that has stopped is replaced by its successor where the same measure continues (rule 38), or flagged stale (rules 2 and 3).
 3. **Both ends verified and recorded in machine-readable form.** For every new or changed series the analyst records in `docs/assumptions-register.md` the first and last period held, the first and last period the source offers, and the date checked. This record is the evidence for the coverage contract (Part 0, §0.1). For a series added on or after 23 Dec 2026 the record is the intake record of rule 45, written before the first load.
-4. **Exceptions.** If and only if the older or the latest data does not exist as published data, the analyst first finds out why, at the source (what the producer changed, ceased or never published), then records the reason against the series in `app/data/match_quality.py` (`HISTORY_NOTES`), so the admin dashboard shows it beside the indicator, and the series stays flagged as incomplete or stale. A hole inside a series is an exception of the same kind: explained, shown, and never filled by summing, estimating or splicing (rule 16).
+4. **Exceptions.** If and only if the older or the latest data does not exist as published data, the analyst first finds out why, at the source (what the producer changed, ceased or never published), then records the reason against the series in `app/data/match_quality.py` (`HISTORY_NOTES`), so the admin dashboard shows it beside the indicator, and the series stays flagged as incomplete or stale. A hole inside a series is an exception of the same kind: explained, shown, and never filled by summing or estimating, only as point 6 allows.
 5. **No silent acceptance.** No indicator is treated as complete or timely, reported as done or scored until points 1 to 4 are satisfied. A short, stale or holed series with no recorded reason is a defect (rule 37). A failed coverage contract is `review` under Part 0, §0.1, once Rule 41 is enforced (Appendix D).
+6. **Filling missing periods.** This is the only place that allows it, for older years and for holes alike, in this order:
+   - (a) *National first.* The search of point 1 is finished and logged in the intake record (rule 45). Older national data, archived tables included, is used before anything else.
+   - (b) *International for the rest.* Only periods the national source does not publish are filled from an international source, and only for the same measure and with a licence that allows it (rule 7).
+   - (c) *Compared first.* The two are compared over every period they share. Equal numbers, or numbers one fixed factor apart, are joined. Where they differ otherwise, the intake record states the average and the largest difference in yearly growth, and the owner decides whether they are joined.
+   - (d) *Scaled by one factor at most.* Where the base year, unit or level differs, the older part is multiplied by one fixed factor, taken from the first year both hold. The factor is recorded. Nothing else is changed, and a quarterly or yearly figure is never spread over months.
+   - (e) *National values stand.* A published national value is never replaced, not even where it jumps. A jump is explained or shown (rule 42).
+   - (f) *Always shown.* The join is registered as a break (rule 42), and the series says which periods were filled, from which source and by what factor (rule 46).
 
 **Cross-references:**
-- Depends on: 0.1, 2, 3, 16, 33, 37, 38, 41, 45
+- Depends on: 0.1, 2, 3, 7, 33, 37, 38, 41, 42, 45, 46
 - Implementation: `app/data/match_quality.py`, `app/jobs/admin_status.py`, `app/jobs/coverage_matrix.py`, `docs/assumptions-register.md`
 - Tests: `tests/test_match_quality.py`, `tests/test_coverage_matrix.py`
 
@@ -540,10 +549,10 @@ Across countries (rule 30), the comparison uses only DIRECT series unless the us
 
 **Force:** Mandatory.
 
-**Text:** Before a series is published, every discontinuity — source change (rule 38), table boundary, measure change, base-year or rebase, definition or survey redesign — is registered as a break event: effective date, kind, source, adjustment factor if any (and whether it is applied only in a derived, unstored view — rules 16 and 26), and the measure difference. The break register is queryable metadata. The health engine (rule 36) reports an unregistered break as a defect; a series with an unregistered break is not published. A break-adjusted presentation is a derived, unstored view after a rule 26 change; it is never a stored mutation of history. Appendix D governs when this rule begins enforcement.
+**Text:** Before a series is published, every discontinuity — source change (rule 38), table boundary, measure change, base-year or rebase, definition or survey redesign — is registered as a break event: effective date, kind, source, adjustment factor if any (and whether it is applied only in a derived, unstored view — rules 16 and 26), and the measure difference. The break register is queryable metadata. The health engine (rule 36) reports an unregistered break as a defect; a series with an unregistered break is not published. A break-adjusted presentation is a derived, unstored view after a rule 26 change; it is never a stored mutation of history. The one stored factor is that of rule 40, point 6(d): it applies only to the filled periods, never to the serving source's own values. Appendix D governs when this rule begins enforcement.
 
 **Cross-references:**
-- Depends on: 16, 26, 36, 38
+- Depends on: 16, 26, 36, 38, 40
 - Implementation: `app/jobs/doctor.py`, `docs/assumptions-register.md`
 - Tests: `tests/test_doctor.py`
 
@@ -874,6 +883,30 @@ A delayed or missing indicator must make a score **less certain, never more bull
 
 ---
 
+### Rule 47. QuFin reads the producer's documents itself
+
+**Purpose:** Keep the national source even where it publishes its newest or oldest figures only in a document.
+
+**Force:** Mandatory.
+
+**Text:** A national source often puts a figure in a PDF, Excel, Word or CSV document before, or instead of, its data table. QuFin turns that document into data itself; it does not wait for the source to do so, and it does not move to an international source for that reason (rule 38). In this order:
+
+1. **Read it whole.** The title, units, base year, notes and revision remarks are read with the table, not only the number wanted.
+2. **Turn it into a table.** One row per period, with the document's address, its publication date and the day it was read.
+3. **Match every field.** Name, unit, base year, seasonal adjustment and frequency must be those of the stored series (rules 10 and 29). A field that does not match stops the load.
+4. **Compare before adding.** The periods the document shares with the stored series are compared. Ordinary revisions are taken from the newest document (rule 6). A larger difference holds the load until it is explained.
+5. **Leave out what is unclear.** A cell that cannot be read with certainty is not loaded and is shown as missing (rule 46). It is never estimated.
+6. **Prefer the simplest file.** Where the same figures are in several documents, a CSV or Excel file is read before a Word or PDF one.
+
+The supplier's policy (rule 28) and licence (rule 7) apply to a document as to any other access: a page that bars programs is not read by one.
+
+**Cross-references:**
+- Depends on: 0.1, 6, 7, 10, 28, 29, 38, 46
+- Implementation: `app/connectors/dosm.py`
+- Tests: `tests/test_trade_volume_candidates.py`
+
+---
+
 ## Appendix A. Historical numbering
 
 Permanent record of every retired and renumbered rule.
@@ -917,15 +950,15 @@ blocks; this appendix is their sole home.
 | 2 | 0.1, 1, 3, 41 | 1, 16, 22, 34, 35, 36, 37, 38, 40, 44 | `app/jobs/check_data.py`, `app/jobs/refresh.py` | `tests/test_freshness.py`, `tests/test_admin_api.py` |
 | 3 | 0.1 | 2, 10, 34, 37, 38, 39, 40, 41, S2, S5 | `app/domain/freshness.py` | `tests/test_freshness.py` |
 | 4 | 0.1, 9 | 6, 7, 9, 10, 11, 12, 18, 20, 24, 25, 27, 28, 38, S6 | `app/data/macro_catalog.py` | `tests/test_provenance.py` |
-| 6 | 4, 9, 38 | 10, 22, 23, 29, 38, 43, S1 | `app/stores/macro.py` | `tests/test_record_latest.py`, `tests/test_macro_api.py` |
-| 7 | 4 | 27, 28, 34, 37, 38, 45 | `docs/licence-register.md` | — |
+| 6 | 4, 9, 38 | 10, 22, 23, 29, 38, 43, 47, S1 | `app/stores/macro.py` | `tests/test_record_latest.py`, `tests/test_macro_api.py` |
+| 7 | 4 | 27, 28, 34, 37, 38, 40, 45, 47 | `docs/licence-register.md` | — |
 | 8 | 0.1, 10 | 20, S5, S9 | `app/schemas/base.py` | `tests/test_provenance.py` |
 | 9 | 4, 18, 38 | 4, 6, 18, 38, 43, S6 | `app/data/cot_calendar.py`, `app/jobs/build_calendar.py` | `tests/test_cot_calendar.py` |
-| 10 | 0.1, 3, 4, 6, 12, 16, 18, 29, 30, 37, 38, S2, S5 | 8, 16, 18, 34, 38, 39 | `app/data/scorecard_catalog.py` | `tests/test_scorecard.py` |
+| 10 | 0.1, 3, 4, 6, 12, 16, 18, 29, 30, 37, 38, S2, S5 | 8, 16, 18, 34, 38, 39, 47 | `app/data/scorecard_catalog.py` | `tests/test_scorecard.py` |
 | 11 | 4 | — | `app/data/macro_catalog.py` | — |
 | 12 | 4 | 10, 23, 26, 34, 36, 38, 43, S5 | `docs/assumptions-register.md` | — |
 | 15 | 0.1 | 16 | `tests/test_query_plans.py`, `migrations/` | `tests/test_query_plans.py` |
-| 16 | 0.1, 0.2, 2, 10, 15, 29, 30, 33, 36, 38, 40 | 10, 33, 36, 38, 40, 42, 45 | `app/data/indicator_concepts.py`, `app/domain/duplicates.py`, `app/domain/replacement.py` | `tests/test_indicator_concepts.py`, `tests/test_duplicates.py`, `tests/test_replacement.py` |
+| 16 | 0.1, 0.2, 2, 10, 15, 29, 30, 33, 36, 38, 40 | 10, 33, 36, 38, 42, 45 | `app/data/indicator_concepts.py`, `app/domain/duplicates.py`, `app/domain/replacement.py` | `tests/test_indicator_concepts.py`, `tests/test_duplicates.py`, `tests/test_replacement.py` |
 | 18 | 4, 9, 10, 23, 25, 28, 29 | 9, 10, 23, 34, 38, 39 | `app/data/indicator_concepts.py` | `tests/test_indicator_concepts.py` |
 | 20 | 0.1, 4, 8, 21, 38, S1, S2, S3, S4, S5, S6, S7, S8, S9 | 21, 22, 24, 26, 38, 43, S5 | `app/domain/scorecard.py`, `private/scorecard-methodology.md`, `private/disclosure-log.md`, `docs/scorecard-versions.md` | `tests/test_scorecard.py` |
 | 21 | 20, S1 | 20, S1 | `private/scorecard-methodology.md` | `tests/test_scorecard.py` |
@@ -935,8 +968,8 @@ blocks; this appendix is their sole home.
 | 25 | 4 | 18 | — | `tests/test_no_attribution.py`, `tests/test_rulebook.py` |
 | 26 | 0.1, 0.2, 0.3, 1, 12, 20, 22, 34, 38, S1, S2, S3, S4, S5, S6, S7, S8, S9 | 1, 22, 24, 34, 36, 38, 42, 43, 44 | — | — |
 | 27 | 4, 7, 28 | 28 | `docs/data-connections.md`, `docs/data-pipeline.md` | — |
-| 28 | 4, 7, 27, 35 | 18, 27, 34, 35, 37, 38 | `app/connectors/base.py`, `app/connectors/ledger.py`, `app/stores/jobs.py`, `app/jobs/refresh.py`, `app/cli.py`, `docs/data-connections.md`, `docs/licence-register.md` | `tests/test_connector_framework.py`, `tests/test_admin_api.py`, `tests/test_refresh_backoff.py`, `tests/test_request_budget.py`, `tests/test_oecd_batches.py` |
-| 29 | 0.1, 6, 38, S5 | 10, 16, 18, 34, 36, 38, S5 | `app/domain/harmonize.py`, `app/data/macro_catalog.py` | `tests/test_harmonize.py` |
+| 28 | 4, 7, 27, 35 | 18, 27, 34, 35, 37, 38, 47 | `app/connectors/base.py`, `app/connectors/ledger.py`, `app/stores/jobs.py`, `app/jobs/refresh.py`, `app/cli.py`, `docs/data-connections.md`, `docs/licence-register.md` | `tests/test_connector_framework.py`, `tests/test_admin_api.py`, `tests/test_refresh_backoff.py`, `tests/test_request_budget.py`, `tests/test_oecd_batches.py` |
+| 29 | 0.1, 6, 38, S5 | 10, 16, 18, 34, 36, 38, 47, S5 | `app/domain/harmonize.py`, `app/data/macro_catalog.py` | `tests/test_harmonize.py` |
 | 30 | 22, 23 | 10, 16, 23, 31, 32, 38, 39 | `app/domain/harmonize.py` | `tests/test_harmonize.py` |
 | 31 | 22, 23, 30 | 32, 39 | `app/routes/studio.py` | `tests/test_studio.py` |
 | 32 | 30, 31 | — | `app/domain/harmonize.py`, `apps/web/src/features/macro/components/studio-view.tsx` | `tests/test_studio.py`, `apps/web/src/features/macro/lib/studio.test.ts` |
@@ -945,15 +978,16 @@ blocks; this appendix is their sole home.
 | 35 | 0.2, 2, 28 | 28 | `app/connectors/base.py`, `app/connectors/ledger.py`, `app/jobs/refresh.py`, `app/stores/jobs.py`, `app/cli.py`, `app/data/release_times.py`, `app/jobs/build_calendar.py`, `app/stores/taxonomy.py`, `app/routes/taxonomy.py` | `tests/test_connector_framework.py`, `tests/test_admin_api.py`, `tests/test_refresh_backoff.py`, `tests/test_request_budget.py`, `tests/test_release_times.py` |
 | 36 | 0.1, 0.2, 2, 12, 16, 26, 29, 33, 39, 40, 41, 42, 45 | 16, 34, 37, 41, 42, 44, 45 | `app/jobs/doctor.py`, `app/jobs/daily_check.py`, `app/jobs/doctor_selftest.py` | `tests/test_doctor.py`, `tests/test_gates.py` |
 | 37 | 0.1, 1, 2, 3, 7, 28, 34, 36, 38 | 10, 23, 24, 34, 38, 39, 40 | `app/data/country_sources.py` | `tests/test_country_sources.py` |
-| 38 | 0.1, 0.3, 1, 2, 3, 4, 6, 7, 9, 10, 12, 16, 18, 20, 23, 26, 28, 29, 30, 33, 34, 37, S2, S5 | 6, 9, 10, 16, 20, 23, 24, 26, 29, 34, 37, 40, 42, 43, 45, S5 | `app/domain/source_selection.py`, `app/stores/source_decisions.py`, `app/data/source_baseline.py`, `app/data/candidates.py`, `app/jobs/ingest_staged.py`, `app/stores/candidates.py`, `app/domain/measurement.py`, `app/jobs/measure_candidates.py`, `app/jobs/decide_sources.py`, `app/jobs/promote.py` | `tests/test_source_selection.py`, `tests/test_source_decisions.py`, `tests/test_staged.py`, `tests/test_measurement.py`, `tests/test_decide_sources.py` |
+| 38 | 0.1, 0.3, 1, 2, 3, 4, 6, 7, 9, 10, 12, 16, 18, 20, 23, 26, 28, 29, 30, 33, 34, 37, 40, 47, S2, S5 | 6, 9, 10, 16, 20, 23, 24, 26, 29, 34, 37, 40, 42, 43, 45, 47, S5 | `app/domain/source_selection.py`, `app/stores/source_decisions.py`, `app/data/source_baseline.py`, `app/data/candidates.py`, `app/jobs/ingest_staged.py`, `app/stores/candidates.py`, `app/domain/measurement.py`, `app/jobs/measure_candidates.py`, `app/jobs/decide_sources.py`, `app/jobs/promote.py` | `tests/test_source_selection.py`, `tests/test_source_decisions.py`, `tests/test_staged.py`, `tests/test_measurement.py`, `tests/test_decide_sources.py` |
 | 39 | 3, 10, 18, 22, 23, 30, 31, 37 | 36, 46 | `app/data/match_quality.py`, `app/jobs/coverage_matrix.py` | `tests/test_match_quality.py`, `tests/test_coverage_matrix.py` |
-| 40 | 0.1, 2, 3, 16, 33, 37, 38, 41, 45 | 16, 33, 34, 36, 41, 43, 44, 45, 46 | `app/data/match_quality.py`, `app/jobs/admin_status.py`, `app/jobs/coverage_matrix.py`, `docs/assumptions-register.md` | `tests/test_match_quality.py`, `tests/test_coverage_matrix.py` |
+| 40 | 0.1, 2, 3, 7, 33, 37, 38, 41, 42, 45, 46 | 16, 33, 34, 36, 38, 41, 42, 43, 44, 45, 46 | `app/data/match_quality.py`, `app/jobs/admin_status.py`, `app/jobs/coverage_matrix.py`, `docs/assumptions-register.md` | `tests/test_match_quality.py`, `tests/test_coverage_matrix.py` |
 | 41 | 0.1, 0.2, 3, 36, 40, 42, S2 | 2, 34, 36, 40, 44, 45 | `app/data/macro_catalog.py`, `app/domain/freshness.py`, `app/domain/load_checks.py`, `app/stores/held_loads.py`, `app/jobs/doctor.py` | `tests/test_freshness.py`, `tests/test_doctor.py`, `tests/test_gates.py` |
-| 42 | 16, 26, 36, 38 | 36, 41, 44, 45, 46 | `app/jobs/doctor.py`, `docs/assumptions-register.md` | `tests/test_doctor.py` |
+| 42 | 16, 26, 36, 38, 40 | 36, 40, 41, 44, 45, 46 | `app/jobs/doctor.py`, `docs/assumptions-register.md` | `tests/test_doctor.py` |
 | 43 | 0.1, 6, 9, 12, 20, 26, 33, 38, 40 | 34, 44 | `docs/assumptions-register.md`, `docs/scorecard-versions.md` | `tests/test_scorecard.py` |
 | 44 | 2, 24, 26, 36, 40, 41, 42, 43 | 45 | `docs/assumptions-register.md` | `tests/test_rulebook.py` |
 | 45 | 0.1, 0.2, 7, 16, 33, 36, 38, 40, 41, 42, 44 | 36, 40, 46 | `app/domain/intake.py`, `app/domain/admission.py`, `app/jobs/intake_check.py`, `app/jobs/publish.py`, `app/jobs/probe.py`, `app/jobs/verify_coverage.py`, `app/jobs/doctor.py`, `docs/intake-records.csv`, `docs/intake-legacy-series.txt` | `tests/test_intake.py`, `tests/test_gates.py`, `tests/test_doctor.py` |
-| 46 | 39, 40, 42, 45 | — | `app/domain/disclaimers.py`, `app/schemas/disclaimer.py` | `tests/test_disclaimers.py` |
+| 46 | 39, 40, 42, 45 | 40, 47 | `app/domain/disclaimers.py`, `app/schemas/disclaimer.py` | `tests/test_disclaimers.py` |
+| 47 | 0.1, 6, 7, 10, 28, 29, 38, 46 | 38 | `app/connectors/dosm.py` | `tests/test_trade_volume_candidates.py` |
 | S1 | 0.2, 6, 21, 22, S2 | 20, 21, 23, 24, 26, S7 | `app/domain/scorecard.py` | `tests/test_scorecard.py` |
 | S2 | 0.1, 3, S5 | 10, 20, 24, 26, 38, 41, S1, S3, S5, S7 | `app/domain/scorecard.py` | `tests/test_scorecard.py` |
 | S3 | S2 | 20, 24, 26, S4, S7, S8 | `app/domain/scorecard.py` | `tests/test_scorecard.py` |
@@ -1009,6 +1043,7 @@ Fixed columns: **Date | Rules touched | Change | Reason | Approved by**. The Rul
 | 24 Dec 2026 | 16, 38, B (index) | v3.18. Rule 16, *Replacing a series*: before a series is retired, it is compared with the new one number by number (apples to apples); a difference is stated and approved; the new one must be fresher and more complete; the old one is then retired in the same step, kept, never deleted, and raises no error in the doctor. Rule 38 points to it. `publish` refuses a replacement that fails, and `prune-stale` no longer deletes a replaced series. | Owner instruction: a swap was proposed for Singapore from the dates alone, and Hong Kong's replaced series had been deleted instead of retired. | Owner |
 | 27 Dec 2026 | 7 | v3.19. While QuFin is non-commercial, a series that needs a commercial licence is loaded and tagged License; a licence limit alone is not a reason to leave a gap; if QuFin becomes commercial, tagged series are licensed or removed first. | The rule was not updated when the owner declared QuFin non-commercial on 23 Dec 2026, and US business confidence was left out because of its licence. | Owner |
 | 29 Dec 2026 | 46, B (index) | v3.20. New rule 46: every known issue in a series (missing, calculated, merged, broken, not an exact match, late start) is shown as a disclaimer on the dashboard, in the API and in every analyst pack, read from the record of the issue. | The owner asked that no one use a series without seeing its issues first; they were recorded, but shown only to administrators. | Owner (Rule 26 review) |
+| 29 Dec 2026 | 16, 29, 33, 37, 38, 40, 42, 47, B (index) | v3.21. Rule 38: the national source is searched for and checked first, serves the pair when it is the earliest or level with an international source, and is not passed over for a short history. Rule 40, point 6 (new): missing periods are filled from older national data first, then from an international source for the same measure, compared first and always shown. Rules 16, 33 and 42 now refer to it instead of forbidding it. Rule 29: a national series is taken seasonally adjusted where that version is current; otherwise the owner may choose an adjusted international one. Bloc aggregator first is unchanged. New rule 47: QuFin reads the producer's PDF, Excel, Word and CSV documents itself, matches every field to the stored series and compares before adding; rule 38 accepts such a document as access. | The owner wants the national series wherever it is on time, and its missing years filled rather than left out, so that more data is held and each filled part is stated; and it wants QuFin to do the conversion of a document rather than leave the national source for it. | Owner (Rule 26 review) |
 
 ---
 
@@ -1041,4 +1076,4 @@ Rules 41–43 require catalog data that does not exist at install time: coverage
 
 ---
 
-*End of QuFin Rule Book v3.20.*
+*End of QuFin Rule Book v3.21.*

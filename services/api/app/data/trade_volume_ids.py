@@ -90,16 +90,15 @@ TRADE_VOLUMES: tuple[TradeVolume, ...] = (
     ),
     # November 2026 was in the file on 29 December 2026.
     *_pair(
-        ("DOSM_EXPORT_VOLUME", "DOSM_IMPORT_VOLUME"),
+        ("DOSM_EXPORT_VOLUME_SA", "DOSM_IMPORT_VOLUME_SA"),
         "dosm",
         "MY",
-        ("exports_volume", "imports_volume"),
+        ("exports_volume_sa", "imports_volume_sa"),
         ("Export volume index, all goods", "Import volume index, all goods"),
         "Index, 2010=100",
         "Department of Statistics Malaysia",
         "DOSM External Trade Indices",
         (2, 1),
-        adjustment="Adjustment not stated by the producer",
     ),
     # The third quarter of 2026 came out on 15 October 2026.
     *_pair(

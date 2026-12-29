@@ -6,8 +6,8 @@ import pytest
 
 from app.connectors.statcan import StatcanError, parse_points
 from app.data.indicator_concepts import SERIES_CONCEPTS
-from app.data.statcan_ids import STATCAN_SERIES
-from app.jobs.ingest_statcan import release_date
+from app.data.statcan_ids import EARLIER, STATCAN_SERIES
+from app.jobs.ingest_statcan import check_factor, release_date
 
 
 def _body(*points, status="SUCCESS"):
@@ -55,3 +55,14 @@ def test_the_batches_are_declared_once_per_concept_and_scale():
     ids = {s.id for s in STATCAN_SERIES}
     assert {"STATCAN_CORE_CPI", "STATCAN_RETAIL_VOLUME", "STATCAN_BUILDING_PERMITS"} <= ids
     assert len(ids) == len(STATCAN_SERIES) == 40
+
+
+def test_the_older_factory_table_must_still_fit_by_its_factor():
+    older = EARLIER["STATCAN_IP"][0]
+    table = [(date(1997, m, 1), 100.0) for m in range(1, 13)] + [(date(2005, 1, 1), 100.0)]
+    now = [(date(1997, m, 1), 100.3) for m in range(1, 13)]
+    check_factor(table, [*now, (date(2005, 1, 1), 104.4)], older)  # later years may drift
+    with pytest.raises(StatcanError, match="no longer fits"):
+        check_factor(table, [(p, v * 1.1) for p, v in now], older)  # a new base year
+    with pytest.raises(StatcanError, match="no longer fits"):
+        check_factor(table, [(date(2020, 1, 1), 100.0)], older)  # nothing to compare

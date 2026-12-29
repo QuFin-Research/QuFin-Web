@@ -1673,7 +1673,9 @@ The gap is the average difference in yearly growth from the WTO, 2006 to 2026, i
 | Statement | Status | Evidence |
 |---|---|---|
 | Goods trade volumes come from the producer in eight economies and from the WTO in 20 | Decision under rule 38 | Producer: Japan, Norway, the United Kingdom, Hong Kong, Malaysia, the United States, New Zealand, Singapore. Korea is from the WTO by the owner's decision: the Bank of Korea gives a key only to holders of a Korean phone, card or certificate. Brazil and Turkiye wait for terms and an account |
-| Malaysia's trade indices are marked "adjustment not stated" | Verified | The file does not say whether they are seasonally adjusted (code `NS`) |
+| Malaysia's trade volumes are the department's seasonally adjusted ones | Verified, served with a disclaimer | Its file `tradeidx_sa.csv` ends in December 2025; the Excel file of the November 2026 release holds the months since. In 26 shared months they differ by 2.2% at most, by revision |
+| Malaysia's adjusted import figures printed for January to August 2026 were wrong | Verified | The releases gave 168.8 for January after 236.9 for December; the unadjusted index fell 3.7%. The file of the November release gives 229.2. Only the newest release is read |
+| Malaysia's volumes of 2005 to 2014 are the WTO's quarters | Decision, rule 40 | The owner's, 29 Dec 2026. Times 1.150239 (exports) and 0.963571 (imports), from 2015. Yearly growth differs by 2.0 and 1.5 points on average over 2016 to 2026, by 8.7 and 4.3 at most |
 | Labour cost of 27 economies covers industry, construction and market services (B-N) | Decision | The definition Denmark, Norway and the euro area already hold. It starts earlier than the version with public services in France, Austria and Sweden; Germany loses 1996 |
 | Malta's labour cost lacks 22 quarters | Verified, served with a disclaimer | Eurostat marks 2008 Q1 to 2010 Q3 and 2016 Q1 to 2018 Q3 confidential. Malta's statistics office publishes the index only through Eurostat (https://nso.gov.mt/themes_sources___met/labour-cost-index/, read 29 Dec 2026) |
 | Labour cost breaks: Sweden 2008, Hungary 2019, Serbia 2018 | Verified | Eurostat's quality report (bonuses included from 2008) and its break flags |
@@ -1687,3 +1689,10 @@ The gap is the average difference in yearly growth from the WTO, 2006 to 2026, i
 | The OECD refused a request on 29 Dec 2026 | Settled | The refused query was written by hand, outside the connector. The owner cleared the block the same day, and the connector's requests succeeded. Fifteen series were loaded: broad money of three economies, Chile's factory output, and 11 trade balances |
 | Seven of those balances are continued backwards with the IMF's | Verified | Argentina before 2006, Israel's goods before 1995, Chile before 2003, Colombia before 2000. The IMF equals the OECD in the shared quarters except a few recent revisions; each join is in the break register |
 | Every recorded issue is shown as a disclaimer | Rule 46 | Built from the break register, the match and history notes, the intake record, and the declarations of calculated and joined series (`app/domain/disclaimers.py`) |
+
+## National source first, 29 Dec 2026
+
+| Statement | Status | Evidence |
+|---|---|---|
+| Canada's factory output before 1997 comes from Statistics Canada's own older table | Decision, rule 40 | The owner's, 29 Dec 2026. Table 36-10-0393-01 (1997 dollars, 1981 to 2007) times 1.388460. In 1997 the two are within 0.4%; later yearly growth differs by 1.0 point on average, 2.8 at most. Table 36-10-0378-01 (1986 dollars, factor cost) fits less well |
+| Germany's labour cost index starts in 1997 | Verified | The statistics office's own file begins in 1997 Q3 (https://www.destatis.de/static/de_/opendata/data/arbeitskostenindex_x13.csv). Eurostat has 1996 only for a wider measure with public services, so it is not joined |

@@ -9,6 +9,7 @@ from datetime import date
 from types import SimpleNamespace
 
 import httpx
+import openpyxl
 import pytest
 
 from app.connectors.base import USER_AGENT, SourceError
@@ -22,6 +23,7 @@ from app.data.macro_catalog import BY_ID
 from app.data.taxonomy import adjustment_code
 from app.data.trade_volume_ids import TRADE_VOLUME_BY_ID, TRADE_VOLUMES
 from app.data.wto_ids import WTO_BY_ID
+from app.domain.disclaimers import MERGED
 from app.domain.units import classify
 from app.jobs import ingest_staged, ingest_trade_volumes, probe
 from app.stores.macro import MacroStore
@@ -108,9 +110,57 @@ def census_book(dollars="Chained (2017) Dollars", months=(("October", 156937),))
 
 
 CSV = (
-    "date,section,exports_volume,imports_volume\n"
-    "2026-10-01,overall,250.5,330.1\n2026-10-01,food,1,1\n2026-11-01,overall,260.3,334.9\n"
+    "date,exports_volume_sa,imports_volume_sa\n"
+    "2015-01-01,111.9,116.4\n2026-09-01,244.0,280.0\n2026-10-01,264.0,340.0\n"
 )
+RELEASE_PAGE = "/portal-main/release-content/malaysia-external-trade-indices-nov2026"
+
+
+def adjusted_book(imports=((2026, "OCT", 340.8), (None, "NOV", 358.8)), base="(2010=100)"):
+    """The department's workbook: actual figures beside adjusted ones, the year on some rows."""
+    book = openpyxl.Workbook()
+    book.remove(book.active)
+    exports = ((2026, "OCT", 264.8), (None, "NOV", 259.2))
+    for name, values in (("Export", exports), ("Import", imports)):
+        sheet = book.create_sheet(f"Jadual {name}s")
+        sheet.append(
+            [f"TABLE : {name.upper()} VOLUME INDICES - ACTUAL & SEASONALLY ADJUSTED {base}"]
+        )
+        sheet.append(
+            ["PERIOD", None, None, None, "ACTUAL", None, None, None, "SEASONALLY ADJUSTED"]
+        )
+        for year, month, value in values:
+            sheet.append([year and str(year), "x", month, None, 1.0, None, 2.0, None, value])
+    out = io.BytesIO()
+    book.save(out)
+    return out.getvalue()
+
+
+def malaysia(book=None, calendar=f'<a href="{RELEASE_PAGE}">', csv=CSV, seen=None):
+    book = adjusted_book() if book is None else book
+
+    def handler(request):
+        if seen is not None:
+            seen.append(request)
+        path = request.url.path
+        if path.endswith(".csv"):
+            return httpx.Response(200, text=csv)
+        if path.endswith("/arc"):
+            return httpx.Response(200, text=calendar)
+        if path == RELEASE_PAGE:
+            log = "https://www.dosm.gov.my/portal-main/release-document-log?release_document_id=7"
+            link = (
+                f'<a href="{log}" target="_blank"> Export & Import Seasonal Adjustment (2010=100)'
+            )
+            return httpx.Response(200, text=link)
+        if path.endswith("release-document-log"):
+            assert request.url.params["release_document_id"] == "7"
+            return httpx.Response(302, headers={"location": "/uploads/file.xlsx"})
+        return httpx.Response(200, content=book)
+
+    return DosmClient(
+        transport=httpx.MockTransport(handler), sleep=lambda _s: None, today=date(2026, 12, 29)
+    )
 
 
 def table(values, sizes=(1, 1, 1, 2)):
@@ -155,22 +205,36 @@ def test_the_census_workbook_gives_months_only_and_a_changed_basis_stops_it():
             broken.series("realexp", START)
 
 
-def test_malaysia_reads_the_total_only_once_and_a_repeated_month_stops_it():
+def test_malaysia_joins_its_file_and_the_newest_release_and_reads_both_once():
     seen = []
+    client = malaysia(seen=seen)
+    assert client.series("exports_volume_sa", START) == [
+        (date(2015, 1, 1), 111.9),
+        (date(2026, 9, 1), 244.0),
+        (date(2026, 10, 1), 264.8),  # the newest release counts
+        (date(2026, 11, 1), 259.2),
+    ]
+    assert client.series("imports_volume_sa", date(2026, 11, 1)) == [(date(2026, 11, 1), 358.8)]
+    assert len(seen) == 5  # the file, the calendar, the release, its link and the workbook
 
-    def handler(request):
-        seen.append(request)
-        return httpx.Response(200, text=CSV)
 
-    client = make(DosmClient, handler)
-    assert client.series("exports_volume", START)[-1] == (date(2026, 11, 1), 260.3)
-    assert client.series("imports_volume", START)[0] == (date(2026, 10, 1), 330.1)
-    assert len(seen) == 1
-    twice = make(DosmClient, lambda _r: httpx.Response(200, text=CSV + "2026-11-01,overall,1,1\n"))
-    with pytest.raises(SourceError, match="twice"):
-        twice.series("exports_volume", START)
-    with pytest.raises(SourceError, match="no column"):
-        client.series("volume", START)
+@pytest.mark.parametrize(
+    ("change", "error"),
+    [
+        ({"csv": CSV + "2026-10-01,1,1\n"}, "twice"),
+        ({"csv": "date,exports_volume\n"}, "no column"),
+        ({"csv": CSV.replace("340.0", "240.0")}, "differ by"),
+        ({"csv": "date,imports_volume_sa\n2015-01-01,1\n"}, "share no month"),
+        ({"calendar": ""}, "No release"),
+        ({"book": adjusted_book(base="(2015=100)")}, "2010=100"),
+        ({"book": adjusted_book(imports=((2026, "NOV", 1.0), (None, "OCT", 1.0)))}, "out of order"),
+        ({"book": adjusted_book(imports=((2026, "OCT", "n.a."),))}, "unreadable"),
+        ({"book": b"<html>"}, "cannot be read"),
+    ],
+)
+def test_a_changed_malaysian_file_stops_the_load(change, error):
+    with pytest.raises(SourceError, match=error):
+        malaysia(**change).series("imports_volume_sa", START)
 
 
 def test_norway_asks_for_one_series_and_refuses_more():
@@ -193,7 +257,7 @@ def test_norway_asks_for_one_series_and_refuses_more():
     [
         (BojRealTradeClient, ("Real exports",)),
         (CensusRealTradeClient, ("realexp",)),
-        (DosmClient, ("exports_volume",)),
+        (DosmClient, ("exports_volume_sa",)),
         (SsbClient, ("08241", {})),
     ],
 )
@@ -250,19 +314,26 @@ def test_the_served_volumes_describe_themselves_and_have_one_source():
         assert served == [v.id]  # rule 16
 
 
-def test_a_served_volume_is_stored_as_published_and_dated_late(db_session, monkeypatch):
+def test_malaysias_quarters_before_2015_come_from_the_wto(db_session, monkeypatch):
     monkeypatch.setattr("app.domain.admission.needs_record", lambda _sid: False)
-    client = make(DosmClient, lambda _r: httpx.Response(200, text=CSV))
+    months = [date(y, m, 1) for y in range(2015, 2027) for m in range(1, 13)]
+    full = CSV + "".join(f"{p},120.0,120.0\n" for p in months[1:140])
     done, unknown = ingest_trade_volumes.ingest(
-        client, db_session, ["DOSM_EXPORT_VOLUME", "SSB_EXPORT_VOLUME"], today=date(2027, 3, 1)
+        malaysia(csv=full),
+        db_session,
+        ["DOSM_EXPORT_VOLUME_SA", "SSB_EXPORT_VOLUME"],
+        today=date(2027, 3, 1),
     )
-    assert (done.error, done.rows) == (None, 2)
-    held = MacroStore(db_session).as_of("DOSM_EXPORT_VOLUME")
-    assert [(o.period, o.value) for o in held] == [
-        (date(2026, 10, 1), 250.5),
-        (date(2026, 11, 1), 260.3),
-    ]
+    assert done.error is None
+    held = {o.period: o.value for o in MacroStore(db_session).as_of("DOSM_EXPORT_VOLUME_SA")}
+    older = [p for p in held if p.year < 2015]
+    assert (len(older), min(older), max(older)) == (40, date(2005, 1, 1), date(2014, 10, 1))
+    assert {p.month for p in older} == {1, 4, 7, 10}  # never spread over the months
+    assert held[date(2005, 1, 1)] == pytest.approx(115.0239)
+    assert held[date(2015, 1, 1)] == 111.9  # the department's own value is never replaced
+    assert held[date(2026, 11, 1)] == 259.2
     assert unknown.error  # Norway's series is not in Malaysia's file
+    assert {"DOSM_EXPORT_VOLUME_SA", "DOSM_IMPORT_VOLUME_SA", "STATCAN_IP"} <= MERGED
 
 
 def test_norway_is_asked_for_the_adjusted_volume_of_all_goods():

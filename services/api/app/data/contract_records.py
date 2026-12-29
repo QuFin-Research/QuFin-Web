@@ -76,6 +76,31 @@ EUROSTAT_FLAGGED: dict[str, tuple[date, ...]] = {
     "ESTAT_HHCONS_IT": (date(2010, 1, 1),),
 }
 BREAKS: tuple[Break, ...] = (
+    *(
+        Break(
+            series_id,
+            date(2015, 1, 1),
+            "table boundary",
+            "World Trade Organization, quarterly volume index (to 2014 Q4), then the Department of "
+            "Statistics Malaysia, monthly; read on 2026-12-29",
+            f"2005 to 2014 are the WTO's quarterly figures times {factor}, seasonally adjusted, "
+            f"each on the quarter's first month. Yearly growth of the two sources differs by "
+            f"{usual} points on average and {most} at most.",
+        )
+        for series_id, factor, usual, most in (
+            ("DOSM_EXPORT_VOLUME_SA", 1.150239, 2.0, 8.7),
+            ("DOSM_IMPORT_VOLUME_SA", 0.963571, 1.5, 4.3),
+        )
+    ),
+    Break(
+        "STATCAN_IP",
+        date(1997, 1, 1),
+        "table boundary",
+        f"{_SC} table 36-10-0393-01 (basic prices, 1997 dollars, to 1996-12) then the current "
+        "table; read on 2026-12-29",
+        "1990 to 1996 are the older table times 1.388460. In 1997 the two are within 0.4% of each "
+        "other; over 1998 to 2007 yearly growth differs by 1.0 point on average and 2.8 at most.",
+    ),
     Break(
         "WTO_IMPORT_VOLUME_IDN",
         date(2008, 1, 1),
