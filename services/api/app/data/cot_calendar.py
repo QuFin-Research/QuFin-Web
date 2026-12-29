@@ -199,15 +199,20 @@ FIRST_CHECKED_WEEK = date(2015, 1, 1)  # every later delay was read from a CFTC 
 FIRST_WEEKLY_AS_OF = date(1992, 10, 1)
 LAST_FORTNIGHTLY_YEAR = 2000
 TFF_HISTORY_PUBLISHED = date(2010, 12, 3)
-# National days of mourning: federal offices closed (President Reagan, President Ford).
-_MOURNING_DAYS = frozenset({date(2004, 6, 11), date(2007, 1, 2)})
+# Weekdays when Washington's federal offices were closed though no holiday fell: Hurricane Isabel
+# (18 and 19 September 2003, OPM's status archive), and the national days of mourning for
+# Presidents Reagan and Ford. No CFTC notice of the 2003 release was found, so the usual three
+# business days are counted without the closed days (23 September), which errs late.
+_CLOSED_DAYS = frozenset(
+    {date(2003, 9, 18), date(2003, 9, 19), date(2004, 6, 11), date(2007, 1, 2)}
+)
 
 
 def _early_business_day(day: date) -> bool:
     """Before 2015: 24 to 26 December count as closed, since presidents often closed federal
     offices next to Christmas. Where they were open, the date errs late."""
     around_christmas = day.month == 12 and 24 <= day.day <= 26
-    return _is_business_day(day) and not around_christmas and day not in _MOURNING_DAYS
+    return _is_business_day(day) and not around_christmas and day not in _CLOSED_DAYS
 
 
 def _early_business_days_after(day: date, count: int) -> date:
