@@ -389,9 +389,9 @@ HISTORY_NOTES: dict[str, str] = {
         "dollars. The same table has unadjusted figures from 1986, which are not joined."
     ),
     "STATCAN_TRADE_BALANCE": (
-        "Starts January 1997 with the current table. Archived table 12-10-0070-01 has exports and "
-        "imports from 1988, 94 million dollars a month apart on average over 1997 to 2014; not "
-        "joined, the owner's decision of 29 Dec 2026."
+        "Goods only, although other economies count services here too. The current table starts "
+        "in January 1997; 1990 to 1996 come from Statistics Canada's archived table "
+        "12-10-0070-01."
     ),
     "STATCAN_JOB_VACANCIES": (
         "Starts 2015-04: the Job Vacancy and Wage Survey began in 2015; the older Job Vacancy "
@@ -2484,3 +2484,7 @@ for _measure, _from in {
     "IDS": "",
 }.items():
     HISTORY_NOTES[f"BIS_{_measure}_RU"] = f"{_from} {_RUSSIA}".strip()
+HISTORY_NOTES["SSB_GOODS_BALANCE"] = (
+    "In kroner and not seasonally adjusted. Imports count freight and insurance (CIF). The large "
+    "swings since 2021 follow oil and gas exports in the same table."
+)

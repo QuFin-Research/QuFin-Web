@@ -43,7 +43,11 @@ def statcan_observations(
         if have <= first:
             break  # nothing older was asked for
         factor = 10.0 ** (older.scalar - spec.scalar) * older.factor
-        table = [(p, v * factor) for p, v in client.vector(older.vector, older.scalar, first)]
+        published = client.vector(older.vector, older.scalar, first)
+        if older.minus is not None:
+            less = dict(client.vector(older.minus, older.scalar, first))
+            published = [(p, v - less[p]) for p, v in published if p in less]
+        table = [(p, v * factor) for p, v in published]
         if older.factor != 1.0 and not still_fits(table, observations):
             raise StatcanError(f"table {older.table} no longer fits by its factor {older.factor}")
         observations = [(p, v) for p, v in table if p < have] + observations

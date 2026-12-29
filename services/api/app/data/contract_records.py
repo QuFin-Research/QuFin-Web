@@ -141,6 +141,16 @@ BREAKS: tuple[Break, ...] = (
         )
     ),
     Break(
+        "STATCAN_TRADE_BALANCE",
+        date(1997, 1, 1),
+        "table boundary",
+        f"{_SC} table 12-10-0070-01 (exports less imports, balance of payments basis, to 1996-12) "
+        "then the current table; read on 2026-12-30",
+        "1990 to 1996 are the older table times 1.004682. In 1997 the two are at most 13 million "
+        "dollars a month apart. Over 1998 to 2014 yearly growth of exports differs by 0.2 points "
+        "on average and 2.6 at most, and of imports by 0.1 and 3.0.",
+    ),
+    Break(
         "STATCAN_IP",
         date(1997, 1, 1),
         "table boundary",

@@ -77,6 +77,20 @@ class Tables:
         return [(date(y, 1, 1), v) for y, v in self.vectors[f"v{vector}"] if y >= start.year]
 
 
+def test_canadas_older_trade_balance_is_exports_less_imports():
+    spec = STATCAN_BY_ID["STATCAN_TRADE_BALANCE"]
+    [older] = EARLIER[spec.id]
+    client = Tables(
+        **{
+            f"v{spec.vector}": [(1997, 3000.0)],
+            f"v{older.vector}": [(1995, 20000.0), (1996, 21000.0), (1997, 25000.0)],
+            f"v{older.minus}": [(1996, 19000.0), (1997, 22000.0)],
+        }
+    )
+    got = {p.year: v for p, v in statcan_observations(client, spec, date(1990, 1, 1))}
+    assert got == {1996: pytest.approx(2000.0 * older.factor), 1997: 3000.0}  # 1995 lacks imports
+
+
 def test_older_tables_continue_a_series_backwards_and_never_replace_its_values():
     spec = STATCAN_BY_ID["STATCAN_RETAIL_VOLUME"]
     first, second = EARLIER[spec.id]

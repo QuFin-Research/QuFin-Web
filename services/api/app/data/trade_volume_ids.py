@@ -1,4 +1,4 @@
-"""Goods trade volumes from the producers whose files only this job reads (rule 38).
+"""Goods trade volumes, and Norway's goods balance, from producers only this job reads (rule 38).
 
 Read on 29 Dec 2026. The WTO publishes the same pairs; each producer here is monthly, or stands
 behind the WTO's figure (findings: docs/assumptions-register.md). The United Kingdom, Hong Kong
@@ -14,6 +14,7 @@ from typing import Literal
 _SA = "Seasonally Adjusted"
 EXPORT_REASON = "Goods shipped abroad move with foreign demand in the same period."
 IMPORT_REASON = "Goods bought from abroad move with domestic demand in the same period."
+BALANCE_REASON = "Exports and imports of goods move with demand as the cycle runs."
 
 
 @dataclass(frozen=True)
@@ -22,7 +23,7 @@ class TradeVolume:
     source: Literal["boj_trade", "census_trade", "dosm", "ssb"]
     country: str  # ISO2
     key: str  # the column, file or flow code at the producer
-    concept: Literal["goods_export_volume", "goods_import_volume"]
+    concept: Literal["goods_export_volume", "goods_import_volume", "merchandise_trade_balance"]
     title: str
     units: str
     adjustment: str
@@ -34,7 +35,13 @@ class TradeVolume:
     frequency: Literal["Monthly", "Quarterly"]
 
     @property
+    def change(self) -> Literal["pct", "diff"]:
+        return "diff" if self.concept == "merchandise_trade_balance" else "pct"
+
+    @property
     def cycle_reason(self) -> str:
+        if self.concept == "merchandise_trade_balance":
+            return BALANCE_REASON
         return EXPORT_REASON if self.concept == "goods_export_volume" else IMPORT_REASON
 
 
@@ -112,6 +119,23 @@ TRADE_VOLUMES: tuple[TradeVolume, ...] = (
         "SSB External trade in goods, volume and price indices",
         (3, 28),
         frequency="Quarterly",
+    ),
+    # The third quarter of 2026 came out on 2 December 2026.
+    TradeVolume(
+        "SSB_GOODS_BALANCE",
+        "ssb",
+        "NO",
+        "sal.vareover",
+        "merchandise_trade_balance",
+        "Balance of goods, current prices",
+        "Millions of national currency",
+        "Not Seasonally Adjusted",
+        "amount_currency",
+        "NOK",
+        "Statistics Norway",
+        "SSB Balance of payments",
+        (5, 10),
+        "Quarterly",
     ),
 )
 TRADE_VOLUME_BY_ID = {s.id: s for s in TRADE_VOLUMES}

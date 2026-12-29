@@ -27,6 +27,7 @@ from app.stores.macro import MacroStore, SeriesMeta
 log = logging.getLogger(__name__)
 
 SSB_TABLE = "08241"  # the row for all commodities, seasonally adjusted volume
+SSB_BALANCES = "09672"  # current and capital account, quarterly from 1981
 type TradeClient = BojRealTradeClient | CensusRealTradeClient | DosmClient | SsbClient
 CLIENTS: dict[str, type[TradeClient]] = {
     "boj_trade": BojRealTradeClient,
@@ -40,6 +41,9 @@ def trade_observations(
     client: TradeClient, spec: TradeVolume, start: date
 ) -> list[tuple[date, float]]:
     if isinstance(client, SsbClient):
+        if spec.concept == "merchandise_trade_balance":
+            asked = {"DriftKapita": spec.key, "ContentsCode": "DriftsKapital"}
+            return client.series(SSB_BALANCES, asked, start)
         codes = {"ImpEks": spec.key, "ImpEkspGr": "-", "ContentsCode": "VolumindJus"}
         return client.series(SSB_TABLE, codes, start)
     held = client.series(spec.key, start)
