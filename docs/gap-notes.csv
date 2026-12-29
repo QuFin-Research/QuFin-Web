@@ -9,7 +9,6 @@ fx,KRW,Producer prices,Needs you,,The OECD's figures stopped in 2022; the nation
 fx,MXN,Producer prices,Needs you,,The OECD's figures stopped in 2022; the national source needs a free key.
 fx,ZAR,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
 fx,BRL,Producer prices,Needs you,,"The central bank serves the FGV's index as monthly changes; its licence is not confirmed."
-fx,JPY,Producer prices,Needs you,,"The Bank of Japan has them from 1960, but its terms bar commercial use without permission."
 fx,CNY,Producer prices,Open,,The OECD's figures stopped in 2022; the statistics bureau serves only its newest releases.
 fx,MYR,Real GDP,Open,,In QuFin once a year only (World Bank).
 commodities,"Daily gold, silver and metal prices",,Needs you,Needed for daily signals; QuFin has monthly averages,No free daily source is registered. A licensed price feed is needed.

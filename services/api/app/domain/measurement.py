@@ -55,6 +55,7 @@ ORIGINAL_PRODUCERS = frozenset(
         "nbu",
         "datagovmy",
         "scb",
+        "boj",
     }
 )
 

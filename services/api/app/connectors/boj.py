@@ -1,10 +1,11 @@
-"""Bank of Japan Time-Series Data Search: the older periods of Japan's balance of payments and
-investment position, which the Ministry of Finance's own files no longer carry.
+"""Bank of Japan Time-Series Data Search: producer prices (PR01), and the older periods of Japan's
+balance of payments and investment position (BP01), which the Ministry of Finance's own files no
+longer carry.
 
 Official API, no key: `/api/v1/getDataCode?db=BP01&code=...`. The site has no robots.txt (404) and
 states no rate limit, only that access must not be excessive (API notice, read 25 Dec 2026).
 Terms: copying with the source named, except for commercial purposes; a service that uses the API
-shows the credit in `app/data/credits.py`. The Bank compiles both statistics for the Ministry.
+shows the credit in `app/data/credits.py`. The Bank compiles the BP01 statistics for the Ministry.
 """
 
 from datetime import date
@@ -53,7 +54,9 @@ class BojClient(HttpSource):
         kwargs.setdefault("timeout", 60.0)
         super().__init__(base_url, **kwargs)
 
-    def series(self, code: str, start: date, quarterly: bool) -> list[tuple[date, float]]:
-        params = {"format": "json", "lang": "en", "db": "BP01", "code": code}
+    def series(
+        self, code: str, start: date, quarterly: bool, db: str = "BP01"
+    ) -> list[tuple[date, float]]:
+        params = {"format": "json", "lang": "en", "db": db, "code": code}
         rows = parse(self.get_json(PATH, params, code), code, quarterly)
         return [(p, v) for p, v in rows if p >= start]

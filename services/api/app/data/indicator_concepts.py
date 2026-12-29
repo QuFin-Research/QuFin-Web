@@ -20,6 +20,7 @@ from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES
 from app.data.boc_ids import BOC_SERIES
 from app.data.boe_ids import BOE_SERIES
+from app.data.boj_ids import BOJ_SERIES
 from app.data.cb_yield_ids import CB_YIELDS
 from app.data.census_ids import CENSUS_SERIES
 from app.data.commodity_ids import COMMODITY_COUNTRY, ENERGY_SERIES, PRICE_SERIES
@@ -961,6 +962,7 @@ CONCEPTS |= {
     s.own_concept: Concept(s.name, s.explanation) for s in STAND_INS
 }  # an indicator of one country (rule 39)
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MOF_SERIES}
+SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in BOJ_SERIES}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in ESTAT_SERIES}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MLIT_SERIES}
 SERIES_CONCEPTS |= {("CA", s.id): s.concept for s in STATCAN_SERIES}

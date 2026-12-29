@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from app.data.boj_ids import BOJ_BY_ID, boj_release
 from app.data.commodity_calendar import (
     gas_storage_hour,
     gas_storage_release,
@@ -59,6 +60,8 @@ def release_day(series_id: str, source: str, period: date) -> date | None:
         return gas_storage_release(period) if weekly else steo_release(period)
     if series_id in PRICE_BY_ID:
         return pink_sheet_release(period)
+    if series_id in BOJ_BY_ID:
+        return boj_release(period)
     if source == "eia":
         return wpsr_release_date(period)
     if source == "treasury" and series_id in TREASURY_MONTHLY:
