@@ -120,6 +120,8 @@ database read and starts no run (nothing is written to the panel's history).
 
 - **Staging.** Each staged candidate is asked once a day, whether it loads or not, by the
   scheduler or the button, and again only at the release moment of the series it is timed against.
+  While the BIS service is down, its candidates are read from the BIS download files, as
+  `ingest-bis` does; a file older than the last load changes nothing.
 - **Shown on the Data health page (Timetable tab).** `GET /v1/admin/timetable`
   (`app/jobs/timetable.py`) gives the waits, the next look, each supplier's next ask and what the
   last runs did. It uses the functions and constants the plan runs on, so the page cannot differ

@@ -153,8 +153,17 @@ def _load_ecb(client: Any, store: MacroStore, c: Candidate, start: date, today: 
 
 
 def _load_bis(client: Any, store: MacroStore, c: Candidate, start: date, today: date):
-    measure = MEASURES[c.measure]
+    measure, loaded = MEASURES[c.measure], store.ingested_at(c.id)
+
+    def nothing_new() -> bool:  # a download file older than our last load, as in ingest_bis
+        written = client.as_of(c.flow)
+        return written is not None and loaded is not None and loaded >= written
+
+    if nothing_new():  # the file was fetched for an earlier candidate: a large one takes a minute
+        return [], 0
     series = client.many(c.flow, c.key, start, measure.version)
+    if nothing_new():
+        return [], 0
     if len(series) != 1:
         raise SdmxError(f"{c.id}: the BIS returned {len(series)} series, expected one")
     _check_units(c.id, measure, series[0])

@@ -496,10 +496,11 @@ def subprocess_executor(step: Step, timeout: int) -> StepResult:
 
 
 def _read_result(step: Step, code: int, lines: Sequence[str], ingest: bool) -> StepResult:
+    notes = "".join(f"; {ln.removeprefix('NOTE: ')}" for ln in lines if ln.startswith("NOTE: "))
     if step.command == STAGING_COMMAND:
         summary = next((ln for ln in reversed(lines) if ln.startswith("staged:")), "")
         # Staged series are measured, not relied on: a failure is reported, never failing the run.
-        return StepResult("ok" if code == 0 else "overdue", summary[:300])
+        return StepResult("ok" if code == 0 else "overdue", (summary + notes)[:300])
     if ingest:
         failed = [ln for ln in lines if "FAILED" in ln]
         deferred = [ln for ln in lines if "DEFERRED" in ln]  # the supplier's budget (rule 35)
@@ -507,8 +508,7 @@ def _read_result(step: Step, code: int, lines: Sequence[str], ingest: bool) -> S
         detail = f"{loaded} of {len(step.series_ids)} series loaded"
         if deferred:
             detail += f"; {len(deferred)} left for the next run (request budget spent)"
-        for note in (ln for ln in lines if ln.startswith("NOTE: ")):
-            detail += f"; {note.removeprefix('NOTE: ')}"
+        detail += notes
         if code == 0:
             return StepResult("ok", detail)
         detail += f"; {failed[0][:150]}" if failed else ""

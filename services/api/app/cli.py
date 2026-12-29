@@ -94,7 +94,7 @@ from app.connectors.banxico import BanxicoClient
 from app.connectors.base import REQUESTS_SENT
 from app.connectors.bcb import BcbClient
 from app.connectors.bea import BeaCalendarClient, BeaClient
-from app.connectors.bis import BisCalendarClient, BisClient
+from app.connectors.bis import BisCalendarClient
 from app.connectors.bis_files import BisFileClient, BisOutageClient
 from app.connectors.bls import BlsClient
 from app.connectors.boc import BocClient
@@ -435,7 +435,9 @@ def _ingest_staged(args: argparse.Namespace) -> int:
         if "oecd" in needed:
             clients["oecd"] = stack.enter_context(OecdClient(raw=_raw_zone(), ledger=_ledger()))
         if "bis" in needed:
-            clients["bis"] = stack.enter_context(BisClient(raw=_raw_zone()))
+            # Its download files while the service is down, as in `ingest-bis`.
+            bis = stack.enter_context(BisOutageClient(raw=_raw_zone()))
+            clients["bis"] = bis
         if "ecb" in needed:
             clients["ecb"] = stack.enter_context(EcbClient(raw=_raw_zone()))
         if "bls" in needed:
@@ -462,6 +464,8 @@ def _ingest_staged(args: argparse.Namespace) -> int:
             f"{r.rows} new or revised observations" if r.error is None else f"FAILED: {r.error}"
         )
         print(f"{r.series_id:<22} {status}")
+    if isinstance(bis := clients.get("bis"), BisOutageClient) and bis.outage:
+        print(BIS_FILES_NOTE)
     failed = sum(r.error is not None for r in results)
     print(f"staged: {len(results) - failed} of {len(results)} candidates loaded")
     return 0 if not failed else 1
@@ -1231,6 +1235,9 @@ def _ingest_nbu(args: argparse.Namespace) -> int:
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
 
 
+BIS_FILES_NOTE = "NOTE: the BIS service is down; its download files were read instead"
+
+
 def _ingest_bis(args: argparse.Namespace) -> int:
     upgrade_to_head(get_engine())
     series_ids = args.series or [s.id for s in CATALOG if s.source == "bis"]
@@ -1242,7 +1249,7 @@ def _ingest_bis(args: argparse.Namespace) -> int:
         status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
         print(f"{r.series_id:<22} {status}")
     if isinstance(client, BisOutageClient) and client.outage:
-        print("NOTE: the BIS service is down; its download files were read instead")
+        print(BIS_FILES_NOTE)
     _finish_report(checks)
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
 
