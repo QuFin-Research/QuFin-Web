@@ -4,9 +4,9 @@ import httpx
 import pytest
 
 from app.connectors.scb import ScbClient, ScbError, parse_period, parse_series
-from app.data.se_ids import SCB_PUBLISHER
+from app.data.se_ids import SCB_PUBLISHER, SE_BY_ID, SE_EARLIER
 from app.domain.units import classify
-from app.jobs.ingest_national import ingest_scb
+from app.jobs.ingest_national import ingest_scb, swedish_observations
 from app.stores.macro import MacroStore
 from tests.test_macro_api import db_session  # noqa: F401  (fixture)
 
@@ -65,3 +65,18 @@ def test_loans_are_stored_in_kronor_under_their_producer(db_session):  # noqa: F
 @pytest.mark.parametrize("unit", ["Weeks", "Days"])
 def test_a_spell_of_unemployment_is_read_as_a_length_of_time(unit):
     assert classify(unit, "SE").kind == "other"
+
+
+def test_swedish_retail_sales_continue_in_the_older_table():
+    class Tables:
+        def series(self, table, _select, start):
+            years = {"TAB929": {1990: 100.0, 1991: 110.0}, "TAB3948": {1991: now, 1992: 70.0}}
+            return [(date(y, 1, 1), v) for y, v in years[table].items() if y >= start.year]
+
+    spec, factor = SE_BY_ID["SCB_RETAIL_SALES"], SE_EARLIER["SCB_RETAIL_SALES"][2]
+    now = 110.0 * factor
+    got = swedish_observations(Tables(), spec, date(1990, 1, 1))
+    assert [v for _, v in got] == [pytest.approx(100.0 * factor), now, 70.0]
+    now *= 1.2  # a new base year
+    with pytest.raises(ScbError, match="no longer fits"):
+        swedish_observations(Tables(), spec, date(1990, 1, 1))

@@ -18,8 +18,10 @@ from app.data.mof_ids import MOF_SERIES
 from app.data.oecd_bop_archive import ARCHIVE, IMF_JOINS, IMF_TABLE, JOINS
 from app.data.producer_price_archive import JOINS as PPI_JOINS
 from app.data.public_finance_notes import BREAK_ROWS
+from app.data.se_ids import SE_EARLIER
 from app.data.sg_ids import SG_SERIES
 from app.data.statcan_ids import BOC_EARLIER, EARLIER
+from app.data.trade_volume_archive import OLDER_QUARTERS as OLDER_VOLUMES
 
 REGISTERED_ON = date(2026, 12, 19)
 BASE_YEAR = "base year"  # a new index base: no change is calculated across it
@@ -76,6 +78,52 @@ EUROSTAT_FLAGGED: dict[str, tuple[date, ...]] = {
     "ESTAT_HHCONS_IT": (date(2010, 1, 1),),
 }
 BREAKS: tuple[Break, ...] = (
+    Break(
+        "STATCAN_GDP_MONTHLY",
+        date(1997, 1, 1),
+        "table boundary",
+        f"{_SC} table 36-10-0390-01 (1997 dollars, to 1996-12) then the current table; read on "
+        "2026-12-29",
+        "1990 to 1996 are the older table times 1.503303. In 1997 the two are within 0.02% of "
+        "each other; over 1998 to 2007 yearly growth differs by 0.3 points on average and "
+        "0.9 at most.",
+    ),
+    Break(
+        "STATCAN_CORE_CPI",
+        date(1992, 1, 1),
+        "table boundary",
+        f"{_SC} table 18-10-0014-01 (1992 basket, to 1991-12) then the current table; read on "
+        "2026-12-29",
+        "1990 and 1991 are the older table times 0.652507. Over 1993 to 1997 yearly growth differs "
+        "by 0.12 points on average and 0.55 at most.",
+    ),
+    Break(
+        "STATCAN_RETAIL_VOLUME",
+        date(2004, 1, 1),
+        "table boundary",
+        f"{_SC} table 20-10-0028-01 (1997 dollars, older industry grouping, to 2003-12) then "
+        "table 20-10-0078-01; read on 2026-12-29",
+        "1992 to 2003 are the older table times 1.335586. The two share only January to March "
+        "2004, within 0.9% of each other, so growth could not be compared.",
+    ),
+    Break(
+        "STATCAN_RETAIL_VOLUME",
+        date(2017, 1, 1),
+        "table boundary",
+        f"{_SC} table 20-10-0078-01 (chained volume, to 2016-12) then the current table; read on "
+        "2026-12-29",
+        "2004 to 2016 are the older table times 1.083388. Over 2018 to 2022 yearly growth differs "
+        "by 0.7 points on average and 2.5 at most.",
+    ),
+    Break(
+        "SCB_RETAIL_SALES",
+        date(1991, 1, 1),
+        "table boundary",
+        "Statistics Sweden table TAB929 (older industry grouping, to 1990-12) then TAB3948; read "
+        "on 2026-12-29",
+        "1990 is the older table times 0.565438. Over 1992 to 2008 yearly growth differs by 0.1 "
+        "points on average and 0.4 at most.",
+    ),
     *(
         Break(
             series_id,
@@ -899,6 +947,10 @@ def expected_break_series() -> dict[str, str]:
     joined: dict[str, str] = {}
     for sid in EARLIER:
         joined[sid] = "joined to an archived Statistics Canada table"
+    for sid in SE_EARLIER:
+        joined[sid] = "joined to an older Statistics Sweden table"
+    for sid in OLDER_VOLUMES:
+        joined[sid] = "continued backwards by the World Trade Organization's quarters"
     joined["WALCL"] = "joined to the Federal Reserve's own weekly releases before 2002-12-18"
     for sid in EARLIER_BASE:
         joined[sid] = "joined to the same table on its previous base year"

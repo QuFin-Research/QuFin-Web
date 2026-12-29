@@ -61,6 +61,15 @@ EARLIER: dict[str, tuple[EarlierTable, ...]] = {
     "STATCAN_WHOLESALE_SALES": (EarlierTable(25411, "20-10-0044-01", 3),),
     # Basic prices, 1997 dollars, NAICS, 1981 to 2007-07; read on 29 Dec 2026.
     "STATCAN_IP": (EarlierTable(2044343, "36-10-0393-01", 6, 1.388460),),
+    "STATCAN_GDP_MONTHLY": (EarlierTable(2036138, "36-10-0390-01", 6, 1.503303),),
+    # The 1992 basket on its own base, September 1978 to 1997; read on 29 Dec 2026.
+    "STATCAN_CORE_CPI": (EarlierTable(533104, "18-10-0014-01", 0, 0.652507),),
+    # Chained volume, 2004 to 2022, then 1997 dollars on the older industry grouping, 1992 to
+    # March 2004. The second factor is onto the present series, through the first table.
+    "STATCAN_RETAIL_VOLUME": (
+        EarlierTable(115117063, "20-10-0078-01", 6, 1.083388),
+        EarlierTable(3821565, "20-10-0028-01", 6, 1.335586),
+    ),
 }
 # Bank of Canada yields: Statistics Canada table 10-10-0139-01 carries the Bank's own daily
 # series from 1960 (vectors checked equal to the Valet values over 2001-2012, no mismatch).

@@ -202,3 +202,13 @@ SE_SERIES: tuple[SeSeries, ...] = (
     ),
 )
 SE_BY_ID = {s.id: s for s in SE_SERIES}
+# An older table of the same measure: (table, selection, factor onto the present series). The factor
+# is from 1991, the first year both hold (rule 40, point 6). Retail trade without fuel, unadjusted,
+# 2005 = 100, 1990 to 2008; read on 29 Dec 2026.
+SE_EARLIER: dict[str, tuple[str, tuple[tuple[str, str], ...], float]] = {
+    "SCB_RETAIL_SALES": (
+        "TAB929",
+        (("SNI2002", "52.1-52.6"), ("ContentsCode", "HA0101A1")),
+        0.565438,
+    ),
+}

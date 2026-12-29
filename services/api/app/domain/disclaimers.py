@@ -28,7 +28,7 @@ from app.data.nz_ids import NZ_BY_ID
 from app.data.oecd_bop_archive import OLDER_QUARTERS as OLDER_BALANCES
 from app.data.producer_price_archive import OLDER_MONTHS
 from app.data.public_finance_archive import OLDER_QUARTERS as OLDER_FINANCES
-from app.data.se_ids import SE_BY_ID
+from app.data.se_ids import SE_BY_ID, SE_EARLIER
 from app.data.statcan_ids import BOC_EARLIER, EARLIER
 from app.data.trade_volume_archive import OLDER_QUARTERS as OLDER_VOLUMES
 from app.domain.intake import load_records
@@ -89,6 +89,7 @@ MERGED: frozenset[str] = frozenset(
         *OLDER_MONTHS,
         *OLDER_YEARS,
         *EARLIER,
+        *SE_EARLIER,
         *BOC_EARLIER,
         *(i for i, s in IMF_FLOW_BY_ID.items() if s.older[0]),
         *(i for i, s in HK_BY_ID.items() if s.older),

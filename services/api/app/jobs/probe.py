@@ -68,7 +68,7 @@ from app.data.nz_ids import NZ_BY_ID
 from app.data.se_ids import SE_BY_ID
 from app.data.sg_ids import SG_BY_ID
 from app.data.snb_ids import SNB_BY_ID
-from app.data.statcan_ids import BOC_EARLIER, EARLIER, STATCAN_BY_ID
+from app.data.statcan_ids import BOC_EARLIER, STATCAN_BY_ID
 from app.data.trade_volume_ids import TRADE_VOLUME_BY_ID
 from app.data.ua_ids import UA_BY_ID
 from app.data.wto_ids import ECONOMIES, WTO_BY_ID
@@ -87,6 +87,7 @@ from app.jobs.ingest_national import (
 )
 from app.jobs.ingest_nbs import observations as nbs_observations
 from app.jobs.ingest_oecd import indicator_key
+from app.jobs.ingest_statcan import statcan_observations
 from app.jobs.ingest_trade_volumes import CLIENTS, TradeClient, trade_observations
 from app.jobs.ingest_worldbank import monthly_prices
 from app.jobs.older_history import older_from_fred
@@ -214,7 +215,7 @@ def source_of(series_id: str) -> str | None:
     # A series joined from an older table needs that table too, which is not probed here.
     if series_id in BOC_BY_ID and series_id not in BOC_EARLIER:
         return "boc"
-    if series_id in STATCAN_BY_ID and series_id not in EARLIER:
+    if series_id in STATCAN_BY_ID:
         return "statcan"
     if series_id in BCB_BY_ID:
         return "bcb"
@@ -318,7 +319,7 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
         return summarise(client.series(boc.code, date(1950, 1, 1)), boc.frequency)
     if isinstance(client, StatcanClient) and series_id in STATCAN_BY_ID:
         ca = STATCAN_BY_ID[series_id]
-        obs = client.vector(ca.vector, ca.scalar, date(1900, 1, 1))
+        obs = statcan_observations(client, ca, date(1900, 1, 1))
         return summarise(obs, ca.frequency)
     if isinstance(client, BanxicoClient) and series_id in BANXICO_BY_ID:
         mx = BANXICO_BY_ID[series_id]
