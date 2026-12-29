@@ -16,10 +16,12 @@ from sqlalchemy.orm import Session
 from app.connectors.base import SourceError
 from app.connectors.bcb import BcbClient, BcbError
 from app.connectors.datagovmy import DataGovMyClient
+from app.connectors.indec import IndecClient
 from app.connectors.nbu import NbuClient
 from app.connectors.scb import ScbClient, ScbError
 from app.connectors.singstat import SingStatClient, SingStatError
 from app.connectors.statsnz import StatsNzClient
+from app.data.ar_ids import AR_BY_ID, AR_COUNTRY, INDEC_PUBLISHER, indec_release
 from app.data.gap_ids import BCB_BY_ID, BCB_COUNTRY, SINGSTAT_BY_ID, SINGSTAT_COUNTRY, BcbSeries
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
 from app.data.my_ids import MY_BY_ID, MY_COUNTRY, MySeries
@@ -343,6 +345,49 @@ def ingest_nbu(
         except (SourceError, LoadHeld) as exc:
             session.rollback()
             log.warning("NBU ingest of %s failed: %s", series_id, exc)
+            results.append(IngestResult(series_id, None, str(exc)))
+            continue
+        results.append(IngestResult(series_id, rows))
+    store.analyze()
+    return results
+
+
+def ingest_indec(
+    client: IndecClient,
+    session: Session,
+    series_ids: Iterable[str],
+    start: date = DEFAULT_OBSERVATION_START,
+    today: date | None = None,
+) -> list[IngestResult]:
+    """Argentina's quarterly national accounts, from the government's open data service."""
+    today = today or datetime.now(UTC).date()
+    store = MacroStore(session)
+    results: list[IngestResult] = []
+    for series_id in series_ids:
+        entry, spec = BY_ID.get(series_id), AR_BY_ID.get(series_id)
+        if entry is None or spec is None:
+            results.append(IngestResult(series_id, None, "not an INDEC series in the catalog"))
+            continue
+        meta = SeriesMeta(
+            id=spec.id,
+            source="indec",
+            title=spec.title,
+            units=spec.units,
+            frequency="Quarterly",
+            seasonal_adjustment="Seasonally Adjusted",
+            country=AR_COUNTRY,
+            dimension=entry.dimension,
+            last_updated=None,
+            cycle=entry.cycle,
+            source_name=INDEC_PUBLISHER,
+            release_name=spec.release_name,
+        )
+        try:
+            observations = client.series(spec.code, start_for(series_id, start))
+            rows = store.record_latest(meta, observations, indec_release, today)
+        except (SourceError, LoadHeld) as exc:
+            session.rollback()
+            log.warning("INDEC ingest of %s failed: %s", series_id, exc)
             results.append(IngestResult(series_id, None, str(exc)))
             continue
         results.append(IngestResult(series_id, rows))

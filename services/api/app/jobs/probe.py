@@ -25,6 +25,7 @@ from app.connectors.fred import FredClient
 from app.connectors.fso import FsoClient
 from app.connectors.hkma import HkmaClient
 from app.connectors.imf import ImfClient
+from app.connectors.indec import IndecClient
 from app.connectors.inegi import InegiClient
 from app.connectors.mof import MofClient
 from app.connectors.nbs import NbsClient
@@ -39,6 +40,7 @@ from app.connectors.snb import SnbClient
 from app.connectors.statcan import StatcanClient
 from app.connectors.statsnz import StatsNzClient
 from app.connectors.wto import WtoClient
+from app.data.ar_ids import AR_BY_ID
 from app.data.au_ids import ABS_BY_ID
 from app.data.banxico_ids import BANXICO_BY_ID
 from app.data.bis_ids import BIS_SERIES, MEASURES
@@ -116,6 +118,7 @@ PROBE_SOURCES = (
     "abs",
     "nbs",
     "nbu",
+    "indec",
     "datagovmy",
     "scb",
     "oecd",
@@ -145,6 +148,7 @@ type ProbeClient = (
     | MofClient
     | NbsClient
     | NbuClient
+    | IndecClient
     | DataGovMyClient
     | ScbClient
     | BojClient
@@ -225,6 +229,8 @@ def source_of(series_id: str) -> str | None:
         return "datagovmy"
     if series_id in UA_BY_ID:
         return "nbu"
+    if series_id in AR_BY_ID:
+        return "indec"
     if series_id in IMF_FLOW_BY_ID:
         return "imf"
     if series_id in FRED_ADDITION_BY_ID or series_id in FX_BY_ID:
@@ -344,6 +350,8 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
     if isinstance(client, DataGovMyClient) and series_id in MY_BY_ID:
         my = MY_BY_ID[series_id]
         return summarise(malaysian_observations(client, my, _EARLIEST), my.frequency)
+    if isinstance(client, IndecClient) and series_id in AR_BY_ID:
+        return summarise(client.series(AR_BY_ID[series_id].code, _EARLIEST), "Quarterly")
     if isinstance(client, NbuClient) and series_id in UA_BY_ID:
         return summarise(client.series(UA_BY_ID[series_id].row, _EARLIEST), "Quarterly")
     if isinstance(client, StatsNzClient) and series_id in NZ_BY_ID:

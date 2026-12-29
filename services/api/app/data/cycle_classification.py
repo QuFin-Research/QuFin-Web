@@ -10,6 +10,7 @@ A series without a cycle fails to load (macro_catalog.py), so a new series canno
 
 from typing import Literal
 
+from app.data.ar_ids import AR_SERIES
 from app.data.au_ids import ABS_SERIES, RBA_SERIES
 from app.data.banxico_ids import BANXICO_SERIES
 from app.data.bea_ids import BEA_SERIES
@@ -187,6 +188,10 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     **{p.id: (p.cycle, p.cycle_reason) for p in IMF_FLOW_SERIES},
     **{n.id: (n.cycle, n.cycle_reason) for n in NZ_SERIES},
     **{u.id: ("leading", "Firms' expectations turn before their output does.") for u in UA_SERIES},
+    **{
+        a.id: ("coincident", "Output is the cycle itself: real GDP moves with it.")
+        for a in AR_SERIES
+    },
     **{m.id: (m.cycle, m.cycle_reason) for m in MY_SERIES},
     **{w.id: (w.cycle, w.cycle_reason) for w in SE_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in BOC_SERIES},

@@ -91,6 +91,7 @@ CREDITS: dict[str, Credit] = {
     ),
     "Statistics Norway": Credit("Statistics Norway", "https://www.ssb.no", "CC BY 4.0"),
     "Bank of Mexico": Credit("Bank of Mexico", "https://www.banxico.org.mx/SieInternet/"),
+    "INDEC": Credit("INDEC", "https://www.indec.gob.ar", "CC BY 4.0, datos.gob.ar"),
     "INEGI": Credit("INEGI", "https://www.inegi.org.mx", "Source: INEGI, with the product named."),
     "INEGI; Bank of Mexico": Credit(
         "INEGI; Bank of Mexico", "https://www.banxico.org.mx/SieInternet/"

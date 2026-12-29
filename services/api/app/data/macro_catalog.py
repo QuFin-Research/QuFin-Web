@@ -13,6 +13,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 from typing import Literal
 
+from app.data.ar_ids import AR_COUNTRY, AR_SERIES
 from app.data.au_ids import ABS_SERIES, AU_COUNTRY, RBA_SERIES
 from app.data.banxico_ids import BANXICO_COUNTRY, BANXICO_SERIES
 from app.data.bea_ids import BEA_COUNTRY, BEA_HISTORY_START, BEA_SERIES
@@ -126,6 +127,7 @@ class CatalogSeries:
         "bundesbank",
         "nbs",
         "nbu",
+        "indec",
         "wto",
         "datagovmy",
         "scb",
@@ -859,6 +861,18 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for u in UA_SERIES
+    ),
+    *(
+        CatalogSeries(
+            a.id,
+            "indec",
+            AR_COUNTRY,
+            "growth",
+            "coincident",
+            change="pct",
+            history_start=HISTORY_START,
+        )
+        for a in AR_SERIES
     ),
     *(
         CatalogSeries(

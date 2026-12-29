@@ -37,8 +37,9 @@ the founder and the Head of Data Science before Phase 1 connectors are scheduled
 | 26 | Russia | RUB | CBR | Rosstat | No |
 
 **Decisions needed**
-- **Russia:** the Blueprint names the CBR, but sanctions may restrict data use and the rouble is
-  hard to trade; replace with another economy (e.g. Israel, Chile or Indonesia) unless there is a
+- **Russia:** its series are shown, with a warning on those of the BIS (owner, 30 Dec 2026).
+  Whether it stays in the FX list is still open: the Blueprint names the CBR, but sanctions may
+  restrict data use and the rouble is hard to trade; replace with another economy (e.g. Israel, Chile or Indonesia) unless there is a
   reason to keep it.
 - **Poland and South Korea** are proposed to complete 26; the Blueprint's list does not name them.
 - **GCC:** Saudi Arabia and the UAE are included per the Blueprint's note on MENA; others

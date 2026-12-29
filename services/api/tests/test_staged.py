@@ -544,8 +544,9 @@ def test_the_second_sweeps_gap_candidates_describe_themselves_and_leave_eurostat
 
     gaps = _bis_oecd_gaps()
     assert (
-        len(gaps) == 22 and len({c.id for c in gaps}) == 22
-    )  # 24 until Chile's house prices and Israel's balance sheet were served, 29 Dec 2026
+        len(gaps) == 6 and len({c.id for c in gaps}) == 6
+    )  # 22 until sixteen were served, 30 Dec 2026
+    # 24 until Chile's house prices and Israel's balance sheet were served, 29 Dec 2026
     for c in gaps:
         assert c.serves == "" and c.id.startswith(PREFIX) and c.id not in BY_ID and c.measure
         assert c.title and c.units and c.adjustment and c.dimension and c.cycle and "{" not in c.key
@@ -620,7 +621,8 @@ def test_the_trade_current_account_and_gdp_candidates_describe_themselves_and_re
     # 37 before the UK moved to ONS_IKBJ, 36 before India and New Zealand were served
     # (24 Dec 2026).
     # 28 before eleven OECD balances were served (29 Dec 2026).
-    assert len(gaps) == 17 and len({c.id for c in gaps}) == 17
+    # 17 before the other sixteen were found held or calculable (30 Dec 2026).
+    assert [c.id for c in gaps] == ["CAND_ESTAT_CA_TR"]
     held = {
         (country, concept) for (country, sid), concept in SERIES_CONCEPTS.items() if sid in BY_ID
     }
@@ -663,13 +665,13 @@ def test_a_quarterly_gap_candidate_is_read_by_quarter_and_dated_by_a_quarterly_r
     assert oecd_quarterly_release(d(2026, 1, 1)) == d(2026, 7, 15)
 
 
-def test_oecd_goods_trade_candidate_keeps_the_usd_million_scale():
-    from app.data.candidates import FLOW_GAP_CANDIDATES
+def test_oecd_goods_trade_balance_keeps_the_usd_million_scale():
+    from app.data.gap_ids import OECD_FLOW_BY_ID
     from app.data.taxonomy import scale_of
     from app.domain.units import classify
 
-    candidate = next(c for c in FLOW_GAP_CANDIDATES if c.concept == "merchandise_trade_balance")
-    unit = classify(candidate.units, candidate.country, candidate.source)
+    candidate = OECD_FLOW_BY_ID["OECD_GOODS_BALANCE_ARG"]
+    unit = classify(candidate.units, candidate.country, "oecd")
     assert unit.kind == "amount_currency" and unit.currency == "USD"
     assert scale_of(candidate.units) == 1_000_000
 
