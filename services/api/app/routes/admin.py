@@ -21,6 +21,7 @@ from app.schemas.admin import (
     AdminStatus,
     CoverageSummary,
     JobRun,
+    RefreshChecks,
     RefreshRequest,
     RefreshTimetable,
 )
@@ -71,6 +72,15 @@ def get_timetable(
     """How the refresh works, when it looks next, and for each supplier when it is asked next and
     when it was really contacted. Reads the database only."""
     return timetable.build(session, settings, today, datetime.now(UTC))
+
+
+@router.get("/timetable/checks", response_model=RefreshChecks)
+def get_timetable_checks(
+    _user: Staff, session: DbSession, today: Today, settings: AppSettings
+) -> RefreshChecks:
+    """Every series and every trial source with its next check and next release, the next one
+    first. Reads the database only."""
+    return timetable.checks(session, settings, today, datetime.now(UTC))
 
 
 @router.get("/jobs", response_model=list[JobRun])

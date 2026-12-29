@@ -88,7 +88,7 @@ export function mechanism(p: RefreshPolicy): { title: string; text: string }[] {
   return [
     {
       title: 'It looks often',
-      text: `At least every ${formatWait(p.lookEveryMinutes)} between runs, QuFin checks its own database for what is due. The look itself contacts nobody.`
+      text: `Every ${formatWait(p.lookEveryMinutes)} on the clock, and at each known release minute, QuFin checks its own database for what is due. The look itself contacts nobody.`
     },
     {
       title: 'It asks only for what is due',
@@ -99,8 +99,12 @@ export function mechanism(p: RefreshPolicy): { title: string; text: string }[] {
       text: `It waits for the exact minute, then asks every ${formatWait(p.releaseEveryMinutes)} for ${formatWait(p.releaseForMinutes)}.`
     },
     {
+      title: 'When only the day is known',
+      text: 'It starts on the day the publisher or the usual delay gives, from 00:00 UTC.'
+    },
+    {
       title: 'Due, but not published yet',
-      text: `It asks ${tiers.join(', ')}. Once overdue, it asks once every ${formatWait(p.overdueEveryHours * 60)}.`
+      text: `It asks ${tiers.join(', ')}, always on the clock, so that series are asked together. A day after an early date, or once overdue, it asks every ${formatWait(p.overdueEveryHours * 60)}: next ${formatWhen(p.overdueAt)}.`
     },
     {
       title: 'If a supplier fails or refuses',

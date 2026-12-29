@@ -139,6 +139,15 @@ export const navGroups: NavGroup[] = [
         shortcut: ['d', 'h'],
         access: { role: 'admin' },
         items: []
+      },
+      {
+        title: 'Refresh timetable',
+        url: '/dashboard/admin/refresh-timetable',
+        icon: 'clock',
+        isActive: false,
+        shortcut: ['r', 't'],
+        access: { role: 'admin' },
+        items: []
       }
     ]
   }

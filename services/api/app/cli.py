@@ -1357,8 +1357,9 @@ def _doctor(args: argparse.Namespace) -> int:
 
 
 def _refresh(args: argparse.Namespace) -> int:
-    """One tick, or with `--watch` ticks until stopped, sleeping to the next release moment (or
-    15 minutes) so a series is asked at the minute its publisher releases it and not before."""
+    """One tick, or with `--watch` ticks until stopped, sleeping to the next release moment or
+    quarter of an hour, so a series is asked at the minute its publisher releases it and not
+    before."""
     if not args.watch:
         return _refresh_tick(args)
     try:

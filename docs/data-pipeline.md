@@ -105,7 +105,10 @@ database read and starts no run (nothing is written to the panel's history).
   daylight saving is handled by the zone database.
 - **Back-off (rules 28 and 35).** `refresh_attempts` records when each series was last asked. From
   the first time it was asked for a release it is asked every 15 minutes for 2 hours, then hourly
-  until 6 hours, then every 3 hours. Once it is overdue (past its grace) it is asked once a day. A
+  until 6 hours, then every 3 hours. Once it is overdue (past its grace) it is asked once a day.
+  Every wait ends on the clock (each quarter of an hour, the hour, 00, 03, 06 ... UTC, and 06:00
+  UTC for the daily ask), and the looks fall on :00, :15, :30 and :45, so waiting series are asked
+  together and not at a different minute each. A
   series the release check calls discontinued or in need of review is never asked automatically. A
   new period starts a new back-off. `--force`, and the panel's button, ignore the wait.
 - **Refusals (rules 28 and 35).** A 403 blocks the supplier at once. A 429 is retried on the ladder
@@ -122,16 +125,21 @@ database read and starts no run (nothing is written to the panel's history).
   scheduler or the button, and again only at the release moment of the series it is timed against.
   While the BIS service is down, its candidates are read from the BIS download files, as
   `ingest-bis` does; a file older than the last load changes nothing.
-- **Shown on the Data health page (Timetable tab).** `GET /v1/admin/timetable`
+- **A known day without an hour.** A series is asked from the day the calendar gives for its
+  release, not only from its usual lag, which errs late. If a day of asking does not bring it, it
+  is asked once a day until the usual lag has passed. A day before the period has ended is not
+  used: it belongs to an earlier period or another table of the same release.
+- **Shown on its own page (Admin, Refresh timetable).** `GET /v1/admin/timetable`
   (`app/jobs/timetable.py`) gives the waits, the next look, each supplier's next ask and what the
-  last runs did. It uses the functions and constants the plan runs on, so the page cannot differ
-  from the refresh.
+  last runs did; `GET /v1/admin/timetable/checks` lists every series and every staged candidate
+  with its next check, the reason and its next release. Both use the functions and constants the
+  plan runs on, so the page cannot differ from the refresh.
 - **What counts as a contact.** Each command a refresh runs reports the requests it sent, by
   supplier, and the run's step keeps them with its start and end time. A step that sent none (a
   spent request budget) is not a contact. Steps from before 29 Dec 2026 have no count: they prove
   a contact only by the series they loaded. Loads by hand and the daily check are not run records.
 - **A running scheduler keeps the series list it started with.** It leaves a mark of that list with
-  its heartbeat, and the page warns when the list has changed since: restart the scheduled task
+  its heartbeat, and the page warns when the list or the timetable has changed since: restart the scheduled task
   "QuFin data refresh" so that new series are asked for. Stopping the task can leave its program
   running, so end any `refresh --watch` process that is left before starting the task again.
 
