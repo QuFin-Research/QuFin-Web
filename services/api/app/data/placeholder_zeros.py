@@ -60,6 +60,14 @@ ZEROS_KEPT: dict[str, str] = {
         ("BIS_DSSFIN_SK", "BIS_DSSNFC_TR"),
         "Bonds outstanding, in a market that was only starting: 0 means none recorded.",
     ),
+    "WTO_TARIFF_HKG": (
+        "Hong Kong charges no customs duty: the WTO's tariff profile gives an average of 0.0 and "
+        "100% of tariff lines duty-free in 2025."
+    ),
+    "WTO_TARIFF_SGP": (
+        "Singapore charges duty on six tariff lines only (beer and samsu), so its average rounds "
+        "to 0.0 in most years."
+    ),
 }
 
 

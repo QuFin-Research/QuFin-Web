@@ -46,6 +46,7 @@ from app.data.snb_ids import SNB_SERIES
 from app.data.statcan_ids import STATCAN_SERIES
 from app.data.ua_ids import UA_SERIES
 from app.data.worldbank_ids import WB_SERIES
+from app.data.wto_ids import WTO_SERIES
 
 Cycle = Literal["leading", "coincident", "lagging"]
 
@@ -192,6 +193,7 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     **{e.id: (e.cycle, e.cycle_reason) for e in EUROSTAT_SERIES},
     **{o.id: (o.cycle, o.cycle_reason) for o in OECD_FLOW_SERIES},
     **{w.id: (w.indicator.cycle, w.indicator.cycle_reason) for w in WB_SERIES},
+    **{w.id: (w.indicator.cycle, w.indicator.cycle_reason) for w in WTO_SERIES},
     **{b.id: (b.cycle, b.cycle_reason) for b in BCB_SERIES},
     "SINGSTAT_UNE": ("lagging", "Employers hire and fire after output has already turned."),
     # --- Consumer prices and unemployment by country (P1-23) ---------------------------------

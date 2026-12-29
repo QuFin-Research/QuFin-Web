@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     japan_e_stat_api_key: SecretStr | None = None
     # Census Bureau. Free key: https://api.census.gov/data/key_signup.html
     census_api_key: SecretStr | None = None
+    # World Trade Organization. Free key: https://apiportal.wto.org/products
+    wto_api_key: SecretStr | None = None
     eia_base_url: str = "https://api.eia.gov/v2"
     fred_base_url: str = "https://api.stlouisfed.org/fred"
     # Raw zone: every fetched payload kept as received. Unset disables it (tests).
@@ -74,6 +76,7 @@ class Settings(BaseSettings):
         "bea_api_key",
         "census_api_key",
         "japan_e_stat_api_key",
+        "wto_api_key",
         mode="before",
     )
     @classmethod

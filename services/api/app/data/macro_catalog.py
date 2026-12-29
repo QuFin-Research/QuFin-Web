@@ -58,6 +58,8 @@ from app.data.snb_ids import SNB_COUNTRY, SNB_SERIES
 from app.data.statcan_ids import STATCAN_COUNTRY, STATCAN_SERIES
 from app.data.ua_ids import UA_COUNTRY, UA_SERIES
 from app.data.worldbank_ids import WB_SERIES
+from app.data.wto_ids import HISTORY_START as WTO_HISTORY_START
+from app.data.wto_ids import WTO_SERIES
 
 # The five scored pillars, plus external and fiscal (stored and shown; scored once the
 # scorecard moves to eight pillars, ADR 0005) and markets (reference prices, never scored).
@@ -120,6 +122,7 @@ class CatalogSeries:
         "bundesbank",
         "nbs",
         "nbu",
+        "wto",
         "datagovmy",
         "scb",
     ]
@@ -881,6 +884,18 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for w in WB_SERIES
+    ),
+    *(
+        CatalogSeries(
+            w.id,
+            "wto",
+            w.iso2,
+            "external",
+            w.indicator.cycle,
+            change=w.indicator.change,
+            history_start=WTO_HISTORY_START,
+        )
+        for w in WTO_SERIES
     ),
     *(
         CatalogSeries(
