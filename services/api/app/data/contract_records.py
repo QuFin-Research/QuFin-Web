@@ -76,6 +76,14 @@ EUROSTAT_FLAGGED: dict[str, tuple[date, ...]] = {
     "ESTAT_HHCONS_IT": (date(2010, 1, 1),),
 }
 BREAKS: tuple[Break, ...] = (
+    Break(
+        "WTO_IMPORT_VOLUME_IDN",
+        date(2008, 1, 1),
+        "definition change",
+        "Statistics Indonesia, foreign trade statistical bulletin (imports), read on 2026-12-29",
+        "Goods entering bonded zones count as imports from here (general trade system); before, "
+        "they did not. Volumes rise 19% in the quarter.",
+    ),
     *(Break(*row) for row in BREAK_ROWS),
     *(
         Break(f"IMF_{key}_{b.area}", date(b.year, 1, 1), b.kind, b.source, b.what)
