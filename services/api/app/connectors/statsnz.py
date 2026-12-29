@@ -30,7 +30,9 @@ _MONTHS = (
     "january", "february", "march", "april", "may", "june", "july", "august", "september",
     "october", "november", "december",
 )  # fmt: skip
-_RELEASE = re.compile(rf"-({'|'.join(_MONTHS)})-(\d{{4}})(?:-quarter)?\.(?:csv|zip)$")
+_RELEASE = re.compile(
+    rf"-({'|'.join(_MONTHS)})-(\d{{4}})(?:-quarter)?(-provisional)?\.(?:csv|zip)$"
+)
 _PERIOD = re.compile(r"^(\d{4})\.(\d{1,2})$")
 _EMPTY = frozenset({"", "NA", "..", "C", "S"})
 Frequency = Literal["Monthly", "Quarterly"]
@@ -51,16 +53,18 @@ def parse_period(text: str, frequency: Frequency) -> date:
 
 
 def newest_file(page: str, stem: str) -> str:
-    """The path of the newest release file named `<stem>-<month>-<year>`."""
+    """The path of the newest release file named `<stem>-<month>-<year>`. A release may be named
+    provisional (overseas trade indexes); the final file of the same period is preferred."""
     found = []
     for path in set(_LINK.findall(html.unescape(page).replace("\\/", "/"))):
         name = path.rsplit("/", 1)[-1].lower()
         release = _RELEASE.search(name)
         if release and name[: release.start()] == stem:
-            found.append((int(release[2]), _MONTHS.index(release[1]), path))
+            final = release[3] is None
+            found.append((int(release[2]), _MONTHS.index(release[1]), final, path))
     if not found:
         raise StatsNzError(f"Stats NZ's download page lists no file for {stem}")
-    return max(found)[2]
+    return max(found)[3]
 
 
 def read_series(lines: Iterable[str], wanted: frozenset[str]) -> dict[str, dict[str, str]]:

@@ -71,6 +71,15 @@ def test_the_newest_release_of_the_exact_name_is_taken() -> None:
         newest_file(PAGE, "wholesale-trade-survey")
 
 
+def test_a_provisional_release_is_read_until_the_final_one_is_out() -> None:
+    folder = "/assets/Uploads/Trade/Download-data/overseas-trade-indexes-"
+    june, provisional = f"{folder}june-2026-quarter.csv", f"{folder}september-2026-quarter"
+    page = f'"{june}" "{provisional}-provisional.csv"'
+    assert newest_file(page, "overseas-trade-indexes") == f"{provisional}-provisional.csv"
+    page += f' "{provisional}.csv"'
+    assert newest_file(page, "overseas-trade-indexes") == f"{provisional}.csv"
+
+
 def test_a_file_is_read_once_and_empty_values_are_skipped() -> None:
     body = HEADER + "A,2026.06,1.5,,F\nA,2026.09,2.5,,F\nB,2026.09,,Y,C\nB,2026.06,7,,F\n"
     client, asked = client_with(body.encode())

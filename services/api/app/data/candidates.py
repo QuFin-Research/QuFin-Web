@@ -20,6 +20,7 @@ from app.data.bis_ids import MEASURES
 from app.data.gap_ids import _GDP, _UNE, HICP_GEO
 from app.data.indicator_concepts import BIS_CONCEPT, SERIES_CONCEPTS
 from app.data.macro_ids import ISO3_TO_ISO2
+from app.data.wto_ids import ECONOMIES
 from app.domain.source_selection import Producer
 
 PREFIX = "CAND_"
@@ -822,4 +823,90 @@ LABOUR_COST_CANDIDATES: tuple[Candidate, ...] = tuple(
     for iso2 in _ESTAT_LCI
 )
 CANDIDATES = (*CANDIDATES, *LABOUR_COST_CANDIDATES)
+CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
+
+
+# The producers' own goods trade volumes, read on 29 Dec 2026, for eight economies whose pair the
+# WTO also publishes (`wto_ids.py`). Each is monthly, or the producer behind the WTO's figure, and
+# Eurostat publishes no volume index for Norway, so the measures of rule 38 decide. Findings: the
+# assumptions register.
+# economy -> (source, dataset, export key, import key, months in a period, units, adjustment)
+_ADJUSTED, _NOT_ADJUSTED = "Seasonally Adjusted", "Not Seasonally Adjusted"
+_ONS_TRADE = "economy/grossdomesticproductgdp/timeseries"
+_TRADE_VOLUMES: dict[str, tuple[str, str, str, str, int, str, str]] = {
+    "JPN": ("boj", "rs_reri", "Real exports", "Real imports", 1, "Index 2020=100", _ADJUSTED),
+    "GBR": (
+        "ons",
+        "MRET",
+        f"{_ONS_TRADE}/bqkq/mret",
+        f"{_ONS_TRADE}/bqko/mret",
+        1,
+        "Million pounds, chained volume measure",
+        _ADJUSTED,
+    ),
+    "HKG": ("censtatd", "410-510", "02:QI_TX", "01:QI_IM", 1, "Index 2024=100", _NOT_ADJUSTED),
+    "MYS": (
+        "dosm",
+        "tradeidx",
+        "exports_volume",
+        "imports_volume",
+        1,
+        "Index 2010=100",
+        "Adjustment not stated by the producer",
+    ),
+    "SGP": (
+        "singstat",
+        "M451482",
+        "3",
+        "2",
+        1,
+        "Million Singapore dollars at 2023 prices",
+        _ADJUSTED,
+    ),
+    "USA": (
+        "census",
+        "FT-900 historical",
+        "realexp",
+        "realimp",
+        1,
+        "Million US dollars, chained 2017 prices",
+        _ADJUSTED,
+    ),
+    "NZL": (
+        "statsnz",
+        "overseas-trade-indexes",
+        "OTVQ.SES2E91S",
+        "OTVQ.SIS2I91S",
+        3,
+        "Index June 2002 quarter=1000",
+        _ADJUSTED,
+    ),
+    "NOR": ("ssb", "08241", "2", "1", 3, "Index 2000=100", _ADJUSTED),
+}
+
+TRADE_VOLUME_CANDIDATES: tuple[Candidate, ...] = tuple(
+    Candidate(
+        id=f"{PREFIX}{source.upper()}_{flow}_VOLUME_{iso3}",
+        country=ECONOMIES[iso3][0],
+        concept=f"goods_{flow.lower()}_volume",
+        source=source,
+        producer="original",
+        area=iso3,
+        serves=f"WTO_{flow}_VOLUME_{iso3}",
+        flow=dataset,
+        key=key,
+        months=months,
+        title=f"Goods {flow.lower()}s, volume, {ECONOMIES[iso3][0]}",
+        units=units,
+        adjustment=adjustment,
+        dimension="external",
+        cycle="coincident",
+        frequency="Monthly" if months == 1 else "Quarterly",
+    )
+    for iso3, (source, dataset, exports, imports, months, units, adjustment) in (
+        _TRADE_VOLUMES.items()
+    )
+    for flow, key in (("EXPORT", exports), ("IMPORT", imports))
+)
+CANDIDATES = (*CANDIDATES, *TRADE_VOLUME_CANDIDATES)
 CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}

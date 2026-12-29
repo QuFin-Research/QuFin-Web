@@ -52,6 +52,7 @@ from app.data.snb_ids import SNB_SERIES
 from app.data.statcan_ids import STATCAN_SERIES
 from app.data.ua_ids import UA_SERIES
 from app.data.worldbank_ids import WB_SERIES
+from app.data.wto_ids import WTO_SERIES
 
 # Globally recognised indicator acronyms and the full names they stand for. An indicator is known
 # by this name everywhere in QuFin (database, API, charts, comparisons, backtests, docs), whatever
@@ -498,6 +499,20 @@ CONCEPTS: dict[str, Concept] = {
     "goods_imports": Concept(
         "Imports of Goods",
         "Goods bought from abroad in the period; it tracks domestic demand.",
+    ),
+    "goods_export_volume": Concept(
+        "Export Volume",
+        "How much is sold abroad once price changes are taken out; it tracks real foreign demand.",
+    ),
+    "goods_import_volume": Concept(
+        "Import Volume",
+        "How much is bought from abroad once price changes are taken out; it tracks real demand "
+        "at home.",
+    ),
+    "average_applied_tariff": Concept(
+        "Average Tariff Rate",
+        "The simple average of the standard import duties a country charges, across all products; "
+        "higher means more protection.",
     ),
     "services_exports": Concept(
         "Exports of Services",
@@ -960,6 +975,7 @@ SERIES_CONCEPTS |= {(e.country, e.id): e.concept for e in EUROSTAT_SERIES}
 SERIES_CONCEPTS |= {(o.country, o.id): o.concept for o in OECD_FLOW_SERIES}
 SERIES_CONCEPTS |= {(a.country, a.id): a.concept for a in ALIASES}  # read-time, never stored
 SERIES_CONCEPTS |= {(w.iso2, w.id): w.indicator.concept for w in WB_SERIES}
+SERIES_CONCEPTS |= {(w.iso2, w.id): w.indicator.concept for w in WTO_SERIES}
 SERIES_CONCEPTS |= {(BCB_COUNTRY, b.id): b.concept for b in BCB_SERIES}
 SERIES_CONCEPTS |= {(SINGSTAT_COUNTRY, s.id): s.concept for s in SINGSTAT_SERIES}
 

@@ -30,6 +30,8 @@ from app.data.commodity_ids import ENERGY_BY_ID, GAS_STORAGE, PRICE_BY_ID
 from app.data.eia_calendar import wpsr_release_date
 from app.data.release_clocks import clock_for
 from app.data.treasury_calendar import monthly_release
+from app.data.wto_calendar import tariff_release, volume_release
+from app.data.wto_ids import WTO_BY_ID
 
 NEW_YORK = "America/New_York"
 EIA_SOURCE = "EIA Weekly Petroleum Status Report schedule"
@@ -59,6 +61,9 @@ def release_day(series_id: str, source: str, period: date) -> date | None:
         return gas_storage_release(period) if weekly else steo_release(period)
     if series_id in PRICE_BY_ID:
         return pink_sheet_release(period)
+    if series_id in WTO_BY_ID:  # the last day of the WTO's stated update month
+        yearly = WTO_BY_ID[series_id].indicator.frequency == "Annual"
+        return tariff_release(period) if yearly else volume_release(period)
     if source == "eia":
         return wpsr_release_date(period)
     if source == "treasury" and series_id in TREASURY_MONTHLY:

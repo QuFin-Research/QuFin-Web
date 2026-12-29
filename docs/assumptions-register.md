@@ -1540,3 +1540,44 @@ Looked for and not loaded, 27 Dec 2026:
 | Permits and wholesale turnover are dated later than other short-term series | Convention | On 23 Dec 2026 permits ended in August and wholesale in September (rule 9) |
 | The euro area current account is not stored | Verified | It equals goods, services, primary and secondary income balances within 0.0001 million euro over 166 months (rule 16). How to show it is open |
 | Five euro area gaps have only a stand-in; four had no current series | Open | Stand-ins: household income, company operating surplus, long-term unemployment rate, motor trade turnover, sentiment indicator. Not found: factory orders, housing starts, new home sales, commercial property prices (ECB series ends 2018 Q2) |
+
+## WTO trade volumes and average tariffs, 29 Dec 2026
+
+Loaded into staging only; nothing is served.
+
+| Assumption or decision | Status | Evidence and what is open |
+|---|---|---|
+| WTO volumes are taken for 30 economies outside the EU | Decided under rule 38 | The WTO offers 67 of the 87 economies. Eurostat publishes a monthly, seasonally adjusted volume index for the 27 EU members (`ext_st_27_2020msbec`) and the euro area (`ext_st_easitc`), read 29 Dec 2026, so it is their source. Those Eurostat series are not loaded yet |
+| Ten more are left out: Albania, Armenia, Bahrain, Egypt, Iran, Iceland, Kenya, Kuwait, Nigeria, Venezuela | Open | Each moved by 25% or more in at least one quarter outside 2020 and no reason was found (Kuwait's exports: -81% in 2026 Q2, then +316%) |
+| Moves of 25% or more that were kept | Judged | Japan's exports, 2009 Q1 (-28%), taken as the global financial crisis; Ukraine, 2008 Q4 and 2022 Q1 to Q3, taken as that crisis and the invasion. Neither was looked up at the producer |
+| 12 of the 30 are CLOSE_PROXY | Read at the source | The WTO flags every quarter of Belarus, Colombia, India, Indonesia, Moldova, New Zealand, North Macedonia, Russia, Saudi Arabia, Serbia, South Africa and Ukraine as "Estimate". It flags no quarter of the other 18 |
+| Tariffs are taken for 42 economies and the EU | Decided under rules 1 and 16 | The EU's one tariff is stored once, for the euro area. Economies whose latest year is before 2025 are left out |
+| Colombia, India and Turkiye tariffs are left out | Open | Changes of three points or more in a year: Colombia 2011 and 2014, India 2018 and 2021, Turkiye 2022 (10.7 to 16.8). One search each for India and Turkiye did not confirm a reason; Colombia was not searched |
+| Release dates are the last day of the stated update month | Derived (rule 9) | The API lists April, June, September and December for volumes and July for tariffs. The WTO's statistics page shows October 2026 and January 2027 for its volume leaflet, which does not agree; to be checked at the next update |
+| Other sources for the 30 economies: eight staged, others open | Open (rules 34 and 38) | See the next table. No volume pair may be served from the WTO until the candidates below are staged or found ineligible |
+
+### Other sources for WTO trade volumes, read 29 Dec 2026
+
+The gap is the average difference in yearly growth from the WTO, 2006 to 2026, in points.
+
+| Economies | Other source, latest period | Against the WTO | Position under rule 38 |
+|---|---|---|---|
+| Japan | Bank of Japan real exports and imports, monthly, to Nov 2026 | Same figures (gap 0.0) | The producer should serve. The Bank's site notice bars commercial use without permission (licence register), so License |
+| Norway | Statistics Norway table 08241, adjusted, quarterly, to 2026 Q3 (15 Oct 2026) | Same figures (gap 0.0) | The producer should serve. CC BY 4.0. Eurostat has no volume index for it |
+| United Kingdom | ONS BQKQ and BQKO, monthly, to Oct 2026 | Imports the same (0.0); exports 2.2 | The producer should serve |
+| Hong Kong | C&SD tables 410-51001 and 410-51002, monthly, not adjusted, to Oct 2026 | 0.6 and 0.7 | The producer should serve |
+| Malaysia | DOSM `tradeidx`, monthly, from 2015, adjustment not stated, to Nov 2026 | 0.9 and 1.2 | The producer should serve. It starts ten years later than the WTO (rule 33) |
+| Singapore | SingStat M451482, monthly, adjusted, at 2023 prices, to Nov 2026 | 0.3 and 0.8 | The producer should serve |
+| Brazil | Funcex through Ipeadata, monthly, to Sep 2026 | 1.5 and 1.2 | Not eligible yet (rule 7): its site reserves all rights and states no terms of reuse. The trade ministry has an index of its own, but its page has an invalid certificate, which was not bypassed |
+| Korea | Bank of Korea ECOS tables 403Y002 and 403Y004, monthly, from 1988 to Nov 2026, not adjusted | 2026 only: 3.5 and 4.2 | The producer should serve. Read with the Bank's public sample key (ten rows a request); a load needs a free key of QuFin's own, and its terms were not found |
+| Turkiye | TurkStat quantity indices, monthly, Oct 2026 according to the press | Not compared | Open: its data service answers 401 without an account |
+| United States | Census Bureau real exports and imports, chained 2017 dollars, monthly, adjusted, from 1994 to Oct 2026 (realexp.xlsx, realimp.xlsx) | 0.6 and 0.8 | The producer should serve. It starts in 1994, as the file does; earlier months were not searched for (rule 33) |
+| New Zealand | Stats NZ overseas trade indexes, quarterly, adjusted, from 1990 to 2026 Q3 | Exports 5.5, imports 3.2 | The producer should serve. Its exports follow the national accounts (correlation 0.93, gap 1.4); the WTO's estimate does not (0.49, 5.4). The release is marked provisional; the connector reads it until the final file is out |
+| Argentina | INDEC, quarterly, to 2026 Q2 | Exports 2.1, imports 3.8 | The WTO is one quarter fresher |
+| The other 18 | None that a program can read was found. Canada, Australia and Chile refused (403); Belarus, Ukraine and North Macedonia did not answer | - | The WTO, provisional |
+
+- **IMF** (ITG, quarterly, not adjusted, 2010=100): 26 economies to 2026 Q2, one quarter behind. It disagrees with the WTO on Korea (10.9 points on exports), Brazil's exports (10.8) and Russia (10.1); the World Bank agrees with the WTO on Korea (0.9) and Brazil (1.4).
+- **World Bank** (Global Economic Monitor, monthly, adjusted): the latest period is between March and July 2026 where it is current, and several economies stopped between 2015 and 2024.
+- **OECD** (quarterly national accounts, goods, to 2026 Q3): a national accounts measure, so a different concept.
+- **A fault found and fixed:** the OECD repeats a series key within one reply when several series are asked for, and `SdmxClient` kept only the last piece. It now joins them, and stops if a period has two values. The 344 OECD series stored had no holes.
+- **Staged on 29 Dec 2026:** 16 series (`TRADE_VOLUME_CANDIDATES`) for Japan, Norway, the United Kingdom, Hong Kong, Malaysia, Singapore, the United States and New Zealand. Each period is dated by the day it was first read, because no release dates are derived yet (rule 9). The Norwegian pair is timed although Norway is one of Eurostat's economies, because Eurostat publishes no volume index for it.

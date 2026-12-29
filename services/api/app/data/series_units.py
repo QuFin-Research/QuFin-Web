@@ -41,6 +41,7 @@ from app.data.snb_ids import SNB_SERIES
 from app.data.statcan_ids import STATCAN_SERIES
 from app.data.ua_ids import UA_SERIES
 from app.data.worldbank_ids import WB_SERIES
+from app.data.wto_ids import WTO_SERIES
 
 # Series id -> (unit kind, ISO currency or None for dimensionless).
 SERIES_UNITS: dict[str, tuple[str, str | None]] = {
@@ -362,6 +363,7 @@ SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in CENSUS_SERIES}  # Mill
 SERIES_UNITS |= {e.id: (e.unit_kind, e.currency) for e in EUROSTAT_SERIES}
 SERIES_UNITS |= {o.id: (o.unit_kind, o.currency) for o in OECD_FLOW_SERIES}
 SERIES_UNITS |= {w.id: (w.indicator.unit_kind, w.indicator.currency) for w in WB_SERIES}
+SERIES_UNITS |= {w.id: (w.indicator.unit_kind, None) for w in WTO_SERIES}
 SERIES_UNITS |= {b.id: (b.unit_kind, b.currency) for b in BCB_SERIES}
 SERIES_UNITS["SINGSTAT_UNE"] = ("rate_percent", None)  # Per Cent
 # Central bank total assets are amounts in the economy's own currency (BIS area -> ISO currency;
