@@ -120,6 +120,7 @@ SERIES_UNITS: dict[str, tuple[str, str | None]] = {
     "BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E": ("amount_currency", "EUR"),  # Millions of Euro
     "BSI.M.U2.Y.U.A20.A.1.U2.2240.Z01.E": ("amount_currency", "EUR"),
     "BSI.M.U2.Y.U.A21.A.1.U2.2250.Z01.E": ("amount_currency", "EUR"),
+    "RESC.Q.I9._T.N._TC.TVAL.4F0.TH.N.IX": ("index", None),
     "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y": ("rate_percent", None),  # Percent per annum
     "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y": ("rate_percent", None),  # Percent per annum
     "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M": ("rate_percent", None),  # Percent per annum

@@ -434,6 +434,22 @@ CONCEPTS: dict[str, Concept] = {
         "Canada: Primary Household Income",
         "Household income before government payments and tax, not adjusted for inflation.",
     ),
+    "ea_economic_sentiment": Concept(
+        "Euro area: Economic Sentiment Indicator",
+        "The European Commission's mix of business and consumer surveys; 100 is average.",
+    ),
+    "ea_household_disposable_income": Concept(
+        "Euro area: Household Disposable Income",
+        "What households have after tax and transfers, not adjusted for inflation.",
+    ),
+    "ea_operating_surplus": Concept(
+        "Euro area: Company Operating Surplus",
+        "What non-financial companies earn after pay, before interest, tax and wear.",
+    ),
+    "ea_long_term_unemployment": Concept(
+        "Euro area: Long-term Unemployment Rate",
+        "Share of the labour force out of work for a year or more.",
+    ),
     "au_real_unit_labour_costs": Concept(
         "Australia: Real Unit Labour Costs",
         "Labour costs per unit of output relative to prices; a weak proxy for unit labour costs.",
@@ -805,6 +821,7 @@ EA_SERIES_CONCEPTS: dict[str, str] = {
     "BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E": "money_supply",
     "BSI.M.U2.Y.U.A20.A.1.U2.2240.Z01.E": "business_loans",
     "BSI.M.U2.Y.U.A21.A.1.U2.2250.Z01.E": "consumer_credit",
+    "RESC.Q.I9._T.N._TC.TVAL.4F0.TH.N.IX": "commercial_property_prices",
     "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y": "yield_2y",  # as the US 2-year yield (rule 18)
     "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y": "yield_10y",
     "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_3M": "yield_3m",

@@ -1582,3 +1582,15 @@ The gap is the average difference in yearly growth from the WTO, 2006 to 2026, i
 - **OECD** (quarterly national accounts, goods, to 2026 Q3): a national accounts measure, so a different concept.
 - **A fault found and fixed:** the OECD repeats a series key within one reply when several series are asked for, and `SdmxClient` kept only the last piece. It now joins them, and stops if a period has two values. The 344 OECD series stored had no holes.
 - **Staged on 29 Dec 2026:** 16 series (`TRADE_VOLUME_CANDIDATES`) for Japan, Norway, the United Kingdom, Hong Kong, Malaysia, Singapore, the United States and New Zealand. Each period is dated by the day it was first read, because no release dates are derived yet (rule 9). The Norwegian pair is timed although Norway is one of Eurostat's economies, because Eurostat publishes no volume index for it.
+
+## Euro area stand-ins and the other gaps, 29 Dec 2026
+
+| Statement | Status | Evidence |
+|---|---|---|
+| Each of the eleven remaining gaps was put to the owner | Decision | 29 Dec 2026: show the current account as calculated; load commercial property and four stand-ins; search car registrations, factory orders and new home sales; leave income excluding transfers and housing starts |
+| The current account counts as held | Verified | Goods, services, primary and secondary income balances add to the ECB's figure (rule 16) |
+| Economic sentiment, disposable income, operating surplus and long-term unemployment fill no gap | Decision | Weak proxies in `match_quality.py`; each gap stays a gap and names its proxy |
+| A commercial property quarter is dated a year after it ends | Assumption | On 29 Dec 2026 the ECB series ended in 2025 Q4; its release calendar was not read (rule 9) |
+| Wage costs are industry, construction and market services from 2002 | Decision | The owner's; the series with public services starts in 2010 and was replaced. A view dated before 29 Dec 2026 still shows the earlier composition from 2010, beside the new one for 2002 to 2009 |
+| Some countries publish new dwelling sales | Verified | Eurostat `prc_hpi_hsnq` and national sources, read 29 Dec 2026; no euro area total. Nothing loaded |
+| Car registration figures are not cleared for use | Open | The ECB's terms exclude third-party data without the originator's permission, and ACEA's release asks for written consent |

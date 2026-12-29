@@ -49,6 +49,10 @@ PROXY_FOR: dict[str, tuple[str, str]] = {
     "STATCAN_RAW_MATERIALS_PRICES": ("CA", "producer_prices"),
     "STATCAN_PRIMARY_INCOME": ("CA", "real_income_excl_transfers"),
     "STATCAN_EI_CLAIMS": ("CA", "initial_jobless_claims"),
+    "ESTAT_EA_ESI": ("EA", "leading_index"),
+    "ESTAT_EA_HH_INCOME": ("EA", "personal_income"),
+    "ESTAT_EA_OPERATING_SURPLUS": ("EA", "corporate_profits"),
+    "ESTAT_EA_LTU_RATE": ("EA", "unemployment_duration"),
 }
 
 # Indicator -> the narrower one that fills its cell where a country has no series of its own
@@ -105,7 +109,21 @@ MATCHES: dict[str, Match] = {
     "ESTAT_EA_HHCONS": _close("Quarterly, in euro; the US series is monthly real PCE."),
     "ESTAT_EA_SERV": _close("HICP services; the US series is CPI services."),
     "ESTAT_EA_LCI": _close(
-        "Labour cost per hour in the business economy; the US index holds the job mix fixed."
+        "Labour cost per hour in industry, construction and market services; public services are "
+        "left out, and the US index holds the job mix fixed."
+    ),
+    "RESC.Q.I9._T.N._TC.TVAL.4F0.TH.N.IX": _close(
+        "Commercial property of all kinds, quarterly, and published late."
+    ),
+    "ESTAT_EA_ESI": _weak("A mix of surveys, not an index built to lead; proxy for leading_index."),
+    "ESTAT_EA_HH_INCOME": _weak(
+        "Disposable income, after tax, quarterly; proxy for personal_income."
+    ),
+    "ESTAT_EA_OPERATING_SURPLUS": _weak(
+        "Surplus before interest, tax and wear, not profit; proxy for corporate_profits."
+    ),
+    "ESTAT_EA_LTU_RATE": _weak(
+        "Share out of work a year or more, not average weeks; proxy for unemployment_duration."
     ),
     "ESTAT_EA_VACANCY_RATE": _close("A vacancy rate, not the number of openings."),
     "ESTAT_EA_BUILDING_PERMITS": _close(
@@ -223,8 +241,24 @@ PROXY_FOR["ABS_COMPENSATION_OF_EMPLOYEES"] = ("AU", "personal_income")
 # the publisher (shown in the admin dashboard beside the indicator).
 HISTORY_NOTES: dict[str, str] = {
     "ESTAT_EA_LCI": (
-        "Starts January 2010 for the euro area of 21 in this unit and definition. OPEN: older "
-        "euro-area compositions and units were not read."
+        "Starts January 2002 for industry, construction and market services (NACE B to N). The "
+        "series with public services starts in 2010 and is not used."
+    ),
+    "RESC.Q.I9._T.N._TC.TVAL.4F0.TH.N.IX": (
+        "Starts January 2000. OPEN: national sources with earlier data were not read; the ECB's "
+        "older series ends in June 2018 and is not joined."
+    ),
+    "ESTAT_EA_HH_INCOME": (
+        "Starts January 1999 for the euro area of 21. OPEN: national accounts before 1999 were "
+        "not read or joined."
+    ),
+    "ESTAT_EA_OPERATING_SURPLUS": (
+        "Starts January 1999 for the euro area of 21. OPEN: national accounts before 1999 were "
+        "not read or joined."
+    ),
+    "ESTAT_EA_LTU_RATE": (
+        "Starts January 2009 for the euro area of 21. OPEN: annual and national figures before "
+        "2009 were not read or joined."
     ),
     "ESTAT_EA_VACANCY_RATE": (
         "Starts 2006 in the current activity classification (NACE Rev. 2.1). OPEN: the closed "

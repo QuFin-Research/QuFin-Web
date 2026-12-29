@@ -535,6 +535,7 @@ _DECLARED: tuple[CatalogSeries, ...] = (
     _ea("BSI.M.U2.Y.V.M30.X.1.U2.2300.Z01.E", "policy"),  # M3 money supply, stock, SA
     _ea("BSI.M.U2.Y.U.A20.A.1.U2.2240.Z01.E", "policy"),  # bank loans to companies, stock, SA
     _ea("BSI.M.U2.Y.U.A21.A.1.U2.2250.Z01.E", "policy"),  # consumer credit from banks, stock, SA
+    _ea("RESC.Q.I9._T.N._TC.TVAL.4F0.TH.N.IX", "housing"),  # commercial property prices, quarterly
     _ea(
         "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y", "policy"
     ),  # AAA government bond yield, 2 years, daily

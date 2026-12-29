@@ -102,6 +102,10 @@ UNIVERSAL_IDEAS = frozenset(
 DERIVED_FROM: dict[tuple[str, str], tuple[str, str]] = {
     ("yield_10y", "US"): ("real_yield_10y", "DGS10 = DFII10 + T10YIE"),
     ("yield_3m", "US"): ("real_yield_10y", "DGS3MO = DGS10 - T10Y3M"),
+    ("current_account", "EA"): (
+        "services_balance",
+        "goods + services + primary income + secondary income balances",
+    ),
 }
 PROXIED = {pair: series_id for series_id, pair in PROXY_FOR.items()}
 GLOBAL_MIN_COUNTRIES = 2  # an indicator two countries share is a cross-country one
