@@ -14,6 +14,7 @@ from datetime import date
 from typing import Literal
 
 from app.data.au_ids import ABS_SERIES, AU_COUNTRY, RBA_SERIES
+from app.data.banxico_ids import BANXICO_COUNTRY, BANXICO_SERIES
 from app.data.bea_ids import BEA_COUNTRY, BEA_HISTORY_START, BEA_SERIES
 from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES, MEASURES, NEW_CODES
 from app.data.boc_ids import BOC_COUNTRY, BOC_SERIES
@@ -127,6 +128,7 @@ class CatalogSeries:
         "datagovmy",
         "scb",
         "boj",
+        "banxico",
     ]
     country: str
     dimension: Dimension
@@ -886,6 +888,18 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for b in BOJ_SERIES
+    ),
+    *(
+        CatalogSeries(
+            m.id,
+            "banxico",
+            BANXICO_COUNTRY,
+            m.dimension,
+            m.cycle,
+            change=m.change,
+            history_start=HISTORY_START,
+        )
+        for m in BANXICO_SERIES
     ),
     *(
         CatalogSeries(

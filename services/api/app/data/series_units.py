@@ -9,6 +9,7 @@ is loaded; `unknown` fails the tests until a person decides.
 """
 
 from app.data.au_ids import ABS_SERIES, RBA_SERIES
+from app.data.banxico_ids import BANXICO_SERIES
 from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_SERIES
 from app.data.boc_ids import BOC_SERIES
@@ -346,6 +347,7 @@ SERIES_UNITS |= {s.id: ("amount_currency", "EUR") for s in ECB_BOP}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in ECB_COUNTRY_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in MOF_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in BOJ_SERIES}
+SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in BANXICO_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in ESTAT_SERIES}
 SERIES_UNITS |= {s.id: ("index", None) for s in MLIT_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in STATCAN_SERIES}

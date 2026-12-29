@@ -49,6 +49,7 @@ uv run python -m app.cli intake-draft SERIES...      # rule 45: probe a new seri
 uv run python -m app.cli ingest-boc                 # Canada Bank of Canada yields
 uv run python -m app.cli ingest-abs                 # Australia Bureau of Statistics series
 uv run python -m app.cli ingest-rba                 # Australia Reserve Bank tables
+uv run python -m app.cli ingest-banxico              # Bank of Mexico: prices, loans, pay, yield
 uv run python -m app.cli ingest-boj                  # Bank of Japan: producer prices
 uv run python -m app.cli ingest-mof                  # Japan Ministry of Finance: JGB yields
 uv run python -m app.cli ingest-bis                  # BIS policy rates, exchange rates, credit
@@ -87,6 +88,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.connectors.abs_api import AbsApiClient
 from app.connectors.abs_gfs import GfsClient
+from app.connectors.banxico import BanxicoClient
 from app.connectors.bcb import BcbClient
 from app.connectors.bea import BeaCalendarClient, BeaClient
 from app.connectors.bis import BisCalendarClient, BisClient
@@ -147,6 +149,7 @@ from app.jobs import (
     fundamental_pack,
     gap_workbook,
     ingest_au,
+    ingest_banxico,
     ingest_bea,
     ingest_bis,
     ingest_bls,
@@ -746,6 +749,11 @@ def _probe_client(source: str) -> Any:
         if settings.wto_api_key is None:
             raise SystemExit("QUFIN_WTO_API_KEY is not set")
         return WtoClient(settings.wto_api_key.get_secret_value(), raw=_raw_zone())
+    if source == "banxico":
+        settings = get_settings()
+        if settings.banco_de_mexico_api_key is None:
+            raise SystemExit("QUFIN_BANCO_DE_MEXICO_API_KEY is not set")
+        return BanxicoClient(settings.banco_de_mexico_api_key.get_secret_value(), raw=_raw_zone())
     clients: dict[str, Any] = {
         "boe": BoeYieldClient,
         "boc": BocClient,
@@ -1101,6 +1109,32 @@ def _ingest_scb(args: argparse.Namespace) -> int:
     for r in results:
         status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
         print(f"{r.series_id:<14} {status}")
+    _finish_report(checks)
+    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _ingest_banxico(args: argparse.Namespace) -> int:
+    settings = get_settings()
+    if settings.banco_de_mexico_api_key is None:
+        print(
+            "QUFIN_BANCO_DE_MEXICO_API_KEY is not set. Get a free token at "
+            "https://www.banxico.org.mx/SieAPIRest/service/v1/token?locale=en",
+            file=sys.stderr,
+        )
+        return 2
+    upgrade_to_head(get_engine())
+    series_ids = args.series or [s.id for s in CATALOG if s.source == "banxico"]
+    with (
+        BanxicoClient(
+            settings.banco_de_mexico_api_key.get_secret_value(), raw=_raw_zone()
+        ) as client,
+        session_scope() as session,
+    ):
+        results = ingest_banxico.ingest(client, session, series_ids, args.start)
+        checks = _release_check(session)
+    for r in results:
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
+        print(f"{r.series_id:<24} {status}")
     _finish_report(checks)
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
 
@@ -2025,6 +2059,7 @@ def main(argv: list[str] | None = None) -> int:
             _ingest_scb,
             "Sweden: loans, jobless spells and cars from Statistics Sweden",
         ),
+        ("ingest-banxico", _ingest_banxico, "Mexico: Bank of Mexico series"),
         ("ingest-boj", _ingest_boj, "Japan: producer prices from the Bank of Japan"),
         ("ingest-nbu", _ingest_nbu, "Ukraine: the National Bank's business outlook index"),
     ):

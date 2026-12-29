@@ -2203,3 +2203,59 @@ HISTORY_NOTES |= {
 MATCHES["BOJ_PPI"] = _close(
     "All goods firms sell to each other at home, farm goods and power included."
 )
+
+MATCHES.update(
+    {
+        "BANXICO_CORE_CPI": _close(
+            "Processed food, drink and tobacco stay in; farm goods, energy and prices set by "
+            "government are out. Not seasonally adjusted."
+        ),
+        "BANXICO_SERVICES_CPI": _close(
+            "Core services: housing, school fees and other services. Not seasonally adjusted."
+        ),
+        "BANXICO_BUSINESS_LOANS": _close(
+            "Loans being repaid on time, commercial banks only, the self-employed included; "
+            "unadjusted."
+        ),
+        "BANXICO_CONSUMER_CREDIT": _close(
+            "Loans being repaid on time, commercial banks only; unadjusted."
+        ),
+        "BANXICO_UNIT_LABOUR_COST": _close(
+            "Factories only, as in the US, but unadjusted: it jumps each December. "
+            "Compare with the same month a year before."
+        ),
+        "BANXICO_FACTORY_PAY": _close(
+            "Factory pay per person with bonuses, so it jumps each May and December; no fixed mix "
+            "of jobs. Compare with the same month a year before."
+        ),
+        "BANXICO_DEBT_INTEREST": _close(
+            "Worked out by month from a running yearly total. Includes fees and support for "
+            "debtors: 3% of the total in 2026, 25% in 2002. Uneven from month to month."
+        ),
+    }
+)
+HISTORY_NOTES.update(
+    {
+        **dict.fromkeys(
+            ("BANXICO_BUSINESS_LOANS", "BANXICO_CONSUMER_CREDIT"),
+            "Starts December 1994, when the bank's present credit statistics begin; its three "
+            "older tables start then too.",
+        ),
+        "BANXICO_YIELD_2Y": (
+            "Starts 13 October 2022, the first day the Bank of Mexico lists for 2-year bills. Its "
+            "3-year bonds and the OECD's bonds of up to 2 years are other maturities, not joined."
+        ),
+        **dict.fromkeys(
+            ("BANXICO_UNIT_LABOUR_COST", "BANXICO_FACTORY_PAY"),
+            "Starts January 2007, when the monthly factory survey behind it begins. The "
+            "OECD has older figures by other methods; not joined.",
+        ),
+    }
+)
+
+MATCHES["OECD_HOURLY_PAY_MEX"] = _weak(
+    "Pay per hour in factories, seasonally adjusted; the Bank of Mexico's series is pay per person "
+    "from 2007. Use it for the years before. It steps up 9.5% in July 2021, which overstates pay "
+    "growth until June 2022; no cause was read. Not joined to the bank's series."
+)
+PROXY_FOR["OECD_HOURLY_PAY_MEX"] = ("MX", "employment_cost_index")

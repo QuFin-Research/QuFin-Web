@@ -93,5 +93,8 @@ def test_the_label_names_the_portals_and_whether_terms_were_read():
 
 def test_the_free_key_portals_name_their_env_settings():
     keys = free_key_variables()
-    assert keys["Banxico SIE"] == "QUFIN_BANXICO_TOKEN" and keys["e-Stat"] == "QUFIN_ESTAT_APP_ID"
+    assert (
+        keys["Banxico SIE"] == "QUFIN_BANCO_DE_MEXICO_API_KEY"
+        and keys["e-Stat"] == "QUFIN_ESTAT_APP_ID"
+    )
     assert len(set(keys.values())) == len(keys)  # one setting per portal

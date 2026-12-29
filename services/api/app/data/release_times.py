@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from app.data.banxico_ids import BANXICO_BY_ID
 from app.data.boj_ids import BOJ_BY_ID, boj_release
 from app.data.commodity_calendar import (
     gas_storage_hour,
@@ -64,6 +65,8 @@ def release_day(series_id: str, source: str, period: date) -> date | None:
         return pink_sheet_release(period)
     if series_id in BOJ_BY_ID:
         return boj_release(period)
+    if series_id in BANXICO_BY_ID:
+        return BANXICO_BY_ID[series_id].release(period)
     if series_id in WTO_BY_ID:  # the last day of the WTO's stated update month
         return tariff_release(period)
     if source == "eia":

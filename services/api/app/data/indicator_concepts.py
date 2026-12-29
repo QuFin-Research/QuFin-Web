@@ -16,6 +16,7 @@ from dataclasses import dataclass
 
 from app.data.aliases import ALIASES
 from app.data.au_ids import ABS_SERIES, RBA_SERIES
+from app.data.banxico_ids import BANXICO_SERIES
 from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES
 from app.data.boc_ids import BOC_SERIES
@@ -470,6 +471,10 @@ CONCEPTS: dict[str, Concept] = {
     "au_compensation_of_employees": Concept(
         "Australia: Compensation of Employees",
         "Wages, salaries and employers' contributions paid; a weak proxy for personal income.",
+    ),
+    "mx_hourly_factory_pay": Concept(
+        "Mexico: Hourly Factory Pay",
+        "What factory workers earn per hour; it shows pay growth before 2007 too.",
     ),
     "commercial_property_prices": Concept(
         "Commercial Property Prices",
@@ -969,6 +974,7 @@ CONCEPTS |= {
 }  # an indicator of one country (rule 39)
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MOF_SERIES}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in BOJ_SERIES}
+SERIES_CONCEPTS |= {("MX", s.id): s.concept for s in BANXICO_SERIES}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in ESTAT_SERIES}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MLIT_SERIES}
 SERIES_CONCEPTS |= {("CA", s.id): s.concept for s in STATCAN_SERIES}
