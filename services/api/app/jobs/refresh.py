@@ -84,6 +84,8 @@ SOURCE_COMMAND: dict[str, str] = {
     "bundesbank": "ingest-bundesbank",
     "nbs": "ingest-nbs",
     "nbu": "ingest-nbu",
+    "datagovmy": "ingest-datagovmy",
+    "scb": "ingest-scb",
     "boc": "ingest-boc",
     "abs": "ingest-abs",
     "rba": "ingest-rba",

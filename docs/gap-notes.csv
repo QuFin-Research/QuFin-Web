@@ -5,22 +5,13 @@ fx,NZD,2-year yield,Needs you,,The Reserve Bank of New Zealand's robots.txt bars
 fx,SGD,3-month yield,Blocked,,"Only compounded SORA was found, which looks backward and is not a 3-month yield."
 fx,SGD,Employment,Blocked,,"Only quarterly changes are published in the source checked, not a level."
 fx,GBP,3-month yield,Needs you,,The Bank of England curve gives a 3-month point on few days. The OECD has only an interbank rate.
-fx,JPY,3-month yield,Needs you,,"The OECD has only an interbank rate, not a government yield. The same was accepted for Australia, New Zealand and India as a close match."
-fx,CNY,3-month yield,Needs you,,"The OECD has only an interbank rate, not a government yield. The same was accepted for Australia, New Zealand and India as a close match."
-fx,NOK,3-month yield,Needs you,,"The OECD has only an interbank rate, not a government yield. The same was accepted for Australia, New Zealand and India as a close match."
-fx,DKK,3-month yield,Needs you,,"The OECD has only an interbank rate, not a government yield. The same was accepted for Australia, New Zealand and India as a close match."
-fx,KRW,3-month yield,Needs you,,"The OECD has only an interbank rate, not a government yield. The same was accepted for Australia, New Zealand and India as a close match."
-fx,MXN,3-month yield,Needs you,,"The OECD has only an interbank rate, not a government yield. The same was accepted for Australia, New Zealand and India as a close match."
-fx,ZAR,3-month yield,Needs you,,"The OECD has only an interbank rate, not a government yield. The same was accepted for Australia, New Zealand and India as a close match."
-fx,HKD,Money supply,Open,,The Hong Kong Monetary Authority publishes it; its data address was not found in the documentation.
-fx,KRW,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
-fx,MXN,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
+fx,CNY,3-month yield,Needs you,,"The OECD's interbank rate misses January 2006, and the loader refuses a history with a hole."
+fx,KRW,Producer prices,Needs you,,The OECD's figures stopped in 2022; the national source needs a free key.
+fx,MXN,Producer prices,Needs you,,The OECD's figures stopped in 2022; the national source needs a free key.
 fx,ZAR,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
-fx,BRL,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
-fx,JPY,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
-fx,HKD,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
-fx,MYR,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
-fx,CNY,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
+fx,BRL,Producer prices,Needs you,,"The central bank serves the FGV's index as monthly changes; its licence is not confirmed."
+fx,JPY,Producer prices,Needs you,,"The Bank of Japan has them from 1960, but its terms bar commercial use without permission."
+fx,CNY,Producer prices,Open,,The OECD's figures stopped in 2022; the statistics bureau serves only its newest releases.
 fx,MYR,Real GDP,Open,,In QuFin once a year only (World Bank).
 commodities,"Daily gold, silver and metal prices",,Needs you,Needed for daily signals; QuFin has monthly averages,No free daily source is registered. A licensed price feed is needed.
 commodities,Daily crop prices,,Needs you,Same reason,As above.

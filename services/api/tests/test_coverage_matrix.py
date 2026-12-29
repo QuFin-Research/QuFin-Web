@@ -154,7 +154,7 @@ def test_universal_ideas_held_by_one_country_are_gaps_for_the_others(db_session)
     for concept in coverage_matrix.UNIVERSAL_IDEAS:
         assert scopes[concept][0] == "global", concept
     cells = {(c.concept_key, c.iso3): c for c in coverage_matrix.build(db_session)}
-    assert cells[("housing_starts", "JPN")].status == "GAP"
+    assert cells[("housing_starts", "NZL")].status == "GAP"
     # a regional Fed survey is the US's own, so nobody else misses it
     assert cells[("empire_state_manufacturing", "JPN")].status == "NOT_APPLICABLE"
 

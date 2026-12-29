@@ -680,6 +680,7 @@ def test_batch_c_series_are_in_the_catalog_with_a_unit_a_cycle_a_concept_and_a_d
         and s not in INDIA_FLOWS  # tests/test_india.py
         and s not in CHINA_FLOWS  # tests/test_china.py
         and s not in FX_FLOWS  # tests/test_fx_gaps.py
+        and not s.id.startswith("OECD_ULC_")  # 29 Dec 2026
     ]
     assert len(new) == 18 and len(flows) == 18  # New Zealand's GDP left on 24 Dec 2026
     for s in [*new, *flows]:

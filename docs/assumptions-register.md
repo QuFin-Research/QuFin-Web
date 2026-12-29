@@ -1561,5 +1561,26 @@ Looked for and not loaded, 27 Dec 2026:
 | Mexico's 10-year yield from the OECD is not loaded | Verified | 66 months from July 2001 are not served |
 | Brazil's 10-year yield from the OECD is not loaded | Judgement | Values near 9 per cent and repeated month to month do not look like Brazil's government bond yield; its definition was not read |
 | Large jumps in Nordic permits are project lumpiness or policy deadlines | Assumption | They reverse or follow the cycle; the Swedish one of December 2006 is read as the end of a subsidy, an inference |
-| Sources QuFin does not yet connect to are left for later | Open | Statistics Sweden, Statistics Norway and Malaysia's data portal each need onboarding and their terms read |
+| Sources QuFin does not yet connect to are left for later | Open | Statistics Norway needs onboarding and their terms read |
 | The Bank of England's robots rules list the database page the money supply connector calls | Open | Read 29 Dec 2026; not changed |
+
+## Gaps of the twenty currencies, 29 Dec 2026
+
+| Statement | Status | Evidence |
+|---|---|---|
+| Seventy-five series are loaded for fifteen economies | Decision | The owner's, 29 Dec 2026: load what is clean without asking, and list the rest for a decision. Every id is in `docs/intake-records.csv` under this date |
+| Nineteen balances are calculated, not stored | Verified | Current accounts of GB, JP, NO, SE, DK, CN, BR and ZA and trade balances of CH, SE, DK and BR against the total the same publisher prints: within 0.5 million, but for Japan's 1996 Q1 (323 million US dollars). Seven goods balances are exports less imports |
+| A 3-month interbank rate stands for the 3-month yield in six economies | Decision | Same treatment as Australia, New Zealand and India; shown as a close match |
+| China's 3-month rate is not loaded | Verified | The OECD has no value for January 2006, and the loader refuses a history with a hole |
+| Government credit of seven economies is at nominal value | Verified | The BIS gives no market value for them; shown as a close match (`BIS_TCGOVN_*`) |
+| Hong Kong's money supply jumps at month ends | Assumption | January 2021 rose 17%; HKMA releases name share-offering loans as a cause of such moves in other months |
+| Hong Kong's producer prices rose 11% in 2026 Q1 | Verified | The Census and Statistics Department's release of 12 Jun 2026 gives +17.7% on the year |
+| Norway's government debt securities rose by half in 2008 and 2009 | Assumption | Read as the bills issued to banks against covered bonds; no source was read |
+| Bank of Japan prices are not loaded | Open | Read and clean from 1960, but its terms bar commercial use without permission |
+| Car registrations and vehicles sold stand for car dealers' sales in Sweden and Brazil | Decision | Same treatment as New Zealand; shown as a close match. Brazil's figures come from the dealers' federation (Fenabrave) and are in the central bank's open data catalogue |
+| Sweden's loans in kronor replace the euro copies at the ECB | Verified | The ECB's figures move with the krona's rate; Statistics Sweden's do not |
+| Disposable income, operating surplus and wage bills are stand-ins in every economy | Decision | Same treatment as the euro area, the owner's of 29 Dec 2026; none was loaded, all are in the decision workbook |
+| Large single-month moves in these series are not explained | Open | Each series' three largest are written in `docs/intake-records.csv`; no cause was read |
+| SingStat refused some requests | Open | It answered 403 to table searches on 29 Dec 2026, made outside the connector; whether the connector is affected is to be seen at the next refresh |
+| South Africa's 3-month rate for February 2022 looks wrong at the OECD | Open | 2.98 between 3.87 and 4.22, with the policy rate at 4.0 (BIS); kept as published |
+| Korea's unit labour costs are not loaded | Verified | The OECD's series falls 11.6% in 2000 Q1 and 6.8% in 2008 Q1 and stays lower; no reason was found |
