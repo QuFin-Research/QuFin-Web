@@ -574,6 +574,11 @@ def test_a_bis_gap_candidate_is_staged_with_its_measure_and_a_wrong_answer_is_re
             self.asked.append((flow, key, version))
             return self.series
 
+        def as_of(self, _flow):
+            return self.written
+
+        written = None  # the service itself answered
+
     cand = next(c for c in _bis_oecd_gaps() if c.id == "CAND_BIS_CBTA_KR")
     from app.data.bis_ids import MEASURES
 
@@ -594,6 +599,14 @@ def test_a_bis_gap_candidate_is_staged_with_its_measure_and_a_wrong_answer_is_re
     two = Bis([cand_unit, cand_unit])
     [bad] = ingest({"bis": two}, db_session, [cand], today=TODAY)
     assert bad.error and "expected one" in bad.error
+    # A download file (the service is down) is read only when it is newer than the last load.
+    revised = SimpleNamespace(observations=[(date(2026, 1, 1), 6.0)], attributes=stated)
+    client = Bis([revised])
+    for age, rows in ((timedelta(days=2), 0), (-timedelta(days=1), 1)):
+        client.written = datetime.now(UTC) - age
+        [r] = ingest({"bis": client}, db_session, [cand], today=TODAY)
+        assert (r.error, r.rows) == (None, rows)
+        assert len(client.asked) == rows  # an old file already fetched is not read again
 
 
 def test_the_trade_current_account_and_gdp_candidates_describe_themselves_and_respect_rule_38():

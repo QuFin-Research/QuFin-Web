@@ -506,6 +506,10 @@ def test_a_step_that_read_the_download_files_says_so(monkeypatch):
     step = refresh.Step("ingest-bis", "bis", ("A",))
     result, _ = _run_with(monkeypatch, 0, "A  3 new\nNOTE: the BIS service is down\n", step)
     assert result == refresh.StepResult("ok", "1 of 1 series loaded; the BIS service is down")
+    staging = refresh.Step("ingest-staged", "staging", ("A",))
+    out = "NOTE: the BIS service is down\nstaged: 1 of 1 candidates loaded\n"
+    result, _ = _run_with(monkeypatch, 0, out, staging)
+    assert result.detail == "staged: 1 of 1 candidates loaded; the BIS service is down"
 
 
 def test_an_ingest_that_cannot_load_a_series_is_a_failed_step(monkeypatch):
