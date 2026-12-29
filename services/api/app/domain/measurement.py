@@ -56,6 +56,7 @@ ORIGINAL_PRODUCERS = frozenset(
         "datagovmy",
         "scb",
         "boj",
+        "banxico",
     }
 )
 

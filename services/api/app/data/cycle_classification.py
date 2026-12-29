@@ -11,6 +11,7 @@ A series without a cycle fails to load (macro_catalog.py), so a new series canno
 from typing import Literal
 
 from app.data.au_ids import ABS_SERIES, RBA_SERIES
+from app.data.banxico_ids import BANXICO_SERIES
 from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_SERIES, MEASURES
 from app.data.boc_ids import BOC_SERIES
@@ -166,6 +167,7 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     **{s.id: (s.cycle, s.cycle_reason) for s in ECB_COUNTRY_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in MOF_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in BOJ_SERIES},
+    **{s.id: (s.cycle, s.cycle_reason) for s in BANXICO_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in ESTAT_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in MLIT_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in STATCAN_SERIES},

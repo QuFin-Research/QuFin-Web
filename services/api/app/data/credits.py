@@ -89,6 +89,13 @@ CREDITS: dict[str, Credit] = {
         "https://www.stats.gov.cn/english/",
         "Quoted from the website of the National Bureau of Statistics (www.stats.gov.cn).",
     ),
+    "Bank of Mexico": Credit("Bank of Mexico", "https://www.banxico.org.mx/SieInternet/"),
+    "INEGI; Bank of Mexico": Credit(
+        "INEGI; Bank of Mexico", "https://www.banxico.org.mx/SieInternet/"
+    ),
+    "Ministry of Finance, Mexico; Bank of Mexico": Credit(
+        "Mexico SHCP; Bank of Mexico", "https://www.banxico.org.mx/SieInternet/"
+    ),
     "Reserve Bank of Australia": Credit("RBA", "https://www.rba.gov.au"),
     # The notice of the Bank's API asks for this text.
     "Bank of Japan": Credit("BoJ", "https://www.stat-search.boj.or.jp", _BOJ_API),

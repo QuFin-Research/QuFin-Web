@@ -27,3 +27,14 @@ def oecd_release(period: date) -> date:
     while day.weekday() > 4:
         day += timedelta(days=1)
     return day
+
+
+def oecd_earnings_release(period: date) -> date:
+    """Hourly earnings of Mexico: the 15th of the third month after, or the next weekday. January to
+    September 2025 and July to September 2026 first appeared on that day in FRED's dated copy (read
+    29 Dec 2026); October 2025 to June 2026 came months later, in two batches."""
+    months = period.month + 2
+    day = date(period.year + months // 12, months % 12 + 1, 15)
+    while day.weekday() > 4:
+        day += timedelta(days=1)
+    return day

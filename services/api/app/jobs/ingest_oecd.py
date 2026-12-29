@@ -9,11 +9,15 @@ from sqlalchemy.orm import Session
 
 from app.connectors.oecd import CLI_FLOW, OecdClient
 from app.connectors.sdmx import SdmxError
-from app.data.gap_ids import NOT_THE_PERIOD, OECD_FLOW_BY_ID
+from app.data.gap_ids import EARNINGS_RELEASE, NOT_THE_PERIOD, OECD_FLOW_BY_ID
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, OECD_SERIES, start_for
 from app.data.macro_ids import OECD_MACRO, UNE_FLOW, UNE_KEY
 from app.data.oecd_bop_archive import OLDER_QUARTERS
-from app.data.oecd_calendar import oecd_quarterly_release, oecd_release
+from app.data.oecd_calendar import (
+    oecd_earnings_release,
+    oecd_quarterly_release,
+    oecd_release,
+)
 from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
@@ -156,6 +160,8 @@ def ingest(
             release_name=release,
         )
         release_rule = oecd_quarterly_release if frequency == "Quarterly" else oecd_release
+        if release == EARNINGS_RELEASE:
+            release_rule = oecd_earnings_release
         try:
             rows = store.record_latest(meta, observations, release_rule, today)
         except LoadHeld as exc:

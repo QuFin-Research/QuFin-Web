@@ -1705,6 +1705,9 @@ EUROSTAT_SERIES = (
 EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
 
 
+EARNINGS_RELEASE = "OECD Hourly earnings"
+
+
 @dataclass(frozen=True)
 class OecdFlowSeries:
     id: str  # QuFin id: OECD_<MEASURE>_<area>
@@ -3451,6 +3454,26 @@ OECD_FLOW_SERIES = (
         "diff",
         "OECD Balance of payments",
         "Quarterly",
+    ),
+    # Beside the Bank of Mexico's pay series, which starts in 2007. Another measure, so it is a row
+    # of its own and never joined to it (rules 16, 33 and 40).
+    OecdFlowSeries(
+        "OECD_HOURLY_PAY_MEX",
+        "MX",
+        "OECD.SDD.TPS,DSD_EAR@DF_HOU_EAR,",
+        "MEX.EAR.IX.Y.C.S1.M",
+        "Hourly earnings in manufacturing, MEX",
+        "Index, 2015=100",
+        "Seasonally Adjusted",
+        "mx_hourly_factory_pay",
+        "labour",
+        "index",
+        None,
+        "lagging",
+        "Pay follows the labour market with a lag.",
+        "pct",
+        EARNINGS_RELEASE,
+        "Monthly",
     ),
 )
 OECD_FLOW_BY_ID = {s.id: s for s in OECD_FLOW_SERIES}

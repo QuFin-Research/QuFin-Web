@@ -1380,7 +1380,7 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
 | Swedish two-year yield from the Riksbank | Verified | Daily. The Riksbank names Refinitiv as its source, so the series carries the "License" tag. Empty at the source from 23 January to 18 February 1990 for the ten-year bond too; no reason is stated |
 | German two-year yield from the Bundesbank | Verified | Daily from 7 August 1997. The Bundesbank holds month-end figures from 1972: another frequency, not joined |
 | Ten-year yields for Norway, South Korea and South Africa from the OECD, through FRED | Decision | As New Zealand's. Korea starts in October 2000: ten-year Treasury bonds were first issued that year (Asian Development Bank, bond market guide for Korea) |
-| Mexico's ten-year yield is not loaded | Open | The OECD's copy misses a month in 60 places since 2001. The Bank of Mexico is the producer and needs a free key |
+| Mexico's ten-year yield is not loaded | Open | The OECD's copy misses a month in 60 places since 2001. The Bank of Mexico's own series lacks 66 months (read 29 Dec 2026) |
 | Norway's central bank data portal is not used | Open, owner's decision | Its robots.txt refuses several automated programs. Read 26 Dec 2026; no other request was made |
 | China's real GDP is stored as the published growth rate | Decision | From the OECD, 1993 Q1 on. The OECD's amounts change price basis in 2026 without earlier years being restated: they give 9.5% for the first quarter of 2026 where the statistics office published 5.0%. The rate is never changed again |
 | China's factory output and retail sales are read from the statistics office's release pages | Decision | Its database refuses automated requests, the pages answer and there is no robots.txt (26 Dec 2026). Months before late 2023 are the OECD's copy of the same figures, equal in the four months compared |
@@ -1617,3 +1617,18 @@ Looked for and not loaded, 27 Dec 2026:
 | The index without consumption tax is used, not the headline | Judgement | The headline steps up when the tax rises (April 1997: +1.93% against 0.00%; April 2014: +2.91% against +0.19%), which is not a change in producers' prices. Both are published on the same day |
 | It is a close match for industrial producer prices and fills the wider producer price row too | Judgement | Factory goods are 892.3 of 1,000 weights; farm goods, minerals, power and scrap are the rest. Stored once (rule 16), counted twice in the matrix through `STANDS_IN` |
 | A month is dated the 16th of the next, or the next weekday | Derived | November came out on 10 Dec 2026 and December is due on 14 Jan 2027 on the Bank's calendar; errs late (rule 9). Japanese holidays are not tracked |
+
+## Mexico from the Bank of Mexico, 29 Dec 2026
+
+| Statement | Status | Evidence |
+|---|---|---|
+| Eight series are loaded, three of them with a warning | Decision | The owner's, 29 Dec 2026. The three are factory unit labour cost, factory pay and public debt interest |
+| Core CPI is a close match, not a direct one | Judgement | Mexico's core index keeps processed food, drink and tobacco (table CP154) |
+| Factory pay and unit labour cost sit under the shared indicators | Judgement | Same idea, narrower scope. Pay jumps about 30% each December and May, so only the change from a year before is meaningful |
+| Public debt interest is worked out month by month | Derived | The bank publishes a running total for the year (`SG5`); each month is the total less the month before. February 2009 comes out at -313 million, as published |
+| Public debt interest is the whole financial cost | Judgement | Interest on domestic debt alone (`SG268`) leaves out foreign debt. The total includes support for debtors: 3% in 2026, 25% in 2002 |
+| Release dates are set late by group | Derived | Prices the 12th of the next month; loans and public finances the 10th of the second month; factory figures the 1st of the third month; the yield the next weekday (rule 9) |
+| Producer prices and vehicle sales are not loaded | Open | Every producer price table read stops in June 2011, vehicle sales in December 2011. INEGI took price indexes over on 15 July 2011 and needs its own free key |
+| Mexican pay before 2007 comes from the OECD, as a row of its own | Decision | The owner's, 29 Dec 2026: keep the bank's series and add the OECD's for the years it lacks. `OECD_HOURLY_PAY_MEX` is pay per hour, the bank's is pay per person, so they are not joined (rules 16, 33 and 40). It is loaded in full from 1990, since a series must be current |
+| The OECD pay index steps up 9.5% in July 2021 | Unverified cause | Growth from a year before averages 13.3% in 2021 and 16.5% in 2022, against 8.1% and 10.8% in the bank's series; the two agree within 0.2 points on average since 2023. A 2021 change in outsourcing law is possible, not confirmed |
+| OECD hourly earnings are dated the 15th of the third month after | Derived | First dates in FRED's dated copy, January to September 2025 and July to September 2026. October 2025 to June 2026 came months later |

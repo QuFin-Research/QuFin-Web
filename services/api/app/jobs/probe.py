@@ -8,6 +8,7 @@ nothing. A source with no probe here cannot be used for a new series until one i
 from dataclasses import dataclass
 from datetime import date
 
+from app.connectors.banxico import BanxicoClient
 from app.connectors.bcb import BcbClient
 from app.connectors.bis import BisClient
 from app.connectors.boc import BocClient
@@ -36,6 +37,7 @@ from app.connectors.snb import SnbClient
 from app.connectors.statcan import StatcanClient
 from app.connectors.statsnz import StatsNzClient
 from app.connectors.wto import WtoClient
+from app.data.banxico_ids import BANXICO_BY_ID
 from app.data.bis_ids import BIS_SERIES, MEASURES
 from app.data.boc_ids import BOC_BY_ID
 from app.data.boe_ids import BOE_BY_ID
@@ -97,6 +99,7 @@ PROBE_SOURCES = (
     "imf",
     "mof",
     "boj",
+    "banxico",
     "nbs",
     "nbu",
     "datagovmy",
@@ -131,6 +134,7 @@ type ProbeClient = (
     | DataGovMyClient
     | ScbClient
     | BojClient
+    | BanxicoClient
     | OecdClient
     | OnsClient
     | PinkSheetClient
@@ -218,6 +222,8 @@ def source_of(series_id: str) -> str | None:
         return "mof"
     if series_id in BOJ_BY_ID:
         return "boj"
+    if series_id in BANXICO_BY_ID:
+        return "banxico"
     if series_id in EUROSTAT_BY_ID:
         return "eurostat"
     if series_id.startswith(
@@ -292,6 +298,9 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
         ca = STATCAN_BY_ID[series_id]
         obs = client.vector(ca.vector, ca.scalar, date(1900, 1, 1))
         return summarise(obs, ca.frequency)
+    if isinstance(client, BanxicoClient) and series_id in BANXICO_BY_ID:
+        mx = BANXICO_BY_ID[series_id]
+        return summarise(client.series(mx.code, _EARLIEST, mx.year_to_date), mx.frequency)
     if isinstance(client, BojClient) and series_id in BOJ_BY_ID:
         jp = BOJ_BY_ID[series_id]
         quarterly = jp.frequency == "Quarterly"

@@ -174,7 +174,7 @@ _SOURCES: tuple[CountrySources, ...] = (
             "Banxico SIE",
             "https://www.banxico.org.mx/SieAPIRest",
             "free_key",
-            "QUFIN_BANXICO_TOKEN",
+            "QUFIN_BANCO_DE_MEXICO_API_KEY",
         ),
     ),
     CountrySources(
