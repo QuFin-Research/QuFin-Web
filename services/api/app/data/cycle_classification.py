@@ -93,6 +93,10 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
         "lagging",
         "Bank loans to companies keep growing late into an upturn.",
     ),
+    "RESC.Q.I9._T.N._TC.TVAL.4F0.TH.N.IX": (
+        "lagging",
+        "Property values adjust after rents and borrowing costs have moved.",
+    ),
     "BSI.M.U2.Y.U.A21.A.1.U2.2250.Z01.E": (
         "coincident",
         "Households borrow to spend as the cycle runs.",

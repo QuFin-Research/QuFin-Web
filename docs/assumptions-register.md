@@ -1540,3 +1540,15 @@ Looked for and not loaded, 27 Dec 2026:
 | Permits and wholesale turnover are dated later than other short-term series | Convention | On 23 Dec 2026 permits ended in August and wholesale in September (rule 9) |
 | The euro area current account is not stored | Verified | It equals goods, services, primary and secondary income balances within 0.0001 million euro over 166 months (rule 16). How to show it is open |
 | Five euro area gaps have only a stand-in; four had no current series | Open | Stand-ins: household income, company operating surplus, long-term unemployment rate, motor trade turnover, sentiment indicator. Not found: factory orders, housing starts, new home sales, commercial property prices (ECB series ends 2018 Q2) |
+
+## Euro area stand-ins and the other gaps, 29 Dec 2026
+
+| Statement | Status | Evidence |
+|---|---|---|
+| Each of the eleven remaining gaps was put to the owner | Decision | 29 Dec 2026: show the current account as calculated; load commercial property and four stand-ins; search car registrations, factory orders and new home sales; leave income excluding transfers and housing starts |
+| The current account counts as held | Verified | Goods, services, primary and secondary income balances add to the ECB's figure (rule 16) |
+| Economic sentiment, disposable income, operating surplus and long-term unemployment fill no gap | Decision | Weak proxies in `match_quality.py`; each gap stays a gap and names its proxy |
+| A commercial property quarter is dated a year after it ends | Assumption | On 29 Dec 2026 the ECB series ended in 2025 Q4; its release calendar was not read (rule 9) |
+| Wage costs are industry, construction and market services from 2002 | Decision | The owner's; the series with public services starts in 2010 and was replaced. A view dated before 29 Dec 2026 still shows the earlier composition from 2010, beside the new one for 2002 to 2009 |
+| Some countries publish new dwelling sales | Verified | Eurostat `prc_hpi_hsnq` and national sources, read 29 Dec 2026; no euro area total. Nothing loaded |
+| Car registration figures are not cleared for use | Open | The ECB's terms exclude third-party data without the originator's permission, and ACEA's release asks for written consent |
