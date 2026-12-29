@@ -23,6 +23,7 @@ from app.data.census_ids import CENSUS_COUNTRY, CENSUS_HISTORY_START, CENSUS_SER
 from app.data.commodity_ids import COMMODITY_COUNTRY, ENERGY_SERIES, PRICE_SERIES
 from app.data.cycle_classification import QUFIN_CYCLE
 from app.data.ecb_bop_ids import ECB_BOP
+from app.data.ecb_country_ids import ECB_COUNTRY_SERIES
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
 from app.data.estat_ids import ESTAT_COUNTRY, ESTAT_SERIES
 from app.data.fso_ids import FSO_COUNTRY, FSO_SERIES
@@ -47,9 +48,11 @@ from app.data.imf_flow_ids import IMF_FLOW_SERIES
 from app.data.macro_ids import IMF_CPI, MACRO_COUNTRY, OECD_MACRO
 from app.data.mlit_ids import MLIT_COUNTRY, MLIT_SERIES
 from app.data.mof_ids import MOF_COUNTRY, MOF_SERIES
+from app.data.my_ids import MY_COUNTRY, MY_SERIES
 from app.data.nbs_ids import NBS_COUNTRY, NBS_SERIES
 from app.data.nz_ids import NZ_COUNTRY, NZ_SERIES
 from app.data.reserves_ids import FRED_RESERVES, RESERVES
+from app.data.se_ids import SE_COUNTRY, SE_SERIES
 from app.data.sg_ids import SG_COUNTRY, SG_SERIES
 from app.data.snb_ids import SNB_COUNTRY, SNB_SERIES
 from app.data.statcan_ids import STATCAN_COUNTRY, STATCAN_SERIES
@@ -117,6 +120,8 @@ class CatalogSeries:
         "bundesbank",
         "nbs",
         "nbu",
+        "datagovmy",
+        "scb",
     ]
     country: str
     dimension: Dimension
@@ -544,6 +549,10 @@ _DECLARED: tuple[CatalogSeries, ...] = (
     ),  # AAA government bond yield, 3 months, daily
     _ea("CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX", "sentiment"),  # CISS, daily
     *(CatalogSeries(s.id, "ecb", "EA", "external", s.cycle, change=s.change) for s in ECB_BOP),
+    *(
+        CatalogSeries(s.id, "ecb", s.country, s.dimension, s.cycle, change=s.change)
+        for s in ECB_COUNTRY_SERIES
+    ),
     CatalogSeries(ECB_RESERVES_XGOLD.id, "ecb", "EA", "external", "coincident"),
     *(
         CatalogSeries(
@@ -836,6 +845,30 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for u in UA_SERIES
+    ),
+    *(
+        CatalogSeries(
+            m.id,
+            "datagovmy",
+            MY_COUNTRY,
+            m.dimension,
+            m.cycle,
+            change="diff" if m.unit_kind == "ratio" else "pct",
+            history_start=HISTORY_START,
+        )
+        for m in MY_SERIES
+    ),
+    *(
+        CatalogSeries(
+            w.id,
+            "scb",
+            SE_COUNTRY,
+            w.dimension,
+            w.cycle,
+            change="pct",
+            history_start=HISTORY_START,
+        )
+        for w in SE_SERIES
     ),
     *(
         CatalogSeries(

@@ -108,6 +108,23 @@ FSO_SERIES: tuple[FsoSeries, ...] = (
         "Seasonally Adjusted",
         "Quarterly",
     ),
+    FsoSeries(
+        "FSO_CAR_REGISTRATIONS",
+        "CH1.MFZ_IVS,DF_IVS_0_GENERAL_M",
+        "_T._T.N.100._T.M",
+        "New passenger cars registered",
+        "Number",
+        "auto_dealer_sales",
+        "growth",
+        "count",
+        None,
+        "leading",
+        "Cars are the first big purchase households put off.",
+        "pct",
+        "FSO new registrations of road vehicles",
+        (1, 28),
+        "Not Seasonally Adjusted",
+    ),
 )
 # Not loaded: the real retail turnover index (FSO `47.Y.PTOT.IX.M`, from 2000) duplicates the
 # Eurostat series ESTAT_RETAIL_CH, which republishes it (rule 16). Rule 38 (original producer

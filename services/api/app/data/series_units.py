@@ -17,6 +17,7 @@ from app.data.cb_yield_ids import CB_YIELDS
 from app.data.census_ids import CENSUS_SERIES
 from app.data.commodity_ids import ENERGY_SERIES, PRICE_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
+from app.data.ecb_country_ids import ECB_COUNTRY_SERIES
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
 from app.data.estat_ids import ESTAT_SERIES
 from app.data.fso_ids import FSO_SERIES
@@ -33,9 +34,11 @@ from app.data.imf_flow_ids import IMF_FLOW_SERIES
 from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
+from app.data.my_ids import MY_SERIES
 from app.data.nbs_ids import NBS_SERIES
 from app.data.nz_ids import NZ_SERIES
 from app.data.reserves_ids import FRED_RESERVES, IMF_RESERVES
+from app.data.se_ids import SE_SERIES
 from app.data.sg_ids import SG_SERIES
 from app.data.snb_ids import SNB_SERIES
 from app.data.statcan_ids import STATCAN_SERIES
@@ -338,6 +341,7 @@ SERIES_UNITS |= {a.id: (a.unit_kind, a.currency) for a in FRED_ADDITIONS}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in ONS_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in BOE_SERIES}
 SERIES_UNITS |= {s.id: ("amount_currency", "EUR") for s in ECB_BOP}
+SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in ECB_COUNTRY_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in MOF_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in ESTAT_SERIES}
 SERIES_UNITS |= {s.id: ("index", None) for s in MLIT_SERIES}
@@ -354,6 +358,8 @@ SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in SG_SERIES}
 SERIES_UNITS |= {p.id: (p.unit_kind, p.currency) for p in IMF_FLOW_SERIES}
 SERIES_UNITS |= {n.id: (n.unit_kind, n.currency) for n in NZ_SERIES}
 SERIES_UNITS |= {u.id: ("index", None) for u in UA_SERIES}
+SERIES_UNITS |= {m.id: (m.unit_kind, m.currency) for m in MY_SERIES}
+SERIES_UNITS |= {w.id: (w.unit_kind, w.currency) for w in SE_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in BOC_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in ABS_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in RBA_SERIES}
@@ -426,6 +432,7 @@ _BIS_UNITS = {
     "SPP": ("index", None),  # Index, 2010=100
     "TCHH": ("ratio", None),  # Percent of GDP
     "TCGOV": ("ratio", None),  # Percent of GDP
+    "TCGOVN": ("ratio", None),  # Percent of GDP, nominal value
     "DSRP": ("ratio", None),  # Percent of income
     "DSRH": ("ratio", None),  # Percent of income
     "DSRN": ("ratio", None),  # Percent of income

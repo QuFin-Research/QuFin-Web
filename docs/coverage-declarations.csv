@@ -2654,3 +2654,156 @@ ESTAT_EA_HH_INCOME,1999-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-record
 ESTAT_EA_OPERATING_SURPLUS,1999-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
 ESTAT_EA_LTU_RATE,2009-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
 RESC.Q.I9._T.N._TC.TVAL.4F0.TH.N.IX,2000-01-01,2025-10-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+ESTAT_PERMITS_NO,2000-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+ESTAT_PERMITS_SE,2000-01-01,2026-08-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+ESTAT_PERMITS_DK,1998-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+ESTAT_VACANCY_NO,2010-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+ESTAT_VACANCY_SE,2010-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+ESTAT_VACANCY_DK,2010-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+ONS_AP2Y,2001-05-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+CSD_VACANCIES,2000-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+HKMA_EFN_2Y,1991-11-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+BCB_29034,2005-03-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+BCB_20540,2007-03-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: BCB_20540
+BCB_20570,2007-03-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: BCB_20570
+CSD_MANUFACTURING_PRICES,2005-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: CSD_MANUFACTURING_PRICES
+ESTAT_DEBTSEC_NO,2000-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: ESTAT_DEBTSEC_NO
+ESTAT_DEBTSEC_SE,1996-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: ESTAT_DEBTSEC_SE
+ESTAT_HHCONS_CH,1995-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: ESTAT_HHCONS_CH
+ESTAT_IPPI_CH,2003-05-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: ESTAT_IPPI_CH
+ESTAT_LCI_DK,2001-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: ESTAT_LCI_DK
+ESTAT_SERVICES_CH,2004-12-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: ESTAT_SERVICES_CH
+ESTAT_SERVICES_DK,1999-12-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: ESTAT_SERVICES_DK
+ESTAT_SERVICES_NO,1999-12-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: ESTAT_SERVICES_NO
+ESTAT_SERVICES_SE,1999-12-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: ESTAT_SERVICES_SE
+ESTAT_ULC_DK,1995-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: ESTAT_ULC_DK
+ESTAT_ULC_NO,1995-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: ESTAT_ULC_NO
+ESTAT_WHOLESALE_SE,2000-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: ESTAT_WHOLESALE_SE
+HKMA_M2_HKD,1997-04-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: HKMA_M2_HKD
+IMF_BOP_GCRE_HKG,1999-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_BOP_GCRE_HKG
+IMF_BOP_GCRE_MYS,1999-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_BOP_GCRE_MYS
+IMF_BOP_GDEB_HKG,1999-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_BOP_GDEB_HKG
+IMF_BOP_GDEB_MYS,1999-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_BOP_GDEB_MYS
+IMF_BOP_IN1BAL_HKG,1999-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_BOP_IN1BAL_HKG
+IMF_BOP_IN1BAL_MYS,1999-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_BOP_IN1BAL_MYS
+IMF_BOP_IN2BAL_HKG,1999-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_BOP_IN2BAL_HKG
+IMF_BOP_IN2BAL_MYS,1999-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_BOP_IN2BAL_MYS
+IMF_BOP_KABAL_HKG,1999-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_BOP_KABAL_HKG
+IMF_BOP_KABAL_MYS,2002-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_BOP_KABAL_MYS
+IMF_BOP_SBAL_HKG,1999-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_BOP_SBAL_HKG
+IMF_BOP_SBAL_MYS,1999-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_BOP_SBAL_MYS
+IMF_BOP_SCRE_HKG,1999-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_BOP_SCRE_HKG
+IMF_BOP_SCRE_MYS,1999-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_BOP_SCRE_MYS
+IMF_BOP_SDEB_HKG,1999-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_BOP_SDEB_HKG
+IMF_BOP_SDEB_MYS,1999-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_BOP_SDEB_MYS
+IMF_HHCONS_BRA,1996-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_HHCONS_BRA
+IMF_HHCONS_JPN,1994-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_HHCONS_JPN
+IMF_HHCONS_KOR,1990-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_HHCONS_KOR
+IMF_HHCONS_MEX,1993-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_HHCONS_MEX
+IMF_HHCONS_ZAF,1993-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_HHCONS_ZAF
+OECD_IR3_DNK,1990-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: OECD_IR3_DNK
+OECD_IR3_JPN,2002-04-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: OECD_IR3_JPN
+OECD_IR3_KOR,1991-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: OECD_IR3_KOR
+OECD_IR3_MEX,1997-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: OECD_IR3_MEX
+OECD_IR3_NOR,1990-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: OECD_IR3_NOR
+OECD_IR3_ZAF,1990-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: OECD_IR3_ZAF
+OECD_SERVICES_KOR,1990-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: OECD_SERVICES_KOR
+OECD_STARTS_JPN,1990-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: OECD_STARTS_JPN
+OECD_ULC_AUS,1990-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: OECD_ULC_AUS
+OECD_ULC_JPN,1990-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: OECD_ULC_JPN
+ONS_ABJR,1990-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: ONS_ABJR
+ONS_D7F5,1990-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: ONS_D7F5
+ONS_LNNL,1990-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: ONS_LNNL
+BIS_TCGOVN_CN,1995-10-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: BIS_TCGOVN_CN
+BIS_TCGOVN_MX,1990-10-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: BIS_TCGOVN_MX
+BIS_TCGOVN_BR,1998-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: BIS_TCGOVN_BR
+BIS_TCGOVN_ZA,1990-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: BIS_TCGOVN_ZA
+BIS_TCGOVN_HK,1999-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: BIS_TCGOVN_HK
+BIS_TCGOVN_SG,1990-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: BIS_TCGOVN_SG
+BIS_TCGOVN_MY,1990-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: BIS_TCGOVN_MY
+DOSM_LEADING_INDEX,1991-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+DOSM_PPI,2010-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+DOSM_IPI,2015-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+DOSM_CORE_CPI,2018-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+ESTAT_RETAIL_VALUE_NO,2000-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+DOSM_MANUFACTURING_PRICES,2010-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+DOSM_REAL_CONSUMPTION,2015-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+SCB_BUSINESS_LOANS,2006-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+SCB_CONSUMER_CREDIT,2006-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+BCB_7389,1990-02-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+SCB_UNEMPLOYMENT_DURATION,2005-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+SCB_CAR_REGISTRATIONS,1990-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+ESTAT_ULC_CH,1995-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+CSD_REAL_CONSUMPTION,1990-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+CSD_INDUSTRIAL_PRODUCTION,2005-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+CSD_PAYROLL_PER_PERSON,2004-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+CSD_WHOLESALE_RECEIPTS,2005-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+CSD_UNEMPLOYMENT_DURATION,1990-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+BSI.M.DK.N.A.A20.A.1.U6.2240.Z01.E,2003-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: BSI.M.DK.N.A.A20.A.1.U6.2240.Z01.E
+BSI.M.DK.N.A.A21.A.1.U6.2250.Z01.E,2003-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: BSI.M.DK.N.A.A21.A.1.U6.2250.Z01.E
+CISS.D.GB.Z0Z.4F.EC.SS_CIN.IDX,1990-01-01,2026-12-25,Daily,2026-12-29,docs/intake-records.csv: CISS.D.GB.Z0Z.4F.EC.SS_CIN.IDX
+CLIFS.M.SE._Z.4F.EC.CLIFS_CI.IDX,1990-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: CLIFS.M.SE._Z.4F.EC.CLIFS_CI.IDX
+CLIFS.M.DK._Z.4F.EC.CLIFS_CI.IDX,1990-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: CLIFS.M.DK._Z.4F.EC.CLIFS_CI.IDX
+SNB_MACHINERY_ORDERS,1991-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: SNB_MACHINERY_ORDERS
+SNB_UNSECURED_LOANS,2009-03-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: SNB_UNSECURED_LOANS
+CSD_FACTORY_ORDERS_ON_HAND,2012-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: CSD_FACTORY_ORDERS_ON_HAND
+CSD_MISC_SERVICES_CPI,1990-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: CSD_MISC_SERVICES_CPI
+CSD_MEDIAN_HOUSEHOLD_INCOME,1990-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: CSD_MEDIAN_HOUSEHOLD_INCOME
+HKMA_BUSINESS_LOANS,2018-10-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: HKMA_BUSINESS_LOANS
+HKMA_CONSUMER_CREDIT,2018-10-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: HKMA_CONSUMER_CREDIT
+ONS_FZLT,1997-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: ONS_FZLT
+ONS_NMFX,1997-04-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: ONS_NMFX
+ONS_CAER,1990-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: ONS_CAER
+ONS_YBWI,1992-04-01,2026-09-01,Monthly,2026-12-29,docs/intake-records.csv: ONS_YBWI
+ONS_NRJR,1990-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: ONS_NRJR
+ONS_J5C4,1996-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: ONS_J5C4
+ESTAT_MOTOR_TRADE_NO,2015-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: ESTAT_MOTOR_TRADE_NO
+ESTAT_WHOLESALE_NO,2015-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: ESTAT_WHOLESALE_NO
+ESTAT_MOTOR_TRADE_DK,2000-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: ESTAT_MOTOR_TRADE_DK
+ESTAT_WHOLESALE_DK,2000-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: ESTAT_WHOLESALE_DK
+ESTAT_RETAIL_VALUE_DK,2000-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: ESTAT_RETAIL_VALUE_DK
+ESTAT_LCI_NO,1996-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: ESTAT_LCI_NO
+ESTAT_LTU_RATE_CH,2009-04-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: ESTAT_LTU_RATE_CH
+ESTAT_LTU_RATE_NO,2009-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: ESTAT_LTU_RATE_NO
+ESTAT_LTU_RATE_DK,2009-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: ESTAT_LTU_RATE_DK
+ESTAT_OPERATING_SURPLUS_CH,1995-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: ESTAT_OPERATING_SURPLUS_CH
+ESTAT_COMPENSATION_CH,1995-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: ESTAT_COMPENSATION_CH
+ESTAT_OPERATING_SURPLUS_DK,1999-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: ESTAT_OPERATING_SURPLUS_DK
+ESTAT_HH_INCOME_DK,1999-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: ESTAT_HH_INCOME_DK
+OECD_IR3_CHN,1997-06-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: OECD_IR3_CHN
+OECD_PERMITS_ZAF,1993-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: OECD_PERMITS_ZAF
+OECD_STARTS_DNK,1990-01-01,2026-09-01,Monthly,2026-12-29,docs/intake-records.csv: OECD_STARTS_DNK
+OECD_ULC_KOR,1990-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: OECD_ULC_KOR
+OECD_CA_MEX,2006-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: OECD_CA_MEX
+IMF_YIELD_MYS,1992-02-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: IMF_YIELD_MYS
+IMF_BOP_KABAL_MEX,1990-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: IMF_BOP_KABAL_MEX
+STATSNZ_GOVERNMENT_INTEREST,2016-04-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: STATSNZ_GOVERNMENT_INTEREST
+STATSNZ_OPERATING_SURPLUS,2016-04-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: STATSNZ_OPERATING_SURPLUS
+STATSNZ_BUSINESS_DEBT,2016-04-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: STATSNZ_BUSINESS_DEBT
+STATSNZ_HOUSEHOLD_DEBT,2016-04-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: STATSNZ_HOUSEHOLD_DEBT
+STATSNZ_HOUSEHOLD_INCOME,2016-04-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: STATSNZ_HOUSEHOLD_INCOME
+STATSNZ_RESIDENTIAL_WORK,1990-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: STATSNZ_RESIDENTIAL_WORK
+STATSNZ_FACTORY_SALES,1995-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: STATSNZ_FACTORY_SALES
+STATSNZ_LTU_SHARE,1990-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: STATSNZ_LTU_SHARE
+STATSNZ_NONTRADABLE_PRICES,1999-04-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: STATSNZ_NONTRADABLE_PRICES
+DOSM_MOTOR_TRADE,2018-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: DOSM_MOTOR_TRADE
+DOSM_WHOLESALE,2018-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: DOSM_WHOLESALE
+DOSM_RETAIL_SALES,2018-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: DOSM_RETAIL_SALES
+DOSM_RETAIL_VOLUME,2018-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: DOSM_RETAIL_VOLUME
+DOSM_EMPLOYMENT,2010-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: DOSM_EMPLOYMENT
+DATAGOVMY_DEBT_SERVICE,1999-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: DATAGOVMY_DEBT_SERVICE
+DOSM_LTU_SHARE,2016-01-01,2026-06-01,Monthly,2026-12-29,docs/intake-records.csv: DOSM_LTU_SHARE
+DOSM_MEDIAN_WAGE,2022-01-01,2026-06-01,Monthly,2026-12-29,docs/intake-records.csv: DOSM_MEDIAN_WAGE
+DOSM_SERVICES_PRODUCER_PRICES,2015-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: DOSM_SERVICES_PRODUCER_PRICES
+DOSM_SERVICES_WAGES,2019-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: DOSM_SERVICES_WAGES
+SCB_HOUSING_STARTS,1990-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: SCB_HOUSING_STARTS
+SCB_FACTORY_ORDERS,2000-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: SCB_FACTORY_ORDERS
+SCB_PROPERTY_PRICE_RATIO,1994-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: SCB_PROPERTY_PRICE_RATIO
+SCB_OPERATING_SURPLUS,1993-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: SCB_OPERATING_SURPLUS
+SCB_HOUSEHOLD_INCOME,1993-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: SCB_HOUSEHOLD_INCOME
+SCB_MANUAL_LABOUR_COST,2008-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: SCB_MANUAL_LABOUR_COST
+SCB_RETAIL_SALES,1991-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: SCB_RETAIL_SALES
+BCB_4607,1999-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: BCB_4607
+BCB_10844,1991-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: BCB_10844
+BCB_29023,2003-03-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: BCB_29023
+FSO_CAR_REGISTRATIONS,2005-01-01,2026-11-01,Monthly,2026-12-29,docs/intake-records.csv: FSO_CAR_REGISTRATIONS

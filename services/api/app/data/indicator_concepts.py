@@ -24,6 +24,7 @@ from app.data.cb_yield_ids import CB_YIELDS
 from app.data.census_ids import CENSUS_SERIES
 from app.data.commodity_ids import COMMODITY_COUNTRY, ENERGY_SERIES, PRICE_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
+from app.data.ecb_country_ids import ECB_COUNTRY_SERIES
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
 from app.data.estat_ids import ESTAT_SERIES
 from app.data.fso_ids import FSO_SERIES
@@ -44,11 +45,14 @@ from app.data.macro_catalog import BY_ID, OECD_SERIES
 from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
+from app.data.my_ids import MY_SERIES
 from app.data.nbs_ids import NBS_COUNTRY, NBS_SERIES
 from app.data.nz_ids import NZ_SERIES
 from app.data.reserves_ids import RESERVES
+from app.data.se_ids import SE_SERIES
 from app.data.sg_ids import SG_SERIES
 from app.data.snb_ids import SNB_SERIES
+from app.data.stand_ins import STAND_INS
 from app.data.statcan_ids import STATCAN_SERIES
 from app.data.ua_ids import UA_SERIES
 from app.data.worldbank_ids import WB_SERIES
@@ -928,6 +932,7 @@ BIS_CONCEPT = {
     "SPP": "residential_property_prices",
     "TCHH": "household_credit_to_gdp",
     "TCGOV": "government_credit_to_gdp",
+    "TCGOVN": "government_credit_to_gdp",
     "DSRP": "debt_service_ratio",
     "DSRH": "household_debt_service_ratio",
     "DSRN": "corporate_debt_service_ratio",
@@ -951,6 +956,10 @@ SERIES_CONCEPTS |= {(a.country, a.id): a.concept for a in FRED_ADDITIONS}
 SERIES_CONCEPTS |= {("GB", s.id): s.concept for s in ONS_SERIES}
 SERIES_CONCEPTS |= {("GB", s.id): s.concept for s in BOE_SERIES}
 SERIES_CONCEPTS |= {("EA", s.id): s.concept for s in ECB_BOP}
+SERIES_CONCEPTS |= {(s.country, s.id): s.concept for s in ECB_COUNTRY_SERIES}
+CONCEPTS |= {
+    s.own_concept: Concept(s.name, s.explanation) for s in STAND_INS
+}  # an indicator of one country (rule 39)
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MOF_SERIES}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in ESTAT_SERIES}
 SERIES_CONCEPTS |= {("JP", s.id): s.concept for s in MLIT_SERIES}
@@ -967,6 +976,8 @@ SERIES_CONCEPTS |= {("SG", s.id): s.concept for s in SG_SERIES}
 SERIES_CONCEPTS |= {(p.country, p.id): p.concept for p in IMF_FLOW_SERIES}
 SERIES_CONCEPTS |= {("NZ", n.id): n.concept for n in NZ_SERIES}
 SERIES_CONCEPTS |= {("UA", u.id): u.concept for u in UA_SERIES}
+SERIES_CONCEPTS |= {("MY", m.id): m.concept for m in MY_SERIES}
+SERIES_CONCEPTS |= {("SE", w.id): w.concept for w in SE_SERIES}
 SERIES_CONCEPTS |= {("CA", s.id): s.concept for s in BOC_SERIES}
 SERIES_CONCEPTS |= {("AU", s.id): s.concept for s in ABS_SERIES}
 SERIES_CONCEPTS |= {("AU", s.id): s.concept for s in RBA_SERIES}

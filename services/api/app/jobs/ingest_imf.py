@@ -103,7 +103,7 @@ def _ingest_flow(
         title=spec.title,
         units=spec.units,
         frequency=spec.frequency,
-        seasonal_adjustment="Not Seasonally Adjusted",
+        seasonal_adjustment=spec.adjustment,
         country=entry.country,
         dimension=entry.dimension,
         last_updated=None,
