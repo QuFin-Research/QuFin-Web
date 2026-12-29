@@ -14,6 +14,7 @@ from app.connectors.boc import BocClient
 from app.connectors.boe_yields import BoeYieldClient
 from app.connectors.bundesbank import BundesbankClient
 from app.connectors.censtatd import CensTatdClient
+from app.connectors.datagovmy import DataGovMyClient
 from app.connectors.ecb import EcbClient
 from app.connectors.eia import EiaClient
 from app.connectors.eurostat import EurostatClient
@@ -27,6 +28,7 @@ from app.connectors.oecd import CLI_FLOW, OecdClient
 from app.connectors.ons import OnsClient
 from app.connectors.pinksheet import PinkSheetClient
 from app.connectors.riksbank import RiksbankClient
+from app.connectors.scb import ScbClient
 from app.connectors.singstat import SingStatClient
 from app.connectors.snb import SnbClient
 from app.connectors.statcan import StatcanClient
@@ -49,8 +51,10 @@ from app.data.hk_ids import HK_BY_ID
 from app.data.imf_flow_ids import IMF_FLOW_BY_ID
 from app.data.macro_catalog import OECD_SERIES
 from app.data.mof_ids import MOF_BY_ID
+from app.data.my_ids import MY_BY_ID
 from app.data.nbs_ids import NBS_BY_ID, NBS_RELEASES
 from app.data.nz_ids import NZ_BY_ID
+from app.data.se_ids import SE_BY_ID
 from app.data.sg_ids import SG_BY_ID
 from app.data.snb_ids import SNB_BY_ID
 from app.data.statcan_ids import BOC_EARLIER, EARLIER, STATCAN_BY_ID
@@ -82,6 +86,8 @@ PROBE_SOURCES = (
     "mof",
     "nbs",
     "nbu",
+    "datagovmy",
+    "scb",
     "oecd",
     "ons",
     "riksbank",
@@ -107,6 +113,8 @@ type ProbeClient = (
     | MofClient
     | NbsClient
     | NbuClient
+    | DataGovMyClient
+    | ScbClient
     | OecdClient
     | OnsClient
     | PinkSheetClient
@@ -168,6 +176,10 @@ def source_of(series_id: str) -> str | None:
         return "statcan"
     if series_id in BCB_BY_ID:
         return "bcb"
+    if series_id in SE_BY_ID:
+        return "scb"
+    if series_id in MY_BY_ID:
+        return "datagovmy"
     if series_id in UA_BY_ID:
         return "nbu"
     if series_id in IMF_FLOW_BY_ID:
@@ -243,6 +255,12 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
         ca = STATCAN_BY_ID[series_id]
         obs = client.vector(ca.vector, ca.scalar, date(1900, 1, 1))
         return summarise(obs, ca.frequency)
+    if isinstance(client, ScbClient) and series_id in SE_BY_ID:
+        se = SE_BY_ID[series_id]
+        return summarise(client.series(se.table, se.select, _EARLIEST), "Monthly")
+    if isinstance(client, DataGovMyClient) and series_id in MY_BY_ID:
+        my = MY_BY_ID[series_id]
+        return summarise(client.series(my.table, my.field, my.where, _EARLIEST), my.frequency)
     if isinstance(client, NbuClient) and series_id in UA_BY_ID:
         return summarise(client.series(UA_BY_ID[series_id].row, _EARLIEST), "Quarterly")
     if isinstance(client, StatsNzClient) and series_id in NZ_BY_ID:

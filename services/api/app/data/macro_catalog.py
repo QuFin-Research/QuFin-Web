@@ -47,9 +47,11 @@ from app.data.imf_flow_ids import IMF_FLOW_SERIES
 from app.data.macro_ids import IMF_CPI, MACRO_COUNTRY, OECD_MACRO
 from app.data.mlit_ids import MLIT_COUNTRY, MLIT_SERIES
 from app.data.mof_ids import MOF_COUNTRY, MOF_SERIES
+from app.data.my_ids import MY_COUNTRY, MY_SERIES
 from app.data.nbs_ids import NBS_COUNTRY, NBS_SERIES
 from app.data.nz_ids import NZ_COUNTRY, NZ_SERIES
 from app.data.reserves_ids import FRED_RESERVES, RESERVES
+from app.data.se_ids import SE_COUNTRY, SE_SERIES
 from app.data.sg_ids import SG_COUNTRY, SG_SERIES
 from app.data.snb_ids import SNB_COUNTRY, SNB_SERIES
 from app.data.statcan_ids import STATCAN_COUNTRY, STATCAN_SERIES
@@ -117,6 +119,8 @@ class CatalogSeries:
         "bundesbank",
         "nbs",
         "nbu",
+        "datagovmy",
+        "scb",
     ]
     country: str
     dimension: Dimension
@@ -836,6 +840,30 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for u in UA_SERIES
+    ),
+    *(
+        CatalogSeries(
+            m.id,
+            "datagovmy",
+            MY_COUNTRY,
+            m.dimension,
+            m.cycle,
+            change="pct",
+            history_start=HISTORY_START,
+        )
+        for m in MY_SERIES
+    ),
+    *(
+        CatalogSeries(
+            w.id,
+            "scb",
+            SE_COUNTRY,
+            w.dimension,
+            w.cycle,
+            change="pct",
+            history_start=HISTORY_START,
+        )
+        for w in SE_SERIES
     ),
     *(
         CatalogSeries(

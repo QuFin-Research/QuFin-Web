@@ -46,6 +46,7 @@ ZEROS_KEPT: dict[str, str] = {
         (
             "ESTAT_BOPM_KABAL_RS",
             "ESTAT_BOP_KABAL_ME",
+            "IMF_BOP_KABAL_MYS",
             "OECD_BOP_KABAL_IDN",
             "OECD_BOP_KABAL_IND",
             "OECD_BOP_KABAL_KOR",

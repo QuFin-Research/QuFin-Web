@@ -702,6 +702,23 @@ MEASURES: dict[str, BisMeasure] = {
             unit_mult="Units",
         ),
         BisMeasure(
+            "TCGOVN",
+            "WS_TC",
+            "Q.{areas}.G.A.N.770.A",
+            "Quarterly",
+            "Credit to general government from all sectors, nominal value, ratio to GDP",
+            "Percent of GDP",
+            "Per cent",
+            ("CN", "MX", "BR", "ZA", "HK", "SG", "MY"),
+            "fiscal",
+            "lagging",
+            "Government debt rises in a downturn and falls slowly after, so it follows the cycle.",
+            "diff",
+            area_dimension="BORROWERS_CTY",
+            version="2.0",
+            unit_mult="Units",
+        ),
+        BisMeasure(
             "DSRP",
             "WS_DSR",
             "Q.{areas}.P",
@@ -1087,7 +1104,7 @@ BIS_COUNTRIES: dict[str, str] = {
 # Measures added on 17 Nov 2026: their series load from 1990, or from the BIS's own first period.
 NEW_CODES: frozenset[str] = frozenset(
     {
-        "TCHH", "TCGOV", "DSRP", "DSRH", "DSRN", "GLIUSD", "CBTA", "IDS", "DSSGOV", "DSSCG",
-        "DSSNFC", "DSSFIN", "CPP", "CPI",
+        "TCHH", "TCGOV", "TCGOVN", "DSRP", "DSRH", "DSRN", "GLIUSD", "CBTA", "IDS", "DSSGOV",
+        "DSSCG", "DSSNFC", "DSSFIN", "CPP", "CPI",
     }
 )  # fmt: skip

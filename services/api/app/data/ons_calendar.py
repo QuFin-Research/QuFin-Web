@@ -47,10 +47,17 @@ def national_accounts_release(period: date) -> date:
     return _last_weekday_before(_first_of(period.year, period.month + 6))
 
 
+def productivity_release(period: date) -> date:
+    """Unit labour costs: 2026 Q2 came out on 17 Nov 2026 and Q3 is due on 4 Mar 2027, so the
+    end of the ninth month from the quarter's start (rule 9, err late)."""
+    return _last_weekday_before(_first_of(period.year, period.month + 9))
+
+
 RELEASES: dict[str, dict[str, Callable[[date], date]]] = {
     "Monthly": {
         "MGSX": labour_market_release,
         "DKO8": inflation_release,
+        "D7F5": inflation_release,
         "BOKI": trade_release,
         "IKBJ": trade_release,
         # Production comes with monthly GDP, six weeks after the month (October on 11 Dec);
@@ -66,6 +73,8 @@ RELEASES: dict[str, dict[str, Callable[[date], date]]] = {
     # Q3 due 22 December): the same late date as the quarterly accounts.
     "Quarterly": {
         "ABMI": national_accounts_release,
+        "ABJR": national_accounts_release,
+        "LNNL": productivity_release,
         "HBQC": national_accounts_release,
         "HBQA": national_accounts_release,
         "HBQB": national_accounts_release,
