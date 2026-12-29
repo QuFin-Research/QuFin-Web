@@ -38,8 +38,20 @@ def joined(
     """The older periods from `start`, then the table, which wins every period it holds."""
     if not observations:
         return observations
+    if spec.freq == "M" and spec.frequency == "Quarterly":
+        # A quarter the table labels by its last month: date it by its first, as every quarter is.
+        observations = [(date(p.year, p.month - 2, 1), v) for p, v in observations]
     first = min(p for p, _ in observations)
     return [(p, v) for p, v in spec.older if start <= p < first] + observations
+
+
+def hkma_observations(client: HkmaClient, spec: HkSeries, start: date) -> list[tuple[date, float]]:
+    """The field, with the fields of `also` added to it or taken off, where all are given."""
+    total = dict(client.series(spec.locator, spec.sv, start))
+    for name, sign in spec.also:
+        other = dict(client.series(spec.locator, name, start))
+        total = {p: v + sign * other[p] for p, v in total.items() if p in other}
+    return sorted(total.items())
 
 
 def ingest(
@@ -65,7 +77,7 @@ def ingest(
                 )
                 observations = joined(spec, observations, first)
             else:
-                observations = client.series(spec.locator, spec.sv, first)
+                observations = joined(spec, hkma_observations(client, spec, first), first)
             meta = SeriesMeta(
                 id=series_id,
                 source=spec.source,

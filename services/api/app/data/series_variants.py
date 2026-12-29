@@ -40,6 +40,7 @@ _KNOWN: dict[str, str] = {
     "ESTAT_CORE_IT": "HICP, excluding energy, food, alcohol and tobacco",
     "ONS_DKO8": "CPI, excluding energy, food, alcohol and tobacco",  # ONS
     "SINGSTAT_CPI": "CPI, all items, seasonally adjusted",  # Department of Statistics
+    "DOSM_CORE_CPI": "DOSM core inflation: CPI excluding fresh food and administered prices",
     "SINGSTAT_CORE_CPI": "MAS core inflation: CPI excluding accommodation and private transport",
     "CSD_CPI": "Composite CPI, all items",  # Census and Statistics Department
     "CSD_CORE_CPI": "Underlying composite CPI (one-off government measures removed)",

@@ -85,6 +85,6 @@ the official producer's term or the name most sites share; US spelling for US-pu
 | REER – Real Effective Exchange Rate | Real Broad Effective Exchange Rate for United Kingdom (RBGBBIS, BIS) | not checked (12 Nov 2026) | - |
 | Export Volume | not checked (29 Dec 2026); WTO: "Merchandise export volume indices" | not checked | - |
 | Import Volume | not checked (29 Dec 2026); WTO: "Merchandise import volume indices" | not checked | - |
-| Average Tariff Rate | not checked (29 Dec 2026); WTO: "Simple average MFN applied tariff" | not checked | - |
+| Average Tariff Rate | no FRED series found (29 Dec 2026); World Bank: "Tariff rate, most favored nation, simple mean, all products (%)" (https://data.worldbank.org/indicator/TM.TAX.MRCH.SM.FN.ZS); WTO: "Simple average MFN applied tariff" | the World Bank's name (seen in its page address, page not opened) | - |
 
 Currency pairs and commodity spot prices keep their market symbols (EUR/USD, WTI, Brent).

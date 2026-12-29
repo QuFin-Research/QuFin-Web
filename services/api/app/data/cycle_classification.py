@@ -19,6 +19,7 @@ from app.data.cb_yield_ids import CB_YIELDS
 from app.data.census_ids import CENSUS_SERIES
 from app.data.commodity_ids import ENERGY_SERIES, PRICE_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
+from app.data.ecb_country_ids import ECB_COUNTRY_SERIES
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
 from app.data.estat_ids import ESTAT_SERIES
 from app.data.fso_ids import FSO_SERIES
@@ -35,9 +36,11 @@ from app.data.imf_flow_ids import IMF_FLOW_SERIES
 from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
+from app.data.my_ids import MY_SERIES
 from app.data.nbs_ids import NBS_SERIES
 from app.data.nz_ids import NZ_SERIES
 from app.data.reserves_ids import RESERVES
+from app.data.se_ids import SE_SERIES
 from app.data.sg_ids import SG_SERIES
 from app.data.snb_ids import SNB_SERIES
 from app.data.statcan_ids import STATCAN_SERIES
@@ -159,6 +162,7 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     **{s.id: (s.cycle, s.cycle_reason) for s in ONS_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in BOE_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in ECB_BOP},
+    **{s.id: (s.cycle, s.cycle_reason) for s in ECB_COUNTRY_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in MOF_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in ESTAT_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in MLIT_SERIES},
@@ -175,6 +179,8 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     **{p.id: (p.cycle, p.cycle_reason) for p in IMF_FLOW_SERIES},
     **{n.id: (n.cycle, n.cycle_reason) for n in NZ_SERIES},
     **{u.id: ("leading", "Firms' expectations turn before their output does.") for u in UA_SERIES},
+    **{m.id: (m.cycle, m.cycle_reason) for m in MY_SERIES},
+    **{w.id: (w.cycle, w.cycle_reason) for w in SE_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in BOC_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in ABS_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in RBA_SERIES},

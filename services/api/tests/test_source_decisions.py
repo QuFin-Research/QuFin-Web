@@ -308,7 +308,8 @@ def test_the_baseline_switches_every_eurostat_pair_once_and_keeps_the_old_series
     # the Euro Area source changes (2), the 11 euro-area analogues (batches H and I) and the 45
     # Commission surveys (batch J); Kosovo, US property and new unemployment have no predecessor.
     # With New Zealand's GDP, and the euro area's total producer prices beside the domestic ones.
-    assert len(BASELINE) == 366 and len(PREDECESSORS) == 40
+    # The five OECD close matches of 29 Dec 2026 came last.
+    assert len(BASELINE) == 371 and len(PREDECESSORS) == 40
 
     put(db_session, "IMF_CPI_DEU", months(date(2020, 1, 1), 60), source="imf")
     put(db_session, "ESTAT_HICP_DE", months(date(2020, 1, 1), 62), source="eurostat")
@@ -316,8 +317,8 @@ def test_the_baseline_switches_every_eurostat_pair_once_and_keeps_the_old_series
     assert cli.main(["source-decision", "--baseline"]) == 0
     assert cli.main(["source-decision", "--baseline"]) == 0
     out = capsys.readouterr().out
-    assert "baseline: 366 decisions recorded, 0 already there" in out
-    assert "baseline: 0 decisions recorded, 366 already there" in out
+    assert "baseline: 371 decisions recorded, 0 already there" in out
+    assert "baseline: 0 decisions recorded, 371 already there" in out
 
     old, new = SourceStore(db_session).history("DE", "consumer_prices")
     assert old.series_id == "IMF_CPI_DEU" and old.effective_to == new.effective_from
@@ -393,8 +394,8 @@ def test_every_eurostat_pair_is_confirmed_by_bloc_aggregator_first_and_only_us_p
 
     waiting = [b.series_id for b in BASELINE if b.status != "confirmed"]
     # BIS commercial property of the US, the 98 BIS pairs of batch A and the 10 OECD pairs of batch
-    # B: the measures still decide
-    assert waiting[0] == "BIS_CPP_US" and len(waiting) == 147
+    # B and the five of 29 Dec 2026: the measures still decide
+    assert waiting[0] == "BIS_CPP_US" and len(waiting) == 152
     assert all(w.startswith(("BIS_", "OECD_", "YC.", "CISS.")) for w in waiting)  # and the ECB four
     hicp = [b for b in BASELINE if b.source == "eurostat"]
     by_owner = [b for b in hicp if "Owner, 25 Dec 2026" in b.reason]  # which measure, not source
