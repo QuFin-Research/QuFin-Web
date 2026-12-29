@@ -178,7 +178,7 @@ def source_of(series_id: str) -> str | None:
         return "mof"
     if series_id in EUROSTAT_BY_ID:
         return "eurostat"
-    if series_id.startswith("BSI."):  # ECB bank balance sheets; other ECB flows have none yet
+    if series_id.startswith(("BSI.", "RESC.")):  # other ECB flows have no probe yet
         return "ecb"
     if series_id in BIS_SERIES:
         return "bis"
@@ -213,10 +213,13 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
     if isinstance(client, OecdClient) and series_id in OECD_SERIES:
         found = client.series(CLI_FLOW, indicator_key(series_id)).observations
         return summarise([(p, v) for p, v in found if v is not None], "Monthly")
-    if isinstance(client, EcbClient) and series_id.startswith("BSI."):
+    if isinstance(client, EcbClient) and series_id.startswith(("BSI.", "RESC.")):
         flow_id, key = series_id.split(".", 1)
         found = client.series(flow_id, key).observations
-        return summarise([(p, v) for p, v in found if v is not None], "Monthly")
+        return summarise(
+            [(p, v) for p, v in found if v is not None],
+            "Quarterly" if flow_id == "RESC" else "Monthly",
+        )
     if isinstance(client, OnsClient) and series_id in ONS_BY_ID:
         uk = ONS_BY_ID[series_id]
         return summarise(list(client.series(uk.path, uk.frequency).observations), uk.frequency)

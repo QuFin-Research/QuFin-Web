@@ -98,6 +98,18 @@ RELEASES |= {
     "jvs_q_r21": quarterly_release,  # vacancies: about 75 days after the quarter
     "namq_10_lp_ulc": quarterly_release,  # productivity: with the national accounts
 }
+
+
+def sector_accounts_release(period: date) -> date:
+    """Quarterly sector accounts: about four months after the quarter (2026 Q2 was the latest on
+    29 Dec 2026), so the last weekday of the fourth month after it."""
+    return _last_weekday_before(_first_of(period.year, period.month + 7))
+
+
+RELEASES |= {
+    "nasq_10_nf_tr": sector_accounts_release,
+    "une_ltu_q": quarterly_release,  # labour force survey: about 80 days after the quarter
+}
 # A series that comes out later than the rest of its dataset.
 SERIES_RELEASES = {"ESTAT_EA_WHOLESALE": wholesale_release}
 

@@ -17,6 +17,7 @@ from app.data.ecb_calendar import (
     hicp_release,
     m3_release,
     policy_rate_release,
+    property_release,
     reserves_release,
 )
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
@@ -115,6 +116,14 @@ SERIES: dict[str, EcbSeries] = {
             "BSI.M.U2.Y.U.A21.A.1.U2.2250.Z01.E",
         )
     },
+    "RESC.Q.I9._T.N._TC.TVAL.4F0.TH.N.IX": EcbSeries(
+        "Quarterly",
+        "Not Seasonally Adjusted",
+        "European Central Bank",
+        "ECB commercial property price indicator",
+        property_release,
+        units="Index",
+    ),
 }
 
 

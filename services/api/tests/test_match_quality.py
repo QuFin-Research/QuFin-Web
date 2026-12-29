@@ -34,14 +34,14 @@ def test_the_matrix_carries_the_quality_of_a_held_series_and_none_for_a_gap(db_s
     assert declared and declared[0].match_quality == "CLOSE_PROXY" and declared[0].match_note
 
 
-def test_a_weak_proxy_sits_under_its_own_canadian_concept_and_names_what_it_stands_in_for():
+def test_a_weak_proxy_sits_under_its_own_country_concept_and_names_what_it_stands_in_for():
     from app.data.indicator_concepts import SERIES_CONCEPTS
     from app.data.match_quality import PROXY_FOR
 
     assert set(PROXY_FOR) == {s for s, m in MATCHES.items() if m.quality == "WEAK_PROXY"}
     for series_id, (iso2, shared) in PROXY_FOR.items():
         own = SERIES_CONCEPTS[(iso2, series_id)]
-        assert own.startswith(("ca_", "au_")) and own != shared
+        assert own.startswith(("ca_", "au_", "ea_")) and own != shared
 
 
 def test_canadas_claims_carry_their_unexplained_jump_wherever_they_are_read():

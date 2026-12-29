@@ -61,6 +61,16 @@ def hicp_release(period: date) -> date:
     return _weekday_on_or_after(_next_month(period).replace(day=20))
 
 
+def property_release(period: date) -> date:
+    """The commercial property indicator is slow: on 29 Dec 2026 it ended in 2025 Q4. A quarter is
+    dated at the end of the twelfth month after it ends, so never early (rule 9); an assumption."""
+    day = date(period.year + 1 + (period.month + 2) // 12, (period.month + 2) % 12 + 1, 1)
+    day -= timedelta(days=1)
+    while day.weekday() > 4:
+        day -= timedelta(days=1)
+    return day
+
+
 def m3_release(period: date) -> date:
     day = _next_month(_next_month(period)) - timedelta(days=1)
     while day.weekday() > 4:
