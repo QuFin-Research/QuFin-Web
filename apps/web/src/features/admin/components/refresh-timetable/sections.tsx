@@ -20,7 +20,7 @@ import type {
 } from '../../api/types';
 import { formatAgo } from '../../lib/admin-status';
 import { dayLabels, formatWhen, isStaging, mechanism, runLine } from '../../lib/timetable';
-import { Nothing } from './parts';
+import { Nothing } from '../data-health/parts';
 
 const OUTCOME: Record<ContactOutcome, { label: string; tone: string }> = {
   contacted: {
@@ -50,7 +50,7 @@ function Figure({ label, value, note }: { label: string; value: string; note: st
   );
 }
 
-function Figures({ timetable: t }: { timetable: RefreshTimetable }) {
+export function Figures({ timetable: t }: { timetable: RefreshTimetable }) {
   const next = t.sources.filter((s) => s.atNextLook > 0);
   const series = next.reduce((sum, s) => sum + s.atNextLook, 0);
   const run = t.runs[0];
@@ -87,7 +87,7 @@ function Figures({ timetable: t }: { timetable: RefreshTimetable }) {
   );
 }
 
-function StagingNote({ timetable: t }: { timetable: RefreshTimetable }) {
+export function StagingNote({ timetable: t }: { timetable: RefreshTimetable }) {
   const { candidates, loadedToday, toAsk, notLoaded } = t.staging;
   if (candidates === 0) return null;
   const missing = Object.entries(notLoaded).map(([s, n]) => `${s.toUpperCase()} ${n}`);
@@ -130,7 +130,7 @@ function NextAsk({ row, look }: { row: SourceTimetable; look: string | null }) {
       </>
     );
   }
-  return <>{formatWhen(row.nextAskAt, row.nextAskExact)}</>;
+  return <>{formatWhen(row.nextAskAt)}</>;
 }
 
 function LastContact({ row }: { row: SourceTimetable }) {
@@ -155,7 +155,7 @@ function LastContact({ row }: { row: SourceTimetable }) {
   );
 }
 
-function Suppliers({ timetable: t }: { timetable: RefreshTimetable }) {
+export function Suppliers({ timetable: t }: { timetable: RefreshTimetable }) {
   const days = dayLabels(t.today);
   const most = Math.max(1, ...t.sources.flatMap((s) => s.nextDays));
   if (t.sources.length === 0) return <Nothing>No series is stored yet.</Nothing>;
@@ -165,8 +165,7 @@ function Suppliers({ timetable: t }: { timetable: RefreshTimetable }) {
         <CardTitle>Who is asked when</CardTitle>
         <CardDescription>
           {plural(t.sources.length, 'supplier')}, the next to be asked first. The day columns count
-          the series whose next ask falls on that day (UTC). Times are on your clock; where only a
-          day is shown, the publisher&apos;s hour is not known.
+          the series whose next ask falls on that day (UTC). Times are on your clock.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -259,65 +258,66 @@ function RunRow({ run, suppliers }: { run: RunContacts; suppliers: number }) {
   );
 }
 
-/** How the refresh works, who is asked when, and what each run really did. */
-export function TimetableTab({ timetable }: { timetable: RefreshTimetable }) {
+export function RestartNote() {
   return (
-    <div className='space-y-4'>
-      {timetable.schedulerOutdated ? (
-        <p className='rounded-xl border border-amber-500/50 p-4 text-sm'>
-          <span className='font-medium'>The scheduler needs a restart.</span>{' '}
-          <span className='text-muted-foreground'>
-            It started before the last change to the series list, so it does not ask for the newest
-            series, although they are counted below. Stop the Windows task &ldquo;QuFin data
-            refresh&rdquo;, end any &ldquo;refresh --watch&rdquo; program still running, then start
-            the task again.
-          </span>
-        </p>
-      ) : null}
-      <Figures timetable={timetable} />
-      <Card>
-        <CardHeader>
-          <CardTitle>How the refresh works</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <dl className='grid gap-x-8 gap-y-4 sm:grid-cols-2 xl:grid-cols-3'>
-            {mechanism(timetable.policy).map((m) => (
-              <div key={m.title}>
-                <dt className='text-sm font-medium'>{m.title}</dt>
-                <dd className='text-muted-foreground mt-0.5 text-sm'>{m.text}</dd>
-              </div>
+    <p className='rounded-xl border border-amber-500/50 p-4 text-sm'>
+      <span className='font-medium'>The scheduler needs a restart.</span>{' '}
+      <span className='text-muted-foreground'>
+        It started before the last change to the series list or the timetable, so it still follows
+        the old one, and the times below are not exact. Stop the Windows task &ldquo;QuFin data
+        refresh&rdquo;, end any &ldquo;refresh --watch&rdquo; program still running, then start the
+        task again.
+      </span>
+    </p>
+  );
+}
+
+export function HowItWorks({ timetable }: { timetable: RefreshTimetable }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>How the refresh works</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <dl className='grid gap-x-8 gap-y-4 sm:grid-cols-2 xl:grid-cols-3'>
+          {mechanism(timetable.policy).map((m) => (
+            <div key={m.title}>
+              <dt className='text-sm font-medium'>{m.title}</dt>
+              <dd className='text-muted-foreground mt-0.5 text-sm'>{m.text}</dd>
+            </div>
+          ))}
+        </dl>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function PastRuns({ timetable }: { timetable: RefreshTimetable }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>What the last runs did</CardTitle>
+        <CardDescription>
+          A look that finds nothing due starts no run, so it is not listed.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {timetable.runs.length === 0 ? (
+          <Nothing>No refresh has been run yet.</Nothing>
+        ) : (
+          <ul className='divide-y'>
+            {timetable.runs.map((run) => (
+              <RunRow key={run.id} run={run} suppliers={timetable.sources.length} />
             ))}
-          </dl>
-        </CardContent>
-      </Card>
-      <StagingNote timetable={timetable} />
-      <Suppliers timetable={timetable} />
-      <Card>
-        <CardHeader>
-          <CardTitle>What the last runs did</CardTitle>
-          <CardDescription>
-            A look that finds nothing due starts no run, so it is not listed.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {timetable.runs.length === 0 ? (
-            <Nothing>No refresh has been run yet.</Nothing>
-          ) : (
-            <ul className='divide-y'>
-              {timetable.runs.map((run) => (
-                <RunRow key={run.id} run={run} suppliers={timetable.sources.length} />
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
-      <p className='text-muted-foreground text-xs'>
-        Last contact covers refresh runs
-        {timetable.runsReadSince ? ` since ${formatWhen(timetable.runsReadSince)}` : ''}, not loads
-        made by hand or the daily check. &ldquo;Requests not counted&rdquo; marks a run from before
-        QuFin counted them: the contact is judged by what it loaded, and the time is when the run
-        started.
-      </p>
-    </div>
+          </ul>
+        )}
+        <p className='text-muted-foreground mt-3 text-xs'>
+          Last contact covers refresh runs
+          {timetable.runsReadSince ? ` since ${formatWhen(timetable.runsReadSince)}` : ''}, not
+          loads made by hand or the daily check. &ldquo;Contact not recorded&rdquo; marks a run from
+          before QuFin counted its requests.
+        </p>
+      </CardContent>
+    </Card>
   );
 }

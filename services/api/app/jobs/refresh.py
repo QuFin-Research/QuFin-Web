@@ -46,6 +46,7 @@ from app.core.config import Settings
 from app.data.candidates import CANDIDATE_BY_ID
 from app.data.macro_catalog import BY_ID
 from app.domain.freshness import Freshness
+from app.jobs.build_calendar import next_period
 from app.jobs.check_data import LAG_WINDOW, check_positioning, macro_status
 from app.jobs.ingest_staged import STAGED, staging_due
 from app.schemas.admin import JobStep
@@ -59,7 +60,7 @@ from app.stores.jobs import (
     JobStore,
     RefreshAttemptRow,
 )
-from app.stores.macro import MacroStore, SeriesSummary
+from app.stores.macro import MacroSeriesRow, MacroStore, SeriesSummary
 from app.stores.taxonomy import EconomicEventRow
 
 JOB = "refresh"
@@ -168,10 +169,17 @@ Executor = Callable[[Step, int], StepResult]
 # asked every 15 minutes for 2 hours (to catch the publication), then hourly until 6 hours, then
 # every 3 hours; once it is overdue (past its grace) it is asked once a day. A series the release
 # check calls discontinued or in need of review is never asked automatically.
+#
+# Every wait ends on the clock (:00, :15, :30, :45; the hour; 00, 03, 06 ... UTC; once a day at
+# DAILY_AT), so suppliers and series that wait are asked together. Counted from each series' own
+# last ask, the asks drifted apart and a run started at a different minute every time.
 FAST_WINDOW, FAST_GAP = timedelta(hours=2), timedelta(minutes=15)
 MID_WINDOW, MID_GAP = timedelta(hours=6), timedelta(hours=1)
 LATE_GAP = timedelta(hours=3)
 OVERDUE_GAP = timedelta(hours=24)
+DAILY_AT = timedelta(hours=6)  # UTC
+EARLY_WINDOW = timedelta(hours=24)
+_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 
 
 # Rule 35: where the publisher's own calendar gives the moment of a release, nothing is asked before
@@ -180,10 +188,14 @@ RELEASE_WINDOW, RELEASE_GAP = timedelta(minutes=30), timedelta(minutes=2)
 WATCH_TICK = timedelta(minutes=15)  # the longest `refresh --watch` sleeps
 
 
+# This file as the process loaded it, not as it stands now.
+_LOADED = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+
 def series_list_version() -> str:
-    """A short mark of the series and sources this process knows. The watcher leaves it with its
-    heartbeat: one started before a series was added does not ask for it until it is restarted."""
-    known = "\n".join(f"{i} {entry.source}" for i, entry in sorted(BY_ID.items()))
+    """A short mark of the series, sources and timetable this process knows. The watcher leaves it
+    with its heartbeat: one started before a change keeps the old list and waits until restarted."""
+    known = _LOADED + "\n".join(f"{i} {entry.source}" for i, entry in sorted(BY_ID.items()))
     return hashlib.sha256(known.encode()).hexdigest()[:12]
 
 
@@ -206,13 +218,41 @@ def upcoming_releases(session: Session, now: datetime) -> dict[str, datetime]:
     return soonest
 
 
+def expected_releases(session: Session, now: datetime) -> dict[str, EconomicEventRow]:
+    """Each series' next release in the calendar. Left out: a day before the period it is for has
+    ended, unless its hour is recorded and still to come (a survey published within its month): it
+    belongs to an earlier period or to another table of that release."""
+    rows = session.execute(
+        select(EconomicEventRow, MacroSeriesRow.frequency, MacroSeriesRow.last_period)
+        .join(MacroSeriesRow, MacroSeriesRow.id == EconomicEventRow.series_id)
+        .where(EconomicEventRow.status == "scheduled")
+        .order_by(EconomicEventRow.release_date, EconomicEventRow.period)
+    )
+    soonest: dict[str, EconomicEventRow] = {}
+    for event, frequency, last in rows:
+        if last is not None and event.period <= last:
+            continue
+        ahead = event.release_at and as_utc(event.release_at) > now - RELEASE_WINDOW
+        if not ahead and event.release_date < next_period(event.period, frequency):
+            continue
+        soonest.setdefault(event.series_id, event)
+    return soonest
+
+
 def seconds_to_next_tick(session: Session, now: datetime) -> float:
-    """How long `refresh --watch` may sleep: until the next release moment or the end of the
-    gap inside a release window, never longer than the watch tick, never under 5 seconds."""
-    wake = now + WATCH_TICK
+    """How long `refresh --watch` may sleep: until the next quarter of an hour, a release moment
+    or the end of the gap inside a release window, whichever is first; never under 5 seconds."""
+    wake = next_slot(now, WATCH_TICK)
     for at in upcoming_releases(session, now).values():
         wake = min(wake, at if at > now else now + RELEASE_GAP)
     return max(5.0, (wake - now).total_seconds())
+
+
+def next_slot(after: datetime, gap: timedelta) -> datetime:
+    """The first moment of the clock's `gap` grid after `after`: an ask at 14:50 that waits an
+    hour is asked again at 15:00, with every other series that waits an hour."""
+    start = _EPOCH + (DAILY_AT if gap >= timedelta(days=1) else timedelta(0))
+    return start + ((after - start) // gap + 1) * gap
 
 
 def backoff_gap(since_first_attempt: timedelta, overdue: bool) -> timedelta:
@@ -240,11 +280,15 @@ def next_ask(
     last_period: date | None,
     today: date,
     now: datetime,
+    expected: date | None = None,
 ) -> Ask:
-    """The date-only timetable of one series: `plan` runs what is due, and the Data health page
-    shows the rest, so the two cannot differ."""
-    if fresh.usable and not (fresh.next_due is not None and fresh.next_due <= today):
-        day = fresh.next_due
+    """The date-only timetable of one series: `plan` runs what is due, and the timetable page
+    shows the rest, so the two cannot differ. `expected` is the calendar's day for the release:
+    the series is asked from then on, not only from `next_due`, its usual lag, which errs late."""
+    days = [d for d in (fresh.next_due, expected) if d is not None]
+    usual = fresh.next_due is not None and fresh.next_due <= today
+    if fresh.usable and not any(d <= today for d in days):
+        day = min(days, default=None)
         at = datetime(day.year, day.month, day.day, tzinfo=UTC) if day else None
         return Ask(at, due=False, arrived=False, why="scheduled")
     if fresh.status in ("discontinued", "review"):
@@ -253,7 +297,10 @@ def next_ask(
     at = now
     if tried is not None and tried.episode == (last_period.isoformat() if last_period else ""):
         first, last = as_utc(tried.first_attempt_at), as_utc(tried.last_attempt_at)
-        at = max(now, last + backoff_gap(now - first, overdue))
+        # The wait is set when the series is asked, so the time shown for it does not move.
+        # Before its usual lag has passed the calendar may be early: after a day, ask daily.
+        daily = overdue or (not usual and last - first >= EARLY_WINDOW)
+        at = max(now, next_slot(last, backoff_gap(last - first, daily)))
     return Ask(at, due=at <= now, arrived=True, why="overdue" if overdue else "retry")
 
 
@@ -275,6 +322,7 @@ def series_asks(
     """Every served series with its next ask."""
     store = MacroStore(session)
     releases = store.first_releases(today - LAG_WINDOW)
+    calendar = expected_releases(session, now)
     for s in store.list_series():
         if s.meta.id not in BY_ID:
             continue
@@ -284,7 +332,9 @@ def series_asks(
             yield s, release_ask(moment, tried, now)
             continue
         fresh = macro_status(s.meta, s.last_period, releases.get(s.meta.id, {}), today).freshness
-        yield s, next_ask(fresh, tried, s.last_period, today, now)
+        event = calendar.get(s.meta.id)
+        expected = event.release_date if event else None
+        yield s, next_ask(fresh, tried, s.last_period, today, now, expected)
 
 
 def plan(
@@ -351,7 +401,7 @@ def position_asks(
         tried = attempts.get(check.id)
         if ask.arrived:
             gap = OVERDUE_GAP if fresh.status == "overdue" else LATE_GAP
-            at = now if tried is None else max(now, as_utc(tried.last_attempt_at) + gap)
+            at = now if tried is None else max(now, next_slot(as_utc(tried.last_attempt_at), gap))
             ask = Ask(at, due=at <= now, arrived=True, why=ask.why)
         yield check.id, ask
 

@@ -113,6 +113,8 @@ def test_the_watcher_sleeps_until_the_next_release_but_never_more_than_15_minute
     store_series(factory)
     with factory() as session:
         assert refresh.seconds_to_next_tick(session, NOW) == 900
+        late = NOW + timedelta(minutes=8)  # a run ended at :08: the next look is still at :15
+        assert refresh.seconds_to_next_tick(session, late) == 420
     schedule(factory, NOW + timedelta(minutes=5))
     with factory() as session:
         assert refresh.seconds_to_next_tick(session, NOW) == 300

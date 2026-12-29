@@ -12,6 +12,7 @@ const POLICY: RefreshPolicy = {
     { untilHours: null, everyMinutes: 180 }
   ],
   overdueEveryHours: 24,
+  overdueAt: '2026-12-30T06:00:00Z',
   retryWaitsSeconds: [15, 60, 300, 900, 3600],
   retryJitterPct: 20,
   buttonWaitSeconds: 600,

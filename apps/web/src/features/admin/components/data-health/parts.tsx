@@ -2,13 +2,14 @@
 
 import { parseAsString, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { Badge } from '@/components/ui/badge';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 import type { Timing } from '../../api/types';
 import { heldShare, TIMING_LABEL, type Tally } from '../../lib/coverage';
 
-export const TABS = ['overview', 'timetable', 'missing', 'history', 'overdue', 'sources'] as const;
+export const TABS = ['overview', 'missing', 'history', 'overdue', 'sources'] as const;
 export type TabId = (typeof TABS)[number];
 
 /** What is chosen on the page lives in the address, so a view can be reloaded or shared. */
@@ -119,6 +120,17 @@ export function SearchBox({ placeholder }: { placeholder: string }) {
       onChange={(e) => setView({ q: e.target.value })}
       className='h-8 w-full sm:w-64'
     />
+  );
+}
+
+export function Message({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <Empty className='border'>
+      <EmptyHeader>
+        <EmptyTitle>{title}</EmptyTitle>
+        <EmptyDescription>{children}</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
   );
 }
 

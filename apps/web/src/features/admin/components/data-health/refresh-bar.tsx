@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { IconRefresh } from '@tabler/icons-react';
 import { toast } from 'sonner';
@@ -49,13 +50,11 @@ function Steps({ run }: { run: JobRun }) {
 export function RefreshBar({
   status,
   role,
-  timetable,
-  onOpenTimetable
+  timetable
 }: {
   status: AdminStatus;
   role: Role | undefined;
   timetable: RefreshTimetable | undefined;
-  onOpenTimetable: () => void;
 }) {
   const queryClient = useQueryClient();
   const refresh = useMutation({
@@ -101,13 +100,12 @@ export function RefreshBar({
               <span>
                 {nextLookLine(timetable)} {lastRunLine(timetable)}
               </span>
-              <button
-                type='button'
-                onClick={onOpenTimetable}
+              <Link
+                href='/dashboard/admin/refresh-timetable'
                 className='hover:text-foreground underline underline-offset-4'
               >
-                Timetable
-              </button>
+                Refresh timetable
+              </Link>
             </div>
           ) : null}
         </div>

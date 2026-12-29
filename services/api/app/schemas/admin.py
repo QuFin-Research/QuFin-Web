@@ -190,6 +190,7 @@ class RefreshPolicy(ApiModel):
     release_for_minutes: float
     tiers: list[AskTier]
     overdue_every_hours: float
+    overdue_at: datetime  # the next daily moment for overdue series
     retry_waits_seconds: list[int]
     retry_jitter_pct: int
     button_wait_seconds: int
@@ -261,6 +262,36 @@ class RefreshTimetable(ApiModel):
     staging: StagingState
     runs: list[RunContacts]  # newest first
     runs_read_since: datetime | None  # how far back `last_contact_at` looks
+
+
+class ScheduledCheck(ApiModel):
+    """One series or trial source: when it is asked next, why, and its next release."""
+
+    series_id: str
+    title: str
+    country: str
+    source: str
+    staged: bool  # on trial: compared, never served
+    serves: str  # a trial source: the series it is compared with, "" when it fills a gap
+    frequency: str
+    last_period: date | None
+    # release: at the publisher's minute. scheduled: on the day it is expected. retry: due, not
+    # published yet. overdue: past its grace. daily: a trial source's daily check. held: never
+    # automatically. stopped: the supplier is blocked, has no key or no command.
+    why: Literal["release", "scheduled", "retry", "overdue", "daily", "held", "stopped"]
+    why_detail: str
+    next_check_at: datetime | None  # a known day starts at 00:00 UTC
+    release_period: date | None  # the period the next release is for
+    release_at: datetime | None  # the publisher's own hour, where it is recorded
+    release_date: date | None  # otherwise the expected day, from the calendar or the usual lag
+    last_asked_at: datetime | None  # by the refresh
+    last_loaded_at: datetime | None
+
+
+class RefreshChecks(ApiModel):
+    data: DataOrigin = Field(default="live", description=ORIGIN_DESCRIPTION)
+    generated_at: datetime
+    checks: list[ScheduledCheck]  # the next one first; those never asked automatically last
 
 
 class RefreshRequest(ApiModel):

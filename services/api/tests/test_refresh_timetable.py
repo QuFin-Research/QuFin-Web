@@ -1,4 +1,4 @@
-"""The refresh timetable on the Data health page: it must say what the scheduler will do, and a
+"""The refresh timetable page: it must say what the scheduler will do, and a
 source counts as contacted only when a run really sent it a request."""
 
 # Fixtures and helpers imported from test_admin_api are used by name.
@@ -9,11 +9,13 @@ from datetime import UTC, date, datetime, timedelta
 
 from app.data.candidates import CANDIDATES
 from app.jobs import refresh, timetable
+from app.jobs.build_calendar import next_period
 from app.jobs.ingest_staged import STAGED
 from app.schemas.admin import JobStep
 from app.stores.held_loads import beat
 from app.stores.jobs import BlockStore, JobStore
-from app.stores.macro import MacroSeriesRow
+from app.stores.macro import MacroSeriesRow, MacroStore
+from app.stores.taxonomy import EconomicEventRow
 from tests.test_admin_api import (  # noqa: F401
     TODAY,
     _run_with,
@@ -238,3 +240,63 @@ def test_a_candidate_that_does_not_load_is_asked_once_a_day_not_at_every_look(fa
     with factory() as session:
         BlockStore(session).block(broken.source, "returned 403")
     assert all(broken.id not in s.series_ids for s in staged(NOW + timedelta(days=1)))
+
+
+def all_checks(factory, app, now=NOW, today=TODAY):
+    with factory() as session:
+        return timetable.checks(session, app.state.settings, today, now).checks
+
+
+def test_every_series_and_trial_source_is_listed_with_its_next_check_the_next_one_first(
+    factory_and_app, scientist, plain
+):
+    factory, app = factory_and_app
+    assert plain.get("/v1/admin/timetable/checks").status_code == 403
+    assert scientist.get("/v1/admin/timetable/checks").json()["checks"] == []
+    store_series(factory)
+    candidate = CANDIDATES[0]
+    store_series(factory, candidate.id, source=candidate.source)
+    with factory() as session:
+        row = session.get(MacroSeriesRow, candidate.id)
+        assert row is not None
+        row.lifecycle, row.ingested_at = STAGED, NOW - timedelta(days=1)
+        session.commit()
+    found = {c.series_id: c for c in all_checks(factory, app)}
+    due, trial = found["UNRATE"], found[candidate.id]
+    assert (due.why, due.next_check_at, due.staged) == ("retry", NOW, False)
+    assert (trial.why, trial.next_check_at, trial.staged) == ("daily", NOW, True)
+    assert trial.serves == candidate.serves
+    with factory() as session:
+        steps = refresh.plan(session, app.state.settings, TODAY, now=NOW)
+        refresh.record_attempts(session, steps, NOW)
+    after = NOW + timedelta(minutes=1)
+    shown = all_checks(factory, app, after)
+    assert [c.series_id for c in shown] == ["UNRATE", candidate.id]
+    assert shown[0].next_check_at == NOW + refresh.FAST_GAP and shown[0].last_asked_at == NOW
+    tomorrow = datetime(TODAY.year, TODAY.month, TODAY.day, tzinfo=UTC) + timedelta(days=1)
+    assert shown[1].next_check_at == tomorrow  # asked today: not again
+    with factory() as session:
+        BlockStore(session).block("fred", "fred returned 403: forbidden")
+    [stopped] = [c for c in all_checks(factory, app, after) if c.series_id == "UNRATE"]
+    assert (stopped.why, stopped.next_check_at) == ("stopped", None)
+    assert "403" in stopped.why_detail
+
+
+def test_a_calendar_day_before_the_period_has_ended_is_not_shown_as_a_release(factory_and_app):
+    factory, app = factory_and_app
+    store_series(factory)
+    with factory() as session:
+        last = MacroStore(session).last_period("UNRATE")
+        assert last is not None
+        period = next_period(last, "Monthly")
+        session.add(
+            EconomicEventRow(
+                series_id="UNRATE",
+                period=period,
+                release_date=period + timedelta(days=5),
+                status="scheduled",
+            )
+        )
+        session.commit()
+    [check] = all_checks(factory, app)
+    assert check.release_date is None and check.release_at is None

@@ -177,6 +177,8 @@ export type RefreshPolicy = {
   /** How often a due series is asked, until so many hours after it was first asked. */
   tiers: { untilHours: number | null; everyMinutes: number }[];
   overdueEveryHours: number;
+  /** The next daily moment for overdue series. */
+  overdueAt: string;
   retryWaitsSeconds: number[];
   retryJitterPct: number;
   buttonWaitSeconds: number;
@@ -242,3 +244,37 @@ export type RefreshTimetable = {
   runs: RunContacts[];
   runsReadSince: string | null;
 };
+
+export type CheckReason =
+  | 'release'
+  | 'scheduled'
+  | 'retry'
+  | 'overdue'
+  | 'daily'
+  | 'held'
+  | 'stopped';
+
+/** One series, or one source on trial: when it is asked next, why, and its next release. */
+export type ScheduledCheck = {
+  seriesId: string;
+  title: string;
+  country: string;
+  source: string;
+  /** On trial: compared with the series it `serves`, never shown as data. */
+  staged: boolean;
+  serves: string;
+  frequency: string;
+  lastPeriod: string | null;
+  why: CheckReason;
+  whyDetail: string;
+  nextCheckAt: string | null;
+  releasePeriod: string | null;
+  /** The publisher's own hour, where it is recorded. */
+  releaseAt: string | null;
+  /** Otherwise the day it is expected. */
+  releaseDate: string | null;
+  lastAskedAt: string | null;
+  lastLoadedAt: string | null;
+};
+
+export type RefreshChecks = { data: 'live'; generatedAt: string; checks: ScheduledCheck[] };

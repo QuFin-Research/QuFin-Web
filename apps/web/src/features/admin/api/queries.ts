@@ -1,8 +1,9 @@
-import { mutationOptions, queryOptions } from '@tanstack/react-query';
+import { keepPreviousData, mutationOptions, queryOptions } from '@tanstack/react-query';
 import {
   getAdminCoverage,
   getAdminJobs,
   getAdminStatus,
+  getRefreshChecks,
   getRefreshTimetable,
   startRefresh
 } from './service';
@@ -38,6 +39,16 @@ export const adminQueries = {
       retry: false,
       staleTime: 30_000,
       refetchInterval: POLL_IDLE
+    }),
+  /** Read again after each look (`lookedAt`): between two looks nothing in it changes. */
+  checks: (enabled: boolean, lookedAt: string | null) =>
+    queryOptions({
+      queryKey: [...adminQueries.all(), 'timetable', 'checks', lookedAt] as const,
+      queryFn: () => getRefreshChecks(),
+      enabled,
+      retry: false,
+      staleTime: 5 * 60_000,
+      placeholderData: keepPreviousData
     }),
   jobs: (enabled: boolean) =>
     queryOptions({

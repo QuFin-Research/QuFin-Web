@@ -1,4 +1,4 @@
-"""The refresh timetable shown on the Data health page: when each supplier is asked next, when it
+"""The refresh timetable page: when each supplier is asked next, when it
 was last really contacted, and what each recent run did.
 
 Nothing here is typed in: the waits are the constants `app/jobs/refresh.py` runs on, the next asks
@@ -11,6 +11,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
+from app.data.candidates import CANDIDATE_BY_ID
 from app.jobs import refresh
 from app.jobs.ingest_staged import staged_candidates, staging_due
 from app.jobs.ops_alerts import WATCH_SILENT
@@ -18,10 +19,12 @@ from app.schemas.admin import (
     AskTier,
     JobRun,
     JobStep,
+    RefreshChecks,
     RefreshPolicy,
     RefreshTimetable,
     RunContacts,
     RunSource,
+    ScheduledCheck,
     SourceState,
     SourceTimetable,
     StagingState,
@@ -29,7 +32,7 @@ from app.schemas.admin import (
 from app.stores.db import as_utc
 from app.stores.held_loads import HeartbeatRow
 from app.stores.jobs import AttemptStore, BlockStore, JobStore
-from app.stores.macro import MacroStore
+from app.stores.macro import MacroStore, SeriesSummary
 
 RUNS_READ = 500  # how far back a contact is looked for
 RUNS_SHOWN = 12
@@ -38,7 +41,7 @@ STAGING = "staging"
 RELEASE_CHECK = "release check"
 
 
-def policy(settings: Settings) -> RefreshPolicy:
+def policy(settings: Settings, now: datetime) -> RefreshPolicy:
     def minutes(wait: timedelta) -> float:
         return wait.total_seconds() / 60
 
@@ -55,6 +58,7 @@ def policy(settings: Settings) -> RefreshPolicy:
             )
         ],
         overdue_every_hours=minutes(refresh.OVERDUE_GAP) / 60,
+        overdue_at=refresh.next_slot(now, refresh.OVERDUE_GAP),
         retry_waits_seconds=list(refresh.RETRY_LADDER),
         retry_jitter_pct=round(100 * refresh.RETRY_JITTER),
         button_wait_seconds=settings.refresh_min_interval_seconds,
@@ -191,7 +195,7 @@ def build(session: Session, settings: Settings, today: date, now: datetime) -> R
         last_look_at=looked,
         next_look_at=next_look,
         scheduler_outdated=watcher is not None and watcher.detail != refresh.series_list_version(),
-        policy=policy(settings),
+        policy=policy(settings, now),
         sources=sources,
         staging=StagingState(
             candidates=len(staged),
@@ -219,3 +223,86 @@ def build(session: Session, settings: Settings, today: date, now: datetime) -> R
         ],
         runs_read_since=runs[-1].started_at if runs else None,
     )
+
+
+def checks(session: Session, settings: Settings, today: date, now: datetime) -> RefreshChecks:
+    """Every served series, positioning market and trial source with its next check, from the
+    functions the plan runs on."""
+    attempts, blocked = AttemptStore(session).all(), BlockStore(session).all()
+    moments, releases = (
+        refresh.upcoming_releases(session, now),
+        refresh.expected_releases(session, now),
+    )
+
+    def row(
+        s: SeriesSummary, why: str, at: datetime | None, serves: str | None = None
+    ) -> ScheduledCheck:
+        state, reason = _state(s.meta.source, settings, blocked)
+        if state != "ready":
+            why, at = "stopped", None
+        event = releases.get(serves or s.meta.id)
+        tried = attempts.get(s.meta.id)
+        return ScheduledCheck(
+            series_id=s.meta.id,
+            title=s.meta.title,
+            country=s.meta.country,
+            source=s.meta.source,
+            staged=serves is not None,
+            serves=serves or "",
+            frequency=s.meta.frequency,
+            last_period=s.last_period,
+            why=why,  # type: ignore[arg-type]
+            why_detail=reason,
+            next_check_at=at,
+            release_period=event.period if event else None,
+            release_at=as_utc(event.release_at) if event and event.release_at else None,
+            release_date=event.release_date if event else None,
+            last_asked_at=as_utc(tried.last_attempt_at) if tried else None,
+            last_loaded_at=s.ingested_at,
+        )
+
+    found = [
+        row(s, ask.why, ask.at)
+        for s, ask in refresh.series_asks(session, today, now, attempts, moments)
+    ]
+    for market, ask in refresh.position_asks(session, today, attempts, now):
+        tried = attempts.get(market)
+        state, reason = _state("cftc", settings, blocked)
+        ready = state == "ready"
+        found.append(
+            ScheduledCheck(
+                series_id=market,
+                title=f"Trader positioning: {market}",
+                country="US",
+                source="cftc",
+                staged=False,
+                serves="",
+                frequency="Weekly",
+                last_period=None,
+                why=ask.why if ready else "stopped",
+                why_detail=reason,
+                next_check_at=ask.at if ready else None,
+                release_period=None,
+                release_at=None,
+                release_date=ask.at.date() if ask.at and ask.why == "scheduled" else None,
+                last_asked_at=as_utc(tried.last_attempt_at) if tried else None,
+                last_loaded_at=None,
+            )
+        )
+
+    asked = {i: r.last_attempt_at for i, r in attempts.items()}
+    due = set(staging_due(session, today, asked=asked, blocked=blocked))
+    tomorrow = datetime.combine(today + timedelta(days=1), time(), UTC)
+    for s in staged_candidates(session):
+        serves = CANDIDATE_BY_ID[s.meta.id].serves
+        moment, tried = moments.get(serves), attempts.get(s.meta.id)
+        at, why = (now if s.meta.id in due else tomorrow), "daily"
+        if moment is not None:  # it is also asked beside the series it is compared with
+            beside = refresh.release_ask(moment, tried, now).at
+            if beside is not None and beside < at:
+                at, why = beside, "release"
+        found.append(row(s, why, at, serves))
+
+    last = datetime.max.replace(tzinfo=UTC)
+    found.sort(key=lambda c: (c.next_check_at or last, c.source, c.series_id))
+    return RefreshChecks(generated_at=now, checks=found)

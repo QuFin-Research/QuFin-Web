@@ -7,8 +7,9 @@ as often as it can have changed, and two ticks never run a refresh at once."""
 import contextlib
 from datetime import UTC, date, datetime, timedelta
 
+from app.domain.freshness import Freshness
 from app.jobs import refresh
-from app.stores.jobs import JobStore
+from app.stores.jobs import JobStore, RefreshAttemptRow
 from app.stores.macro import MacroStore
 from tests.test_admin_api import TODAY, app, factory_and_app, store_series  # noqa: F401
 from tests.test_macro_api import db_session  # noqa: F401  (fixture)
@@ -60,10 +61,45 @@ def test_later_in_the_day_the_wait_is_an_hour_and_then_three(factory_and_app):
     asked(factory, plan_at(factory, settings, t), t)
     assert plan_at(factory, settings, t + timedelta(minutes=59)) == []
     assert ids(plan_at(factory, settings, t + timedelta(hours=1)))
-    t = NOW + timedelta(hours=7)  # past six hours: every three hours
+    t = NOW + timedelta(hours=7)  # past six hours: every three hours, at 15:00, 18:00, 21:00
     asked(factory, plan_at(factory, settings, t), t)
-    assert plan_at(factory, settings, t + timedelta(hours=2, minutes=59)) == []
-    assert ids(plan_at(factory, settings, t + timedelta(hours=3)))
+    assert plan_at(factory, settings, NOW + timedelta(hours=8, minutes=59)) == []
+    assert ids(plan_at(factory, settings, NOW + timedelta(hours=9)))
+
+
+def test_waits_end_on_the_clock_so_series_asked_at_odd_minutes_are_asked_together():
+    """Each series counted from its own last ask, and 15 runs on 29 Dec 2026 started at 15
+    different minutes."""
+    slot = refresh.next_slot
+    odd = [datetime(2026, 12, 29, 18, m, s, tzinfo=UTC) for m, s in ((8, 54), (31, 54), (53, 20))]
+    assert {slot(t, refresh.LATE_GAP) for t in odd} == {datetime(2026, 12, 29, 21, 0, tzinfo=UTC)}
+    assert {slot(t, refresh.MID_GAP) for t in odd} == {datetime(2026, 12, 29, 19, 0, tzinfo=UTC)}
+    assert {slot(t, refresh.OVERDUE_GAP) for t in odd} == {datetime(2026, 12, 30, 6, 0, tzinfo=UTC)}
+    assert [slot(t, refresh.FAST_GAP).minute for t in odd] == [15, 45, 0]
+    exact = datetime(2026, 12, 29, 21, 0, tzinfo=UTC)
+    assert slot(exact, refresh.LATE_GAP) == exact + refresh.LATE_GAP  # never the same slot twice
+
+
+def test_a_series_is_asked_from_the_calendars_day_and_then_daily_until_its_usual_lag():
+    """Eurostat published on 17 December what the refresh would first have asked for on the 31st:
+    a published day without an hour was not used."""
+    usual = Freshness("ok", date(2026, 12, 31), 30, 0, "")
+    last, day = date(2026, 10, 1), date(2026, 12, 17)
+
+    def ask(now, tried=None):
+        return refresh.next_ask(usual, tried, last, now.date(), now, day)
+
+    before = ask(datetime(2026, 12, 16, 9, 0, tzinfo=UTC))
+    assert (before.due, before.at) == (False, datetime(2026, 12, 17, tzinfo=UTC))
+    first = datetime(2026, 12, 17, 0, 0, tzinfo=UTC)
+    assert ask(first).due
+    tried = RefreshAttemptRow(series_id="X", episode=last.isoformat(), first_attempt_at=first)
+    tried.last_attempt_at = first + timedelta(hours=9)
+    assert ask(first + timedelta(hours=10), tried).at == first + timedelta(hours=12)
+    tried.last_attempt_at = first + timedelta(hours=24)  # a day without it: once a day from here
+    assert ask(first + timedelta(hours=25), tried).at == first + timedelta(hours=30)
+    tried.last_attempt_at = first + timedelta(hours=30)
+    assert ask(first + timedelta(hours=31), tried).at == first + timedelta(hours=54)
 
 
 def test_an_overdue_series_is_asked_once_a_day_and_the_button_asks_anyway(factory_and_app):
@@ -74,8 +110,8 @@ def test_an_overdue_series_is_asked_once_a_day_and_the_button_asks_anyway(factor
     steps = plan_at(factory, settings, NOW, today=late)
     assert ids(steps) == ["UNRATE"]
     asked(factory, steps, NOW)
-    assert plan_at(factory, settings, NOW + timedelta(hours=23), today=late) == []
-    assert ids(plan_at(factory, settings, NOW + timedelta(hours=24), today=late))
+    assert plan_at(factory, settings, NOW + timedelta(hours=20), today=late) == []
+    assert ids(plan_at(factory, settings, NOW + timedelta(hours=21), today=late))  # 06:00 UTC
     # the panel's button ignores the wait
     assert ids(plan_at(factory, settings, NOW + timedelta(minutes=1), today=late, force=True))
 
