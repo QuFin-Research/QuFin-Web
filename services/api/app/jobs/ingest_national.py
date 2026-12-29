@@ -17,7 +17,7 @@ from app.connectors.base import SourceError
 from app.connectors.bcb import BcbClient, BcbError
 from app.connectors.datagovmy import DataGovMyClient
 from app.connectors.nbu import NbuClient
-from app.connectors.scb import ScbClient
+from app.connectors.scb import ScbClient, ScbError
 from app.connectors.singstat import SingStatClient, SingStatError
 from app.connectors.statsnz import StatsNzClient
 from app.data.gap_ids import BCB_BY_ID, BCB_COUNTRY, SINGSTAT_BY_ID, SINGSTAT_COUNTRY, BcbSeries
@@ -29,10 +29,11 @@ from app.data.national_calendar import (
     singapore_quarterly_release,
 )
 from app.data.nz_ids import NZ_BY_ID, NZ_COUNTRY, NzSeries
-from app.data.se_ids import SCB_PUBLISHER, SE_BY_ID, SE_COUNTRY, SeSeries
+from app.data.se_ids import SCB_PUBLISHER, SE_BY_ID, SE_COUNTRY, SE_EARLIER, SeSeries
 from app.data.sg_ids import SG_BY_ID, SG_COUNTRY, SgSeries
 from app.data.trade_volume_ids import TradeVolume
 from app.data.ua_ids import NBU_PUBLISHER, UA_BY_ID, UA_COUNTRY, UaSeries
+from app.domain.joins import still_fits
 from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.jobs.older_history import Older, older_from_fred
@@ -123,6 +124,13 @@ def swedish_observations(
     client: ScbClient, spec: SeSeries, start: date
 ) -> list[tuple[date, float]]:
     found = client.series(spec.table, spec.select, start)
+    have = min((p for p, _ in found), default=start)
+    if spec.id in SE_EARLIER and have > start:
+        table, select, factor = SE_EARLIER[spec.id]
+        older = [(p, v * factor) for p, v in client.series(table, select, start)]
+        if not still_fits(older, found):
+            raise ScbError(f"table {table} no longer fits by its factor {factor}")
+        return [o for o in older if o[0] < have] + found
     if not spec.also:
         return found
     more = dict(client.series(spec.table, spec.also, start))

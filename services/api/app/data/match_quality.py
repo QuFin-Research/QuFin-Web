@@ -384,10 +384,14 @@ HISTORY_NOTES: dict[str, str] = {
         "seven times February. July 2016 holds about 87,000 one-time automatic renewals. OPEN: "
         "the adjusted series starts January 1997; unadjusted claims go back to 1943."
     ),
-    "STATCAN_GDP_MONTHLY": (
-        "Starts January 1997 with the current industry table. OPEN: archived table 36-10-0390-01 "
-        "has a monthly total from 1981 to July 2007 in 1997 dollars (yearly changes 0.3 points "
-        "apart on average, 0.9 at most). Joining it would need rescaling, so it is not joined."
+    "STATCAN_RETAIL_VOLUME": (
+        "Starts January 1992, the first month of the oldest seasonally adjusted table in 1997 "
+        "dollars. The same table has unadjusted figures from 1986, which are not joined."
+    ),
+    "STATCAN_TRADE_BALANCE": (
+        "Starts January 1997 with the current table. Archived table 12-10-0070-01 has exports and "
+        "imports from 1988, 94 million dollars a month apart on average over 1997 to 2014; not "
+        "joined, the owner's decision of 29 Dec 2026."
     ),
     "STATCAN_JOB_VACANCIES": (
         "Starts 2015-04: the Job Vacancy and Wage Survey began in 2015; the older Job Vacancy "
@@ -2200,10 +2204,6 @@ HISTORY_NOTES |= {
         "Starts January 2008, the first period Statistics Sweden lists. OPEN: older Statistics "
         "Sweden tables were not read or joined."
     ),
-    "SCB_RETAIL_SALES": (
-        "Starts January 1991, the first period Statistics Sweden lists. OPEN: older Statistics "
-        "Sweden tables were not read or joined."
-    ),
     "BCB_4607": (
         "Starts January 1999, the first period the central bank of Brazil lists. OPEN: older "
         "figures of the producer were not read."
@@ -2333,8 +2333,8 @@ HISTORY_NOTES.update(
         "IMF_POLICY_QAT": "Starts June 2002, the first month the IMF holds. OPEN: no reason read.",
         **dict.fromkeys(
             ("ONS_BQKQ", "ONS_BQKO"),
-            "Starts January 1997, the first month of the ONS's monthly volume series. OPEN: its "
-            "older quarterly series were not read.",
+            "Starts January 1997, the first month of the ONS's volume series; its quarterly "
+            "figures start then too. OPEN: figures on older base years were not read.",
         ),
         **dict.fromkeys(
             ("CENSUS_REAL_EXPORTS", "CENSUS_REAL_IMPORTS"),

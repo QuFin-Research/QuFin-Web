@@ -6,8 +6,9 @@ import pytest
 
 from app.connectors.statcan import StatcanError, parse_points
 from app.data.indicator_concepts import SERIES_CONCEPTS
-from app.data.statcan_ids import EARLIER, STATCAN_SERIES
-from app.jobs.ingest_statcan import check_factor, release_date
+from app.data.statcan_ids import EARLIER, STATCAN_BY_ID, STATCAN_SERIES
+from app.domain.joins import still_fits
+from app.jobs.ingest_statcan import release_date, statcan_observations
 
 
 def _body(*points, status="SUCCESS"):
@@ -57,12 +58,42 @@ def test_the_batches_are_declared_once_per_concept_and_scale():
     assert len(ids) == len(STATCAN_SERIES) == 40
 
 
-def test_the_older_factory_table_must_still_fit_by_its_factor():
-    older = EARLIER["STATCAN_IP"][0]
+def test_an_older_table_must_still_fit_by_its_factor():
     table = [(date(1997, m, 1), 100.0) for m in range(1, 13)] + [(date(2005, 1, 1), 100.0)]
     now = [(date(1997, m, 1), 100.3) for m in range(1, 13)]
-    check_factor(table, [*now, (date(2005, 1, 1), 104.4)], older)  # later years may drift
+    assert still_fits(table, [*now, (date(2005, 1, 1), 104.4)])  # later years may drift
+    assert not still_fits(table, [(p, v * 1.1) for p, v in now])  # a new base year
+    assert not still_fits(table, [(date(2020, 1, 1), 100.0)])  # nothing to compare
+
+
+class Tables:
+    """Statistics Canada's vectors, by number."""
+
+    def __init__(self, **vectors):
+        self.vectors, self.asked = vectors, []
+
+    def vector(self, vector, _scalar, start):
+        self.asked.append(vector)
+        return [(date(y, 1, 1), v) for y, v in self.vectors[f"v{vector}"] if y >= start.year]
+
+
+def test_older_tables_continue_a_series_backwards_and_never_replace_its_values():
+    spec = STATCAN_BY_ID["STATCAN_RETAIL_VOLUME"]
+    first, second = EARLIER[spec.id]
+    client = Tables(
+        **{
+            f"v{spec.vector}": [(2017, 200.0), (2018, 210.0)],
+            f"v{first.vector}": [(2004, 100.0), (2017, 200.0 / first.factor)],
+            f"v{second.vector}": [(1992, 50.0), (2004, 100.0 * first.factor / second.factor)],
+        }
+    )
+    got = {p.year: v for p, v in statcan_observations(client, spec, date(1990, 1, 1))}
+    assert got[2017] == 200.0 and got[2018] == 210.0
+    assert got[2004] == pytest.approx(100.0 * first.factor)
+    assert got[1992] == pytest.approx(50.0 * second.factor)
+    client.asked.clear()
+    statcan_observations(client, spec, date(2018, 1, 1))
+    assert client.asked == [spec.vector]  # a short refresh does not ask for the older tables
+    client.vectors[f"v{spec.vector}"] = [(2017, 260.0)]
     with pytest.raises(StatcanError, match="no longer fits"):
-        check_factor(table, [(p, v * 1.1) for p, v in now], older)  # a new base year
-    with pytest.raises(StatcanError, match="no longer fits"):
-        check_factor(table, [(date(2020, 1, 1), 100.0)], older)  # nothing to compare
+        statcan_observations(client, spec, date(1990, 1, 1))
