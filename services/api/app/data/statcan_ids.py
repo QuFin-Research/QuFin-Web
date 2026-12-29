@@ -45,6 +45,9 @@ class EarlierTable:
     vector: int
     table: str
     scalar: int
+    # One fixed factor onto the present series, from the first year both hold (rule 40, point 6):
+    # the older table is in the dollars of another year. The load stops if they no longer agree.
+    factor: float = 1.0
 
 
 # Newest table first. Checked at Statistics Canada on 19 Dec 2026 (docs/assumptions-register.md).
@@ -56,6 +59,8 @@ EARLIER: dict[str, tuple[EarlierTable, ...]] = {
     ),
     "STATCAN_FACTORY_ORDERS": (EarlierTable(723019, "16-10-0077-01", 3),),
     "STATCAN_WHOLESALE_SALES": (EarlierTable(25411, "20-10-0044-01", 3),),
+    # Basic prices, 1997 dollars, NAICS, 1981 to 2007-07; read on 29 Dec 2026.
+    "STATCAN_IP": (EarlierTable(2044343, "36-10-0393-01", 6, 1.388460),),
 }
 # Bank of Canada yields: Statistics Canada table 10-10-0139-01 carries the Bank's own daily
 # series from 1960 (vectors checked equal to the Valet values over 2001-2012, no mismatch).

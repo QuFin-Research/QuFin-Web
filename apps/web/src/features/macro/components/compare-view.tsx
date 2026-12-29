@@ -20,6 +20,7 @@ import { macroQueries } from '../api/queries';
 import { macroAvailable } from '../api/service';
 import type { ComparableConcept, Comparison, ComparisonRow } from '../api/types';
 import { compareScale, moveTone, rankLabel, sparkPath, writeValue } from '../lib/compare';
+import { DisclaimerBadge, DisclaimerBox } from './disclaimers';
 
 const TABS: { value: ComparableConcept; label: string; hint: string }[] = [
   {
@@ -129,6 +130,7 @@ function CompareTable({ data }: { data: Comparison }) {
               >
                 {r.publisher ?? r.sourceName ?? '—'}
               </div>
+              <DisclaimerBadge disclaimers={r.disclaimers} />
               {r.converted && (
                 <Badge
                   variant='outline'
@@ -166,9 +168,9 @@ function Basis({ data }: { data: Comparison }) {
             : 'each country’s rate is the unemployed as a share of its own labour force (International Labour Organization definition, seasonally adjusted), so a large country and a small one can be ranked together.'}
         </p>
         <p>
-          {data.notices.join(' ')} Method here: {data.method}. Moves are in percentage points, not percent. Rate of change
-          and unemployment rates are shown as the source defines them; national definitions can
-          still differ at the margin.
+          {data.notices.join(' ')} Method here: {data.method}. Moves are in percentage points, not
+          percent. Rate of change and unemployment rates are shown as the source defines them;
+          national definitions can still differ at the margin.
         </p>
       </CardContent>
     </Card>
@@ -219,6 +221,13 @@ export function CompareView() {
       ) : (
         <>
           <Basis data={data} />
+          <DisclaimerBox
+            series={data.rows.map((r) => ({
+              id: r.seriesId,
+              label: r.country,
+              disclaimers: r.disclaimers
+            }))}
+          />
           <Card>
             <CardContent className='pt-6'>
               <CompareTable data={data} />

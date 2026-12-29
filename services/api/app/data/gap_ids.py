@@ -663,6 +663,7 @@ BATCH_B_CORE: dict[str, str] = {
 }
 BATCH_B_IP: dict[str, str] = {
     "AT": "AT",
+    "BE": "BE",
     "BG": "BG",
     "CH": "CH",
     "CY": "CY",
@@ -1995,12 +1996,13 @@ _OUTPUT_REASON = "Output is the cycle itself: production moves with it."
 _SURVEY_BALANCE = "Percentage balance of opinions"
 
 
-def _money(area: str, iso2: str, currency: str) -> OecdFlowSeries:
+def _money(area: str, iso2: str, currency: str, adjusted: bool = False) -> OecdFlowSeries:
     return OecdFlowSeries(
-        f"OECD_M3_{area}", iso2, f"{_STES}DF_MONAGG,", f"{area}.M.MABM.XDC._Z.N._Z._Z.N",
+        f"OECD_M3_{area}", iso2, f"{_STES}DF_MONAGG,",
+        f"{area}.M.MABM.XDC._Z.{'Y' if adjusted else 'N'}._Z._Z.N",
         f"Broad money ({'M2' if area == 'KOR' else 'M3'}), national currency, "
         f"end of period, {area}",
-        "Millions of national currency units", _NSA, "money_supply", "policy",
+        "Millions of national currency units", _SA if adjusted else _NSA, "money_supply", "policy",
         "amount_currency", currency, "leading", _MONEY_REASON, "pct",
         "OECD Short-term statistics: monetary aggregates", "Monthly",
     )  # fmt: skip
@@ -2041,6 +2043,7 @@ def _bop_balance(area: str, iso2: str, measure: str) -> OecdFlowSeries:
     part, title, concept = {
         "CA": ("CURRENT_ACCOUNT", "Current account balance", "current_account"),
         "G_S": ("TRADE_BALANCE", "Balance on goods and services", "trade_balance"),
+        "G": ("GOODS_BALANCE", "Balance on goods", "merchandise_trade_balance"),
     }[measure]
     return OecdFlowSeries(
         f"OECD_{part}_{area}", iso2, _BOP_FLOW, f"{area}.WXD.{measure}.B.T.Q.USD_EXC.N",
@@ -2131,11 +2134,33 @@ FX_FLOWS: tuple[OecdFlowSeries, ...] = (
         "OECD Key short-term economic indicators",
     ),
 )  # fmt: skip
+# Six more economies, staged in Nov 2026 and served on 29 Dec 2026. Eurostat has no such series for
+# them (Hungary's money is national, outside the euro). Checked value by value at the OECD first.
+STAGED_FLOWS: tuple[OecdFlowSeries, ...] = (
+    _money("HUN", "HU", "HUF", adjusted=True),
+    _money("ISL", "IS", "ISK", adjusted=True),
+    _money("COL", "CO", "COP", adjusted=True),
+    _industry("CHL", "CL", "BTE", "industry excluding construction"),
+    *(
+        _bop_balance(area, iso2, "G")
+        for area, iso2 in (
+            ("ARG", "AR"), ("IDN", "ID"), ("SAU", "SA"), ("ISR", "IL"), ("CHL", "CL"),
+            ("COL", "CO"),
+        )
+    ),
+    *(
+        _bop_balance(area, iso2, "G_S")
+        for area, iso2 in (
+            ("ARG", "AR"), ("IDN", "ID"), ("SAU", "SA"), ("CHL", "CL"), ("COL", "CO"),
+        )
+    ),
+)  # fmt: skip
 OECD_FLOW_SERIES: tuple[OecdFlowSeries, ...] = (
     *_OECD_FLOW_READY,
     *INDIA_FLOWS,
     *CHINA_FLOWS,
     *FX_FLOWS,
+    *STAGED_FLOWS,
     *(
         OecdFlowSeries(
             f"OECD_BOP_{part}_{area}",
@@ -3040,6 +3065,40 @@ ONS_SERIES = (
         seasonal_adjustment="Seasonally Adjusted",
     ),
 )
+# Goods trade volumes, 29 Dec 2026: the producer before the WTO (rule 38).
+ONS_SERIES = (
+    *ONS_SERIES,
+    OnsSeries(
+        "ONS_BQKQ",
+        "BQKQ",
+        "economy/grossdomesticproductgdp/timeseries/bqkq/mret",
+        "Monthly",
+        "Trade in goods: exports, whole world, chained volume measure, seasonally adjusted",
+        "Millions of pounds, chained volumes",
+        "goods_export_volume",
+        "external",
+        "amount_currency",
+        "GBP",
+        "coincident",
+        "Goods shipped abroad move with foreign demand in the same period.",
+        "pct",
+    ),
+    OnsSeries(
+        "ONS_BQKO",
+        "BQKO",
+        "economy/grossdomesticproductgdp/timeseries/bqko/mret",
+        "Monthly",
+        "Trade in goods: imports, whole world, chained volume measure, seasonally adjusted",
+        "Millions of pounds, chained volumes",
+        "goods_import_volume",
+        "external",
+        "amount_currency",
+        "GBP",
+        "coincident",
+        "Goods bought from abroad move with domestic demand in the same period.",
+        "pct",
+    ),
+)
 ONS_BY_ID = {s.id: s for s in ONS_SERIES}
 
 EUROSTAT_SERIES = (
@@ -3359,6 +3418,49 @@ EUROSTAT_SERIES = (
         release="Eurostat Quarterly sector accounts",
         frequency="Quarterly",
         currency="DKK",
+    ),
+)
+EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
+
+# Hourly labour cost of 27 more economies, 29 Dec 2026, on the definition Denmark, Norway and the
+# euro area already hold: industry, construction and market services (B-N). It starts earlier than
+# the version with public services in France (1998, not 2008), Austria and Sweden (2000, not 2009
+# and 2008); only Germany loses a year (1997, not 1996). Malta lacks 22 quarters
+# that Eurostat holds back as confidential; its statistics office publishes the index nowhere else
+# (read 29 Dec 2026).
+LABOUR_COST_ECONOMIES: tuple[str, ...] = (
+    "AT", "BG", "CY", "CZ", "DE", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IS", "IT",
+    "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO", "RS", "SE", "SI", "SK",
+)  # fmt: skip
+EUROSTAT_SERIES = (
+    *EUROSTAT_SERIES,
+    *(
+        EurostatSeries(
+            f"ESTAT_LCI_{HICP_GEO[iso2]}",
+            iso2,
+            "lc_lci_r2_q",
+            {
+                "freq": "Q",
+                "unit": "I20",
+                "s_adj": "SCA",
+                "nace_r2": "B-N",
+                "lcstruct": "D1_D4_MD5",
+                "geo": HICP_GEO[iso2],
+            },
+            "Labour cost index per hour worked, industry, construction and market services, "
+            f"{HICP_GEO[iso2]}",
+            "Index, 2020=100",
+            "Seasonally and Calendar Adjusted",
+            "employment_cost_index",
+            "inflation",
+            "index",
+            "lagging",
+            "Wages are renegotiated after the cycle has turned.",
+            "pct",
+            release="Eurostat Labour cost index",
+            frequency="Quarterly",
+        )
+        for iso2 in LABOUR_COST_ECONOMIES
     ),
 )
 EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}

@@ -89,7 +89,9 @@ CREDITS: dict[str, Credit] = {
         "https://www.stats.gov.cn/english/",
         "Quoted from the website of the National Bureau of Statistics (www.stats.gov.cn).",
     ),
+    "Statistics Norway": Credit("Statistics Norway", "https://www.ssb.no", "CC BY 4.0"),
     "Bank of Mexico": Credit("Bank of Mexico", "https://www.banxico.org.mx/SieInternet/"),
+    "INEGI": Credit("INEGI", "https://www.inegi.org.mx", "Source: INEGI, with the product named."),
     "INEGI; Bank of Mexico": Credit(
         "INEGI; Bank of Mexico", "https://www.banxico.org.mx/SieInternet/"
     ),

@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import Field
 
 from app.schemas.base import ORIGIN_DESCRIPTION, ApiModel, DataOrigin
+from app.schemas.disclaimer import SeriesDisclaimer
 
 
 class Country(ApiModel):
@@ -174,6 +175,10 @@ class ComparisonRow(ApiModel):
     stored_as: str = Field(description="The units the series is stored in, as the source states")
     usable: bool = Field(description="False when the series is overdue; it is shown, not ranked")
     status_note: str = Field(description="Release status in words")
+    disclaimers: list[SeriesDisclaimer] = Field(
+        default_factory=list,
+        description="What to know before using the series (rule 46); show it with the series",
+    )
     history: list[ComparisonPoint] = Field(description="The last 36 months on the same basis")
 
 

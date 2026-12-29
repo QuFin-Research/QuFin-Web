@@ -56,9 +56,10 @@ class FakeImf:
 def test_the_registry_holds_no_economy_eurostat_serves_and_names_the_series_it_is_timed_against():
     from app.domain.source_selection import bloc_aggregator_of
 
-    # rule 38 (v3.5): nothing is timed for an economy Eurostat serves
+    # rule 38 (v3.5): nothing is timed against a pair Eurostat serves
     timed = [c for c in CANDIDATES if c.serves]
-    assert timed and all(bloc_aggregator_of(c.country) is None for c in timed)
+    assert timed and all(BY_ID[c.serves].source != "eurostat" for c in timed)
+    assert not [c.id for c in timed if bloc_aggregator_of(c.country)]
     assert all(c.id.startswith(PREFIX) and BY_ID[c.serves].country == c.country for c in timed)
     [property_prices] = [c for c in timed if c.concept == "commercial_property_prices"]
     assert (property_prices.source, property_prices.serves) == ("fred", "BIS_CPP_US")
@@ -357,19 +358,7 @@ def _gaps():
 
 def test_the_gap_candidates_are_the_probes_findings_and_describe_themselves():
     gaps = _gaps()
-    assert len(gaps) == 5 and len({c.id for c in gaps}) == 5  # six served on 26 Dec 2026
-    by = {}
-    for c in gaps:
-        by.setdefault((c.concept, c.source), []).append(c)
-        assert c.serves == "" and c.id.startswith(PREFIX) and c.id not in BY_ID
-        assert c.title and c.units and c.adjustment and c.dimension and c.cycle
-    assert {k: len(v) for k, v in by.items()} == {
-        ("industrial_production", "eurostat"): 1,  # Belgium: a month behind the rest
-        ("industrial_production", "oecd"): 1,  # Mexico and Brazil served
-        ("money_supply", "oecd"): 3,  # Japan, Norway, South Africa, Korea served
-    }
-    belgium = next(c for c in gaps if c.id == "CAND_ESTAT_IP_BE")
-    assert belgium.area == "BE" and "geo=BE" in belgium.key
+    assert gaps == ()  # the last four (three OECD money, Chile's output) served on 29 Dec 2026
 
 
 def test_a_gap_candidate_is_for_an_economy_nothing_holds_a_series_of():
@@ -396,33 +385,46 @@ class FakeEurostat:
         return SimpleNamespace(observations=[(date(2026, 8, 1), 1.5), (date(2026, 9, 1), 1.6)])
 
 
-def _gap(candidate_id):
-    return next(c for c in _gaps() if c.id == candidate_id)
+MALTA = Candidate(  # served since 29 Dec 2026; kept here as an example of its kind
+    id="CAND_ESTAT_LCI_MT", country="MT", concept="wage_growth", source="eurostat",
+    producer="bloc", area="MT", serves="", flow="lc_lci_r2_q",
+    key="freq=Q,s_adj=SCA,unit=I20,nace_r2=B-S,lcstruct=D1_D4_MD5,geo=MT", months=3,
+    title="Labour cost index, MT", units="Index, 2020=100",
+    adjustment="Seasonally and Calendar Adjusted", dimension="labour", cycle="lagging",
+    frequency="Quarterly", measure="LCI",
+)  # fmt: skip
+HUNGARY = Candidate(  # likewise
+    id="CAND_OECD_MONEY_HUN", country="HU", concept="money_supply", source="oecd",
+    producer="aggregator", area="HUN", serves="", flow="OECD.SDD.STES,DSD_STES@DF_MONAGG,",
+    key="HUN.M.MABM.XDC._Z.Y._Z._Z.N", title="Broad money, HU", units="Million forints",
+    adjustment="Seasonally Adjusted", dimension="policy", cycle="leading",
+)  # fmt: skip
 
 
 def test_a_eurostat_gap_candidate_is_staged_with_its_own_description(db_session):
     fe = FakeEurostat()
-    [r] = ingest({"eurostat": fe}, db_session, [_gap("CAND_ESTAT_IP_BE")], today=TODAY)
+    malta = MALTA
+    [r] = ingest({"eurostat": fe}, db_session, [malta], today=TODAY)
     assert r.error is None and r.rows == 2
     assert fe.asked == [
         (
-            "sts_inpr_m",
+            "lc_lci_r2_q",
             {
-                "freq": "M",
-                "indic_bt": "PRD",
-                "nace_r2": "B-D",
+                "freq": "Q",
                 "s_adj": "SCA",
-                "unit": "I21",
-                "geo": "BE",
+                "unit": "I20",
+                "nace_r2": "B-S",
+                "lcstruct": "D1_D4_MD5",
+                "geo": "MT",
             },
         )
     ]
     store = MacroStore(db_session)
-    assert store.lifecycle_of("CAND_ESTAT_IP_BE") == "staged"
-    meta = store.get_series("CAND_ESTAT_IP_BE")
-    assert meta.country == "BE" and meta.dimension == "growth" and meta.cycle == "coincident"
-    assert "candidate" in meta.title and meta.units == "Index, 2021=100"
-    assert len(CandidateStore(db_session).sightings("CAND_ESTAT_IP_BE")) == 2
+    assert store.lifecycle_of(malta.id) == "staged"
+    meta = store.get_series(malta.id)
+    assert meta.country == "MT" and meta.dimension == "labour" and meta.cycle == "lagging"
+    assert "candidate" in meta.title and meta.units == "Index, 2020=100"
+    assert len(CandidateStore(db_session).sightings(malta.id)) == 2
 
 
 def test_an_oecd_gap_candidate_uses_its_own_key_and_a_missing_one_is_reported(db_session):
@@ -437,13 +439,16 @@ def test_an_oecd_gap_candidate_uses_its_own_key_and_a_missing_one_is_reported(db
             )
 
     oecd = Oecd()
-    [r] = ingest({"oecd": oecd}, db_session, [_gap("CAND_OECD_MONEY_HUN")], today=TODAY)
+    [r] = ingest({"oecd": oecd}, db_session, [HUNGARY], today=TODAY)
     assert r.error is None and r.rows == 1  # a month with no value is not stored
     assert oecd.asked == [("OECD.SDD.STES,DSD_STES@DF_MONAGG,", "HUN.M.MABM.XDC._Z.Y._Z._Z.N")]
     [bad] = ingest(
-        {"eurostat": FakeEurostat(fail=["BE"])}, db_session, [_gap("CAND_ESTAT_IP_BE")], today=TODAY
+        {"eurostat": FakeEurostat(fail=["MT"])},
+        db_session,
+        [MALTA],
+        today=TODAY,
     )
-    assert bad.error and MacroStore(db_session).lifecycle_of("CAND_ESTAT_IP_BE") is None
+    assert bad.error and MacroStore(db_session).lifecycle_of("CAND_ESTAT_LCI_MT") is None
 
 
 def test_gap_candidates_are_not_timed_and_no_decision_is_asked_of_them(db_session):
@@ -539,8 +544,8 @@ def test_the_second_sweeps_gap_candidates_describe_themselves_and_leave_eurostat
 
     gaps = _bis_oecd_gaps()
     assert (
-        len(gaps) == 24 and len({c.id for c in gaps}) == 24
-    )  # 37 until the US BIS pairs were promoted
+        len(gaps) == 22 and len({c.id for c in gaps}) == 22
+    )  # 24 until Chile's house prices and Israel's balance sheet were served, 29 Dec 2026
     for c in gaps:
         assert c.serves == "" and c.id.startswith(PREFIX) and c.id not in BY_ID and c.measure
         assert c.title and c.units and c.adjustment and c.dimension and c.cycle and "{" not in c.key
@@ -601,7 +606,8 @@ def test_the_trade_current_account_and_gdp_candidates_describe_themselves_and_re
     # Eurostat's 24 goods balances are served live (batch E) and no longer candidates.
     # 37 before the UK moved to ONS_IKBJ, 36 before India and New Zealand were served
     # (24 Dec 2026).
-    assert len(gaps) == 28 and len({c.id for c in gaps}) == 28
+    # 28 before eleven OECD balances were served (29 Dec 2026).
+    assert len(gaps) == 17 and len({c.id for c in gaps}) == 17
     held = {
         (country, concept) for (country, sid), concept in SERIES_CONCEPTS.items() if sid in BY_ID
     }
@@ -649,7 +655,7 @@ def test_oecd_goods_trade_candidate_keeps_the_usd_million_scale():
     from app.data.taxonomy import scale_of
     from app.domain.units import classify
 
-    candidate = next(c for c in FLOW_GAP_CANDIDATES if c.id == "CAND_OECD_TRADE_ARG")
+    candidate = next(c for c in FLOW_GAP_CANDIDATES if c.concept == "merchandise_trade_balance")
     unit = classify(candidate.units, candidate.country, candidate.source)
     assert unit.kind == "amount_currency" and unit.currency == "USD"
     assert scale_of(candidate.units) == 1_000_000
@@ -682,6 +688,7 @@ def test_batch_c_series_are_in_the_catalog_with_a_unit_a_cycle_a_concept_and_a_d
         and s not in FX_FLOWS  # tests/test_fx_gaps.py
         and not s.id.startswith("OECD_ULC_")  # 29 Dec 2026
         and s.id != "OECD_CA_MEX"  # 29 Dec 2026
+        and "_BALANCE_" not in s.id  # likewise: tests/test_older_history_joins.py
     ]
     assert len(new) == 18 and len(flows) == 18  # New Zealand's GDP left on 24 Dec 2026
     for s in [*new, *flows]:

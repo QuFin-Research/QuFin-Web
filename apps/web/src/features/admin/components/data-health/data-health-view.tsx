@@ -18,6 +18,7 @@ import { OverviewTab } from './overview-tab';
 import { TABS, useHealthView, type TabId } from './parts';
 import { RefreshBar } from './refresh-bar';
 import { SourcesTab } from './sources-tab';
+import { TimetableTab } from './timetable-tab';
 
 function Message({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -39,6 +40,7 @@ export function DataHealthView() {
   const enabled = adminAvailable && isStaff(user?.role);
   const { data: status, error: statusError } = useQuery(adminQueries.status(enabled));
   const { data: coverage, error } = useQuery(adminQueries.coverage(enabled));
+  const { data: timetable, error: timetableError } = useQuery(adminQueries.timetable(enabled));
   const cells = useMemo(() => (coverage ? buildCells(coverage) : []), [coverage]);
 
   // When a run finishes, every number may have changed: read them again.
@@ -46,7 +48,12 @@ export function DataHealthView() {
   const running = status?.running ?? false;
   useEffect(() => {
     if (wasRunning.current && !running) {
-      void queryClient.invalidateQueries({ queryKey: [...adminQueries.all(), 'coverage'] });
+      void queryClient.invalidateQueries({
+        queryKey: [...adminQueries.all(), 'coverage']
+      });
+      void queryClient.invalidateQueries({
+        queryKey: [...adminQueries.all(), 'timetable']
+      });
       void queryClient.invalidateQueries({ queryKey: macroQueries.all() });
     }
     wasRunning.current = running;
@@ -69,6 +76,7 @@ export function DataHealthView() {
   }
   const label: Record<TabId, string> = {
     overview: 'Overview',
+    timetable: 'Timetable',
     missing: 'Missing',
     history: 'History',
     overdue: coverage ? `Overdue (${coverage.lateSeries.length})` : 'Overdue',
@@ -77,7 +85,12 @@ export function DataHealthView() {
   return (
     <div className='min-w-0 space-y-4'>
       {status ? (
-        <RefreshBar status={status} role={user?.role} />
+        <RefreshBar
+          status={status}
+          role={user?.role}
+          timetable={timetable}
+          onOpenTimetable={() => setView({ tab: 'timetable', q: '' })}
+        />
       ) : statusError ? (
         <Message title='Could not load the refresh status'>{statusError.message}</Message>
       ) : (
@@ -94,7 +107,15 @@ export function DataHealthView() {
           </TabsList>
         </div>
         <TabsContent value={view.tab} className='min-w-0 pt-2'>
-          {error ? (
+          {view.tab === 'timetable' ? (
+            timetable ? (
+              <TimetableTab timetable={timetable} />
+            ) : timetableError ? (
+              <Message title='Could not load the timetable'>{timetableError.message}</Message>
+            ) : (
+              <Loading />
+            )
+          ) : error ? (
             <Message title='Could not load this view'>{error.message}</Message>
           ) : !coverage ? (
             <Loading />

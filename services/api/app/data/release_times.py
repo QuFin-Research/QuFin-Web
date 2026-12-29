@@ -30,9 +30,10 @@ from app.data.commodity_calendar import (
 )
 from app.data.commodity_ids import ENERGY_BY_ID, GAS_STORAGE, PRICE_BY_ID
 from app.data.eia_calendar import wpsr_release_date
+from app.data.inegi_ids import INEGI_BY_ID
 from app.data.release_clocks import clock_for
 from app.data.treasury_calendar import monthly_release
-from app.data.wto_calendar import tariff_release
+from app.data.wto_calendar import tariff_release, volume_release
 from app.data.wto_ids import WTO_BY_ID
 
 NEW_YORK = "America/New_York"
@@ -67,8 +68,11 @@ def release_day(series_id: str, source: str, period: date) -> date | None:
         return boj_release(period)
     if series_id in BANXICO_BY_ID:
         return BANXICO_BY_ID[series_id].release(period)
+    if series_id in INEGI_BY_ID:
+        return INEGI_BY_ID[series_id].release(period)
     if series_id in WTO_BY_ID:  # the last day of the WTO's stated update month
-        return tariff_release(period)
+        yearly = WTO_BY_ID[series_id].indicator.frequency == "Annual"
+        return tariff_release(period) if yearly else volume_release(period)
     if source == "eia":
         return wpsr_release_date(period)
     if source == "treasury" and series_id in TREASURY_MONTHLY:

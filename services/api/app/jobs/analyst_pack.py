@@ -31,6 +31,7 @@ from app.data.match_quality import HISTORY_NOTES, match_of
 from app.data.series_variants import variant_of
 from app.data.taxonomy import COUNTRY_BY_ISO3, Country
 from app.domain.changes import change_measures
+from app.domain.disclaimers import disclaimer_section
 from app.domain.freshness import Freshness, frequency_code
 from app.domain.intake import DEFAULT_START, IntakeRecord, load_records, missing_periods
 from app.jobs.check_data import LAG_WINDOW, macro_status
@@ -237,7 +238,8 @@ def country_pack(session: Session, country: Country, today: date) -> str:
         out += ["", "## Can be worked out from series above", ""]
         out += [f"- {c.indicator}: {c.series_id}" for c in worked_out]
     out += ["", "## What each series is", "", *definition_table(lines)]
-    return "\n".join(out) + "\n"
+    text = "\n".join(out) + "\n"
+    return text + disclaimer_section(text)
 
 
 # --- coverage across everything ---------------------------------------------------------------

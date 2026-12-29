@@ -6,7 +6,6 @@ fx,SGD,3-month yield,Blocked,,"Only compounded SORA was found, which looks backw
 fx,SGD,Employment,Blocked,,"Only quarterly changes are published in the source checked, not a level."
 fx,GBP,3-month yield,Needs you,,The Bank of England curve gives a 3-month point on few days. The OECD has only an interbank rate.
 fx,KRW,Producer prices,Needs you,,The OECD's figures stopped in 2022; the national source needs a free key.
-fx,MXN,Producer prices,Needs you,,The Bank of Mexico's figures stop in June 2011 and the OECD's in 2022. The statistics office (INEGI) needs a free key.
 fx,ZAR,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.
 fx,BRL,Producer prices,Needs you,,"The central bank serves the FGV's index as monthly changes; its licence is not confirmed."
 fx,CNY,Producer prices,Open,,The OECD's figures stopped in 2022; the statistics bureau serves only its newest releases.

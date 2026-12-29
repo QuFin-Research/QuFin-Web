@@ -19,7 +19,8 @@ const base: Omit<StudioSeries, 'seriesId' | 'label' | 'points'> = {
   variant: null,
   lastVintage: '2026-10-02',
   usable: true,
-  statusNote: ''
+  statusNote: '',
+  disclaimers: []
 };
 
 const result: StudioResult = {

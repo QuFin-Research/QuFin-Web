@@ -52,6 +52,7 @@ Without that variable the web app keeps using its built-in mock, which returns t
 | `GET` | `/v1/auth/me` | The signed-in user with `role` (`admin`, `data_scientist`, `user`; set by `QUFIN_ADMIN_EMAILS` and `QUFIN_DATA_SCIENTIST_EMAILS`), or `401` |
 | `GET` | `/v1/admin/status` | Coverage headline, scorecard state (`updated`, `partial`, `stale`), last refresh run. Admin or data scientist; `403` otherwise |
 | `GET` | `/v1/admin/coverage` | Countries and indicators missing, by indicator and by country. Admin or data scientist |
+| `GET` | `/v1/admin/timetable` | How the refresh works, its next look, and for each supplier when it is asked next and when a run last contacted it. Admin or data scientist |
 | `GET` | `/v1/admin/jobs`, `/v1/admin/jobs/{id}` | Recent refresh runs with their steps. Admin or data scientist |
 | `POST` | `/v1/admin/jobs/refresh` | Start a data refresh of the due series (`202`); `409` while one runs, `429` if started recently. Admin only; needs a JSON body |
 | `POST` | `/v1/backtests` | Strategy or decision-rule backtest (see below). Signed in |

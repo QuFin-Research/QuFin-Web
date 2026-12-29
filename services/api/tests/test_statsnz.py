@@ -71,6 +71,15 @@ def test_the_newest_release_of_the_exact_name_is_taken() -> None:
         newest_file(PAGE, "wholesale-trade-survey")
 
 
+def test_a_provisional_release_is_read_until_the_final_one_is_out() -> None:
+    folder = "/assets/Uploads/Trade/Download-data/overseas-trade-indexes-"
+    june, provisional = f"{folder}june-2026-quarter.csv", f"{folder}september-2026-quarter"
+    page = f'"{june}" "{provisional}-provisional.csv"'
+    assert newest_file(page, "overseas-trade-indexes") == f"{provisional}-provisional.csv"
+    page += f' "{provisional}.csv"'
+    assert newest_file(page, "overseas-trade-indexes") == f"{provisional}.csv"
+
+
 def test_a_file_is_read_once_and_empty_values_are_skipped() -> None:
     body = HEADER + "A,2026.06,1.5,,F\nA,2026.09,2.5,,F\nB,2026.09,,Y,C\nB,2026.06,7,,F\n"
     client, asked = client_with(body.encode())
@@ -111,7 +120,7 @@ def test_each_series_is_wired_and_recorded(series_id: str) -> None:
 
 def test_one_series_per_indicator() -> None:
     concepts = [SERIES_CONCEPTS[("NZ", s)] for s in NEW_ZEALAND]
-    assert len(concepts) == len(set(concepts)) == 38
+    assert len(concepts) == len(set(concepts)) == 40
     assert not {c.concept for c in CANDIDATES if c.country == "NZ"} & set(concepts)
     assert "OECD_GDP_NZL" not in BY_ID  # replaced by the producer's own (rule 16)
 

@@ -32,6 +32,8 @@ RELEASES = {
     "ABMI": "ONS GDP quarterly national accounts",
     "DKO8": "ONS Consumer price inflation",
     "BOKI": "ONS UK trade",
+    "BQKQ": "ONS UK trade",
+    "BQKO": "ONS UK trade",
     "IKBJ": "ONS UK trade",
     "HBQC": "ONS UK economic accounts",
     "HBQA": "ONS UK economic accounts",

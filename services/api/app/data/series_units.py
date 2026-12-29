@@ -33,6 +33,7 @@ from app.data.gap_ids import (
 )
 from app.data.hk_ids import HK_SERIES
 from app.data.imf_flow_ids import IMF_FLOW_SERIES
+from app.data.inegi_ids import INEGI_SERIES
 from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
@@ -44,6 +45,7 @@ from app.data.se_ids import SE_SERIES
 from app.data.sg_ids import SG_SERIES
 from app.data.snb_ids import SNB_SERIES
 from app.data.statcan_ids import STATCAN_SERIES
+from app.data.trade_volume_ids import TRADE_VOLUMES
 from app.data.ua_ids import UA_SERIES
 from app.data.worldbank_ids import WB_SERIES
 from app.data.wto_ids import WTO_SERIES
@@ -348,6 +350,8 @@ SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in ECB_COUNTRY_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in MOF_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in BOJ_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in BANXICO_SERIES}
+SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in TRADE_VOLUMES}
+SERIES_UNITS |= {s.id: ("index", None) for s in INEGI_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in ESTAT_SERIES}
 SERIES_UNITS |= {s.id: ("index", None) for s in MLIT_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in STATCAN_SERIES}

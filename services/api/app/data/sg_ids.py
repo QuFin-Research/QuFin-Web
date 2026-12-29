@@ -219,5 +219,18 @@ SG_SERIES: tuple[SgSeries, ...] = (
         "Property prices follow rents and credit.", "pct",
         "URA property price index (via SingStat)", (3, 28), "Quarterly", _NSA,
     ),
+    *(
+        SgSeries(
+            f"SINGSTAT_{flow}_VOLUME", "M451482", row,
+            f"Merchandise {flow.lower()}s at 2023 prices, seasonally adjusted",
+            "Millions of Singapore dollars, 2023 prices", f"goods_{flow.lower()}_volume",
+            "external", "amount_currency", "coincident", reason, "pct",
+            "SingStat merchandise trade", (1, 21), "Monthly", _SA,
+        )
+        for flow, row, reason in (
+            ("EXPORT", "3", "Goods shipped abroad move with foreign demand in the same period."),
+            ("IMPORT", "2", "Goods bought from abroad move with domestic demand at the time."),
+        )
+    ),
 )  # fmt: skip
 SG_BY_ID = {s.id: s for s in SG_SERIES}

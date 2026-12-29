@@ -20,6 +20,7 @@ from app.data.bis_ids import MEASURES
 from app.data.gap_ids import _GDP, _UNE, HICP_GEO
 from app.data.indicator_concepts import BIS_CONCEPT, SERIES_CONCEPTS
 from app.data.macro_ids import ISO3_TO_ISO2
+from app.data.wto_ids import ECONOMIES
 from app.domain.source_selection import Producer
 
 PREFIX = "CAND_"
@@ -105,14 +106,10 @@ CANDIDATES = (
 # a reviewed pull request verifies its eligibility (rules 26 and 34). Eurostat's economies are
 # Eurostat's to serve (rule 38, Bloc aggregator first); the OECD fills the others.
 _ESTAT_CORE: tuple[str, ...] = ()
-_ESTAT_IP = ("BE",)
+_ESTAT_IP: tuple[str, ...] = ()  # Belgium served on 29 Dec 2026
 _OECD_CORE: dict[str, str] = {}  # Australia moved to the ABS
-_OECD_IP = {"CL": "CHL"}  # Mexico and Brazil served on 26 Dec 2026 (`FX_FLOWS`)
-_OECD_MONEY = {
-    "HU": "HUN",
-    "IS": "ISL",
-    "CO": "COL",
-}
+_OECD_IP: dict[str, str] = {}  # all served (`FX_FLOWS`, `STAGED_FLOWS`)
+_OECD_MONEY: dict[str, str] = {}  # served on 29 Dec 2026 (`STAGED_FLOWS`)
 
 
 def _estat_key(geo_filters: dict[str, str]) -> str:
@@ -237,10 +234,7 @@ _BIS_GAP = {
     "REER": ("RU",),
     "CREDIT": ("RU",),
     "CREDGAP": ("RU",),
-    "SPP": (
-        "RU",
-        "CL",
-    ),
+    "SPP": ("RU",),
     "TCHH": ("RU",),
     "DSRP": ("RU",),
     "GLIUSD": ("RU",),
@@ -248,7 +242,6 @@ _BIS_GAP = {
         "KR",
         "ID",
         "KW",
-        "IL",
     ),
     "IDS": (
         "RU",
@@ -351,26 +344,15 @@ _OECD_FLOWS = {
         "TR": "TUR",
         "ZA": "ZAF",
         "KR": "KOR",
-        "AR": "ARG",
-        "ID": "IDN",
         "RU": "RUS",
-        "SA": "SAU",
         "IS": "ISL",
-        "IL": "ISR",
-        "CL": "CHL",
-        "CO": "COL",
     },
     "trade_balance": {
         "JP": "JPN",
         "CA": "CAN",
         "AU": "AUS",
         "BR": "BRA",
-        "AR": "ARG",
-        "ID": "IDN",
         "RU": "RUS",
-        "SA": "SAU",
-        "CL": "CHL",
-        "CO": "COL",
     },
 }
 
@@ -673,8 +655,8 @@ CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
 # (`docs/licence-register.md`), so none of these is served until the IMF has answered.
 _IMF_NAME = "IMF.STA"
 _IMF_UNEMPLOYMENT = {"RUS": "M"}  # New Zealand is served by Stats NZ
-_IMF_REAL_GDP = ("AUS", "ARG", "IDN", "CHL")
-_IMF_POLICY_RATE = ("QAT", "ARM", "AZE", "BLR", "MDA", "GHA")
+_IMF_REAL_GDP = ("AUS", "ARG")
+_IMF_POLICY_RATE = ("ARM", "AZE", "BLR", "MDA", "GHA")
 _IMF_CPI = ("KWT",)  # latest month July 2026: staged to watch it catch up
 
 
@@ -765,40 +747,11 @@ CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
 # Eurostat's quarterly labour cost index, the nearest equivalent of the US Employment Cost Index
 # (probe of 12 Dec 2026). Total hourly labour cost (compensation plus taxes minus subsidies),
 # industry, construction and services, seasonally and calendar adjusted, index 2020=100: current
-# to 2026 Q2 for these 29 economies. The euro area waits on its own candidate. Staged only: the
+# to 2026 Q2 for 29 economies. All but Malta are served since 29 Dec 2026 (`ESTAT_LCI_*`); Malta
+# has 22 missing quarters. Staged only: the
 # definitions differ in one respect (the Eurostat total includes taxes less subsidies, the US
 # index does not) and a reviewed pull request must verify eligibility (rules 12, 26 and 34).
-_ESTAT_LCI = [
-    "AT",
-    "BG",
-    "CY",
-    "CZ",
-    "DE",
-    "DK",
-    "EE",
-    "ES",
-    "FI",
-    "FR",
-    "GR",
-    "HR",
-    "HU",
-    "IE",
-    "IS",
-    "IT",
-    "LT",
-    "LU",
-    "LV",
-    "MT",
-    "NL",
-    "NO",
-    "PL",
-    "PT",
-    "RO",
-    "RS",
-    "SE",
-    "SI",
-    "SK",
-]
+_ESTAT_LCI: list[str] = []  # all served on 29 Dec 2026
 _LCI_KEY = {"freq": "Q", "s_adj": "SCA", "unit": "I20", "nace_r2": "B-S", "lcstruct": "D1_D4_MD5"}
 LABOUR_COST_CANDIDATES: tuple[Candidate, ...] = tuple(
     Candidate(
@@ -822,4 +775,43 @@ LABOUR_COST_CANDIDATES: tuple[Candidate, ...] = tuple(
     for iso2 in _ESTAT_LCI
 )
 CANDIDATES = (*CANDIDATES, *LABOUR_COST_CANDIDATES)
+CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
+
+
+# The producers' own goods trade volumes, read on 29 Dec 2026, for eight economies whose pair the
+# WTO also publishes (`wto_ids.py`). Each is monthly, or the producer behind the WTO's figure, and
+# Eurostat publishes no volume index for Norway, so the measures of rule 38 decide. Findings: the
+# assumptions register.
+# economy -> (source, dataset, export key, import key, months in a period, units, adjustment)
+_ADJUSTED, _NOT_ADJUSTED = "Seasonally Adjusted", "Not Seasonally Adjusted"
+_ONS_TRADE = "economy/grossdomesticproductgdp/timeseries"
+_TRADE_VOLUMES: dict[
+    str, tuple[str, str, str, str, int, str, str]
+] = {}  # all eight served on 29 Dec 2026
+
+TRADE_VOLUME_CANDIDATES: tuple[Candidate, ...] = tuple(
+    Candidate(
+        id=f"{PREFIX}{source.upper()}_{flow}_VOLUME_{iso3}",
+        country=ECONOMIES[iso3][0],
+        concept=f"goods_{flow.lower()}_volume",
+        source=source,
+        producer="original",
+        area=iso3,
+        serves="",  # the pair is a gap: the WTO's copy is not served either
+        flow=dataset,
+        key=key,
+        months=months,
+        title=f"Goods {flow.lower()}s, volume, {ECONOMIES[iso3][0]}",
+        units=units,
+        adjustment=adjustment,
+        dimension="external",
+        cycle="coincident",
+        frequency="Monthly" if months == 1 else "Quarterly",
+    )
+    for iso3, (source, dataset, exports, imports, months, units, adjustment) in (
+        _TRADE_VOLUMES.items()
+    )
+    for flow, key in (("EXPORT", exports), ("IMPORT", imports))
+)
+CANDIDATES = (*CANDIDATES, *TRADE_VOLUME_CANDIDATES)
 CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}

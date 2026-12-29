@@ -40,6 +40,7 @@ import {
   selectionCounter,
   toCsv
 } from '../lib/studio';
+import { DisclaimerBox } from './disclaimers';
 
 type Mode = 'countries' | 'indicators';
 
@@ -559,6 +560,13 @@ function Controls({ catalog, countries }: { catalog: StudioCatalog; countries: S
               </div>
             </CardHeader>
             <CardContent className='space-y-4'>
+              <DisclaimerBox
+                series={data.series.map((s) => ({
+                  id: s.seriesId,
+                  label: s.label,
+                  disclaimers: s.disclaimers
+                }))}
+              />
               <StudioChart result={data} host={host} />
               <SeriesTable result={data} />
             </CardContent>

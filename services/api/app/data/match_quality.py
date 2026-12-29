@@ -17,10 +17,11 @@ listed is DIRECT, so every entry below is a decision with a reason.
 from dataclasses import dataclass
 from typing import Literal
 
+from app.data.gap_ids import HICP_GEO, LABOUR_COST_ECONOMIES
 from app.data.imf_outlook_ids import OUTLOOK_DIFFERS, OUTLOOK_HISTORY
 from app.data.public_finance_notes import DIFFERS, HISTORY
 from app.data.stand_ins import STAND_INS
-from app.data.wto_ids import WTO_SERIES
+from app.data.wto_ids import ESTIMATED, WTO_SERIES
 
 MatchQuality = Literal["DIRECT", "CLOSE_PROXY", "WEAK_PROXY", "GAP"]
 MATCH_ORDER: tuple[MatchQuality, ...] = ("DIRECT", "CLOSE_PROXY", "WEAK_PROXY", "GAP")
@@ -414,7 +415,12 @@ HISTORY_NOTES: dict[str, str] = {
         "combined borrowing line) and added the combined debt matrices only in the 2020-21 "
         "release; adding the two lines would be a derived series (rule 16). Borrowing (to "
         "2016-17) and the matrix (from 2020-21) cover the same instruments; no year overlaps, "
-        "so that is an assumption."
+        "so that is an assumption. For the missing years see the debt securities series "
+        "(ABS_GFS_DEBT_SECURITIES)."
+    ),
+    "ABS_GFS_DEBT_SECURITIES": (
+        "Starts June 2009 (2008-09), the first year of this line: the 2017-18 release introduced "
+        "it and went back ten years. Before then only the combined borrowing line exists."
     ),
     "ABS_GFS_NET_DEBT_GDP": (
         "Starts in 2020-21: the ABS first published net debt as a percentage of GDP (debt "
@@ -1575,15 +1581,31 @@ MATCHES["NBU_BUSINESS_OUTLOOK"] = _close(
     "All sectors, the next 12 months; the shared series is manufacturing."
 )
 
+_WTO_VOLUME_START = (
+    "Starts 2005 Q1, the first quarter in the WTO's quarterly volume table. Open: quarterly "
+    "volumes before 2005 were not searched for at other producers."
+)
 _WTO_TARIFF_START = (
     "The WTO's yearly averages begin in 2005 or later. Open: tariffs before then were not searched "
     "for elsewhere. A missing year is one for which the WTO shows no average; members notify their "
     "tariffs, and the WTO says some leave gaps."
 )
-HISTORY_NOTES.update({w.id: _WTO_TARIFF_START for w in WTO_SERIES})
+HISTORY_NOTES.update(
+    {
+        w.id: _WTO_VOLUME_START if w.indicator.frequency == "Quarterly" else _WTO_TARIFF_START
+        for w in WTO_SERIES
+    }
+)
 HISTORY_NOTES["WTO_TARIFF_GBR"] = (
     "Starts 2021, the first year of the United Kingdom's own tariff; before that it applied the "
     "European Union's."
+)
+MATCHES.update(
+    {
+        w.id: _close("Every quarter is the WTO's own estimate, not a national statistic.")
+        for w in WTO_SERIES
+        if w.iso3 in ESTIMATED and w.indicator.frequency == "Quarterly"
+    }
 )
 MATCHES["WTO_TARIFF_EMU"] = _close(
     "The European Union's common tariff, which the euro area applies with the other EU members."
@@ -2259,3 +2281,135 @@ MATCHES["OECD_HOURLY_PAY_MEX"] = _weak(
     "growth until June 2022; no cause was read. Not joined to the bank's series."
 )
 PROXY_FOR["OECD_HOURLY_PAY_MEX"] = ("MX", "employment_cost_index")
+
+# Labour cost and other gaps filled on 29 Dec 2026.
+MATCHES.update(
+    {
+        **{
+            f"ESTAT_LCI_{HICP_GEO[iso2]}": _close(
+                "Labour cost per hour worked; the US index holds the mix of jobs fixed."
+            )
+            for iso2 in LABOUR_COST_ECONOMIES
+        },
+        "IMF_POLICY_QAT": _close("As the IMF reports it from the central bank."),
+        "CSD_EXPORT_VOLUME": _close(
+            "Not seasonally adjusted: it falls at the Lunar New Year and jumps after it. Includes "
+            "goods only passing through Hong Kong. Compare with the same month a year before."
+        ),
+        "CSD_IMPORT_VOLUME": _close(
+            "Not seasonally adjusted: it falls at the Lunar New Year and jumps after it. Compare "
+            "with the same month a year before."
+        ),
+    }
+)
+HISTORY_NOTES.update(
+    {
+        **{
+            f"ESTAT_LCI_{HICP_GEO[iso2]}": (
+                "Starts when Eurostat's table does for this economy; its unadjusted figures and "
+                "its version with public services start no earlier than a year before. OPEN: "
+                "national series before then were not read."
+            )
+            for iso2 in LABOUR_COST_ECONOMIES
+        },
+        "ESTAT_LCI_DE": (
+            "Starts 1997 Q1. Germany's statistics office publishes its own index from 1997 Q3 "
+            "only. Eurostat has 1996 for a wider measure with public services, which is not joined."
+        ),
+        "ESTAT_IP_BE": (
+            "Starts January 2000 in Eurostat's table. OPEN: the OECD has yearly changes from 1956, "
+            "not a level, and Belgium's own older index was not read."
+        ),
+        "BIS_SPP_CL": "Starts 2002 Q1, the first quarter the BIS holds for Chile's house prices.",
+        "BIS_CBTA_IL": (
+            "Starts 2001 Q4: the BIS gives zero for the first three quarters of 2001, which are "
+            "not real values and are left out."
+        ),
+        "IMF_RGDP_IDN": (
+            "Starts 2000 Q1 in the IMF's table. The OECD has an index from 1990 that stops in "
+            "2023, in other units; the two were not joined."
+        ),
+        "IMF_RGDP_CHL": "Starts 1996 Q1, as Chile's quarterly accounts do at the IMF and the OECD.",
+        "IMF_POLICY_QAT": "Starts June 2002, the first month the IMF holds. OPEN: no reason read.",
+        **dict.fromkeys(
+            ("ONS_BQKQ", "ONS_BQKO"),
+            "Starts January 1997, the first month of the ONS's monthly volume series. OPEN: its "
+            "older quarterly series were not read.",
+        ),
+        **dict.fromkeys(
+            ("CENSUS_REAL_EXPORTS", "CENSUS_REAL_IMPORTS"),
+            "Starts January 1994, the first month of the Bureau's file. OPEN: earlier real "
+            "figures were not read.",
+        ),
+        **dict.fromkeys(
+            ("DOSM_EXPORT_VOLUME_SA", "DOSM_IMPORT_VOLUME_SA"),
+            "Starts 2005 Q1, the first quarter the WTO holds. Before 2015 the department published "
+            "the volumes by year only (1999 to 2014). OPEN: quarters before 2005 were not found.",
+        ),
+        **dict.fromkeys(
+            ("STATSNZ_EXPORT_VOLUME", "STATSNZ_IMPORT_VOLUME"),
+            "Starts 1990 Q2, the first quarter of the adjusted series in the release.",
+        ),
+    }
+)
+
+MATCHES["INEGI_PPI"] = _close(
+    "Everything produced, exports, oil and services included; the US series is final demand. Not "
+    "seasonally adjusted."
+)
+MATCHES["INEGI_PPI_MANUFACTURING"] = _close("Factories only, their exports included.")
+HISTORY_NOTES.update(
+    {
+        "INEGI_PPI": (
+            "Starts December 2003, the first month of the total with oil and services. OPEN: the "
+            "Bank of Mexico's older index, which stops in June 2011, was not compared."
+        ),
+        **dict.fromkeys(
+            ("INEGI_WHOLESALE_REVENUE", "INEGI_CAR_DEALER_REVENUE"),
+            "Starts January 2008, the first month on the survey's 2018 base. OPEN: earlier bases "
+            "were not read.",
+        ),
+    }
+)
+
+# The last pairs of 29 Dec 2026: waiting OECD series, Singapore, Korea, Chile and Malta.
+HISTORY_NOTES["ESTAT_LCI_MT"] = (
+    "Starts 2002 Q3. Malta's statistics office publishes this index only through Eurostat, which "
+    "marks many of its quarters provisional."
+)
+for _iso3, _note in {
+    "KOR": (
+        "From the WTO, because the Bank of Korea gives its data key only to holders of a Korean "
+        "phone, card or certificate."
+    ),
+    "CHL": (
+        "Exports rise 7% in 2012 Q4 as the WTO publishes it. The World Bank and the IMF show a "
+        "rise of 12%, and Chile's national accounts one of 4.7% after a fall of 4.3%."
+    ),
+}.items():
+    for _flow in ("EXPORT",) if _iso3 == "CHL" else ("EXPORT", "IMPORT"):
+        HISTORY_NOTES[f"WTO_{_flow}_VOLUME_{_iso3}"] += f" {_note}"
+for _part in ("GOODS", "TRADE"):
+    HISTORY_NOTES[f"OECD_{_part}_BALANCE_CHL"] = (
+        "Starts 1991, the first year the IMF holds; its quarters fill the years before the OECD's "
+        "2003. OPEN: 1990 was not found."
+    )
+    HISTORY_NOTES[f"OECD_{_part}_BALANCE_COL"] = (
+        "Starts 1996, the first year the IMF holds; its quarters fill the years before the OECD's "
+        "2000. OPEN: 1990 to 1995 were not found."
+    )
+    HISTORY_NOTES[f"OECD_{_part}_BALANCE_IDN"] = (
+        "Starts 2004, the OECD's first year. The IMF has older quarters, but 17 shared quarters "
+        "differ, so they were not joined."
+    )
+    HISTORY_NOTES[f"OECD_{_part}_BALANCE_SAU"] = (
+        "Starts 2006, the OECD's first year. OPEN: no older quarterly figures were found."
+    )
+    HISTORY_NOTES[f"OECD_{_part}_BALANCE_ARG"] = (
+        "Before 2006 from the IMF, equal to the OECD's in all 82 shared quarters."
+    )
+HISTORY_NOTES["OECD_M3_HUN"] = "Starts December 1990, the OECD's first month. OPEN: no reason read."
+HISTORY_NOTES["OECD_IP_CHL"] = "Starts April 1991, the OECD's first month. OPEN: no reason read."
+HISTORY_NOTES["OECD_GOODS_BALANCE_ISR"] = (
+    "Before 1995 from the IMF, equal to the OECD's in the first 60 shared quarters."
+)

@@ -23,16 +23,17 @@ each. A refresh runs its commands with those deferred (`QUFIN_DEFER_RELEASE_CHEC
 finishes with one `check-data` step, so the run still ends with the release check (rule 2).
 """
 
+import hashlib
 import os
 import random
 import re
 import subprocess
 import sys
 import time
-from collections import defaultdict
-from collections.abc import Callable, Iterator, Sequence
+from collections import Counter, defaultdict
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Literal
@@ -44,13 +45,21 @@ from app.connectors.base import URGENT_ENV
 from app.core.config import Settings
 from app.data.candidates import CANDIDATE_BY_ID
 from app.data.macro_catalog import BY_ID
+from app.domain.freshness import Freshness
 from app.jobs.check_data import LAG_WINDOW, check_positioning, macro_status
 from app.jobs.ingest_staged import STAGED, staging_due
 from app.schemas.admin import JobStep
 from app.stores.db import as_utc
 from app.stores.held_loads import beat
-from app.stores.jobs import FAILED, SUCCEEDED, AttemptStore, BlockStore, JobStore
-from app.stores.macro import MacroStore
+from app.stores.jobs import (
+    FAILED,
+    SUCCEEDED,
+    AttemptStore,
+    BlockStore,
+    JobStore,
+    RefreshAttemptRow,
+)
+from app.stores.macro import MacroStore, SeriesSummary
 from app.stores.taxonomy import EconomicEventRow
 
 JOB = "refresh"
@@ -61,6 +70,8 @@ WATCHER = "refresh-watch"
 CHECK_COMMAND = "check-data"
 STAGING_COMMAND = "ingest-staged"
 DEFER_ENV = "QUFIN_DEFER_RELEASE_CHECK"
+COUNT_ENV = "QUFIN_COUNT_REQUESTS"  # the command ends by saying how many requests it sent
+REQUESTS_LINE = "requests sent:"
 API_DIR = Path(__file__).resolve().parents[2]
 LOCK_FILE = API_DIR / ".refresh.lock"  # one refresh at a time; tests point it elsewhere
 CHUNK = 100  # series ids per command: a command line has a length limit
@@ -89,6 +100,11 @@ SOURCE_COMMAND: dict[str, str] = {
     "scb": "ingest-scb",
     "boj": "ingest-boj",
     "banxico": "ingest-banxico",
+    "boj_trade": "ingest-trade-volumes",
+    "census_trade": "ingest-trade-volumes",
+    "dosm": "ingest-trade-volumes",
+    "ssb": "ingest-trade-volumes",
+    "inegi": "ingest-inegi",
     "boc": "ingest-boc",
     "abs": "ingest-abs",
     "rba": "ingest-rba",
@@ -116,6 +132,7 @@ KEY_SETTING = {
     "estat": "japan_e_stat_api_key",
     "wto": "wto_api_key",
     "banxico": "banco_de_mexico_api_key",
+    "inegi": "inegi_api_key",
 }
 
 StepOutcome = Literal["ok", "overdue", "failed", "degraded"]
@@ -140,6 +157,7 @@ class Step:
 class StepResult:
     status: StepOutcome
     detail: str
+    requests: dict[str, int] | None = None  # sent, by supplier; None: not known
 
 
 Executor = Callable[[Step, int], StepResult]
@@ -160,6 +178,13 @@ OVERDUE_GAP = timedelta(hours=24)
 # it, then the series is asked every 2 minutes for 30 minutes; after that the tiers above apply.
 RELEASE_WINDOW, RELEASE_GAP = timedelta(minutes=30), timedelta(minutes=2)
 WATCH_TICK = timedelta(minutes=15)  # the longest `refresh --watch` sleeps
+
+
+def series_list_version() -> str:
+    """A short mark of the series and sources this process knows. The watcher leaves it with its
+    heartbeat: one started before a series was added does not ask for it until it is restarted."""
+    known = "\n".join(f"{i} {entry.source}" for i, entry in sorted(BY_ID.items()))
+    return hashlib.sha256(known.encode()).hexdigest()[:12]
 
 
 def upcoming_releases(session: Session, now: datetime) -> dict[str, datetime]:
@@ -199,6 +224,69 @@ def backoff_gap(since_first_attempt: timedelta, overdue: bool) -> timedelta:
     return MID_GAP if since_first_attempt < MID_WINDOW else LATE_GAP
 
 
+@dataclass(frozen=True)
+class Ask:
+    """When the scheduler asks for a series next, and why."""
+
+    at: datetime | None  # None: no date known, or never automatically
+    due: bool  # now
+    arrived: bool  # its release has arrived or passed: the button asks for it
+    why: Literal["release", "scheduled", "retry", "overdue", "held"]
+
+
+def next_ask(
+    fresh: Freshness,
+    tried: RefreshAttemptRow | None,
+    last_period: date | None,
+    today: date,
+    now: datetime,
+) -> Ask:
+    """The date-only timetable of one series: `plan` runs what is due, and the Data health page
+    shows the rest, so the two cannot differ."""
+    if fresh.usable and not (fresh.next_due is not None and fresh.next_due <= today):
+        day = fresh.next_due
+        at = datetime(day.year, day.month, day.day, tzinfo=UTC) if day else None
+        return Ask(at, due=False, arrived=False, why="scheduled")
+    if fresh.status in ("discontinued", "review"):
+        return Ask(None, due=False, arrived=True, why="held")
+    overdue = fresh.status == "overdue"
+    at = now
+    if tried is not None and tried.episode == (last_period.isoformat() if last_period else ""):
+        first, last = as_utc(tried.first_attempt_at), as_utc(tried.last_attempt_at)
+        at = max(now, last + backoff_gap(now - first, overdue))
+    return Ask(at, due=at <= now, arrived=True, why="overdue" if overdue else "retry")
+
+
+def release_ask(moment: datetime, tried: RefreshAttemptRow | None, now: datetime) -> Ask:
+    """The timetable at a known release minute: nothing before it, then every `RELEASE_GAP`."""
+    if now < moment:
+        return Ask(moment, due=False, arrived=False, why="release")
+    at = now if tried is None else max(now, as_utc(tried.last_attempt_at) + RELEASE_GAP)
+    return Ask(at, due=at <= now, arrived=True, why="release")
+
+
+def series_asks(
+    session: Session,
+    today: date,
+    now: datetime,
+    attempts: Mapping[str, RefreshAttemptRow],
+    moments: Mapping[str, datetime],
+) -> Iterator[tuple[SeriesSummary, Ask]]:
+    """Every served series with its next ask."""
+    store = MacroStore(session)
+    releases = store.first_releases(today - LAG_WINDOW)
+    for s in store.list_series():
+        if s.meta.id not in BY_ID:
+            continue
+        tried = attempts.get(s.meta.id)
+        moment = moments.get(s.meta.id)
+        if moment is not None:
+            yield s, release_ask(moment, tried, now)
+            continue
+        fresh = macro_status(s.meta, s.last_period, releases.get(s.meta.id, {}), today).freshness
+        yield s, next_ask(fresh, tried, s.last_period, today, now)
+
+
 def plan(
     session: Session,
     settings: Settings,
@@ -213,38 +301,16 @@ def plan(
     release moment is left alone until it, then asked every `RELEASE_GAP` for `RELEASE_WINDOW`."""
     now = now or datetime.now(UTC)
     store = MacroStore(session)
-    releases = store.first_releases(today - LAG_WINDOW)
     attempts = AttemptStore(session).all()
     moments = {} if force else upcoming_releases(session, now)
     blocked = BlockStore(session).all()  # rule 28: not even the button calls a blocked supplier
     due: dict[str, list[str]] = defaultdict(list)
-    for s in store.list_series():
-        if s.meta.id not in BY_ID:
-            continue
-        moment = moments.get(s.meta.id)
-        if moment is not None:
-            if now < moment:
-                continue  # published at a known moment, not yet: no request (rule 28)
-            tried = attempts.get(s.meta.id)
-            if tried is None or now - as_utc(tried.last_attempt_at) >= RELEASE_GAP:
-                due[s.meta.source].append(s.meta.id)
-            continue
-        fresh = macro_status(s.meta, s.last_period, releases.get(s.meta.id, {}), today).freshness
-        if fresh.usable and not (fresh.next_due is not None and fresh.next_due <= today):
-            continue
-        if not force:
-            if fresh.status in ("discontinued", "review"):
-                continue
-            tried = attempts.get(s.meta.id)
-            episode = s.last_period.isoformat() if s.last_period else ""
-            if tried is not None and tried.episode == episode:
-                first, last = as_utc(tried.first_attempt_at), as_utc(tried.last_attempt_at)
-                gap = backoff_gap(now - first, fresh.status == "overdue")
-                if now - last < gap:
-                    continue
-        due[s.meta.source].append(s.meta.id)
-    if positions := due_positions(session, today, attempts, now, force):
-        due["cftc"] = positions
+    for s, ask in series_asks(session, today, now, attempts, moments):
+        if ask.arrived if force else ask.due:
+            due[s.meta.source].append(s.meta.id)
+    for market, ask in position_asks(session, today, attempts, now):
+        if ask.arrived if force else ask.due:
+            due["cftc"].append(market)
     steps: list[Step] = []
     known = [s for s in SOURCE_COMMAND if s in due]
     for source in [*known, *sorted(set(due) - set(SOURCE_COMMAND))]:
@@ -261,35 +327,33 @@ def plan(
             skip = f"no {source.upper()} API key configured"
         for i in range(0, len(ids), CHUNK):
             steps.append(Step(command or "-", source, tuple(ids[i : i + CHUNK]), skip))
-    if staging_due(session, today):
-        steps.append(Step(STAGING_COMMAND, "staging", ()))
-    elif not force:
-        raced = staged_at_release(session, store, moments, attempts, blocked, now)
-        if raced:
-            steps.append(Step(STAGING_COMMAND, "staging", tuple(raced)))
+    # Once a day each, the button included; `moments` is empty for the button, so it races nothing.
+    asked = {i: row.last_attempt_at for i, row in attempts.items()}
+    staged = set(staging_due(session, today, asked=asked, blocked=blocked))
+    staged |= set(staged_at_release(session, store, moments, attempts, blocked, now))
+    if staged:
+        steps.append(Step(STAGING_COMMAND, "staging", tuple(sorted(staged))))
     if any(step.skip_reason is None for step in steps):
         steps.append(Step(CHECK_COMMAND, "release check", ()))
     return steps
 
 
-def due_positions(
-    session: Session, today: date, attempts: dict, now: datetime, force: bool
-) -> list[str]:
-    """The markets whose CFTC positioning report is due. They are not in the macro store, so
-    the plan above does not see them; asked every 3 hours once due, once a day when overdue."""
-    due: list[str] = []
+def position_asks(
+    session: Session, today: date, attempts: Mapping[str, RefreshAttemptRow], now: datetime
+) -> Iterator[tuple[str, Ask]]:
+    """The markets of the CFTC positioning report. They are not in the macro store, so
+    `series_asks` does not see them; asked every 3 hours once due, once a day when overdue."""
     for check in check_positioning(session, today):
-        fresh = check.status.freshness
         if check.last_period is None:  # never loaded: the first load is made by hand
             continue
-        if fresh.usable and not (fresh.next_due is not None and fresh.next_due <= today):
-            continue
+        fresh = check.status.freshness
+        ask = next_ask(fresh, None, check.last_period, today, now)
         tried = attempts.get(check.id)
-        gap = OVERDUE_GAP if fresh.status == "overdue" else LATE_GAP
-        if not force and tried is not None and now - as_utc(tried.last_attempt_at) < gap:
-            continue
-        due.append(check.id)
-    return sorted(due)
+        if ask.arrived:
+            gap = OVERDUE_GAP if fresh.status == "overdue" else LATE_GAP
+            at = now if tried is None else max(now, as_utc(tried.last_attempt_at) + gap)
+            ask = Ask(at, due=at <= now, arrived=True, why=ask.why)
+        yield check.id, ask
 
 
 def staged_at_release(
@@ -394,6 +458,19 @@ def single_instance(path: Path, stale_after: float) -> Iterator[bool]:
             path.unlink(missing_ok=True)
 
 
+def format_requests(sent: Mapping[str, int]) -> str:
+    """The last line of a command the refresh ran: requests sent, by supplier."""
+    return f"{REQUESTS_LINE} " + (" ".join(f"{s}={n}" for s, n in sorted(sent.items())) or "none")
+
+
+def _requests_sent(lines: Sequence[str]) -> dict[str, int] | None:
+    for line in reversed(lines):
+        if line.startswith(REQUESTS_LINE):
+            pairs = [p.rpartition("=") for p in line.removeprefix(REQUESTS_LINE).split()]
+            return {source: int(n) for source, _, n in pairs if source}
+    return None
+
+
 def subprocess_executor(step: Step, timeout: int) -> StepResult:
     """Run one ingest command. Exit 1 with a release report is a finished run that found series
     still overdue (the source has not published); anything else non-zero is a failure."""
@@ -403,7 +480,9 @@ def subprocess_executor(step: Step, timeout: int) -> StepResult:
     cmd = [sys.executable, "-m", "app.cli", step.command, *ids]
     ingest = step.command not in (CHECK_COMMAND, STAGING_COMMAND)
     # A scheduled step catches releases: time-critical, so it may use a source's reserved requests.
-    env = {**os.environ, DEFER_ENV: "1", URGENT_ENV: "1"} if ingest else dict(os.environ)
+    env = {**os.environ, COUNT_ENV: "1"}
+    if ingest:
+        env |= {DEFER_ENV: "1", URGENT_ENV: "1"}
     try:
         done = subprocess.run(  # noqa: S603 - fixed argv, ids come from the catalog
             cmd, capture_output=True, text=True, timeout=timeout, cwd=API_DIR, env=env, check=False
@@ -411,10 +490,16 @@ def subprocess_executor(step: Step, timeout: int) -> StepResult:
     except subprocess.TimeoutExpired:
         return StepResult("failed", f"timed out after {timeout} s")
     lines = [ln for ln in (done.stdout + "\n" + done.stderr).splitlines() if ln.strip()]
+    sent = _requests_sent(lines)
+    lines = [ln for ln in lines if not ln.startswith(REQUESTS_LINE)]
+    return replace(_read_result(step, done.returncode, lines, ingest), requests=sent)
+
+
+def _read_result(step: Step, code: int, lines: Sequence[str], ingest: bool) -> StepResult:
     if step.command == STAGING_COMMAND:
         summary = next((ln for ln in reversed(lines) if ln.startswith("staged:")), "")
         # Staged series are measured, not relied on: a failure is reported, never failing the run.
-        return StepResult("ok" if done.returncode == 0 else "overdue", summary[:300])
+        return StepResult("ok" if code == 0 else "overdue", summary[:300])
     if ingest:
         failed = [ln for ln in lines if "FAILED" in ln]
         deferred = [ln for ln in lines if "DEFERRED" in ln]  # the supplier's budget (rule 35)
@@ -424,18 +509,18 @@ def subprocess_executor(step: Step, timeout: int) -> StepResult:
             detail += f"; {len(deferred)} left for the next run (request budget spent)"
         for note in (ln for ln in lines if ln.startswith("NOTE: ")):
             detail += f"; {note.removeprefix('NOTE: ')}"
-        if done.returncode == 0:
+        if code == 0:
             return StepResult("ok", detail)
         detail += f"; {failed[0][:150]}" if failed else ""
         return StepResult("failed", detail if failed else " | ".join(lines[-3:])[:300])
     report = next((ln for ln in reversed(lines) if "on schedule" in ln), "")
-    if done.returncode == 0:
+    if code == 0:
         return StepResult("ok", report[:300])
-    if done.returncode == 1 and report:
+    if code == 1 and report:
         return StepResult(
             "overdue", report[:300]
         )  # some series are overdue: the sources have not published
-    return StepResult("failed", " | ".join(lines[-3:])[:300] or f"exit {done.returncode}")
+    return StepResult("failed", " | ".join(lines[-3:])[:300] or f"exit {code}")
 
 
 def summarize_steps(steps: Sequence[Step]) -> list[JobStep]:
@@ -500,8 +585,20 @@ def execute(
                 jobs.set_steps(run_id, progress)
 
             def attempt(i: int) -> StepResult:
+                began = progress[i].started_at or datetime.now(UTC)
+                progress[i] = progress[i].model_copy(update={"started_at": began})
                 put(i, "running")
                 result = executor(steps[i], step_timeout)
+                before = progress[i].requests
+                sent = result.requests
+                if before and sent is not None:  # a retry adds to what the first try sent
+                    sent = dict(Counter(before) + Counter(sent))
+                progress[i] = progress[i].model_copy(
+                    update={
+                        "finished_at": datetime.now(UTC),
+                        "requests": before if sent is None else sent,
+                    }
+                )
                 put(i, result.status, result.detail)
                 return result
 

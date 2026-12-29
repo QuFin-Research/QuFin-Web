@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import type { Timing } from '../../api/types';
 import { heldShare, TIMING_LABEL, type Tally } from '../../lib/coverage';
 
-export const TABS = ['overview', 'missing', 'history', 'overdue', 'sources'] as const;
+export const TABS = ['overview', 'timetable', 'missing', 'history', 'overdue', 'sources'] as const;
 export type TabId = (typeof TABS)[number];
 
 /** What is chosen on the page lives in the address, so a view can be reloaded or shared. */

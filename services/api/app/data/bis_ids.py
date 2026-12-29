@@ -326,6 +326,7 @@ _CBTA_AREAS = (
     "HU",
     "IE",
     "IN",
+    "IL",
     "IT",
     "JP",
     "LT",
@@ -1043,6 +1044,7 @@ BATCH_A: dict[str, tuple[str, ...]] = {
         "CO",
     ),
     "SPP": (
+        "CL",
         "IL",
         "MY",
         "CO",

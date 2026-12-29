@@ -10,8 +10,9 @@ import { Progress } from '@/components/ui/progress';
 import { Spinner } from '@/components/ui/spinner';
 import type { Role } from '@/features/auth/api/types';
 import { adminMutations, adminQueries } from '../../api/queries';
-import type { AdminStatus, JobRun, StepStatus } from '../../api/types';
+import type { AdminStatus, JobRun, RefreshTimetable, StepStatus } from '../../api/types';
 import { formatAgo, refreshButton, scorecardBadge, stepProgress } from '../../lib/admin-status';
+import { lastRunLine, nextLookLine } from '../../lib/timetable';
 
 const STEP_TONE: Record<StepStatus, 'secondary' | 'outline' | 'destructive'> = {
   pending: 'outline',
@@ -45,7 +46,17 @@ function Steps({ run }: { run: JobRun }) {
 }
 
 /** Stays at the top while the page scrolls: how fresh the data is, and the button to refresh it. */
-export function RefreshBar({ status, role }: { status: AdminStatus; role: Role | undefined }) {
+export function RefreshBar({
+  status,
+  role,
+  timetable,
+  onOpenTimetable
+}: {
+  status: AdminStatus;
+  role: Role | undefined;
+  timetable: RefreshTimetable | undefined;
+  onOpenTimetable: () => void;
+}) {
   const queryClient = useQueryClient();
   const refresh = useMutation({
     ...adminMutations.refresh(),
@@ -85,6 +96,20 @@ export function RefreshBar({ status, role }: { status: AdminStatus; role: Role |
               </CollapsibleTrigger>
             ) : null}
           </div>
+          {timetable ? (
+            <div className='text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2 text-xs'>
+              <span>
+                {nextLookLine(timetable)} {lastRunLine(timetable)}
+              </span>
+              <button
+                type='button'
+                onClick={onOpenTimetable}
+                className='hover:text-foreground underline underline-offset-4'
+              >
+                Timetable
+              </button>
+            </div>
+          ) : null}
         </div>
         <div className='flex flex-wrap items-center gap-3'>
           {button.hint && !busy ? (

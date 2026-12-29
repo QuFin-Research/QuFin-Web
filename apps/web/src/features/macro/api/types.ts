@@ -13,6 +13,12 @@ export type UnitKind =
   | 'other'
   | 'unknown';
 
+/** One known issue of a series, shown before any use of it (rule 46) */
+export type SeriesDisclaimer = {
+  kind: 'missing' | 'calculated' | 'merged' | 'break' | 'match' | 'history';
+  text: string;
+};
+
 export type MacroSeries = {
   id: string;
   /** Human-readable name shown to users, shared across countries */
@@ -46,6 +52,8 @@ export type MacroSeries = {
   credit: string;
   /** The publisher's data portal */
   creditUrl: string | null;
+  /** What to know before using the series; always shown with it */
+  disclaimers: SeriesDisclaimer[];
   /** Why the series still needs a commercial licence (shown as "License"), else null */
   licencePending: string | null;
   /** The publishing organisation under one spelling, for grouping */
@@ -147,6 +155,7 @@ export type ComparisonRow = {
   storedAs: string;
   usable: boolean;
   statusNote: string;
+  disclaimers: SeriesDisclaimer[];
   history: ComparisonPoint[];
 };
 
@@ -204,6 +213,7 @@ export type StudioSeries = {
   lastVintage: string | null;
   usable: boolean;
   statusNote: string;
+  disclaimers: SeriesDisclaimer[];
   nativeCurrency?: string | null;
   displayCurrency?: string | null;
   points: {

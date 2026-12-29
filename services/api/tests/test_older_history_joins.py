@@ -14,7 +14,7 @@ from app.data.contract_records import BREAKS, EURO_ENTRY, base_year_breaks
 from app.data.gap_ids import EUROSTAT_BY_ID
 from app.data.h41_history import RELEASES
 from app.data.licences import licence_reason
-from app.data.oecd_bop_archive import JOINS, OLDER_QUARTERS
+from app.data.oecd_bop_archive import IMF_JOINS, JOINS, OLDER_QUARTERS
 from app.data.producer_price_archive import JOINS as PPI_JOINS
 from app.data.producer_price_archive import OLDER_MONTHS
 from app.domain.changes import change_measures
@@ -133,12 +133,15 @@ def test_the_feds_weeks_before_fred_are_complete_and_dated_by_their_release():
 
 
 def test_the_oecd_archive_covers_every_quarter_to_each_join():
-    assert set(OLDER_QUARTERS) == set(JOINS)
+    joins = JOINS | IMF_JOINS
+    starts = {"CHL": 1991, "COL": 1996}  # the IMF's first year for them; 1990 for the others
+    assert set(OLDER_QUARTERS) == set(joins)
     for series_id, quarters in OLDER_QUARTERS.items():
-        joined, equal = JOINS[series_id]
+        joined, equal = joins[series_id]
+        first = starts.get(series_id[-3:], 1990)
         periods = [p for p, _ in quarters]
-        assert periods[0] == date(1990, 1, 1) and equal >= 24
-        assert len(periods) == (joined.year - 1990) * 4 == len(set(periods))
+        assert periods[0] == date(first, 1, 1) and equal >= 24
+        assert len(periods) == (joined.year - first) * 4 == len(set(periods))
         assert max(periods) < joined
 
 

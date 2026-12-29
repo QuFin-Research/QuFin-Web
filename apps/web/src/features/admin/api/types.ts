@@ -123,6 +123,10 @@ export type JobStep = {
   series: number;
   status: StepStatus;
   detail: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+  /** Requests sent, by supplier; null when it was not recorded. */
+  requests: Record<string, number> | null;
 };
 
 export type JobStatus = 'running' | 'succeeded' | 'failed' | 'interrupted';
@@ -162,4 +166,79 @@ export type AdminStatus = {
   running: boolean;
   nextRefreshAllowedAt: string | null;
   alerts: OpsAlert[];
+};
+
+/** The numbers the refresh itself runs on; the page writes none of its own. */
+export type RefreshPolicy = {
+  lookEveryMinutes: number;
+  /** At a known release minute. */
+  releaseEveryMinutes: number;
+  releaseForMinutes: number;
+  /** How often a due series is asked, until so many hours after it was first asked. */
+  tiers: { untilHours: number | null; everyMinutes: number }[];
+  overdueEveryHours: number;
+  retryWaitsSeconds: number[];
+  retryJitterPct: number;
+  buttonWaitSeconds: number;
+  stepTimeoutSeconds: number;
+};
+
+export type SourceTimetable = {
+  source: string;
+  series: number;
+  state: 'ready' | 'blocked' | 'no_key' | 'no_command';
+  stateReason: string;
+  nextAskAt: string | null;
+  /** False: only the (UTC) day is known. */
+  nextAskExact: boolean;
+  atNextLook: number;
+  /** Series whose next ask falls on each UTC day, from `today`. */
+  nextDays: number[];
+  overdue: number;
+  held: number;
+  lastContactAt: string | null;
+  lastContactExact: boolean;
+  lastContactRequests: number | null;
+  lastLoadedAt: string | null;
+};
+
+export type ContactOutcome = 'contacted' | 'not_contacted' | 'skipped' | 'unknown';
+
+export type RunSource = {
+  source: string;
+  outcome: ContactOutcome;
+  series: number;
+  requests: number | null;
+  detail: string;
+};
+
+export type RunContacts = {
+  id: string;
+  startedAt: string;
+  finishedAt: string | null;
+  requestedBy: string;
+  status: JobStatus;
+  sources: RunSource[];
+};
+
+export type RefreshTimetable = {
+  data: 'live';
+  generatedAt: string;
+  today: string;
+  state: 'running' | 'waiting' | 'late' | 'never';
+  lastLookAt: string | null;
+  nextLookAt: string | null;
+  /** The running scheduler started before the series list changed. */
+  schedulerOutdated: boolean;
+  policy: RefreshPolicy;
+  sources: SourceTimetable[];
+  staging: {
+    candidates: number;
+    loadedToday: number;
+    /** Neither loaded nor asked yet today. */
+    toAsk: number;
+    notLoaded: Record<string, number>;
+  };
+  runs: RunContacts[];
+  runsReadSince: string | null;
 };

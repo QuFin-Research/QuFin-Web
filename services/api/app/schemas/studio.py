@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import Field
 
 from app.schemas.base import ORIGIN_DESCRIPTION, ApiModel, DataOrigin
+from app.schemas.disclaimer import SeriesDisclaimer
 
 Metric = Literal["actual", "poc"]
 
@@ -48,6 +49,10 @@ class StudioSeries(ApiModel):
     )
     usable: bool
     status_note: str
+    disclaimers: list[SeriesDisclaimer] = Field(
+        default_factory=list,
+        description="What to know before using the series (rule 46); show it with the series",
+    )
     points: list[StudioPoint]
 
 

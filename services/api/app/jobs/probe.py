@@ -8,6 +8,7 @@ nothing. A source with no probe here cannot be used for a new series until one i
 from dataclasses import dataclass
 from datetime import date
 
+from app.connectors.abs_gfs import GfsClient
 from app.connectors.banxico import BanxicoClient
 from app.connectors.bcb import BcbClient
 from app.connectors.bis import BisClient
@@ -24,6 +25,7 @@ from app.connectors.fred import FredClient
 from app.connectors.fso import FsoClient
 from app.connectors.hkma import HkmaClient
 from app.connectors.imf import ImfClient
+from app.connectors.inegi import InegiClient
 from app.connectors.mof import MofClient
 from app.connectors.nbs import NbsClient
 from app.connectors.nbu import NbuClient
@@ -37,6 +39,7 @@ from app.connectors.snb import SnbClient
 from app.connectors.statcan import StatcanClient
 from app.connectors.statsnz import StatsNzClient
 from app.connectors.wto import WtoClient
+from app.data.au_ids import ABS_BY_ID
 from app.data.banxico_ids import BANXICO_BY_ID
 from app.data.bis_ids import BIS_SERIES, MEASURES
 from app.data.boc_ids import BOC_BY_ID
@@ -56,6 +59,7 @@ from app.data.gap_ids import (
 )
 from app.data.hk_ids import HK_BY_ID
 from app.data.imf_flow_ids import IMF_FLOW_BY_ID
+from app.data.inegi_ids import INEGI_BY_ID
 from app.data.macro_catalog import OECD_SERIES
 from app.data.mof_ids import MOF_BY_ID
 from app.data.my_ids import MY_BY_ID
@@ -65,9 +69,11 @@ from app.data.se_ids import SE_BY_ID
 from app.data.sg_ids import SG_BY_ID
 from app.data.snb_ids import SNB_BY_ID
 from app.data.statcan_ids import BOC_EARLIER, EARLIER, STATCAN_BY_ID
+from app.data.trade_volume_ids import TRADE_VOLUME_BY_ID
 from app.data.ua_ids import UA_BY_ID
 from app.data.wto_ids import ECONOMIES, WTO_BY_ID
 from app.domain.intake import DEFAULT_START, missing_periods
+from app.jobs.ingest_au import gfs_observations
 from app.jobs.ingest_eia import energy_observations
 from app.jobs.ingest_eurostat import joined_series
 from app.jobs.ingest_hk import hkma_observations, joined
@@ -81,6 +87,7 @@ from app.jobs.ingest_national import (
 )
 from app.jobs.ingest_nbs import observations as nbs_observations
 from app.jobs.ingest_oecd import indicator_key
+from app.jobs.ingest_trade_volumes import CLIENTS, TradeClient, trade_observations
 from app.jobs.ingest_worldbank import monthly_prices
 from app.jobs.older_history import older_from_fred
 
@@ -100,6 +107,12 @@ PROBE_SOURCES = (
     "mof",
     "boj",
     "banxico",
+    "boj_trade",
+    "census_trade",
+    "dosm",
+    "ssb",
+    "inegi",
+    "abs",
     "nbs",
     "nbu",
     "datagovmy",
@@ -135,6 +148,9 @@ type ProbeClient = (
     | ScbClient
     | BojClient
     | BanxicoClient
+    | TradeClient
+    | InegiClient
+    | GfsClient
     | OecdClient
     | OnsClient
     | PinkSheetClient
@@ -224,6 +240,12 @@ def source_of(series_id: str) -> str | None:
         return "boj"
     if series_id in BANXICO_BY_ID:
         return "banxico"
+    if series_id in TRADE_VOLUME_BY_ID:
+        return TRADE_VOLUME_BY_ID[series_id].source
+    if series_id in INEGI_BY_ID:
+        return "inegi"
+    if series_id in ABS_BY_ID and ABS_BY_ID[series_id].gfs:  # the yearly finance workbooks
+        return "abs"
     if series_id in EUROSTAT_BY_ID:
         return "eurostat"
     if series_id.startswith(
@@ -301,6 +323,16 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
     if isinstance(client, BanxicoClient) and series_id in BANXICO_BY_ID:
         mx = BANXICO_BY_ID[series_id]
         return summarise(client.series(mx.code, _EARLIEST, mx.year_to_date), mx.frequency)
+    if isinstance(client, InegiClient) and series_id in INEGI_BY_ID:
+        inegi = older_from_fred(series_id) + client.series(INEGI_BY_ID[series_id].code, _EARLIEST)
+        return summarise(inegi, "Monthly")
+    if isinstance(client, GfsClient) and series_id in ABS_BY_ID:
+        yearly, _ = gfs_observations(client, ABS_BY_ID[series_id].gfs, date.today())
+        return summarise(yearly, "Annual")
+    if series_id in TRADE_VOLUME_BY_ID:
+        volume = TRADE_VOLUME_BY_ID[series_id]
+        if isinstance(client, CLIENTS[volume.source]):
+            return summarise(trade_observations(client, volume, _EARLIEST), volume.frequency)
     if isinstance(client, BojClient) and series_id in BOJ_BY_ID:
         jp = BOJ_BY_ID[series_id]
         quarterly = jp.frequency == "Quarterly"

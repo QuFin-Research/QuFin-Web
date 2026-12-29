@@ -57,6 +57,11 @@ ORIGINAL_PRODUCERS = frozenset(
         "scb",
         "boj",
         "banxico",
+        "boj_trade",
+        "census_trade",
+        "dosm",
+        "ssb",
+        "inegi",
     }
 )
 

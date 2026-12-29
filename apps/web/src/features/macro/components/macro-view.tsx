@@ -35,6 +35,7 @@ import { cn } from '@/lib/utils';
 import { macroQueries } from '../api/queries';
 import { macroAvailable } from '../api/service';
 import type { BusinessCycle, MacroSeries, MacroSeriesSummary, SeriesChange } from '../api/types';
+import { DisclaimerBadge, DisclaimerBox } from './disclaimers';
 
 type CycleFilter = BusinessCycle | 'all';
 
@@ -431,6 +432,9 @@ export function MacroView() {
                         {s.releaseName ? ` · ${s.releaseName}` : ''}
                       </span>
                     </button>
+                    <div>
+                      <DisclaimerBadge disclaimers={s.disclaimers} />
+                    </div>
                   </TableCell>
                   <TableCell>
                     <Badge variant='outline' className='capitalize'>
@@ -499,8 +503,7 @@ export function MacroView() {
                     </span>{' '}
                   </>
                 ) : null}
-                Latest period released{' '}
-                {selected.timeliness.latestSourceRelease ?? '—'}
+                Latest period released {selected.timeliness.latestSourceRelease ?? '—'}
                 {selected.timeliness.fredDelayDays > 0
                   ? ` by the source, about ${selected.timeliness.latestFredRelease} on FRED`
                   : ''}
@@ -512,6 +515,7 @@ export function MacroView() {
             </CardDescription>
           </CardHeader>
           <CardContent className='flex flex-col gap-4'>
+            <DisclaimerBox series={[selected]} />
             <div className='flex flex-wrap items-end gap-3'>
               <div className='flex flex-col gap-1.5'>
                 <Label>Show</Label>

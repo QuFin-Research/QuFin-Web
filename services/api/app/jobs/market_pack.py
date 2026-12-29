@@ -17,6 +17,7 @@ from app.data.market_views import COMMODITY_VIEWS, CommodityView
 from app.data.positioning_catalog import BY_SYMBOL, GROUPS
 from app.data.price_catalog import PRICE_SERIES
 from app.data.taxonomy import COUNTRIES
+from app.domain.disclaimers import disclaimer_section
 from app.domain.freshness import frequency_code
 from app.domain.harmonize import Aggregation, Obs, aggregate
 from app.domain.positioning import series as positioning_series
@@ -415,7 +416,8 @@ def pair_pack(session: Session, pair: Pair, today: date) -> str:
     if extra:
         out += ["## Parts of the worked-out US yields", "", *value_table(extra), ""]
     out += _closing(lines, missing)
-    return "\n".join(out) + "\n"
+    text = "\n".join(out) + "\n"
+    return text + disclaimer_section(text)
 
 
 # --- a commodity ------------------------------------------------------------------------------
@@ -487,4 +489,5 @@ def commodity_pack(session: Session, view: CommodityView, today: date) -> str:
     if not balance:
         missing.append(f"Supply, demand and stocks of {view.name.lower()}")
     out += _closing([*prices, *balance, *drivers], list(dict.fromkeys(missing)))
-    return "\n".join(out) + "\n"
+    text = "\n".join(out) + "\n"
+    return text + disclaimer_section(text)

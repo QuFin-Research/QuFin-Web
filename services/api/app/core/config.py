@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     wto_api_key: SecretStr | None = None
     # Bank of Mexico. Free token: https://www.banxico.org.mx/SieAPIRest/service/v1/token?locale=en
     banco_de_mexico_api_key: SecretStr | None = None
+    # INEGI (Mexico). Free token: https://www.inegi.org.mx/servicios/api_indicadores.html
+    inegi_api_key: SecretStr | None = None
     eia_base_url: str = "https://api.eia.gov/v2"
     fred_base_url: str = "https://api.stlouisfed.org/fred"
     # Raw zone: every fetched payload kept as received. Unset disables it (tests).
@@ -80,6 +82,7 @@ class Settings(BaseSettings):
         "japan_e_stat_api_key",
         "wto_api_key",
         "banco_de_mexico_api_key",
+        "inegi_api_key",
         mode="before",
     )
     @classmethod

@@ -103,6 +103,7 @@ def test_the_listed_release_days_are_business_days_in_order():
         (date(1991, 3, 15), date(1991, 3, 25)),  # sixth business day
         (date(1995, 8, 1), date(1995, 8, 11)),  # every two weeks: with the next week's report
         (date(2005, 3, 1), date(2005, 3, 4)),
+        (date(2003, 9, 16), date(2003, 9, 23)),  # Hurricane Isabel closed offices 18-19 Sept
         (date(2004, 6, 8), date(2004, 6, 14)),  # federal offices closed on Friday 11 June
         (date(2008, 12, 30), date(2009, 1, 5)),  # CFTC notice of 29 December 2008
         (date(2009, 12, 29), date(2010, 1, 4)),  # CFTC notice of 7 January 2010

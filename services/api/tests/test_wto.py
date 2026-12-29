@@ -15,11 +15,16 @@ from app.data.gap_ids import EUROSTAT_SERIES
 from app.data.licences import licence_reason
 from app.data.match_quality import HISTORY_NOTES, match_of
 from app.data.release_times import release_day
-from app.data.wto_calendar import tariff_release
+from app.data.wto_calendar import tariff_release, volume_release
 from app.data.wto_ids import (
+    ESTIMATED,
     EUROPEAN_UNION,
     NOT_LOADED_TARIFFS,
+    NOT_LOADED_VOLUMES,
+    PRODUCER_VOLUMES,
     TARIFF_ECONOMIES,
+    VOLUME_ECONOMIES,
+    WAITING_VOLUMES,
     WTO_BY_ID,
     WTO_SERIES,
 )
@@ -150,46 +155,63 @@ def test_probing_every_series_of_an_indicator_asks_the_wto_once():
     def handler(request):
         calls.append(request)
         codes = request.url.params["r"].split(",")
-        return httpx.Response(200, json={"Dataset": [row(c, 2006, "A", 3.0) for c in codes]})
+        return httpx.Response(200, json={"Dataset": [row(c, 2005, "Q1", 100.0) for c in codes]})
 
     client = client_for(handler)
-    for iso3 in TARIFF_ECONOMIES:
-        assert probe.source_of(f"WTO_TARIFF_{iso3}") == "wto"
-        got = probe.probe(f"WTO_TARIFF_{iso3}", client)
-        assert (got.first, got.frequency) == (date(2006, 1, 1), "Annual")
+    exports = [s for s in WTO_BY_ID if s.startswith("WTO_EXPORT_VOLUME_")]
+    assert len(exports) == 20
+    for series_id in exports:
+        assert probe.source_of(series_id) == "wto"
+        got = probe.probe(series_id, client)
+        assert (got.first, got.frequency) == (date(2005, 1, 1), "Quarterly")
     assert len(calls) == 1
 
 
 def test_a_release_is_the_last_day_of_the_update_month_and_after_its_period():
+    days = [volume_release(date(2026, m, 1)) for m in (1, 4, 7, 10)]
+    assert days == [date(2026, 6, 30), date(2026, 9, 30), date(2026, 12, 31), date(2027, 4, 30)]
     assert tariff_release(date(2025, 1, 1)) == date(2026, 7, 31)
-    assert release_day("WTO_TARIFF_US", "wto", date(2025, 1, 1)) is None  # not an id
+    assert release_day("WTO_IMPORT_VOLUME_US", "wto", date(2026, 7, 1)) is None  # not an id
+    assert release_day("WTO_IMPORT_VOLUME_IND", "wto", date(2026, 7, 1)) == date(2026, 12, 31)
     assert release_day("WTO_TARIFF_USA", "wto", date(2025, 1, 1)) == date(2026, 7, 31)
 
 
+def test_a_volume_its_producer_publishes_is_not_taken_from_the_wto():
+    volumes = {w.iso3 for w in WTO_SERIES if w.indicator.frequency == "Quarterly"}
+    assert not volumes & (PRODUCER_VOLUMES | WAITING_VOLUMES)
+    assert volumes == set(VOLUME_ECONOMIES) - PRODUCER_VOLUMES - WAITING_VOLUMES
+    assert "WTO_EXPORT_VOLUME_KOR" in WTO_BY_ID  # the Bank of Korea gives no key abroad
+
+
 def test_eurostat_economies_and_unexplained_series_are_not_taken():
+    assert not set(VOLUME_ECONOMIES) & (EU_MEMBERS | {"EMU"} | set(NOT_LOADED_VOLUMES))
     assert not set(TARIFF_ECONOMIES) & (EU_MEMBERS | set(NOT_LOADED_TARIFFS))
     assert WTO_BY_ID["WTO_TARIFF_EMU"].reporter == EUROPEAN_UNION
     held = {(e.concept, e.country) for e in EUROSTAT_SERIES}
     assert not {(w.indicator.concept, w.iso2) for w in WTO_SERIES} & held
 
 
-def test_every_series_shows_its_late_start_and_its_licence():
+def test_every_series_shows_its_late_start_its_licence_and_whether_it_is_an_estimate():
+    assert set(VOLUME_ECONOMIES) >= ESTIMATED
     for w in WTO_SERIES:
         assert w.id in HISTORY_NOTES
         assert "commercial" in (licence_reason(w.id, "World Trade Organization", None) or "")
-        assert match_of(w.id).quality == ("CLOSE_PROXY" if w.iso3 == "EMU" else "DIRECT")
+        if w.indicator.frequency == "Quarterly":
+            expected = "CLOSE_PROXY" if w.iso3 in ESTIMATED else "DIRECT"
+            assert match_of(w.id).quality == expected
 
 
 def test_values_are_stored_as_published_and_a_failed_request_names_every_series(
     db_session, monkeypatch
 ):
     monkeypatch.setattr("app.domain.admission.needs_record", lambda _sid: False)
-    rows = [row("840", y, "A", 3.0 + (y - 2006) / 100) for y in range(2006, 2026)]
+    quarters = [(y, q) for y in range(2005, 2027) for q in (1, 2, 3, 4) if (y, q) <= (2026, 3)]
+    rows = [row("356", y, f"Q{q}", 100.0 + i / 10) for i, (y, q) in enumerate(quarters)]
     [done] = ingest_wto.ingest(
-        client_for(replying(rows)), db_session, ["WTO_TARIFF_USA"], today=date(2026, 12, 29)
+        client_for(replying(rows)), db_session, ["WTO_EXPORT_VOLUME_IND"], today=date(2026, 12, 29)
     )
     assert (done.error, done.rows) == (None, len(rows))
-    stored = MacroStore(db_session).as_of("WTO_TARIFF_USA")
+    stored = MacroStore(db_session).as_of("WTO_EXPORT_VOLUME_IND")
     assert [o.value for o in stored] == [r["Value"] for r in rows]
     broken = client_for(lambda _r: httpx.Response(400, json={"title": "no"}))
     failed = ingest_wto.ingest(broken, db_session, ["WTO_TARIFF_USA", "WTO_TARIFF_JPN", "X"])
