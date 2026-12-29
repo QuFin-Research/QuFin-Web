@@ -44,6 +44,7 @@ _STATCAN = (
 CREDITS: dict[str, Credit] = {
     "International Monetary Fund": Credit("IMF", "https://data.imf.org"),
     "World Bank": Credit("World Bank", "https://data.worldbank.org"),
+    "World Trade Organization": Credit("WTO", "https://stats.wto.org"),
     "Statistics Canada": Credit("StatCan", "https://www150.statcan.gc.ca", _STATCAN),
     "Federal Statistical Office (FSO)": Credit("FSO", "https://www.bfs.admin.ch"),
     "Bank for International Settlements": Credit("BIS", "https://data.bis.org"),

@@ -84,6 +84,7 @@ SOURCE_COMMAND: dict[str, str] = {
     "bundesbank": "ingest-bundesbank",
     "nbs": "ingest-nbs",
     "nbu": "ingest-nbu",
+    "wto": "ingest-wto",
     "datagovmy": "ingest-datagovmy",
     "scb": "ingest-scb",
     "boj": "ingest-boj",
@@ -112,6 +113,7 @@ KEY_SETTING = {
     "bea": "bea_api_key",
     "census": "census_api_key",
     "estat": "japan_e_stat_api_key",
+    "wto": "wto_api_key",
 }
 
 StepOutcome = Literal["ok", "overdue", "failed", "degraded"]

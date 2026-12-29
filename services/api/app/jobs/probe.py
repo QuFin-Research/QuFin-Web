@@ -35,6 +35,7 @@ from app.connectors.singstat import SingStatClient
 from app.connectors.snb import SnbClient
 from app.connectors.statcan import StatcanClient
 from app.connectors.statsnz import StatsNzClient
+from app.connectors.wto import WtoClient
 from app.data.bis_ids import BIS_SERIES, MEASURES
 from app.data.boc_ids import BOC_BY_ID
 from app.data.boe_ids import BOE_BY_ID
@@ -63,6 +64,7 @@ from app.data.sg_ids import SG_BY_ID
 from app.data.snb_ids import SNB_BY_ID
 from app.data.statcan_ids import BOC_EARLIER, EARLIER, STATCAN_BY_ID
 from app.data.ua_ids import UA_BY_ID
+from app.data.wto_ids import ECONOMIES, WTO_BY_ID
 from app.domain.intake import DEFAULT_START, missing_periods
 from app.jobs.ingest_eia import energy_observations
 from app.jobs.ingest_eurostat import joined_series
@@ -108,6 +110,7 @@ PROBE_SOURCES = (
     "statcan",
     "statsnz",
     "worldbank",
+    "wto",
 )
 type ProbeClient = (
     BisClient
@@ -137,6 +140,7 @@ type ProbeClient = (
     | FsoClient
     | StatcanClient
     | StatsNzClient
+    | WtoClient
 )
 _EARLIEST = date(1, 1, 1)
 
@@ -171,6 +175,8 @@ def source_of(series_id: str) -> str | None:
         return "eia"
     if series_id in PRICE_BY_ID:
         return "worldbank"
+    if series_id in WTO_BY_ID:
+        return "wto"
     if series_id in HK_BY_ID:
         return HK_BY_ID[series_id].source
     if series_id in SNB_BY_ID:
@@ -229,6 +235,13 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
         return summarise(energy_observations(client, energy, None, date.today()), energy.frequency)
     if isinstance(client, PinkSheetClient) and series_id in PRICE_BY_ID:
         return summarise(monthly_prices(client, PRICE_BY_ID[series_id]), "Monthly")
+    if isinstance(client, WtoClient) and series_id in WTO_BY_ID:
+        wto = WTO_BY_ID[series_id]
+        # Every economy in one request, which the client keeps for the next series (rule 28). The
+        # WTO is asked for a range of years; its oldest table starts in 1948.
+        reporters = [ECONOMIES[c][1] for c in wto.indicator.economies]
+        by_economy = client.indicator(wto.indicator.code, reporters, date(1948, 1, 1))
+        return summarise(by_economy[wto.reporter], wto.indicator.frequency)
     if isinstance(client, CensTatdClient) and series_id in HK_BY_ID:
         hk = HK_BY_ID[series_id]
         obs = client.series(hk.locator, hk.freq, hk.sv, hk.sv_desc, hk.extra, _EARLIEST)
