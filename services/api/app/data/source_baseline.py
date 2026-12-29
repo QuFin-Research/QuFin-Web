@@ -379,6 +379,10 @@ def _ecb_new(series_id: str, concept: str) -> BaselineDecision:
 _NEW_PAIR_FLOWS = frozenset(
     {"OECD_CA_CAN", "OECD_CA_AUS", "OECD_CA_COL"}
     | {s.id for s in (*INDIA_FLOWS, *CHINA_FLOWS, *FX_FLOWS)}
+    # 29 Dec 2026, also held by no source before.
+    | {f"OECD_IR3_{a}" for a in ("JPN", "NOR", "DNK", "KOR", "MEX", "ZAF")}
+    | {f"OECD_ULC_{a}" for a in ("JPN", "AUS")}
+    | {"OECD_STARTS_JPN", "OECD_SERVICES_KOR"}
 )  # 12 Dec 2026: held by no source
 
 BASELINE: tuple[BaselineDecision, ...] = (

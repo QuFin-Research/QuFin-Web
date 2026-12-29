@@ -23,6 +23,12 @@ log = logging.getLogger(__name__)
 PUBLISHER = "Office for National Statistics (UK)"
 RELEASES = {
     "MGSX": "ONS Labour market overview",
+    "YBWI": "ONS Labour market overview",
+    "FZLT": "ONS Productivity",
+    "NMFX": "ONS Public sector finances",
+    "CAER": "ONS GDP quarterly national accounts",
+    "NRJR": "ONS GDP quarterly national accounts",
+    "J5C4": "ONS Retail sales",
     "ABMI": "ONS GDP quarterly national accounts",
     "DKO8": "ONS Consumer price inflation",
     "BOKI": "ONS UK trade",
@@ -34,6 +40,10 @@ RELEASES = {
     "J5EK": "ONS Retail sales",
     "MGRZ": "ONS Labour market overview",
     "GB7S": "ONS Producer price inflation",
+    "D7F5": "ONS Consumer price inflation",
+    "ABJR": "ONS GDP quarterly national accounts",
+    "LNNL": "ONS Productivity",
+    "AP2Y": "ONS Labour market overview",
 }
 PAUSE_SECONDS = 2.0
 

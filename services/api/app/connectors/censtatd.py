@@ -46,7 +46,7 @@ def parse_table(
     for row in body["dataSet"]:
         if row.get("freq") != freq or row.get("sv") != sv or row.get("svDesc") != sv_desc:
             continue
-        if any(row.get(k) != v for k, v in extra.items()):
+        if any(str(row.get(k)) != v for k, v in extra.items()):  # some codes are numbers
             continue
         figure = row.get("figure")
         if figure is None or figure == "":

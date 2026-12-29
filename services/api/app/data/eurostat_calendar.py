@@ -95,6 +95,7 @@ def wholesale_release(period: date) -> date:
 
 RELEASES |= {
     "sts_cobp_m": permits_release,
+    "sts_cobp_q": quarterly_release,  # quarterly permits: out within three months
     "jvs_q_r21": quarterly_release,  # vacancies: about 75 days after the quarter
     "namq_10_lp_ulc": quarterly_release,  # productivity: with the national accounts
 }
@@ -111,7 +112,16 @@ RELEASES |= {
     "une_ltu_q": quarterly_release,  # labour force survey: about 80 days after the quarter
 }
 # A series that comes out later than the rest of its dataset.
-SERIES_RELEASES = {"ESTAT_EA_WHOLESALE": wholesale_release}
+SERIES_RELEASES = dict.fromkeys(
+    (
+        "ESTAT_EA_WHOLESALE",
+        "ESTAT_WHOLESALE_NO",
+        "ESTAT_WHOLESALE_DK",
+        "ESTAT_MOTOR_TRADE_NO",
+        "ESTAT_MOTOR_TRADE_DK",
+    ),
+    wholesale_release,
+)
 
 
 def release_of(dataset: str, series_id: str = "") -> Callable[[date], date]:

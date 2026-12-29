@@ -35,6 +35,10 @@ UNIT, ADJUSTMENT, TRANSFORMATION, METHODOLOGY = "IX", "AA", "IX", "H"
 # The OECD limits requests per hour (it answered 429 after about 70 in a row on 6 Nov 2026).
 PAUSE_SECONDS = 3.0
 
+# Months the OECD itself serves no value for; each is in docs/intake-records.csv. Any other gap
+# is still refused.
+KNOWN_MISSING = {"OECD_IR3_CHN": frozenset({date(2006, 1, 1)})}
+
 
 def indicator_key(series_id: str) -> str:
     """The key of a leading indicator or confidence survey in the OECD's `CLI_FLOW`."""
@@ -47,8 +51,9 @@ def _check_complete(
 ) -> None:
     """Every month (or quarter, `step` 3) from the first to the last: a gap means a broken or
     partial response."""
-    months = [p.year * 12 + p.month for p, _ in observations]
-    if not months:
+    known = KNOWN_MISSING.get(series_id, frozenset())
+    months = sorted(p.year * 12 + p.month for p in {p for p, _ in observations} | known)
+    if not observations:
         raise SdmxError(f"{series_id}: the OECD returned no observations")
     missing = ((months[-1] - months[0]) // step + 1) - len(set(months))
     if missing:

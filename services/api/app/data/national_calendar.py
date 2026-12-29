@@ -29,6 +29,12 @@ def brazil_release(period: date) -> date:
     return _last_weekday_before(_first_of(period.year, period.month + 2))
 
 
+def brazil_credit_release(period: date) -> date:
+    """Household indebtedness comes out later: on 29 Dec 2026 it ended in October, so the last
+    weekday of the second month after (rule 9, err late)."""
+    return _last_weekday_before(_first_of(period.year, period.month + 3))
+
+
 def singapore_quarterly_release(period: date) -> date:
     """A quarter starting on 1 July is dated 31 October (the last weekday before 1 November)."""
     return _last_weekday_before(_first_of(period.year, period.month + 4))

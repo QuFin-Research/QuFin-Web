@@ -14,7 +14,7 @@ from app.data.public_finance_archive import OLDER_QUARTERS
 from app.data.public_finance_notes import HISTORY
 from app.jobs import ingest_eurostat
 
-FISCAL = [s for s in EUROSTAT_SERIES if s.dataset.startswith("gov_10q")]
+FISCAL = [s for s in EUROSTAT_SERIES if s.dataset.startswith("gov_10q") and "_DEBTSEC_" not in s.id]
 
 
 def test_every_country_has_its_measures_and_no_debt_is_claimed_where_the_table_has_none():

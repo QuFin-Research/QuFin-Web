@@ -20,6 +20,7 @@ from app.data.ecb_calendar import (
     property_release,
     reserves_release,
 )
+from app.data.ecb_country_ids import ECB_COUNTRY_SERIES
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START
 from app.domain.load_checks import LoadHeld
@@ -124,6 +125,18 @@ SERIES: dict[str, EcbSeries] = {
         property_release,
         units="Index",
     ),
+    # One country's series: the bank loans come out with the euro area's, the monthly stress index
+    # is dated as late as they are.
+    **{
+        s.id: EcbSeries(
+            s.frequency,
+            "Not Seasonally Adjusted",
+            "European Central Bank",
+            s.release_name,
+            daily_release if s.frequency == "Daily" else m3_release,
+        )
+        for s in ECB_COUNTRY_SERIES
+    },
 }
 
 
