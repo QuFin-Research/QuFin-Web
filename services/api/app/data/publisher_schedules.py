@@ -63,7 +63,8 @@ PAUSES: dict[str, Pause] = {
     for series_id in ("BOE_GLC_NOM_2Y", "BOE_GLC_NOM_10Y")
 }
 
-_CHECKED = date(2026, 12, 25)
+_CHECKED = date(2026, 12, 29)  # every note below but the OECD's and FRED's
+_EARLIER = date(2026, 12, 25)
 _ALBANIA_BOP = (
     "Eurostat's table, updated 18 Dec 2026, ends in August for Albania; 23 others have September"
 )
@@ -80,6 +81,11 @@ LATE_AT_SOURCE: dict[str, LateNote] = {
         )
         for c, name in (("AL", "Albania"), ("EL", "Greece"))
     },
+    "ESTAT_PPI_AL": LateNote(
+        date(2026, 9, 1),
+        _CHECKED,
+        "Eurostat's table, updated 23 Dec 2026, has no October value for Albania; 34 others do",
+    ),
     "ESTAT_UNE_MT": LateNote(
         date(2026, 9, 1),
         _CHECKED,
@@ -107,7 +113,7 @@ LATE_AT_SOURCE: dict[str, LateNote] = {
     },
     "OECD_BCI_AUS": LateNote(
         date(2026, 8, 1),
-        _CHECKED,
+        _EARLIER,  # not asked again on 29 Dec: it had refused another request (rule 28)
         "the OECD has no value after August for Australia; 21 others have September or later",
     ),
     "BIS_CBPOL_IN": LateNote(
@@ -117,7 +123,7 @@ LATE_AT_SOURCE: dict[str, LateNote] = {
     ),
     "TRESEGESM052N": LateNote(
         date(2026, 9, 1),
-        _CHECKED,
+        _EARLIER,
         "FRED last updated Spain from the IMF on 16 Nov 2026, to September",
     ),
 }

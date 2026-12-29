@@ -316,6 +316,17 @@ ABS_SERIES: tuple[AbsSeries, ...] = (
             GfsSpec("094", _DEBT_GROSS, ("Equals L1",), _NATIONAL, first=2020),
         ),
     ),
+    # The one debt line the ABS publishes for every year: the combined line above has none for
+    # 2017-18 to 2019-20 (read in its saved workbooks on 29 Dec 2026).
+    _abs(
+        "ABS_GFS_DEBT_SECURITIES", "", "",
+        "Commonwealth general government debt securities on issue, annual, as at 30 June",
+        "Millions of Australian dollars", 0, "au_government_debt_securities", "fiscal",
+        "amount_currency", "AUD", "lagging",
+        "Fiscal balances and debt follow the cycle (automatic stabilisers).", "pct",
+        "ABS Government Finance Statistics", (9, 21), "Not Seasonally Adjusted", "Annual",
+        gfs=(GfsSpec("002", _CW_BALANCE, ("Debt securities",), first=2017),),
+    ),
     _abs(
         "ABS_GFS_NET_DEBT_GDP", "", "",
         "Commonwealth general government net debt (level L2) as a percentage of GDP, "

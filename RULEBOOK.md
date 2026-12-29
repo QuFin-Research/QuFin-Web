@@ -1,6 +1,6 @@
 # QuFin Rule Book (master)
 
-**Version 3.19 — 27 December 2026.** This rule book is the property of QuFin (the QuFin-Web repository). It stands on its own: no rule depends on any tool, vendor or person, and it remains in force whoever or whatever builds or maintains QuFin. Everything that builds, tests or reviews QuFin follows it, and a change that breaks a rule is a defect, however convenient. Each subject is ruled once, in one place. Terms used in more than one rule are defined once, in Part 0. Where two rules ever seem to disagree, the stricter reading applies until the rule book is corrected (rule 26); a disagreement is a defect.
+**Version 3.20 — 29 December 2026.** This rule book is the property of QuFin (the QuFin-Web repository). It stands on its own: no rule depends on any tool, vendor or person, and it remains in force whoever or whatever builds or maintains QuFin. Everything that builds, tests or reviews QuFin follows it, and a change that breaks a rule is a defect, however convenient. Each subject is ruled once, in one place. Terms used in more than one rule are defined once, in Part 0. Where two rules ever seem to disagree, the stricter reading applies until the rule book is corrected (rule 26); a disagreement is a defect.
 
 QuFin is a data-extensive trading assistant. Its trading ideas, scores and backtests rest on the data, so the rules below put data integrity first, then comparability, then transparency.
 
@@ -859,6 +859,21 @@ A delayed or missing indicator must make a score **less certain, never more bull
 
 ---
 
+### Rule 46. A known issue in the data is always shown as a disclaimer
+
+**Purpose:** Make sure nobody analyses or decides on a series without seeing what is known to be wrong, missing or altered in it.
+
+**Force:** Mandatory.
+
+**Text:** Every live series with a known issue carries a disclaimer in plain words. An issue is any of these: periods that are missing; a value QuFin calculated rather than took as published; data merged from two tables or publishers; a break (rule 42); a match that is not exact (rule 39); and a late or unsettled start (rule 40). The disclaimer is shown in full wherever the series is charted or compared on the dashboard, and as a mark in every list; the API returns it with the series; and every analyst pack lists it, to be read before any conclusion. A disclaimer is not typed separately: it is read from the record of the issue (the break register, the match and history notes, the intake record of rule 45, or the declaration that the series is calculated or joined), so recording the issue is what publishes it. A series is not made live while an issue found in it is unrecorded. A disclaimer does not repair the data or excuse a load that another rule refuses, and it is removed only when the issue is.
+
+**Cross-references:**
+- Depends on: 39, 40, 42, 45
+- Implementation: `app/domain/disclaimers.py`, `app/schemas/disclaimer.py`
+- Tests: `tests/test_disclaimers.py`
+
+---
+
 ## Appendix A. Historical numbering
 
 Permanent record of every retired and renumbered rule.
@@ -931,13 +946,14 @@ blocks; this appendix is their sole home.
 | 36 | 0.1, 0.2, 2, 12, 16, 26, 29, 33, 39, 40, 41, 42, 45 | 16, 34, 37, 41, 42, 44, 45 | `app/jobs/doctor.py`, `app/jobs/daily_check.py`, `app/jobs/doctor_selftest.py` | `tests/test_doctor.py`, `tests/test_gates.py` |
 | 37 | 0.1, 1, 2, 3, 7, 28, 34, 36, 38 | 10, 23, 24, 34, 38, 39, 40 | `app/data/country_sources.py` | `tests/test_country_sources.py` |
 | 38 | 0.1, 0.3, 1, 2, 3, 4, 6, 7, 9, 10, 12, 16, 18, 20, 23, 26, 28, 29, 30, 33, 34, 37, S2, S5 | 6, 9, 10, 16, 20, 23, 24, 26, 29, 34, 37, 40, 42, 43, 45, S5 | `app/domain/source_selection.py`, `app/stores/source_decisions.py`, `app/data/source_baseline.py`, `app/data/candidates.py`, `app/jobs/ingest_staged.py`, `app/stores/candidates.py`, `app/domain/measurement.py`, `app/jobs/measure_candidates.py`, `app/jobs/decide_sources.py`, `app/jobs/promote.py` | `tests/test_source_selection.py`, `tests/test_source_decisions.py`, `tests/test_staged.py`, `tests/test_measurement.py`, `tests/test_decide_sources.py` |
-| 39 | 3, 10, 18, 22, 23, 30, 31, 37 | 36 | `app/data/match_quality.py`, `app/jobs/coverage_matrix.py` | `tests/test_match_quality.py`, `tests/test_coverage_matrix.py` |
-| 40 | 0.1, 2, 3, 16, 33, 37, 38, 41, 45 | 16, 33, 34, 36, 41, 43, 44, 45 | `app/data/match_quality.py`, `app/jobs/admin_status.py`, `app/jobs/coverage_matrix.py`, `docs/assumptions-register.md` | `tests/test_match_quality.py`, `tests/test_coverage_matrix.py` |
+| 39 | 3, 10, 18, 22, 23, 30, 31, 37 | 36, 46 | `app/data/match_quality.py`, `app/jobs/coverage_matrix.py` | `tests/test_match_quality.py`, `tests/test_coverage_matrix.py` |
+| 40 | 0.1, 2, 3, 16, 33, 37, 38, 41, 45 | 16, 33, 34, 36, 41, 43, 44, 45, 46 | `app/data/match_quality.py`, `app/jobs/admin_status.py`, `app/jobs/coverage_matrix.py`, `docs/assumptions-register.md` | `tests/test_match_quality.py`, `tests/test_coverage_matrix.py` |
 | 41 | 0.1, 0.2, 3, 36, 40, 42, S2 | 2, 34, 36, 40, 44, 45 | `app/data/macro_catalog.py`, `app/domain/freshness.py`, `app/domain/load_checks.py`, `app/stores/held_loads.py`, `app/jobs/doctor.py` | `tests/test_freshness.py`, `tests/test_doctor.py`, `tests/test_gates.py` |
-| 42 | 16, 26, 36, 38 | 36, 41, 44, 45 | `app/jobs/doctor.py`, `docs/assumptions-register.md` | `tests/test_doctor.py` |
+| 42 | 16, 26, 36, 38 | 36, 41, 44, 45, 46 | `app/jobs/doctor.py`, `docs/assumptions-register.md` | `tests/test_doctor.py` |
 | 43 | 0.1, 6, 9, 12, 20, 26, 33, 38, 40 | 34, 44 | `docs/assumptions-register.md`, `docs/scorecard-versions.md` | `tests/test_scorecard.py` |
 | 44 | 2, 24, 26, 36, 40, 41, 42, 43 | 45 | `docs/assumptions-register.md` | `tests/test_rulebook.py` |
-| 45 | 0.1, 0.2, 7, 16, 33, 36, 38, 40, 41, 42, 44 | 36, 40 | `app/domain/intake.py`, `app/domain/admission.py`, `app/jobs/intake_check.py`, `app/jobs/publish.py`, `app/jobs/probe.py`, `app/jobs/verify_coverage.py`, `app/jobs/doctor.py`, `docs/intake-records.csv`, `docs/intake-legacy-series.txt` | `tests/test_intake.py`, `tests/test_gates.py`, `tests/test_doctor.py` |
+| 45 | 0.1, 0.2, 7, 16, 33, 36, 38, 40, 41, 42, 44 | 36, 40, 46 | `app/domain/intake.py`, `app/domain/admission.py`, `app/jobs/intake_check.py`, `app/jobs/publish.py`, `app/jobs/probe.py`, `app/jobs/verify_coverage.py`, `app/jobs/doctor.py`, `docs/intake-records.csv`, `docs/intake-legacy-series.txt` | `tests/test_intake.py`, `tests/test_gates.py`, `tests/test_doctor.py` |
+| 46 | 39, 40, 42, 45 | — | `app/domain/disclaimers.py`, `app/schemas/disclaimer.py` | `tests/test_disclaimers.py` |
 | S1 | 0.2, 6, 21, 22, S2 | 20, 21, 23, 24, 26, S7 | `app/domain/scorecard.py` | `tests/test_scorecard.py` |
 | S2 | 0.1, 3, S5 | 10, 20, 24, 26, 38, 41, S1, S3, S5, S7 | `app/domain/scorecard.py` | `tests/test_scorecard.py` |
 | S3 | S2 | 20, 24, 26, S4, S7, S8 | `app/domain/scorecard.py` | `tests/test_scorecard.py` |
@@ -992,6 +1008,7 @@ Fixed columns: **Date | Rules touched | Change | Reason | Approved by**. The Rul
 | 23 Dec 2026 | 0.1 (term: Staging), 36, 41, 45, B (index) | v3.17. The gates act before the data is live. Rule 41: every load is checked before it is written, and a suspicious one is held for the owner while the last good data serves. Rule 45: the store refuses a new series without a valid intake record; the first load goes into staging and `publish` makes it live once every check passes; what is held is recorded as of the load, so a routine update is no longer an error; the list of exempt older series is closed. Rule 36: `daily-check` runs on its own schedule, `doctor-selftest` runs in continuous integration, and assertion (k) reports held loads and scheduled jobs gone quiet. | A review tried to break each gate: a record was not needed to load, a series could be added to the exempt list, repeated or empty searches passed, and a load cut to 3 periods, multiplied by 1,000 or dated 2031 was written. The doctor ran neither in continuous integration nor on a schedule, although rule 36 said so (rule 44). | Owner |
 | 24 Dec 2026 | 16, 38, B (index) | v3.18. Rule 16, *Replacing a series*: before a series is retired, it is compared with the new one number by number (apples to apples); a difference is stated and approved; the new one must be fresher and more complete; the old one is then retired in the same step, kept, never deleted, and raises no error in the doctor. Rule 38 points to it. `publish` refuses a replacement that fails, and `prune-stale` no longer deletes a replaced series. | Owner instruction: a swap was proposed for Singapore from the dates alone, and Hong Kong's replaced series had been deleted instead of retired. | Owner |
 | 27 Dec 2026 | 7 | v3.19. While QuFin is non-commercial, a series that needs a commercial licence is loaded and tagged License; a licence limit alone is not a reason to leave a gap; if QuFin becomes commercial, tagged series are licensed or removed first. | The rule was not updated when the owner declared QuFin non-commercial on 23 Dec 2026, and US business confidence was left out because of its licence. | Owner |
+| 29 Dec 2026 | 46, B (index) | v3.20. New rule 46: every known issue in a series (missing, calculated, merged, broken, not an exact match, late start) is shown as a disclaimer on the dashboard, in the API and in every analyst pack, read from the record of the issue. | The owner asked that no one use a series without seeing its issues first; they were recorded, but shown only to administrators. | Owner (Rule 26 review) |
 
 ---
 
@@ -1024,4 +1041,4 @@ Rules 41–43 require catalog data that does not exist at install time: coverage
 
 ---
 
-*End of QuFin Rule Book v3.19.*
+*End of QuFin Rule Book v3.20.*

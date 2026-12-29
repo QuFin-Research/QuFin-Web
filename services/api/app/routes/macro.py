@@ -14,6 +14,7 @@ from app.data.macro_catalog import BY_ID, ChangeKind
 from app.data.taxonomy import COUNTRY_BY_ISO2
 from app.domain.changes import change_measures
 from app.jobs.check_data import LAG_WINDOW, SeriesStatus, macro_status
+from app.schemas.disclaimer import series_disclaimers
 from app.schemas.freshness import DataFreshness, DataTimeliness
 from app.schemas.macro import (
     DataCredit,
@@ -59,6 +60,7 @@ def _series(meta: SeriesMeta) -> MacroSeries:
         credit=credit,
         credit_url=credit_url,
         licence_pending=licence_reason(meta.id, meta.publisher, meta.source_name),
+        disclaimers=series_disclaimers(meta.id),
         country_iso3=country.iso3 if country else None,
         name=concept.name,
         explanation=concept.explanation,

@@ -136,6 +136,15 @@ NOT_LOADED_VOLUMES: tuple[str, ...] = (
     "NGA",
     "VEN",
 )
+# The WTO publishes these too, but it is not their source (rule 38). The national producer serves
+# the first eight (Singapore's waits, see `candidates.py`). Brazil, Korea and Turkiye have a
+# national source QuFin cannot use yet (terms, a key, an account). Not loaded again.
+PRODUCER_VOLUMES: frozenset[str] = frozenset(
+    {"GBR", "HKG", "JPN", "MYS", "NOR", "NZL", "SGP", "USA"}
+)
+WAITING_VOLUMES: frozenset[str] = frozenset({"BRA", "TUR"})
+# Korea: the Bank of Korea gives a key only to holders of a Korean phone, card or certificate, so
+# the WTO serves the pair (owner's decision, 29 Dec 2026).
 TARIFF_ECONOMIES: tuple[str, ...] = (
     "ALB",
     "ARE",
@@ -263,6 +272,9 @@ class WtoSeries:
 
 
 WTO_SERIES: tuple[WtoSeries, ...] = tuple(
-    WtoSeries(f"WTO_{i.key}_{c}", c, *ECONOMIES[c], i) for i in WTO_INDICATORS for c in i.economies
+    WtoSeries(f"WTO_{i.key}_{c}", c, *ECONOMIES[c], i)
+    for i in WTO_INDICATORS
+    for c in i.economies
+    if i.frequency == "Annual" or c not in PRODUCER_VOLUMES | WAITING_VOLUMES
 )
 WTO_BY_ID = {s.id: s for s in WTO_SERIES}

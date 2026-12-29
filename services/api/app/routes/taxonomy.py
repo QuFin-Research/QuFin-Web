@@ -19,6 +19,7 @@ from app.domain.comparability import concept_scales
 from app.domain.comparison import BASES, Point, on_basis, points_ago
 from app.domain.units import UnitInfo, classify
 from app.jobs.check_data import LAG_WINDOW, macro_status
+from app.schemas.disclaimer import series_disclaimers
 from app.schemas.taxonomy import (
     CalendarRelease,
     Comparison,
@@ -196,6 +197,7 @@ def compare_countries(
                 stored_as=s.meta.units,
                 usable=status.freshness.usable,
                 status_note=status.freshness.reason,
+                disclaimers=series_disclaimers(s.meta.id),
                 history=[
                     ComparisonPoint(period=p.period, value=round(p.value, 2))
                     for p in points[-HISTORY_MONTHS:]

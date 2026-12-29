@@ -333,4 +333,33 @@ STAND_INS: tuple[StandIn, ...] = (
         "Middle monthly income of households.",
         "The middle household, not the total; quarterly, in steps of HK$100.",
     ),
+    StandIn(
+        "INEGI_WHOLESALE_REVENUE",
+        "MX",
+        "wholesale_sales",
+        "mx_wholesale_revenue_real",
+        "Mexico: Real Wholesale Revenue",
+        "What wholesalers earn, with inflation taken out.",
+        "Inflation is taken out, so it shows volumes, not sales in current money.",
+    ),
+    StandIn(
+        "INEGI_CAR_DEALER_REVENUE",
+        "MX",
+        "auto_dealer_sales",
+        "mx_car_dealer_revenue_real",
+        "Mexico: Real Revenue of Car Dealers",
+        "What dealers of cars and light trucks earn, with inflation taken out.",
+        "Inflation is taken out, parts are left out, and it is not seasonally adjusted: it jumps"
+        " each December.",
+    ),
+    StandIn(
+        "ABS_GFS_DEBT_SECURITIES",
+        "AU",
+        "government_debt_outstanding",
+        "au_government_debt_securities",
+        "Australia: Commonwealth Debt Securities",
+        "Bonds and notes the Commonwealth has on issue at 30 June.",
+        "Loans are left out, so it is about 1% below the total debt; it has every year, and the"
+        " total has none for June 2018 to 2020.",
+    ),
 )

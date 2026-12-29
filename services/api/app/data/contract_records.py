@@ -15,7 +15,7 @@ from app.data.gap_ids import EARLIER_BASE
 from app.data.hk_ids import HK_SERIES
 from app.data.imf_outlook_ids import OUTLOOK_BREAKS
 from app.data.mof_ids import MOF_SERIES
-from app.data.oecd_bop_archive import ARCHIVE, JOINS
+from app.data.oecd_bop_archive import ARCHIVE, IMF_JOINS, IMF_TABLE, JOINS
 from app.data.producer_price_archive import JOINS as PPI_JOINS
 from app.data.public_finance_notes import BREAK_ROWS
 from app.data.sg_ids import SG_SERIES
@@ -83,6 +83,27 @@ BREAKS: tuple[Break, ...] = (
         "Statistics Indonesia, foreign trade statistical bulletin (imports), read on 2026-12-29",
         "Goods entering bonded zones count as imports from here (general trade system); before, "
         "they did not. Volumes rise 19% in the quarter.",
+    ),
+    Break(
+        "ESTAT_LCI_SE",
+        date(2008, 1, 1),
+        "definition change",
+        "Eurostat quality report on Sweden's labour cost index (lci_esqrs_se), read on 2026-12-29",
+        "Irregular bonuses are included from here, not before, and the classification changes to "
+        "NACE Rev. 2. The index falls 7.4% in the quarter.",
+    ),
+    *(
+        Break(
+            series_id,
+            effective,
+            "flagged by the source",
+            "Eurostat lc_lci_r2_q, flag b (break in time series), read on 2026-12-29",
+            "Eurostat marks a break here and gives no cause in the table.",
+        )
+        for series_id, effective in (
+            ("ESTAT_LCI_HU", date(2019, 1, 1)),
+            ("ESTAT_LCI_RS", date(2018, 1, 1)),
+        )
     ),
     *(Break(*row) for row in BREAK_ROWS),
     *(
@@ -297,6 +318,16 @@ BREAKS: tuple[Break, ...] = (
         )
         for series_id, (joined, equal) in JOINS.items()
     ),
+    *(
+        Break(
+            series_id,
+            joined,
+            "table boundary",
+            f"{IMF_TABLE}, then OECD DF_BOP, compared on 2026-12-29",
+            f"Older quarters come from the IMF. Equal in the first {equal} shared quarters.",
+        )
+        for series_id, (joined, equal) in IMF_JOINS.items()
+    ),
     Break(
         "CSD_BUSINESS_SITUATION",
         date(2012, 1, 1),
@@ -407,6 +438,13 @@ BREAKS: tuple[Break, ...] = (
         "BIS WS_NA_SEC_DSS, scanned on 2026-12-24",
         "Falls 5.8% in rupees in the quarter in which the BIS begins a separate general government "
         "series; no reason is stated. Kept as published.",
+    ),
+    Break(
+        "INEGI_PPI_MANUFACTURING",
+        date(1994, 1, 1),
+        "table boundary",
+        "OECD copy at FRED (MEXPPDMMINMEI), then INEGI 910503, compared on 2026-12-29",
+        "No step: INEGI's figures are the OECD's times one fixed number in all 359 shared months.",
     ),
     Break(
         "STATSNZ_EMPLOYMENT",

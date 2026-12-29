@@ -1418,7 +1418,7 @@ copy goes to `QUFIN_BACKUP_DIR`. **Open, for the owner:** that folder is not set
 | A note about missing periods is not a reason for a late start | Convention | 27 late series carried only a note such as "Only year ends to 1999"; the coverage pack no longer counts it as a start reason (rule 40) |
 | 96 late starts have an audit finding but no declaration | Open | Listed as `NOT DECLARED` by `analyst-pack --coverage`; the start was looked at on 25 Dec 2026 and rule 41 still wants what the source offers |
 | `WB_TRD_KHM` starts in 1993 but its declaration says 1960 | Open | The start-date audit says the World Bank has 1960 to 1970 and then nothing until 1993: load the early years or correct the record |
-| Three recorded notes do not explain the gap beside them | Open | `ABS_GFS_GROSS_DEBT` (2017 to 2019), `STATCAN_JOB_VACANCIES` (Apr to Sep 2020) and `SNB_BILL_3M` (1992 to 1993): the notes are about the start or the join (rule 40) |
+| Two recorded notes do not explain the gap beside them | Open | `STATCAN_JOB_VACANCIES` (Apr to Sep 2020) and `SNB_BILL_3M` (1992 to 1993): the notes are about the start or the join (rule 40) |
 
 ## Withdrawn values, 26 Dec 2026
 
@@ -1543,7 +1543,7 @@ Looked for and not loaded, 27 Dec 2026:
 
 ## WTO trade volumes and average tariffs, 29 Dec 2026
 
-Loaded into staging only; nothing is served.
+Since 29 Dec 2026, 40 WTO volume series and 43 tariffs are served; see "Trade volumes, labour cost and Mexico's prices" below.
 
 | Assumption or decision | Status | Evidence and what is open |
 |---|---|---|
@@ -1555,7 +1555,7 @@ Loaded into staging only; nothing is served.
 | Zero tariffs of Hong Kong and Singapore are kept as real | Confirmed 29 Dec 2026 | Hong Kong: the WTO's profile (https://ttd.wto.org/en/profiles/hong-kong-china) gives 0.0 and 100% of lines duty-free in 2025. Singapore: APEC's 2018 progress report says imports are tariff-free except six lines, beer (two) and samsu (four); its 0.1 to 0.2 in 2012 to 2015 is as the WTO publishes it, and why it rose then was not looked up. Both are in `ZEROS_KEPT` |
 | Colombia, India and Turkiye tariffs are left out | Open | Changes of three points or more in a year: Colombia 2011 and 2014, India 2018 and 2021, Turkiye 2022 (10.7 to 16.8). One search each for India and Turkiye did not confirm a reason; Colombia was not searched |
 | The largest move of 20 volume series was looked up | Checked 29 Dec 2026 | The series that no other source would replace. 15 have a cause a source names. Three are inferences: Australia's imports 2017 Q3 (a gas platform), Belarus's 2022 Q3 and Chile's 2009 Q4 (recoveries). One is a break: Indonesia's imports, January 2008. Every move that the World Bank or the IMF covers appears there too, though they may share sources with the WTO. Each cause is in `docs/intake-records.csv`. Only the largest move of each series was looked up |
-| Chile's exports, 2012 Q4 (+7%) | Open | No cause found. The World Bank and the IMF show +12%. It is the size of the series' other large moves, so it is kept in staging; the owner decides before it is published |
+| Chile's exports, 2012 Q4 (+7%) | Open, served with a disclaimer | The jump is in the WTO's own figures, not made by QuFin. The World Bank and the IMF show +12%; the national accounts show exports up 4.7% after a fall of 4.3% (https://tradingeconomics.com/articles/03182013114325.htm). The owner decided on 29 Dec 2026 to load it with a disclaimer |
 | Release dates are the last day of the stated update month | Derived (rule 9) | The API lists April, June, September and December for volumes and July for tariffs. The WTO's statistics page shows October 2026 and January 2027 for its volume leaflet, which does not agree; to be checked at the next update |
 | Other sources for the 30 economies: eight staged, others open | Open (rules 34 and 38) | See the next table. No volume pair may be served from the WTO until the candidates below are staged or found ineligible |
 
@@ -1625,7 +1625,7 @@ The gap is the average difference in yearly growth from the WTO, 2006 to 2026, i
 | Sweden's loans in kronor replace the euro copies at the ECB | Verified | The ECB's figures move with the krona's rate; Statistics Sweden's do not |
 | Disposable income, operating surplus and wage bills are stand-ins in every economy | Decision | Same treatment as the euro area, the owner's of 29 Dec 2026; loaded later the same day; see the next section |
 | Large single-month moves in these series are not explained | Open | Each series' three largest are written in `docs/intake-records.csv`; no cause was read |
-| SingStat refused some requests | Open | It answered 403 to table searches on 29 Dec 2026, made outside the connector; whether the connector is affected is to be seen at the next refresh |
+| SingStat refused some requests | Settled | It answered 403 to table searches on 29 Dec 2026, made outside the connector. The owner agreed to resume; the connector read both trade volumes the same day without a refusal |
 | South Africa's 3-month rate for February 2022 looks wrong at the OECD | Open | 2.98 between 3.87 and 4.22, with the policy rate at 4.0 (BIS); kept as published |
 | Korea's unit labour costs were left out for two falls | Superseded: loaded later the same day with the falls in the note | The OECD's series falls 11.6% in 2000 Q1 and 6.8% in 2008 Q1 and stays lower; no reason was found |
 
@@ -1640,7 +1640,7 @@ The gap is the average difference in yearly growth from the WTO, 2006 to 2026, i
 | Brazil's service prices are an index built from monthly changes | Derived | Series 10844, 100 at the end of 1990. The level means nothing alone; its changes are the publisher's. Prices rose by over 40% a month in early 1994 |
 | China's 3-month rate lacks January 2006 | Verified | The OECD serves no value. `KNOWN_MISSING` in `ingest_oecd.py` accepts that month only |
 | Mexico's capital account is 0 in every quarter served before 2002 | Open | Kept as published, as for eight other economies; the IMF gives no reason. 1994 and 1995 are not served |
-| Singapore's nine rows are not loaded | Open | SingStat answered 403 and data.gov.sg 429 on 29 Dec 2026; rule 28 stops requests until the owner clears it |
+| Singapore's nine rows are not loaded | Open | SingStat was cleared by the owner on 29 Dec 2026 and answers again; data.gov.sg answered 429 and was not asked again. The nine were not tried since |
 | The current account as % of GDP of HK, SG and KR is not loaded | Verified | No ratio is published for HK and SG, and GDP in current prices is not stored. The OECD's figure for Korea has no value from 2025 Q1 to 2026 Q2 and then 24.2% |
 | The Reserve Bank of New Zealand's terms allow programs up to 120 requests an hour with a named User-Agent | Open | Search extracts of its terms page, 29 Dec 2026; the page itself was not opened, and its robots.txt says otherwise |
 
@@ -1663,7 +1663,27 @@ The gap is the average difference in yearly growth from the WTO, 2006 to 2026, i
 | Public debt interest is worked out month by month | Derived | The bank publishes a running total for the year (`SG5`); each month is the total less the month before. February 2009 comes out at -313 million, as published |
 | Public debt interest is the whole financial cost | Judgement | Interest on domestic debt alone (`SG268`) leaves out foreign debt. The total includes support for debtors: 3% in 2026, 25% in 2002 |
 | Release dates are set late by group | Derived | Prices the 12th of the next month; loans and public finances the 10th of the second month; factory figures the 1st of the third month; the yield the next weekday (rule 9) |
-| Producer prices and vehicle sales are not loaded | Open | Every producer price table read stops in June 2011, vehicle sales in December 2011. INEGI took price indexes over on 15 July 2011 and needs its own free key |
+| Producer prices and vehicle sales are not loaded | Open | Every producer price table read stops in June 2011, vehicle sales in December 2011. INEGI took price indexes over on 15 July 2011. Its key came the same day: see the section below |
 | Mexican pay before 2007 comes from the OECD, as a row of its own | Decision | The owner's, 29 Dec 2026: keep the bank's series and add the OECD's for the years it lacks. `OECD_HOURLY_PAY_MEX` is pay per hour, the bank's is pay per person, so they are not joined (rules 16, 33 and 40). It is loaded in full from 1990, since a series must be current |
 | The OECD pay index steps up 9.5% in July 2021 | Unverified cause | Growth from a year before averages 13.3% in 2021 and 16.5% in 2022, against 8.1% and 10.8% in the bank's series; the two agree within 0.2 points on average since 2023. A 2021 change in outsourcing law is possible, not confirmed |
 | OECD hourly earnings are dated the 15th of the third month after | Derived | First dates in FRED's dated copy, January to September 2025 and July to September 2026. October 2025 to June 2026 came months later |
+
+## Trade volumes, labour cost and Mexico's prices, 29 Dec 2026
+
+| Statement | Status | Evidence |
+|---|---|---|
+| Goods trade volumes come from the producer in eight economies and from the WTO in 20 | Decision under rule 38 | Producer: Japan, Norway, the United Kingdom, Hong Kong, Malaysia, the United States, New Zealand, Singapore. Korea is from the WTO by the owner's decision: the Bank of Korea gives a key only to holders of a Korean phone, card or certificate. Brazil and Turkiye wait for terms and an account |
+| Malaysia's trade indices are marked "adjustment not stated" | Verified | The file does not say whether they are seasonally adjusted (code `NS`) |
+| Labour cost of 27 economies covers industry, construction and market services (B-N) | Decision | The definition Denmark, Norway and the euro area already hold. It starts earlier than the version with public services in France, Austria and Sweden; Germany loses 1996 |
+| Malta's labour cost lacks 22 quarters | Verified, served with a disclaimer | Eurostat marks 2008 Q1 to 2010 Q3 and 2016 Q1 to 2018 Q3 confidential. Malta's statistics office publishes the index only through Eurostat (https://nso.gov.mt/themes_sources___met/labour-cost-index/, read 29 Dec 2026) |
+| Labour cost breaks: Sweden 2008, Hungary 2019, Serbia 2018 | Verified | Eurostat's quality report (bonuses included from 2008) and its break flags |
+| Israel's central bank assets start in October 2001 | Verified | The BIS file shows zero for the three months before, which are not values |
+| Australia's debt securities are a series of their own | Judgement | The Bureau published no combined debt total for 2017 to 2019, but a debt securities line for every year. Adding its loans line would be 0.1 to 1.5% off, so the total keeps its hole and the securities line stands beside it. Read from the workbooks saved on 18 Dec 2026 |
+| INEGI's indicator numbers are placed in its topic tree before use | Method | INEGI names staff, pay, purchases and sales alike ("46 Comercio al por menor"). The first five numbers picked by name were the wrong measures; none was stored |
+| INEGI's trade revenue has inflation taken out | Verified in part | Its releases say "ingresos reales" (https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2023/emec/emec2023_06.pdf). Which price index is used was not read. The two series are weak proxies, and the gaps in current money stay open |
+| Mexico's factory prices before 1994 come from the OECD | Verified | INEGI's figures are the OECD's (`MEXPPDMMINMEI`) times 0.78778934977800 in all 359 shared months |
+| Mexico's total producer prices start in December 2003 | Open | The Bank of Mexico's older index was not compared |
+| INEGI prices are dated the 12th of the next month, trade the 24th of the second | Derived | November's prices came out on 9 Dec 2026, October's trade on 17 Dec 2026; errs late (rule 9) |
+| The OECD refused a request on 29 Dec 2026 | Settled | The refused query was written by hand, outside the connector. The owner cleared the block the same day, and the connector's requests succeeded. Fifteen series were loaded: broad money of three economies, Chile's factory output, and 11 trade balances |
+| Seven of those balances are continued backwards with the IMF's | Verified | Argentina before 2006, Israel's goods before 1995, Chile before 2003, Colombia before 2000. The IMF equals the OECD in the shared quarters except a few recent revisions; each join is in the break register |
+| Every recorded issue is shown as a disclaimer | Rule 46 | Built from the break register, the match and history notes, the intake record, and the declarations of calculated and joined series (`app/domain/disclaimers.py`) |

@@ -50,7 +50,9 @@ uv run python -m app.cli ingest-boc                 # Canada Bank of Canada yiel
 uv run python -m app.cli ingest-abs                 # Australia Bureau of Statistics series
 uv run python -m app.cli ingest-rba                 # Australia Reserve Bank tables
 uv run python -m app.cli ingest-banxico              # Bank of Mexico: prices, loans, pay, yield
+uv run python -m app.cli ingest-inegi                # INEGI, Mexico: producer prices, trade
 uv run python -m app.cli ingest-boj                  # Bank of Japan: producer prices
+uv run python -m app.cli ingest-trade-volumes        # goods volumes: Japan, US, Malaysia, Norway
 uv run python -m app.cli ingest-mof                  # Japan Ministry of Finance: JGB yields
 uv run python -m app.cli ingest-bis                  # BIS policy rates, exchange rates, credit
 uv run python -m app.cli ingest-treasury             # Treasury debt, rates, interest
@@ -114,6 +116,7 @@ from app.connectors.fred import FredClient
 from app.connectors.fso import FsoClient
 from app.connectors.hkma import HkmaClient
 from app.connectors.imf import ImfClient
+from app.connectors.inegi import InegiClient
 from app.connectors.ledger import RequestLedger
 from app.connectors.mlit import MlitClient
 from app.connectors.mof import MofClient
@@ -140,6 +143,7 @@ from app.data.commodity_ids import PRICE_BY_ID
 from app.data.macro_catalog import CATALOG, DEFAULT_OBSERVATION_START
 from app.data.positioning_catalog import COT_CONTRACTS, DEFAULT_COT_START
 from app.data.source_baseline import BASELINE
+from app.data.trade_volume_ids import TRADE_VOLUME_BY_ID, TRADE_VOLUMES
 from app.domain import contract
 from app.domain.load_checks import REQUESTED_START
 from app.domain.versioning import SCORECARD_VERSION, catalog_version
@@ -169,6 +173,7 @@ from app.jobs import (
     ingest_fso,
     ingest_hk,
     ingest_imf,
+    ingest_inegi,
     ingest_mlit,
     ingest_mof,
     ingest_national,
@@ -177,6 +182,7 @@ from app.jobs import (
     ingest_snb,
     ingest_staged,
     ingest_statcan,
+    ingest_trade_volumes,
     ingest_treasury,
     ingest_worldbank,
     ingest_wto,
@@ -770,12 +776,19 @@ def _probe_client(source: str) -> Any:
         if settings.banco_de_mexico_api_key is None:
             raise SystemExit("QUFIN_BANCO_DE_MEXICO_API_KEY is not set")
         return BanxicoClient(settings.banco_de_mexico_api_key.get_secret_value(), raw=_raw_zone())
+    if source == "inegi":
+        settings = get_settings()
+        if settings.inegi_api_key is None:
+            raise SystemExit("QUFIN_INEGI_API_KEY is not set")
+        return InegiClient(settings.inegi_api_key.get_secret_value(), raw=_raw_zone())
     clients: dict[str, Any] = {
+        "abs": GfsClient,
         "boe": BoeYieldClient,
         "boc": BocClient,
         "bundesbank": BundesbankClient,
         "mof": MofClient,
         "boj": BojClient,
+        **ingest_trade_volumes.CLIENTS,
         "nbs": NbsClient,
         "nbu": NbuClient,
         "scb": ScbClient,
@@ -1155,6 +1168,19 @@ def _ingest_banxico(args: argparse.Namespace) -> int:
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
 
 
+def _ingest_inegi(args: argparse.Namespace) -> int:
+    upgrade_to_head(get_engine())
+    series_ids = args.series or [s.id for s in CATALOG if s.source == "inegi"]
+    with _probe_client("inegi") as client, session_scope() as session:
+        results = ingest_inegi.ingest(client, session, series_ids, args.start)
+        checks = _release_check(session)
+    for r in results:
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
+        print(f"{r.series_id:<28} {status}")
+    _finish_report(checks)
+    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
 def _ingest_boj(args: argparse.Namespace) -> int:
     upgrade_to_head(get_engine())
     series_ids = args.series or [s.id for s in CATALOG if s.source == "boj"]
@@ -1164,6 +1190,29 @@ def _ingest_boj(args: argparse.Namespace) -> int:
     for r in results:
         status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
         print(f"{r.series_id:<14} {status}")
+    _finish_report(checks)
+    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _ingest_trade_volumes(args: argparse.Namespace) -> int:
+    upgrade_to_head(get_engine())
+    wanted = args.series or [s.id for s in TRADE_VOLUMES]
+    unknown = [sid for sid in wanted if sid not in TRADE_VOLUME_BY_ID]
+    if unknown:
+        print(f"not trade volumes: {', '.join(unknown)}", file=sys.stderr)
+        return 2
+    results = []
+    with session_scope() as session:
+        for source, new_client in ingest_trade_volumes.CLIENTS.items():
+            ids = [sid for sid in wanted if TRADE_VOLUME_BY_ID[sid].source == source]
+            if not ids:
+                continue
+            with new_client(raw=_raw_zone()) as client:
+                results += ingest_trade_volumes.ingest(client, session, ids, args.start)
+        checks = _release_check(session)
+    for r in results:
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
+        print(f"{r.series_id:<20} {status}")
     _finish_report(checks)
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
 
@@ -2076,7 +2125,13 @@ def main(argv: list[str] | None = None) -> int:
             "Sweden: loans, jobless spells and cars from Statistics Sweden",
         ),
         ("ingest-banxico", _ingest_banxico, "Mexico: Bank of Mexico series"),
+        ("ingest-inegi", _ingest_inegi, "Mexico: INEGI producer prices and trade revenue"),
         ("ingest-boj", _ingest_boj, "Japan: producer prices from the Bank of Japan"),
+        (
+            "ingest-trade-volumes",
+            _ingest_trade_volumes,
+            "goods trade volumes from the Bank of Japan, Census, DOSM and Statistics Norway",
+        ),
         ("ingest-nbu", _ingest_nbu, "Ukraine: the National Bank's business outlook index"),
     ):
         nat = sub.add_parser(name, help=f"ingest {label}")

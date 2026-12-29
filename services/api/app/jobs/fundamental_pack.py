@@ -14,6 +14,7 @@ from datetime import date
 from sqlalchemy.orm import Session
 
 from app.data.taxonomy import Country
+from app.domain.disclaimers import disclaimer_section
 from app.domain.freshness import frequency_code
 from app.jobs.analyst_pack import (
     HELD,
@@ -291,4 +292,5 @@ def fundamental_pack(session: Session, country: Country, today: date) -> str:
         out += ["", "## Can be worked out from other series", ""]
         out += [f"- {grid[k].indicator}: {i}" for k, i in made.items()]
     out += ["", "## What each series is", "", *definition_table(lines)]
-    return "\n".join(out) + "\n"
+    text = "\n".join(out) + "\n"
+    return text + disclaimer_section(text)

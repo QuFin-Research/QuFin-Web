@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import Field
 
 from app.schemas.base import ORIGIN_DESCRIPTION, ApiModel, DataOrigin
+from app.schemas.disclaimer import SeriesDisclaimer
 from app.schemas.freshness import DataFreshness, DataTimeliness
 from app.schemas.market import ScoreDimension
 
@@ -19,6 +20,10 @@ class MacroSeries(ApiModel):
     licence_pending: str | None = Field(
         default=None,
         description='Why this series still needs a commercial licence; shown as "License"',
+    )
+    disclaimers: list[SeriesDisclaimer] = Field(
+        default_factory=list,
+        description="What to know before using the series (rule 46); show it with the series",
     )
     source: str
     title: str = Field(description="The source's official title (for the tooltip)")

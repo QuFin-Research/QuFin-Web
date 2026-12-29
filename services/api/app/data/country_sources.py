@@ -169,7 +169,7 @@ _SOURCES: tuple[CountrySources, ...] = (
     ),
     CountrySources(
         "MEX",
-        _p("INEGI", "https://www.inegi.org.mx/app/api", "free_key", "QUFIN_INEGI_TOKEN"),
+        _p("INEGI", "https://www.inegi.org.mx/app/api", "free_key", "QUFIN_INEGI_API_KEY"),
         _p(
             "Banxico SIE",
             "https://www.banxico.org.mx/SieAPIRest",

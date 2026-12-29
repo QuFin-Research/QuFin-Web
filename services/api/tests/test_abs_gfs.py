@@ -139,6 +139,7 @@ def test_the_government_finance_series_are_annual_and_point_at_a_table():
         "ABS_GFS_NET_LENDING",
         "ABS_GFS_INTEREST_EXPENSE",
         "ABS_GFS_GROSS_DEBT",
+        "ABS_GFS_DEBT_SECURITIES",
         "ABS_GFS_NET_DEBT_GDP",
     }
     assert all(

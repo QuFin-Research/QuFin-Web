@@ -35,6 +35,7 @@ from app.domain.harmonize import (
 )
 from app.domain.units import classify
 from app.jobs.check_data import LAG_WINDOW, macro_status
+from app.schemas.disclaimer import series_disclaimers
 from app.schemas.studio import (
     Metric,
     StudioCatalog,
@@ -251,6 +252,7 @@ def _render(
                 last_vintage=item.last_vintage,
                 usable=status.freshness.usable,
                 status_note=status.freshness.reason,
+                disclaimers=series_disclaimers(meta.id),
                 points=rendered_points,
             )
         )

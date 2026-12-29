@@ -31,6 +31,7 @@ from app.data.national_calendar import (
 from app.data.nz_ids import NZ_BY_ID, NZ_COUNTRY, NzSeries
 from app.data.se_ids import SCB_PUBLISHER, SE_BY_ID, SE_COUNTRY, SeSeries
 from app.data.sg_ids import SG_BY_ID, SG_COUNTRY, SgSeries
+from app.data.trade_volume_ids import TradeVolume
 from app.data.ua_ids import NBU_PUBLISHER, UA_BY_ID, UA_COUNTRY, UaSeries
 from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
@@ -146,7 +147,9 @@ def nz_observations(
     return _share(found, client.series(spec.file, spec.over, spec.frequency, start, spec.member))
 
 
-def sg_release(spec: SgSeries | NzSeries | UaSeries | MySeries | SeSeries, period: date) -> date:
+def sg_release(
+    spec: SgSeries | NzSeries | UaSeries | MySeries | SeSeries | TradeVolume, period: date
+) -> date:
     """The period's release: `spec.release` months after its first month, on that day, or the
     next business day (rule 9: late is safe)."""
     months, day = spec.release

@@ -6,6 +6,7 @@
 import io
 import zipfile
 from datetime import date
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -15,9 +16,14 @@ from app.connectors.boj_real_trade import BojRealTradeClient
 from app.connectors.census_real_trade import CensusRealTradeClient
 from app.connectors.dosm import DosmClient
 from app.connectors.ssb import SsbClient
-from app.data.candidates import TRADE_VOLUME_CANDIDATES
+from app.data.candidates import TRADE_VOLUME_CANDIDATES, Candidate
+from app.data.indicator_concepts import SERIES_CONCEPTS
+from app.data.macro_catalog import BY_ID
+from app.data.taxonomy import adjustment_code
+from app.data.trade_volume_ids import TRADE_VOLUME_BY_ID, TRADE_VOLUMES
 from app.data.wto_ids import WTO_BY_ID
-from app.jobs import ingest_staged
+from app.domain.units import classify
+from app.jobs import ingest_staged, ingest_trade_volumes, probe
 from app.stores.macro import MacroStore
 from tests.test_macro_api import db_session  # noqa: F401  (fixture)
 
@@ -206,21 +212,68 @@ def test_each_client_names_itself_and_stops_after_a_refusal(cls, args):
     assert cls.min_interval >= 2
 
 
-def test_every_candidate_is_timed_against_the_wto_series_of_its_pair():
-    assert len(TRADE_VOLUME_CANDIDATES) == 16
-    for c in TRADE_VOLUME_CANDIDATES:
-        wto = WTO_BY_ID[c.serves]
-        assert (wto.iso2, wto.indicator.concept) == (c.country, c.concept)
-        assert c.source in ingest_staged._NATIONAL and c.producer == "original"
+def test_no_trade_volume_waits_in_staging():
+    assert TRADE_VOLUME_CANDIDATES == ()
+    for flow in ("EXPORT", "IMPORT"):
+        assert BY_ID[f"SINGSTAT_{flow}_VOLUME"].source == "singstat"
+        assert f"WTO_{flow}_VOLUME_SGP" not in WTO_BY_ID
 
 
 def test_a_national_candidate_is_staged_never_served(db_session):
-    c = next(c for c in TRADE_VOLUME_CANDIDATES if c.source == "dosm")
-    client = make(DosmClient, lambda _r: httpx.Response(200, text=CSV))
+    c = Candidate(
+        id="CAND_SINGSTAT_TEST", country="SG", concept="goods_export_volume", source="singstat",
+        producer="original", area="SGP", serves="", flow="M451482", key="3", months=1,
+        title="Goods exports, volume, SG", units="Million Singapore dollars at 2023 prices",
+        adjustment="Seasonally Adjusted", dimension="external", cycle="coincident",
+    )  # fmt: skip
+    client = SimpleNamespace(series=lambda _flow, _key, _start: [(date(2026, 10, 1), 101.5)])
     [done] = ingest_staged.ingest(
-        {"dosm": client}, db_session, [c], today=date(2026, 12, 29), sleep=lambda _s: None
+        {"singstat": client}, db_session, [c], today=date(2026, 12, 29), sleep=lambda _s: None
     )
     store = MacroStore(db_session)
-    assert (done.error, done.rows) == (None, 2)
+    assert (done.error, done.rows) == (None, 1)
     assert store.lifecycle_of(c.id) == "staged"
     assert c.id not in {s.meta.id for s in store.list_series()}
+
+
+def test_the_served_volumes_describe_themselves_and_have_one_source():
+    assert len(TRADE_VOLUMES) == 8
+    for v in TRADE_VOLUMES:
+        assert probe.source_of(v.id) == v.source == BY_ID[v.id].source
+        assert classify(v.units, v.country, v.source).kind == v.unit_kind
+        assert adjustment_code(v.adjustment)
+        served = [
+            sid
+            for (country, sid), concept in SERIES_CONCEPTS.items()
+            if (country, concept) == (v.country, v.concept) and sid in BY_ID
+        ]
+        assert served == [v.id]  # rule 16
+
+
+def test_a_served_volume_is_stored_as_published_and_dated_late(db_session, monkeypatch):
+    monkeypatch.setattr("app.domain.admission.needs_record", lambda _sid: False)
+    client = make(DosmClient, lambda _r: httpx.Response(200, text=CSV))
+    done, unknown = ingest_trade_volumes.ingest(
+        client, db_session, ["DOSM_EXPORT_VOLUME", "SSB_EXPORT_VOLUME"], today=date(2027, 3, 1)
+    )
+    assert (done.error, done.rows) == (None, 2)
+    held = MacroStore(db_session).as_of("DOSM_EXPORT_VOLUME")
+    assert [(o.period, o.value) for o in held] == [
+        (date(2026, 10, 1), 250.5),
+        (date(2026, 11, 1), 260.3),
+    ]
+    assert unknown.error  # Norway's series is not in Malaysia's file
+
+
+def test_norway_is_asked_for_the_adjusted_volume_of_all_goods():
+    seen = []
+
+    def handler(request):
+        seen.append(request.url.params)
+        return httpx.Response(200, json=table([101.0, None]))
+
+    spec = TRADE_VOLUME_BY_ID["SSB_EXPORT_VOLUME"]
+    got = ingest_trade_volumes.trade_observations(make(SsbClient, handler), spec, START)
+    assert got == [(date(2026, 4, 1), 101.0)]
+    assert seen[0]["valueCodes[ContentsCode]"] == "VolumindJus"
+    assert seen[0]["valueCodes[ImpEkspGr]"] == "-"
