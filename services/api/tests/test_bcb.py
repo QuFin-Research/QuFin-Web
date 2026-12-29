@@ -85,8 +85,8 @@ def test_release_is_dated_the_last_weekday_of_the_following_month():
     assert brazil_release(date(2026, 9, 1)) == date(2026, 10, 30)
 
 
-def test_the_catalog_has_both_series_from_1990_on_the_right_concepts():
-    assert {s.code for s in BCB_SERIES} == {24369, 22707}
+def test_the_catalog_has_the_brazil_series_from_1990_on_the_right_concepts():
+    assert {s.code for s in BCB_SERIES} == {24369, 22707, 29034}
     for spec in BCB_SERIES:
         entry = BY_ID[spec.id]
         assert (

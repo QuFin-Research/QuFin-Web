@@ -38,6 +38,9 @@ def joined(
     """The older periods from `start`, then the table, which wins every period it holds."""
     if not observations:
         return observations
+    if spec.freq == "M" and spec.frequency == "Quarterly":
+        # A quarter the table labels by its last month: date it by its first, as every quarter is.
+        observations = [(date(p.year, p.month - 2, 1), v) for p, v in observations]
     first = min(p for p, _ in observations)
     return [(p, v) for p, v in spec.older if start <= p < first] + observations
 

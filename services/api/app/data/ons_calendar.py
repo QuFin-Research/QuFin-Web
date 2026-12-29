@@ -58,6 +58,7 @@ RELEASES: dict[str, dict[str, Callable[[date], date]]] = {
         "K222": trade_release,
         "J5EK": inflation_release,
         "MGRZ": labour_market_release,
+        "AP2Y": labour_market_release,
         # Producer prices come out with consumer prices, in the third week (November on 16 Dec).
         "GB7S": inflation_release,
     },

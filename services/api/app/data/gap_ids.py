@@ -375,6 +375,21 @@ ONS_SERIES = (
         "pct",
         seasonal_adjustment="Not Seasonally Adjusted",
     ),
+    OnsSeries(
+        "ONS_AP2Y",
+        "AP2Y",
+        "employmentandlabourmarket/peopleinwork/employmentandemployeetypes/timeseries/ap2y/unem",
+        "Monthly",
+        "Vacancies, United Kingdom, three-month average, seasonally adjusted",
+        "Thousands",
+        "job_openings",
+        "labour",
+        "count",
+        None,
+        "leading",
+        "Firms advertise posts before they hire.",
+        "pct",
+    ),
 )
 ONS_BY_ID = {s.id: s for s in ONS_SERIES}
 ONS_COUNTRY = "GB"
@@ -1218,6 +1233,157 @@ EUROSTAT_SERIES = (
 EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
 
 
+# Leading indicators of Norway, Sweden and Denmark, 29 Dec 2026.
+EUROSTAT_SERIES = (
+    *EUROSTAT_SERIES,
+    EurostatSeries(
+        "ESTAT_PERMITS_NO",
+        "NO",
+        "sts_cobp_m",
+        {
+            "freq": "M",
+            "indic_bt": "BPRM_DW",
+            "cpa2_1": "CPA_F41001_X_410014",
+            "s_adj": "SCA",
+            "unit": "I21",
+            "geo": "NO",
+        },
+        "Building permits, number of dwellings, residential buildings, Norway",
+        "Index, 2021=100",
+        "Seasonally and Calendar Adjusted",
+        "building_permits",
+        "housing",
+        "index",
+        "leading",
+        "Permits are issued before building work starts.",
+        "pct",
+        release="Eurostat Short-term business statistics: building permits",
+        frequency="Monthly",
+    ),
+    EurostatSeries(
+        "ESTAT_VACANCY_NO",
+        "NO",
+        "jvs_q_r21",
+        {
+            "freq": "Q",
+            "s_adj": "SA",
+            "sizeclas": "TOTAL",
+            "nace_r2_1": "B-T",
+            "indic_em": "JVR",
+            "geo": "NO",
+        },
+        "Job vacancy rate, Norway",
+        "Percent",
+        "Seasonally Adjusted",
+        "job_openings",
+        "labour",
+        "rate_percent",
+        "leading",
+        "Firms advertise posts before they hire.",
+        "diff",
+        release="Eurostat Job vacancy statistics",
+        frequency="Quarterly",
+    ),
+    EurostatSeries(
+        "ESTAT_PERMITS_SE",
+        "SE",
+        "sts_cobp_m",
+        {
+            "freq": "M",
+            "indic_bt": "BPRM_DW",
+            "cpa2_1": "CPA_F41001_X_410014",
+            "s_adj": "SCA",
+            "unit": "I21",
+            "geo": "SE",
+        },
+        "Building permits, number of dwellings, residential buildings, Sweden",
+        "Index, 2021=100",
+        "Seasonally and Calendar Adjusted",
+        "building_permits",
+        "housing",
+        "index",
+        "leading",
+        "Permits are issued before building work starts.",
+        "pct",
+        release="Eurostat Short-term business statistics: building permits",
+        frequency="Monthly",
+    ),
+    EurostatSeries(
+        "ESTAT_VACANCY_SE",
+        "SE",
+        "jvs_q_r21",
+        {
+            "freq": "Q",
+            "s_adj": "SA",
+            "sizeclas": "TOTAL",
+            "nace_r2_1": "B-T",
+            "indic_em": "JVR",
+            "geo": "SE",
+        },
+        "Job vacancy rate, Sweden",
+        "Percent",
+        "Seasonally Adjusted",
+        "job_openings",
+        "labour",
+        "rate_percent",
+        "leading",
+        "Firms advertise posts before they hire.",
+        "diff",
+        release="Eurostat Job vacancy statistics",
+        frequency="Quarterly",
+    ),
+    EurostatSeries(
+        "ESTAT_PERMITS_DK",
+        "DK",
+        "sts_cobp_q",
+        {
+            "freq": "Q",
+            "indic_bt": "BPRM_DW",
+            "cpa2_1": "CPA_F41001_X_410014",
+            "s_adj": "SCA",
+            "unit": "I21",
+            "geo": "DK",
+        },
+        "Building permits, number of dwellings, residential buildings, Denmark",
+        "Index, 2021=100",
+        "Seasonally and Calendar Adjusted",
+        "building_permits",
+        "housing",
+        "index",
+        "leading",
+        "Permits are issued before building work starts.",
+        "pct",
+        release="Eurostat Short-term business statistics: building permits",
+        frequency="Quarterly",
+    ),
+    EurostatSeries(
+        "ESTAT_VACANCY_DK",
+        "DK",
+        "jvs_q_r21",
+        {
+            "freq": "Q",
+            "s_adj": "SA",
+            "sizeclas": "TOTAL",
+            "nace_r2_1": "B-O",
+            "indic_em": "JVR",
+            "geo": "DK",
+        },
+        "Job vacancy rate, Denmark",
+        "Percent",
+        "Seasonally Adjusted",
+        "job_openings",
+        "labour",
+        "rate_percent",
+        "leading",
+        "Firms advertise posts before they hire.",
+        "diff",
+        release="Eurostat Job vacancy statistics",
+        frequency="Quarterly",
+    ),
+)
+EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
+
+
 @dataclass(frozen=True)
 class OecdFlowSeries:
     id: str  # QuFin id: OECD_<MEASURE>_<area>
@@ -1681,7 +1847,7 @@ class BcbSeries:
     units: str
     adjustment: str
     concept: str
-    dimension: Literal["labour", "external"]
+    dimension: Literal["labour", "external", "policy"]
     unit_kind: str
     currency: str | None
     cycle: Literal["leading", "coincident", "lagging"]
@@ -1707,6 +1873,13 @@ BCB_SERIES: tuple[BcbSeries, ...] = (
         "Not Seasonally Adjusted", "merchandise_trade_balance", "external", "amount_currency",
         "USD",
         "lagging", _TRADE_REASON, "diff", "Balance of payments (via BCB SGS)",
+    ),
+    BcbSeries(
+        "BCB_29034", 29034, "Household debt service to income, seasonally adjusted",
+        "Percent of income",
+        "Seasonally Adjusted", "household_debt_service_ratio", "policy", "ratio", None,
+        "leading", "A heavier debt burden squeezes later spending.", "diff",
+        "BCB household indebtedness statistics",
     ),
 )  # fmt: skip
 BCB_BY_ID = {s.id: s for s in BCB_SERIES}

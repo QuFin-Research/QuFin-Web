@@ -8,6 +8,7 @@ nothing. A source with no probe here cannot be used for a new series until one i
 from dataclasses import dataclass
 from datetime import date
 
+from app.connectors.bcb import BcbClient
 from app.connectors.bis import BisClient
 from app.connectors.boc import BocClient
 from app.connectors.boe_yields import BoeYieldClient
@@ -37,6 +38,7 @@ from app.data.cb_yield_ids import CB_YIELD_BY_ID
 from app.data.commodity_ids import ENERGY_BY_ID, PRICE_BY_ID
 from app.data.fx_ids import FX_BY_ID
 from app.data.gap_ids import (
+    BCB_BY_ID,
     EUROSTAT_BY_ID,
     FRED_ADDITION_BY_ID,
     NOT_THE_PERIOD,
@@ -66,6 +68,7 @@ from app.jobs.older_history import older_from_fred
 
 PROBE_SOURCES = (
     "bis",
+    "bcb",
     "boc",
     "boe",
     "bundesbank",
@@ -90,6 +93,7 @@ PROBE_SOURCES = (
 )
 type ProbeClient = (
     BisClient
+    | BcbClient
     | BocClient
     | BoeYieldClient
     | BundesbankClient
@@ -162,6 +166,8 @@ def source_of(series_id: str) -> str | None:
         return "boc"
     if series_id in STATCAN_BY_ID and series_id not in EARLIER:
         return "statcan"
+    if series_id in BCB_BY_ID:
+        return "bcb"
     if series_id in UA_BY_ID:
         return "nbu"
     if series_id in IMF_FLOW_BY_ID:
@@ -220,6 +226,9 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
             [(p, v) for p, v in found if v is not None],
             "Quarterly" if flow_id == "RESC" else "Monthly",
         )
+    if isinstance(client, BcbClient) and series_id in BCB_BY_ID:
+        monthly = client.series(BCB_BY_ID[series_id].code, DEFAULT_START, date.today())
+        return summarise(monthly, "Monthly")
     if isinstance(client, OnsClient) and series_id in ONS_BY_ID:
         uk = ONS_BY_ID[series_id]
         return summarise(list(client.series(uk.path, uk.frequency).observations), uk.frequency)

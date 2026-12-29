@@ -107,6 +107,21 @@ MATCHES: dict[str, Match] = {
     # United States and euro area series merged under one concept on 16 Dec 2026
     "ESTAT_EA_HHCONS": _close("Quarterly, in euro; the US series is monthly real PCE."),
     "ESTAT_EA_SERV": _close("HICP services; the US series is CPI services."),
+    "ESTAT_PERMITS_NO": _close("An index of dwellings permitted; the US series counts them."),
+    "ESTAT_PERMITS_SE": _close("An index of dwellings permitted; the US series counts them."),
+    "ESTAT_PERMITS_DK": _close("An index of dwellings permitted; the US series counts them."),
+    "ESTAT_VACANCY_NO": _close("A vacancy rate, not the number of openings."),
+    "ESTAT_VACANCY_SE": _close("A vacancy rate, not the number of openings."),
+    "ESTAT_VACANCY_DK": _close(
+        "A vacancy rate, not the number of openings; business activities only, not public ones."
+    ),
+    "CSD_VACANCIES": _close("Quarterly, and the civil service is left out."),
+    "HKMA_EFN_2Y": _close(
+        "Exchange Fund Notes, issued by the monetary authority, not the government."
+    ),
+    "BCB_29034": _close(
+        "Debt service of households to the financial system, to disposable income."
+    ),
     "ESTAT_EA_LCI": _close(
         "Labour cost per hour in industry, construction and market services; public services are "
         "left out, and the US index holds the job mix fixed."
@@ -239,6 +254,42 @@ PROXY_FOR["ABS_COMPENSATION_OF_EMPLOYEES"] = ("AU", "personal_income")
 # Why a series' history is shorter than the indicator's, or has a hole, where that was checked at
 # the publisher (shown in the admin dashboard beside the indicator).
 HISTORY_NOTES: dict[str, str] = {
+    "ESTAT_PERMITS_NO": (
+        "Starts January 2000 in this unit. Monthly figures of a small economy jump with large "
+        "projects and policy deadlines. OPEN: national series before then were not read."
+    ),
+    "ESTAT_PERMITS_SE": (
+        "Starts January 2000 in this unit. Monthly figures of a small economy jump with large "
+        "projects and policy deadlines. OPEN: national series before then were not read."
+    ),
+    "ESTAT_PERMITS_DK": (
+        "Starts January 1998 in this unit. Monthly figures of a small economy jump with large "
+        "projects and policy deadlines. OPEN: national series before then were not read."
+    ),
+    "ESTAT_VACANCY_NO": (
+        "Starts January 2010 on NACE Rev. 2.1. OPEN: the earlier classification and national "
+        "series were not joined."
+    ),
+    "ESTAT_VACANCY_SE": (
+        "Starts January 2010 on NACE Rev. 2.1. OPEN: the earlier classification and national "
+        "series were not joined."
+    ),
+    "ESTAT_VACANCY_DK": (
+        "Starts January 2010 on NACE Rev. 2.1. OPEN: the earlier classification and national "
+        "series were not joined."
+    ),
+    "ONS_AP2Y": (
+        "Starts May 2001, when the ONS Vacancy Survey begins. OPEN: earlier jobcentre"
+        " figures were not read."
+    ),
+    "CSD_VACANCIES": ("Starts March 2000. OPEN: earlier C&SD releases were not read."),
+    "HKMA_EFN_2Y": (
+        "Starts November 1991 in the table. OPEN: earlier HKMA publications were not read."
+    ),
+    "BCB_29034": (
+        "Starts March 2005, the first month the central bank serves. OPEN: earlier"
+        " sources were not read."
+    ),
     "ESTAT_EA_LCI": (
         "Starts January 2002 for industry, construction and market services (NACE B to N). The "
         "series with public services starts in 2010 and is not used."

@@ -20,7 +20,11 @@ from app.connectors.singstat import SingStatClient, SingStatError
 from app.connectors.statsnz import StatsNzClient
 from app.data.gap_ids import BCB_BY_ID, BCB_COUNTRY, SINGSTAT_BY_ID, SINGSTAT_COUNTRY
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
-from app.data.national_calendar import brazil_release, singapore_quarterly_release
+from app.data.national_calendar import (
+    brazil_credit_release,
+    brazil_release,
+    singapore_quarterly_release,
+)
 from app.data.nz_ids import NZ_BY_ID, NZ_COUNTRY, NzSeries
 from app.data.sg_ids import SG_BY_ID, SG_COUNTRY, SgSeries
 from app.data.ua_ids import NBU_PUBLISHER, UA_BY_ID, UA_COUNTRY, UaSeries
@@ -71,7 +75,8 @@ def ingest_bcb(
                 source_name=BCB_PUBLISHER,
                 release_name=spec.release,
             )
-            rows = store.record_latest(meta, observations, brazil_release, today)
+            release = brazil_credit_release if series_id == "BCB_29034" else brazil_release
+            rows = store.record_latest(meta, observations, release, today)
         except (BcbError, LoadHeld) as exc:
             session.rollback()
             log.warning("BCB ingest of %s failed: %s", series_id, exc)
