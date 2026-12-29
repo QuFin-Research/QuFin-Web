@@ -1,5 +1,11 @@
 import { mutationOptions, queryOptions } from '@tanstack/react-query';
-import { getAdminCoverage, getAdminJobs, getAdminStatus, startRefresh } from './service';
+import {
+  getAdminCoverage,
+  getAdminJobs,
+  getAdminStatus,
+  getRefreshTimetable,
+  startRefresh
+} from './service';
 
 const POLL_WHILE_RUNNING = 3_000;
 const POLL_IDLE = 60_000;
@@ -23,6 +29,15 @@ export const adminQueries = {
       enabled,
       retry: false,
       staleTime: 30_000
+    }),
+  timetable: (enabled: boolean) =>
+    queryOptions({
+      queryKey: [...adminQueries.all(), 'timetable'] as const,
+      queryFn: () => getRefreshTimetable(),
+      enabled,
+      retry: false,
+      staleTime: 30_000,
+      refetchInterval: POLL_IDLE
     }),
   jobs: (enabled: boolean) =>
     queryOptions({

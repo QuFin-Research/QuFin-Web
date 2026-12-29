@@ -127,6 +127,10 @@ class JobStep(ApiModel):
     series: int
     status: StepStatus
     detail: str = ""
+    started_at: datetime | None = None
+    finished_at: datetime | None = None
+    # Requests sent, by supplier; None: not recorded (before 29 Dec 2026, or stopped half way).
+    requests: dict[str, int] | None = None
 
 
 class JobRun(ApiModel):
@@ -169,6 +173,94 @@ class AdminStatus(ApiModel):
     running: bool
     next_refresh_allowed_at: datetime | None
     alerts: list[OpsAlert]  # worst first; empty when everything runs
+
+
+class AskTier(ApiModel):
+    """How often a due series is asked, until `until_hours` after it was first asked."""
+
+    until_hours: float | None  # None: from then on
+    every_minutes: float
+
+
+class RefreshPolicy(ApiModel):
+    """The timetable's numbers, read from the constants and settings the refresh itself uses."""
+
+    look_every_minutes: float
+    release_every_minutes: float  # at a known release minute
+    release_for_minutes: float
+    tiers: list[AskTier]
+    overdue_every_hours: float
+    retry_waits_seconds: list[int]
+    retry_jitter_pct: int
+    button_wait_seconds: int
+    step_timeout_seconds: int
+
+
+class StagingState(ApiModel):
+    """The candidate sources: measured, never served. Each is asked once a day."""
+
+    candidates: int
+    loaded_today: int
+    to_ask: int  # neither loaded nor asked yet today
+    not_loaded: dict[str, int]  # by supplier
+
+
+SourceState = Literal["ready", "blocked", "no_key", "no_command"]
+ContactOutcome = Literal["contacted", "not_contacted", "skipped", "unknown"]
+
+
+class SourceTimetable(ApiModel):
+    """One supplier: when it is asked next and when it was really contacted."""
+
+    source: str
+    series: int
+    state: SourceState
+    state_reason: str
+    next_ask_at: datetime | None  # None: no date known, or never asked automatically
+    next_ask_exact: bool  # False: only the day is known
+    at_next_look: int  # series the scheduler will ask for at its next look
+    next_days: list[int]  # series whose next ask falls on each UTC day, from today
+    overdue: int
+    held: int  # discontinued or under review: only the button asks for them
+    last_contact_at: datetime | None  # by a refresh, within the runs read
+    last_contact_exact: bool  # False: the run's start, from before steps kept their own times
+    last_contact_requests: int | None
+    last_loaded_at: datetime | None  # by any load, a refresh or by hand
+
+
+class RunSource(ApiModel):
+    source: str
+    outcome: ContactOutcome
+    series: int
+    requests: int | None
+    detail: str
+
+
+class RunContacts(ApiModel):
+    """A run and what it did with each supplier; one it does not list had nothing due."""
+
+    id: str
+    started_at: datetime
+    finished_at: datetime | None
+    requested_by: str
+    status: JobStatus
+    sources: list[RunSource]
+
+
+class RefreshTimetable(ApiModel):
+    data: DataOrigin = Field(default="live", description=ORIGIN_DESCRIPTION)
+    generated_at: datetime
+    today: date  # the first of `next_days`
+    state: Literal["running", "waiting", "late", "never"]
+    last_look_at: datetime | None
+    next_look_at: datetime | None
+    # The running scheduler started before the series list changed: it does not ask for new series.
+    scheduler_outdated: bool
+    policy: RefreshPolicy
+    sources: list[SourceTimetable]
+    staging: StagingState
+    runs: list[RunContacts]  # newest first
+    runs_read_since: datetime | None  # how far back `last_contact_at` looks
 
 
 class RefreshRequest(ApiModel):

@@ -16,8 +16,14 @@ from sqlalchemy.orm import sessionmaker
 
 from app.core.auth import Admin, AppSettings, DbSession, Staff
 from app.core.clock import Today
-from app.jobs import admin_status, coverage_matrix, ops_alerts, refresh
-from app.schemas.admin import AdminStatus, CoverageSummary, JobRun, RefreshRequest
+from app.jobs import admin_status, coverage_matrix, ops_alerts, refresh, timetable
+from app.schemas.admin import (
+    AdminStatus,
+    CoverageSummary,
+    JobRun,
+    RefreshRequest,
+    RefreshTimetable,
+)
 from app.stores.jobs import JobStore
 
 router = APIRouter(prefix="/v1/admin", tags=["admin"])
@@ -56,6 +62,15 @@ def get_status(
         next_refresh_allowed_at=_next_allowed(jobs, settings, now),
         alerts=ops_alerts.alerts(session, last, now),
     )
+
+
+@router.get("/timetable", response_model=RefreshTimetable)
+def get_timetable(
+    _user: Staff, session: DbSession, today: Today, settings: AppSettings
+) -> RefreshTimetable:
+    """How the refresh works, when it looks next, and for each supplier when it is asked next and
+    when it was really contacted. Reads the database only."""
+    return timetable.build(session, settings, today, datetime.now(UTC))
 
 
 @router.get("/jobs", response_model=list[JobRun])

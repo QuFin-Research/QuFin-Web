@@ -12,7 +12,7 @@ relied on (rule 2).
 
 import logging
 import time
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import replace
 from datetime import UTC, date, datetime
 from typing import Any
@@ -32,7 +32,14 @@ from app.data.oecd_calendar import oecd_quarterly_release, oecd_release
 from app.jobs.ingest_bis import PUBLISHER, RELEASE_RULES, RELEASES, _check_units
 from app.jobs.ingest_fred import IngestResult
 from app.stores.candidates import CandidateSightingRow, CandidateStore
-from app.stores.macro import MacroObservationRow, MacroSeriesRow, MacroStore, SeriesMeta
+from app.stores.db import as_utc
+from app.stores.macro import (
+    MacroObservationRow,
+    MacroSeriesRow,
+    MacroStore,
+    SeriesMeta,
+    SeriesSummary,
+)
 
 log = logging.getLogger(__name__)
 
@@ -274,12 +281,32 @@ def ingest(
     return results
 
 
-def staging_due(session: Session, today: date, registered: Iterable[str] | None = None) -> bool:
-    """Whether a refresh should load the staged candidates: some registered ones are stored and
-    one was not loaded today (a monthly series is not fetched more than once a day, rule 28)."""
+def staged_candidates(
+    session: Session, registered: Iterable[str] | None = None
+) -> list[SeriesSummary]:
+    """The registered candidates that are stored."""
     ids = {c.id for c in CANDIDATES} if registered is None else set(registered)
-    staged = [s for s in MacroStore(session).list_series((STAGED,)) if s.meta.id in ids]
-    return bool(staged) and any(s.ingested_at.date() < today for s in staged)
+    return [s for s in MacroStore(session).list_series((STAGED,)) if s.meta.id in ids]
+
+
+def staging_due(
+    session: Session,
+    today: date,
+    registered: Iterable[str] | None = None,
+    asked: Mapping[str, datetime] | None = None,
+    blocked: Collection[str] = (),
+) -> list[str]:
+    """The stored candidates a refresh should load: neither loaded nor `asked` (series id: when)
+    today, so each is asked once a day whether it loads or not (rule 28). One supplier that was
+    down had every candidate asked again at each look, 40 times a day (26 to 29 Dec 2026)."""
+    asked = asked or {}
+    return sorted(
+        s.meta.id
+        for s in staged_candidates(session, registered)
+        if s.ingested_at.date() < today
+        and s.meta.source not in blocked
+        and (s.meta.id not in asked or as_utc(asked[s.meta.id]).date() < today)
+    )
 
 
 def stale_staged(session: Session, registered: Iterable[str] | None = None) -> list[str]:

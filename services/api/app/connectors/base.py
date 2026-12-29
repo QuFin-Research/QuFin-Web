@@ -16,6 +16,7 @@ import json
 import os
 import ssl
 import time
+from collections import Counter
 from collections.abc import Callable
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
@@ -35,6 +36,8 @@ MAX_RETRY_WAIT = 120.0
 # Set by the scheduled refresh: a request made to catch a release is time-critical and may use the
 # whole budget, including the share reserved for it (`HttpSource.batch_reserve`).
 URGENT_ENV = "QUFIN_URGENT"
+# Requests this process sent, by source: how the refresh knows that a supplier was really contacted.
+REQUESTS_SENT: Counter[str] = Counter()
 
 
 def retry_delay(retry_after: str | None, attempt: int) -> float:
@@ -136,6 +139,7 @@ class HttpSource:
             if wait > 0:
                 self._sleep(wait)
         self._last_request = time.monotonic()
+        REQUESTS_SENT[self.source] += 1
 
     def _fail(self, res: httpx.Response) -> SourceError:
         if res.status_code in REFUSED_STATUSES:

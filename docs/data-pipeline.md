@@ -118,6 +118,21 @@ database read and starts no run (nothing is written to the panel's history).
 - **Budget.** The retry ladder (rule 35) may use at most 90% of `refresh_run_timeout_seconds`; the
   release check runs last (rule 2). An overdue series is a finished run, not a failure.
 
+- **Staging.** Each staged candidate is asked once a day, whether it loads or not, by the
+  scheduler or the button, and again only at the release moment of the series it is timed against.
+- **Shown on the Data health page (Timetable tab).** `GET /v1/admin/timetable`
+  (`app/jobs/timetable.py`) gives the waits, the next look, each supplier's next ask and what the
+  last runs did. It uses the functions and constants the plan runs on, so the page cannot differ
+  from the refresh.
+- **What counts as a contact.** Each command a refresh runs reports the requests it sent, by
+  supplier, and the run's step keeps them with its start and end time. A step that sent none (a
+  spent request budget) is not a contact. Steps from before 29 Dec 2026 have no count: they prove
+  a contact only by the series they loaded. Loads by hand and the daily check are not run records.
+- **A running scheduler keeps the series list it started with.** It leaves a mark of that list with
+  its heartbeat, and the page warns when the list has changed since: restart the scheduled task
+  "QuFin data refresh" so that new series are asked for. Stopping the task can leave its program
+  running, so end any `refresh --watch` process that is left before starting the task again.
+
 ### 2c. Release clocks and the calendar by release
 
 A publisher releases a report at the same local clock time on every date it schedules, so

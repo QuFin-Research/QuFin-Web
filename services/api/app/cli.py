@@ -91,6 +91,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.connectors.abs_api import AbsApiClient
 from app.connectors.abs_gfs import GfsClient
 from app.connectors.banxico import BanxicoClient
+from app.connectors.base import REQUESTS_SENT
 from app.connectors.bcb import BcbClient
 from app.connectors.bea import BeaCalendarClient, BeaClient
 from app.connectors.bis import BisCalendarClient, BisClient
@@ -1376,7 +1377,7 @@ def _refresh_tick(args: argparse.Namespace) -> int:
     status = _refresh_due(args)
     with session_scope() as session:
         beat(session, refresh.HEARTBEAT)
-        beat(session, refresh.WATCHER)
+        beat(session, refresh.WATCHER, refresh.series_list_version())
     return status
 
 
@@ -2295,7 +2296,11 @@ def main(argv: list[str] | None = None) -> int:
         args.end = _today() - timedelta(days=125)
     REQUESTED_START.set(getattr(args, "start", None) or DEFAULT_OBSERVATION_START)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    return args.func(args)
+    try:
+        return args.func(args)
+    finally:
+        if os.environ.get(refresh.COUNT_ENV) == "1":
+            print(refresh.format_requests(REQUESTS_SENT), flush=True)
 
 
 if __name__ == "__main__":
