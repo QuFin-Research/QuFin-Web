@@ -20,9 +20,7 @@ from typing import Any
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
-from app.connectors.bls import BlsError
-from app.connectors.eurostat import EurostatError
-from app.connectors.fred import FredError
+from app.connectors.base import SourceError
 from app.connectors.sdmx import SdmxError
 from app.data.bis_ids import MEASURES
 from app.data.candidates import CANDIDATES, Candidate
@@ -161,6 +159,50 @@ def _load_bis(client: Any, store: MacroStore, c: Candidate, start: date, today: 
     return observations, store.record_latest(meta, observations, release_of, today, STAGED)
 
 
+# How each producer's client is asked for one goods trade volume (`TRADE_VOLUME_CANDIDATES`).
+_NATIONAL: dict[str, tuple[str, Callable[[Any, Candidate, date], list[tuple[date, float]]]]] = {
+    "boj": ("Bank of Japan", lambda cl, c, start: cl.series(c.key, start)),
+    "censtatd": (
+        "Census and Statistics Department, Hong Kong",
+        lambda cl, c, start: cl.series(
+            c.flow + c.key.split(":")[0], "M", c.key.split(":")[1], "Index", {}, start
+        ),
+    ),
+    "census": ("U.S. Census Bureau", lambda cl, c, start: cl.series(c.key, start)),
+    "dosm": ("Department of Statistics Malaysia", lambda cl, c, start: cl.series(c.key, start)),
+    "ons": (
+        "Office for National Statistics",
+        lambda cl, c, start: cl.series(c.key, "Monthly", start).observations,
+    ),
+    "singstat": (
+        "Singapore Department of Statistics",
+        lambda cl, c, start: cl.series(c.flow, c.key, start),
+    ),
+    "statsnz": (
+        "Stats NZ",
+        lambda cl, c, start: cl.series(c.flow, c.key, "Quarterly", start),
+    ),
+    "ssb": (
+        "Statistics Norway",
+        lambda cl, c, start: cl.series(
+            c.flow,
+            {"ImpEks": c.key, "ImpEkspGr": "-", "ContentsCode": "VolumindJus"},
+            start,
+        ),
+    ),
+}
+
+
+def _load_national(client: Any, store: MacroStore, c: Candidate, start: date, today: date):
+    """The producers give current values only, and their release dates are not derived yet: a period
+    is dated by the day it is first read, which errs late (rule 9)."""
+    name, read = _NATIONAL[c.source]
+    observations = read(client, c, start)
+    meta = _gap_meta(c, name, c.flow)
+    rows = store.record_latest(meta, observations, lambda _p: today, today, STAGED)
+    return observations, rows
+
+
 def _load_fred(client: Any, store: MacroStore, c: Candidate, start: date, today: date):
     """FRED's current value of each period, dated by the first vintage that carried it."""
     info = client.series(c.key)
@@ -194,7 +236,7 @@ def ingest(
     results: list[IngestResult] = []
     for i, c in enumerate(candidates):
         client = clients.get(c.source)
-        known = c.source in ("imf", "fred", "bls", "eurostat") or (
+        known = c.source in ("imf", "fred", "bls", "eurostat", *_NATIONAL) or (
             c.source in ("oecd", "bis", "ecb") and not c.serves
         )
         if client is None or not known:
@@ -216,10 +258,12 @@ def ingest(
                 observations, rows = _load_ecb(client, store, c, start, today)
             elif c.source == "oecd":
                 observations, rows = _load_oecd(client, store, c, start, today)
+            elif c.source in _NATIONAL:
+                observations, rows = _load_national(client, store, c, start, today)
             else:
                 observations, rows = _load_imf(client, store, c, start, today)
             new = sightings.record(c.id, [p for p, _ in observations], today, bootstrap=first_load)
-        except (SdmxError, FredError, BlsError, EurostatError, KeyError) as exc:
+        except (SourceError, KeyError) as exc:
             session.rollback()
             log.warning("staged load of %s failed: %s", c.id, exc)
             results.append(IngestResult(c.id, None, str(exc)))

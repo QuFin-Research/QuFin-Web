@@ -1,6 +1,15 @@
-"""World Trade Organization series: average applied tariffs.
+"""World Trade Organization series: goods trade volumes and average applied tariffs.
 
 Probed on 29 Dec 2026 (WTO Timeseries API v1) for every economy in the taxonomy (rule 34).
+
+**Volumes** (ITS_MTP_QXVSA, ITS_MTP_QMVSA): quarterly export and import volume indices, seasonally
+adjusted, 2005 Q1 = 100, produced with UNCTAD. The WTO offers 67 of the economies; 30 are taken.
+- The 27 EU members and the euro area are left out: Eurostat publishes a seasonally adjusted volume
+  index for each of them, monthly (tables ext_st_27_2020msbec and ext_st_easitc), so rule 38
+  (*Bloc aggregator first*) makes Eurostat the source. Its table for the EFTA and candidate
+  economies (ext_st_eftacc) has values only, no volumes, so those stay with the WTO.
+- NOT_LOADED_VOLUMES moved by more than 25% in a quarter, outside 2020, with no reason found.
+- ESTIMATED: the WTO flags every quarter of these as its own estimate. For the others it flags none.
 
 **Tariffs** (TP_A_0010): the simple average of the most-favoured-nation duties a member applies, all
 products, with specific duties turned into percentages. Members notify them yearly and some years
@@ -66,6 +75,67 @@ ECONOMIES: dict[str, tuple[str, str]] = {
     "VEN": ("VE", "862"),
     "ZAF": ("ZA", "710"),
 }
+VOLUME_ECONOMIES: tuple[str, ...] = (
+    "ARG",
+    "AUS",
+    "BLR",
+    "BRA",
+    "CAN",
+    "CHE",
+    "CHL",
+    "CHN",
+    "COL",
+    "GBR",
+    "HKG",
+    "IDN",
+    "IND",
+    "ISR",
+    "JPN",
+    "KOR",
+    "MDA",
+    "MEX",
+    "MKD",
+    "MYS",
+    "NOR",
+    "NZL",
+    "RUS",
+    "SAU",
+    "SGP",
+    "SRB",
+    "TUR",
+    "UKR",
+    "USA",
+    "ZAF",
+)
+# Every quarter carries the WTO's "Estimate" flag; none of the other economies' does.
+ESTIMATED: frozenset[str] = frozenset(
+    {
+        "BLR",
+        "COL",
+        "IDN",
+        "IND",
+        "MDA",
+        "MKD",
+        "NZL",
+        "RUS",
+        "SAU",
+        "SRB",
+        "UKR",
+        "ZAF",
+    }
+)
+NOT_LOADED_VOLUMES: tuple[str, ...] = (
+    "ALB",
+    "ARM",
+    "BHR",
+    "EGY",
+    "IRN",
+    "ISL",
+    "KEN",
+    "KWT",
+    "NGA",
+    "VEN",
+)
 TARIFF_ECONOMIES: tuple[str, ...] = (
     "ALB",
     "ARE",
@@ -122,7 +192,7 @@ class WtoIndicator:
     title: str
     units: str
     unit_kind: str
-    frequency: Literal["Annual"]
+    frequency: Literal["Quarterly", "Annual"]
     adjustment: str
     cycle: Literal["leading", "coincident", "lagging"]
     cycle_reason: str
@@ -131,7 +201,40 @@ class WtoIndicator:
     economies: tuple[str, ...]
 
 
+_VOLUMES = "Quarterly merchandise trade volume indices"
+_BASE = "Index (2005 Q1=100)"
+_SA = "Seasonally Adjusted"
 WTO_INDICATORS: tuple[WtoIndicator, ...] = (
+    WtoIndicator(
+        "ITS_MTP_QXVSA",
+        "EXPORT_VOLUME",
+        "goods_export_volume",
+        "Merchandise export volume indices, seasonally adjusted",
+        _BASE,
+        "index",
+        "Quarterly",
+        _SA,
+        "coincident",
+        "Goods shipped abroad move with foreign demand in the same quarter.",
+        "pct",
+        _VOLUMES,
+        VOLUME_ECONOMIES,
+    ),
+    WtoIndicator(
+        "ITS_MTP_QMVSA",
+        "IMPORT_VOLUME",
+        "goods_import_volume",
+        "Merchandise import volume indices, seasonally adjusted",
+        _BASE,
+        "index",
+        "Quarterly",
+        _SA,
+        "coincident",
+        "Goods bought from abroad move with domestic demand in the same quarter.",
+        "pct",
+        _VOLUMES,
+        VOLUME_ECONOMIES,
+    ),
     WtoIndicator(
         "TP_A_0010",
         "TARIFF",

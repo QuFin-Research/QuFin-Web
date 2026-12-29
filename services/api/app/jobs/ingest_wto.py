@@ -1,7 +1,7 @@
-"""Ingest WTO average tariffs: one request per indicator, every economy at once.
+"""Ingest WTO trade volumes and average tariffs: one request per indicator, every economy at once.
 
 The WTO gives current values with no vintages, so each period is dated by the release rule
-(`wto_calendar.py`).
+(`wto_calendar.py`). A change of base would move every value and is held for review (rule 41).
 """
 
 import logging
@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.connectors.wto import WtoClient, WtoError
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
-from app.data.wto_calendar import tariff_release
+from app.data.wto_calendar import tariff_release, volume_release
 from app.data.wto_ids import WTO_BY_ID
 from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
@@ -73,8 +73,9 @@ def ingest(
                 source_name=PUBLISHER,
                 release_name=ind.release,
             )
+            release = volume_release if ind.frequency == "Quarterly" else tariff_release
             try:
-                rows = store.record_latest(meta, observations, tariff_release, today)
+                rows = store.record_latest(meta, observations, release, today)
             except LoadHeld as exc:
                 results.append(IngestResult(sid, None, str(exc)))
                 continue

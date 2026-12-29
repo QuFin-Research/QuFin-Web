@@ -22,7 +22,7 @@ uv run python -m app.cli ingest-singstat             # Singapore: every SingStat
 uv run python -m app.cli ingest-riksbank             # Sweden: 2-year government bond yield
 uv run python -m app.cli ingest-bundesbank           # Germany: 2-year Federal securities yield
 uv run python -m app.cli ingest-nbs                  # China: factory output, retail sales
-uv run python -m app.cli ingest-wto                  # WTO: average applied tariffs
+uv run python -m app.cli ingest-wto                  # WTO: trade volumes and average tariffs
 uv run python -m app.cli ingest-statsnz              # New Zealand: every Stats NZ series
 uv run python -m app.cli ingest-datagovmy            # Malaysia: leading index, prices, output
 uv run python -m app.cli ingest-scb                  # Sweden: bank loans
@@ -98,11 +98,14 @@ from app.connectors.boc import BocClient
 from app.connectors.boe import BoeClient
 from app.connectors.boe_yields import BoeYieldClient
 from app.connectors.boj import BojClient
+from app.connectors.boj_real_trade import BojRealTradeClient
 from app.connectors.bundesbank import BundesbankClient
 from app.connectors.censtatd import CensTatdClient
 from app.connectors.census import CensusCalendarClient, CensusClient
+from app.connectors.census_real_trade import CensusRealTradeClient
 from app.connectors.cftc import CftcClient
 from app.connectors.datagovmy import DataGovMyClient
+from app.connectors.dosm import DosmClient
 from app.connectors.ecb import EcbClient
 from app.connectors.eia import EiaClient
 from app.connectors.estat import EstatClient
@@ -124,6 +127,7 @@ from app.connectors.riksbank import RiksbankClient
 from app.connectors.scb import ScbClient
 from app.connectors.singstat import SingStatClient
 from app.connectors.snb import SnbClient
+from app.connectors.ssb import SsbClient
 from app.connectors.statcan import StatcanClient
 from app.connectors.statsnz import StatsNzClient
 from app.connectors.treasury import TreasuryClient
@@ -432,6 +436,18 @@ def _ingest_staged(args: argparse.Namespace) -> int:
             clients["bls"] = stack.enter_context(
                 BlsClient(bls_key.get_secret_value() if bls_key else None, raw=_raw_zone())
             )
+        for national in (  # the producers' own trade volumes
+            BojRealTradeClient,
+            CensTatdClient,
+            CensusRealTradeClient,
+            DosmClient,
+            OnsClient,
+            SingStatClient,
+            SsbClient,
+            StatsNzClient,
+        ):
+            if national.source in needed:
+                clients[national.source] = stack.enter_context(national(raw=_raw_zone()))
         session = stack.enter_context(session_scope())
         results = ingest_staged.ingest(clients, session, chosen, args.start)
     for r in results:
@@ -2052,7 +2068,7 @@ def main(argv: list[str] | None = None) -> int:
         ("ingest-bcb", _ingest_bcb, "Brazil: unemployment and goods trade balance (BCB SGS)"),
         ("ingest-singstat", _ingest_singstat, "Singapore: every SingStat series"),
         ("ingest-statsnz", _ingest_statsnz, "New Zealand: every Stats NZ series"),
-        ("ingest-wto", _ingest_wto, "WTO: average applied tariffs"),
+        ("ingest-wto", _ingest_wto, "WTO: goods trade volumes and average tariffs"),
         ("ingest-datagovmy", _ingest_datagovmy, "Malaysia: Department of Statistics tables"),
         (
             "ingest-scb",

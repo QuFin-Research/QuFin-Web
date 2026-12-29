@@ -52,19 +52,21 @@ def parse_period(text: str, frequency: Frequency) -> date:
 
 def newest_file(page: str, stem: str) -> str:
     """The path of the newest release file named `<stem>-<month>-<year>`. A `-*-` in the stem
-    marks where the date stands in the names that carry more text after it."""
+    marks where the date stands in the names that carry more text after it. A release may be named
+    provisional (overseas trade indexes); the final file of the same period is preferred."""
     before, _, after = stem.partition("-*-")
     tail = f"-{re.escape(after)}" if after else ""
-    named = re.compile(rf"^{re.escape(before)}{_WHEN}{tail}\.(?:csv|zip)$")
+    named = re.compile(rf"^{re.escape(before)}{_WHEN}{tail}(-provisional)?\.(?:csv|zip)$")
     found = []
     for path in set(_LINK.findall(html.unescape(page).replace("\\/", "/"))):
         name = path.rsplit("/", 1)[-1].lower()
         release = named.match(name)
         if release:
-            found.append((int(release[2]), _MONTHS.index(release[1]), path))
+            final = release[3] is None
+            found.append((int(release[2]), _MONTHS.index(release[1]), final, path))
     if not found:
         raise StatsNzError(f"Stats NZ's download page lists no file for {stem}")
-    return max(found)[2]
+    return max(found)[3]
 
 
 def read_series(lines: Iterable[str], wanted: frozenset[str]) -> dict[str, dict[str, str]]:

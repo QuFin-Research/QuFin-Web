@@ -1,12 +1,13 @@
 """OECD leading indicators and confidence: multi-series SDMX, release dates and ingest."""
 
+import json
 from datetime import date
 
 import httpx
 import pytest
 
 from app.connectors.oecd import CLI_FLOW, OecdClient
-from app.connectors.sdmx import SdmxError
+from app.connectors.sdmx import SdmxError, parse_all, read_json
 from app.data.indicator_concepts import concept_for
 from app.data.macro_catalog import BY_ID, OECD_SERIES
 from app.data.oecd_calendar import oecd_release
@@ -108,3 +109,24 @@ def test_ingest_requests_each_series_alone_and_rejects_gaps(db_session):  # noqa
     assert [v.value for v in store.as_of("OECD_CLI_JPN", date(2026, 10, 15))] == [100.9]
     assert [v.value for v in store.as_of("OECD_CLI_JPN", date(2026, 11, 6))] == [100.9, 101.2]
     assert store.get_series("OECD_CLI_JPN").country == "JP"
+
+
+def test_a_series_the_oecd_writes_in_pieces_is_read_whole():
+    """Seen 29 Dec 2026: asked for several series, the OECD repeats a series key within the reply,
+    and a plain JSON reader keeps the last piece only."""
+    months = ["2026-07", "2026-08", "2026-09"]
+    whole = json.dumps(message([(("JPN", "LI"), [1.5, 2.5, 3.5])], months))
+    one = '"observations": {"0": [1.5], "1": [2.5], "2": [3.5]}}'
+    assert one in whole
+
+    def pieces(second):
+        split = '"observations": {"0": [1.5], "1": [2.5]}}, "0:0:0": {"observations": ' + second
+        return whole.replace(one, split + "}").encode()
+
+    [series] = parse_all("F", "K", read_json(pieces('{"2": [3.5]}')))
+    assert series.observations == parse_all("F", "K", json.loads(whole))[0].observations
+    assert len(json.loads(pieces('{"2": [3.5]}'))["data"]["dataSets"][0]["series"]) == 1
+    with pytest.raises(SdmxError, match="two values"):
+        read_json(pieces('{"1": [7.0]}'))
+    with pytest.raises(SdmxError, match="repeats"):
+        read_json(b'{"a": 1, "a": 2}')

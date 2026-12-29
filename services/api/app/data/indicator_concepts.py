@@ -526,6 +526,15 @@ CONCEPTS: dict[str, Concept] = {
         "Imports of Goods",
         "Goods bought from abroad in the period; it tracks domestic demand.",
     ),
+    "goods_export_volume": Concept(
+        "Export Volume",
+        "How much is sold abroad once price changes are taken out; it tracks real foreign demand.",
+    ),
+    "goods_import_volume": Concept(
+        "Import Volume",
+        "How much is bought from abroad once price changes are taken out; it tracks real demand "
+        "at home.",
+    ),
     "average_applied_tariff": Concept(
         "Average Tariff Rate",
         "The simple average of the standard import duties a country charges, across all products; "

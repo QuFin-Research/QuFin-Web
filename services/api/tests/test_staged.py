@@ -56,9 +56,12 @@ class FakeImf:
 def test_the_registry_holds_no_economy_eurostat_serves_and_names_the_series_it_is_timed_against():
     from app.domain.source_selection import bloc_aggregator_of
 
-    # rule 38 (v3.5): nothing is timed for an economy Eurostat serves
+    # rule 38 (v3.5): nothing is timed against a pair Eurostat serves
     timed = [c for c in CANDIDATES if c.serves]
-    assert timed and all(bloc_aggregator_of(c.country) is None for c in timed)
+    assert timed and all(BY_ID[c.serves].source != "eurostat" for c in timed)
+    # Norway's goods volumes are timed: Eurostat publishes none for it (read 29 Dec 2026).
+    bloc = {(c.country, c.concept) for c in timed if bloc_aggregator_of(c.country)}
+    assert bloc == {("NO", "goods_export_volume"), ("NO", "goods_import_volume")}
     assert all(c.id.startswith(PREFIX) and BY_ID[c.serves].country == c.country for c in timed)
     [property_prices] = [c for c in timed if c.concept == "commercial_property_prices"]
     assert (property_prices.source, property_prices.serves) == ("fred", "BIS_CPP_US")
