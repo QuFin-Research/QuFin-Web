@@ -142,6 +142,8 @@ database read and starts no run (nothing is written to the panel's history).
   its heartbeat, and the page warns when the list or the timetable has changed since: restart the scheduled task
   "QuFin data refresh" so that new series are asked for. Stopping the task can leave its program
   running, so end any `refresh --watch` process that is left before starting the task again.
+  The task runs without a window (`scripts/schedule-tasks.ps1`): closing the terminal window it
+  used to open ended the refresh half way.
 
 ### 2c. Release clocks and the calendar by release
 
