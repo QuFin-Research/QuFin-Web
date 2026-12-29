@@ -163,3 +163,12 @@ def test_one_failing_series_is_reported_and_rolled_back(db_session):
     )
     assert results[0].rows is None and "no months" in results[0].error
     assert MacroStore(db_session).list_series() == []
+
+
+def test_every_series_has_a_release_name_and_a_release_date_rule():
+    from app.data.gap_ids import ONS_BY_ID
+    from app.data.ons_calendar import release_for
+    from app.jobs.ingest_ons import RELEASES
+
+    for spec in ONS_BY_ID.values():
+        assert spec.cdid in RELEASES and release_for(spec.frequency, spec.cdid), spec.id

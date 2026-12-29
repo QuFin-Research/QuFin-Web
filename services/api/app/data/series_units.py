@@ -17,6 +17,7 @@ from app.data.cb_yield_ids import CB_YIELDS
 from app.data.census_ids import CENSUS_SERIES
 from app.data.commodity_ids import ENERGY_SERIES, PRICE_SERIES
 from app.data.ecb_bop_ids import ECB_BOP
+from app.data.ecb_country_ids import ECB_COUNTRY_SERIES
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
 from app.data.estat_ids import ESTAT_SERIES
 from app.data.fso_ids import FSO_SERIES
@@ -340,6 +341,7 @@ SERIES_UNITS |= {a.id: (a.unit_kind, a.currency) for a in FRED_ADDITIONS}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in ONS_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in BOE_SERIES}
 SERIES_UNITS |= {s.id: ("amount_currency", "EUR") for s in ECB_BOP}
+SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in ECB_COUNTRY_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in MOF_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in ESTAT_SERIES}
 SERIES_UNITS |= {s.id: ("index", None) for s in MLIT_SERIES}

@@ -758,6 +758,7 @@ def _probe_client(source: str) -> Any:
         "statcan": StatcanClient,
         "statsnz": StatsNzClient,
         "snb": SnbClient,
+        "fso": FsoClient,
         "worldbank": PinkSheetClient,  # the commodity prices; the yearly series are older
     }
     return clients[source](raw=_raw_zone())

@@ -20,9 +20,9 @@ from app.connectors.nbu import NbuClient
 from app.connectors.scb import ScbClient
 from app.connectors.singstat import SingStatClient, SingStatError
 from app.connectors.statsnz import StatsNzClient
-from app.data.gap_ids import BCB_BY_ID, BCB_COUNTRY, SINGSTAT_BY_ID, SINGSTAT_COUNTRY
+from app.data.gap_ids import BCB_BY_ID, BCB_COUNTRY, SINGSTAT_BY_ID, SINGSTAT_COUNTRY, BcbSeries
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
-from app.data.my_ids import MY_BY_ID, MY_COUNTRY, MY_PUBLISHER, MySeries
+from app.data.my_ids import MY_BY_ID, MY_COUNTRY, MySeries
 from app.data.national_calendar import (
     brazil_credit_release,
     brazil_release,
@@ -64,7 +64,7 @@ def ingest_bcb(
         if i:
             sleep(PAUSE_SECONDS)
         try:
-            observations = client.series(spec.code, start_for(series_id, start), today)
+            observations = brazil_observations(client, spec, start_for(series_id, start), today)
             meta = SeriesMeta(
                 id=series_id,
                 source="bcb",
@@ -79,7 +79,7 @@ def ingest_bcb(
                 source_name=BCB_PUBLISHER,
                 release_name=spec.release,
             )
-            release = brazil_credit_release if series_id == "BCB_29034" else brazil_release
+            release = brazil_credit_release if series_id in _BRAZIL_CREDIT else brazil_release
             rows = store.record_latest(meta, observations, release, today)
         except (BcbError, LoadHeld) as exc:
             session.rollback()
@@ -90,6 +90,60 @@ def ingest_bcb(
         results.append(IngestResult(series_id, rows))
     store.analyze()
     return results
+
+
+def _share(
+    part: list[tuple[date, float]], whole: list[tuple[date, float]]
+) -> list[tuple[date, float]]:
+    """`part` as a percent of `whole`, for the periods both hold."""
+    base = dict(whole)
+    return [(p, 100 * v / base[p]) for p, v in part if base.get(p)]
+
+
+_BRAZIL_CREDIT = frozenset({"BCB_29034", "BCB_29023"})  # out with the credit statistics
+
+
+def brazil_observations(
+    client: BcbClient, spec: BcbSeries, start: date, today: date
+) -> list[tuple[date, float]]:
+    """The series, or for one published only as monthly changes the index they make, with 100
+    in the month before the first."""
+    observations = client.series(spec.code, start, today)
+    if not spec.chained:
+        return observations
+    level, out = 100.0, []
+    for period, change in observations:
+        level *= 1 + change / 100
+        out.append((period, level))
+    return out
+
+
+def swedish_observations(
+    client: ScbClient, spec: SeSeries, start: date
+) -> list[tuple[date, float]]:
+    found = client.series(spec.table, spec.select, start)
+    if not spec.also:
+        return found
+    more = dict(client.series(spec.table, spec.also, start))
+    return [(p, v + more[p]) for p, v in found if p in more]
+
+
+def malaysian_observations(
+    client: DataGovMyClient, spec: MySeries, start: date
+) -> list[tuple[date, float]]:
+    found = client.series(spec.table, spec.field, spec.where, start)
+    if not spec.over:
+        return found
+    return _share(found, client.series(spec.table, spec.over, spec.where, start))
+
+
+def nz_observations(
+    client: StatsNzClient, spec: NzSeries, start: date | None
+) -> list[tuple[date, float]]:
+    found = client.series(spec.file, spec.reference, spec.frequency, start, spec.member)
+    if not spec.over:
+        return found
+    return _share(found, client.series(spec.file, spec.over, spec.frequency, start, spec.member))
 
 
 def sg_release(spec: SgSeries | NzSeries | UaSeries | MySeries | SeSeries, period: date) -> date:
@@ -230,9 +284,7 @@ def ingest_statsnz(
         )
         try:
             begin = start_for(series_id, start)
-            observations = older(series_id, begin) + client.series(
-                spec.file, spec.reference, spec.frequency, begin, spec.member
-            )
+            observations = older(series_id, begin) + nz_observations(client, spec, begin)
             rows = store.record_latest(meta, observations, partial(sg_release, spec), today)
         except (SourceError, LoadHeld) as exc:
             session.rollback()
@@ -314,13 +366,11 @@ def ingest_datagovmy(
             dimension=entry.dimension,
             last_updated=None,
             cycle=entry.cycle,
-            source_name=MY_PUBLISHER,
+            source_name=spec.publisher,
             release_name=spec.release_name,
         )
         try:
-            observations = client.series(
-                spec.table, spec.field, spec.where, start_for(series_id, start)
-            )
+            observations = malaysian_observations(client, spec, start_for(series_id, start))
             rows = store.record_latest(meta, observations, partial(sg_release, spec), today)
         except (SourceError, LoadHeld) as exc:
             session.rollback()
@@ -355,8 +405,8 @@ def ingest_scb(
             source="scb",
             title=spec.title,
             units=spec.units,
-            frequency="Monthly",
-            seasonal_adjustment="Not Seasonally Adjusted",
+            frequency=spec.frequency,
+            seasonal_adjustment=spec.adjustment,
             country=SE_COUNTRY,
             dimension=entry.dimension,
             last_updated=None,
@@ -365,7 +415,7 @@ def ingest_scb(
             release_name=spec.release_name,
         )
         try:
-            observations = client.series(spec.table, spec.select, start_for(series_id, start))
+            observations = swedish_observations(client, spec, start_for(series_id, start))
             rows = store.record_latest(meta, observations, partial(sg_release, spec), today)
         except (SourceError, LoadHeld) as exc:
             session.rollback()

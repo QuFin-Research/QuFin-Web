@@ -23,6 +23,7 @@ from app.data.census_ids import CENSUS_COUNTRY, CENSUS_HISTORY_START, CENSUS_SER
 from app.data.commodity_ids import COMMODITY_COUNTRY, ENERGY_SERIES, PRICE_SERIES
 from app.data.cycle_classification import QUFIN_CYCLE
 from app.data.ecb_bop_ids import ECB_BOP
+from app.data.ecb_country_ids import ECB_COUNTRY_SERIES
 from app.data.ecb_reserves_ids import ECB_RESERVES_XGOLD
 from app.data.estat_ids import ESTAT_COUNTRY, ESTAT_SERIES
 from app.data.fso_ids import FSO_COUNTRY, FSO_SERIES
@@ -548,6 +549,10 @@ _DECLARED: tuple[CatalogSeries, ...] = (
     ),  # AAA government bond yield, 3 months, daily
     _ea("CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX", "sentiment"),  # CISS, daily
     *(CatalogSeries(s.id, "ecb", "EA", "external", s.cycle, change=s.change) for s in ECB_BOP),
+    *(
+        CatalogSeries(s.id, "ecb", s.country, s.dimension, s.cycle, change=s.change)
+        for s in ECB_COUNTRY_SERIES
+    ),
     CatalogSeries(ECB_RESERVES_XGOLD.id, "ecb", "EA", "external", "coincident"),
     *(
         CatalogSeries(
@@ -848,7 +853,7 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             MY_COUNTRY,
             m.dimension,
             m.cycle,
-            change="pct",
+            change="diff" if m.unit_kind == "ratio" else "pct",
             history_start=HISTORY_START,
         )
         for m in MY_SERIES

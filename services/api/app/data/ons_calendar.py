@@ -68,6 +68,10 @@ RELEASES: dict[str, dict[str, Callable[[date], date]]] = {
         "AP2Y": labour_market_release,
         # Producer prices come out with consumer prices, in the third week (November on 16 Dec).
         "GB7S": inflation_release,
+        "YBWI": labour_market_release,
+        # Public finances and retail sales come out in the third week of the next month.
+        "NMFX": inflation_release,
+        "J5C4": inflation_release,
     },
     # The investment position follows the quarter by about twelve weeks (Q2 in late September,
     # Q3 due 22 December): the same late date as the quarterly accounts.
@@ -75,6 +79,9 @@ RELEASES: dict[str, dict[str, Callable[[date], date]]] = {
         "ABMI": national_accounts_release,
         "ABJR": national_accounts_release,
         "LNNL": productivity_release,
+        "FZLT": productivity_release,
+        "CAER": national_accounts_release,
+        "NRJR": national_accounts_release,
         "HBQC": national_accounts_release,
         "HBQA": national_accounts_release,
         "HBQB": national_accounts_release,

@@ -19,6 +19,7 @@ from app.connectors.ecb import EcbClient
 from app.connectors.eia import EiaClient
 from app.connectors.eurostat import EurostatClient
 from app.connectors.fred import FredClient
+from app.connectors.fso import FsoClient
 from app.connectors.hkma import HkmaClient
 from app.connectors.imf import ImfClient
 from app.connectors.mof import MofClient
@@ -38,6 +39,7 @@ from app.data.boc_ids import BOC_BY_ID
 from app.data.boe_ids import BOE_BY_ID
 from app.data.cb_yield_ids import CB_YIELD_BY_ID
 from app.data.commodity_ids import ENERGY_BY_ID, PRICE_BY_ID
+from app.data.fso_ids import FSO_BY_ID
 from app.data.fx_ids import FX_BY_ID
 from app.data.gap_ids import (
     BCB_BY_ID,
@@ -62,9 +64,15 @@ from app.data.ua_ids import UA_BY_ID
 from app.domain.intake import DEFAULT_START, missing_periods
 from app.jobs.ingest_eia import energy_observations
 from app.jobs.ingest_eurostat import joined_series
-from app.jobs.ingest_hk import joined
+from app.jobs.ingest_hk import hkma_observations, joined
 from app.jobs.ingest_imf import flow_observations
-from app.jobs.ingest_national import singapore_observations
+from app.jobs.ingest_national import (
+    brazil_observations,
+    malaysian_observations,
+    nz_observations,
+    singapore_observations,
+    swedish_observations,
+)
 from app.jobs.ingest_nbs import observations as nbs_observations
 from app.jobs.ingest_oecd import indicator_key
 from app.jobs.ingest_worldbank import monthly_prices
@@ -93,6 +101,7 @@ PROBE_SOURCES = (
     "riksbank",
     "singstat",
     "snb",
+    "fso",
     "statcan",
     "statsnz",
     "worldbank",
@@ -121,6 +130,7 @@ type ProbeClient = (
     | RiksbankClient
     | SingStatClient
     | SnbClient
+    | FsoClient
     | StatcanClient
     | StatsNzClient
 )
@@ -161,6 +171,8 @@ def source_of(series_id: str) -> str | None:
         return HK_BY_ID[series_id].source
     if series_id in SNB_BY_ID:
         return "snb"
+    if series_id in FSO_BY_ID:
+        return "fso"
     if series_id in SG_BY_ID:
         return "singstat"
     if series_id in OECD_FLOW_BY_ID or series_id in OECD_SERIES:
@@ -196,7 +208,9 @@ def source_of(series_id: str) -> str | None:
         return "mof"
     if series_id in EUROSTAT_BY_ID:
         return "eurostat"
-    if series_id.startswith(("BSI.", "RESC.")):  # other ECB flows have no probe yet
+    if series_id.startswith(
+        ("BSI.", "RESC.", "CISS.", "CLIFS.")
+    ):  # other ECB flows have no probe yet
         return "ecb"
     if series_id in BIS_SERIES:
         return "bis"
@@ -215,10 +229,14 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
         return summarise(joined(hk, obs, _EARLIEST), hk.frequency)
     if isinstance(client, HkmaClient) and series_id in HK_BY_ID:
         hk = HK_BY_ID[series_id]
-        return summarise(client.series(hk.locator, hk.sv, _EARLIEST), hk.frequency)
+        obs = hkma_observations(client, hk, _EARLIEST)
+        return summarise(joined(hk, obs, _EARLIEST), hk.frequency)
     if isinstance(client, SnbClient) and series_id in SNB_BY_ID:
         sn = SNB_BY_ID[series_id]
         return summarise(client.series(sn.cube, sn.codes, _EARLIEST), sn.frequency)
+    if isinstance(client, FsoClient) and series_id in FSO_BY_ID:
+        fs = FSO_BY_ID[series_id]
+        return summarise(client.series(fs.flow, fs.key, _EARLIEST), fs.frequency)
     if isinstance(client, SingStatClient) and series_id in SG_BY_ID:
         sg = SG_BY_ID[series_id]
         return summarise(singapore_observations(client, sg), sg.frequency)
@@ -231,15 +249,15 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
     if isinstance(client, OecdClient) and series_id in OECD_SERIES:
         found = client.series(CLI_FLOW, indicator_key(series_id)).observations
         return summarise([(p, v) for p, v in found if v is not None], "Monthly")
-    if isinstance(client, EcbClient) and series_id.startswith(("BSI.", "RESC.")):
+    if isinstance(client, EcbClient) and series_id.startswith(("BSI.", "RESC.", "CISS.", "CLIFS.")):
         flow_id, key = series_id.split(".", 1)
         found = client.series(flow_id, key).observations
         return summarise(
             [(p, v) for p, v in found if v is not None],
-            "Quarterly" if flow_id == "RESC" else "Monthly",
+            {"RESC": "Quarterly", "CISS": "Daily"}.get(flow_id, "Monthly"),
         )
     if isinstance(client, BcbClient) and series_id in BCB_BY_ID:
-        monthly = client.series(BCB_BY_ID[series_id].code, DEFAULT_START, date.today())
+        monthly = brazil_observations(client, BCB_BY_ID[series_id], DEFAULT_START, date.today())
         return summarise(monthly, "Monthly")
     if isinstance(client, OnsClient) and series_id in ONS_BY_ID:
         uk = ONS_BY_ID[series_id]
@@ -257,16 +275,16 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
         return summarise(obs, ca.frequency)
     if isinstance(client, ScbClient) and series_id in SE_BY_ID:
         se = SE_BY_ID[series_id]
-        return summarise(client.series(se.table, se.select, _EARLIEST), "Monthly")
+        return summarise(swedish_observations(client, se, _EARLIEST), se.frequency)
     if isinstance(client, DataGovMyClient) and series_id in MY_BY_ID:
         my = MY_BY_ID[series_id]
-        return summarise(client.series(my.table, my.field, my.where, _EARLIEST), my.frequency)
+        return summarise(malaysian_observations(client, my, _EARLIEST), my.frequency)
     if isinstance(client, NbuClient) and series_id in UA_BY_ID:
         return summarise(client.series(UA_BY_ID[series_id].row, _EARLIEST), "Quarterly")
     if isinstance(client, StatsNzClient) and series_id in NZ_BY_ID:
         nz = NZ_BY_ID[series_id]
         obs = older_from_fred(series_id)
-        obs += client.series(nz.file, nz.reference, nz.frequency, None, nz.member)
+        obs += nz_observations(client, nz, None)
         return summarise(obs, nz.frequency)
     if isinstance(client, NbsClient) and series_id in NBS_BY_ID:
         kind = NBS_BY_ID[series_id].kind

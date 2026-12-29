@@ -1571,7 +1571,7 @@ Looked for and not loaded, 27 Dec 2026:
 | Seventy-five series are loaded for fifteen economies | Decision | The owner's, 29 Dec 2026: load what is clean without asking, and list the rest for a decision. Every id is in `docs/intake-records.csv` under this date |
 | Nineteen balances are calculated, not stored | Verified | Current accounts of GB, JP, NO, SE, DK, CN, BR and ZA and trade balances of CH, SE, DK and BR against the total the same publisher prints: within 0.5 million, but for Japan's 1996 Q1 (323 million US dollars). Seven goods balances are exports less imports |
 | A 3-month interbank rate stands for the 3-month yield in six economies | Decision | Same treatment as Australia, New Zealand and India; shown as a close match |
-| China's 3-month rate is not loaded | Verified | The OECD has no value for January 2006, and the loader refuses a history with a hole |
+| China's 3-month rate was left out for a missing month | Superseded | Loaded later the same day; see the next section |
 | Government credit of seven economies is at nominal value | Verified | The BIS gives no market value for them; shown as a close match (`BIS_TCGOVN_*`) |
 | Hong Kong's money supply jumps at month ends | Assumption | January 2021 rose 17%; HKMA releases name share-offering loans as a cause of such moves in other months |
 | Hong Kong's producer prices rose 11% in 2026 Q1 | Verified | The Census and Statistics Department's release of 12 Jun 2026 gives +17.7% on the year |
@@ -1579,8 +1579,23 @@ Looked for and not loaded, 27 Dec 2026:
 | Bank of Japan prices are not loaded | Open | Read and clean from 1960, but its terms bar commercial use without permission |
 | Car registrations and vehicles sold stand for car dealers' sales in Sweden and Brazil | Decision | Same treatment as New Zealand; shown as a close match. Brazil's figures come from the dealers' federation (Fenabrave) and are in the central bank's open data catalogue |
 | Sweden's loans in kronor replace the euro copies at the ECB | Verified | The ECB's figures move with the krona's rate; Statistics Sweden's do not |
-| Disposable income, operating surplus and wage bills are stand-ins in every economy | Decision | Same treatment as the euro area, the owner's of 29 Dec 2026; none was loaded, all are in the decision workbook |
+| Disposable income, operating surplus and wage bills are stand-ins in every economy | Decision | Same treatment as the euro area, the owner's of 29 Dec 2026; loaded later the same day; see the next section |
 | Large single-month moves in these series are not explained | Open | Each series' three largest are written in `docs/intake-records.csv`; no cause was read |
 | SingStat refused some requests | Open | It answered 403 to table searches on 29 Dec 2026, made outside the connector; whether the connector is affected is to be seen at the next refresh |
 | South Africa's 3-month rate for February 2022 looks wrong at the OECD | Open | 2.98 between 3.87 and 4.22, with the policy rate at 4.0 (BIS); kept as published |
-| Korea's unit labour costs are not loaded | Verified | The OECD's series falls 11.6% in 2000 Q1 and 6.8% in 2008 Q1 and stays lower; no reason was found |
+| Korea's unit labour costs were left out for two falls | Superseded: loaded later the same day with the falls in the note | The OECD's series falls 11.6% in 2000 Q1 and 6.8% in 2008 Q1 and stays lower; no reason was found |
+
+## Close matches and stand-ins loaded with a warning, 29 Dec 2026
+
+| Statement | Status | Evidence |
+|---|---|---|
+| Sixty-eight series are loaded for thirteen economies with their flaws named | Decision | The owner's, 29 Dec 2026, on the rows marked close match or stand-in in the decision workbook. Unexplained jumps are named in the match note and in `docs/intake-records.csv`; `docs/procedures/load-series.md` would otherwise have left them out |
+| Thirty-four fill a gap and thirty-four are stand-ins | Judgement | `match_quality.py` and `stand_ins.py`. A stand-in sits under an indicator of its own country and the shared gap stays open (rules 37 and 39) |
+| Eight rows marked stand-in were loaded as close matches | Judgement | The same measure is already a close match in other economies: retail sales value of GB, SE and MY, car registrations of CH, the GB stress index, and Malaysia's motor trade, wholesale and retail tables, which are published apart |
+| Four series are calculated from two published ones | Derived | Swedish starts add two building types; Hong Kong company loans leave out loans to people; the long-term shares of MY and NZ divide two counts. A period missing from either part is not stored |
+| Brazil's service prices are an index built from monthly changes | Derived | Series 10844, 100 at the end of 1990. The level means nothing alone; its changes are the publisher's. Prices rose by over 40% a month in early 1994 |
+| China's 3-month rate lacks January 2006 | Verified | The OECD serves no value. `KNOWN_MISSING` in `ingest_oecd.py` accepts that month only |
+| Mexico's capital account is 0 in every quarter served before 2002 | Open | Kept as published, as for eight other economies; the IMF gives no reason. 1994 and 1995 are not served |
+| Singapore's nine rows are not loaded | Open | SingStat answered 403 and data.gov.sg 429 on 29 Dec 2026; rule 28 stops requests until the owner clears it |
+| The current account as % of GDP of HK, SG and KR is not loaded | Verified | No ratio is published for HK and SG, and GDP in current prices is not stored. The OECD's figure for Korea has no value from 2025 Q1 to 2026 Q2 and then 24.2% |
+| The Reserve Bank of New Zealand's terms allow programs up to 120 requests an hour with a named User-Agent | Open | Search extracts of its terms page, 29 Dec 2026; the page itself was not opened, and its robots.txt says otherwise |

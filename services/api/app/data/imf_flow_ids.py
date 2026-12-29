@@ -30,7 +30,7 @@ class ImfFlowSeries:
     title: str
     units: str
     concept: str
-    dimension: Literal["external", "policy", "labour", "inflation", "fiscal", "growth"]
+    dimension: Literal["external", "policy", "labour", "inflation", "fiscal", "growth", "markets"]
     currency: str | None
     cycle: Literal["leading", "coincident", "lagging"]
     cycle_reason: str
@@ -589,6 +589,39 @@ IMF_FLOW_SERIES: tuple[ImfFlowSeries, ...] = (
         "Quarterly National Accounts (IMF)",
         "Quarterly",
         adjustment="Seasonally Adjusted",
+    ),
+    ImfFlowSeries(
+        "IMF_YIELD_MYS",
+        "MY",
+        "IMF.STA,MFS_IR",
+        "MYS.S13BOND_RT_PT_A_PT.M",
+        "Government bond yield, MYS",
+        "Percent per annum",
+        "yield_10y",
+        "markets",
+        None,
+        "leading",
+        "Bond yields price expected growth and policy before they show in the data.",
+        "diff",
+        "Monetary and Financial Statistics: interest rates (IMF)",
+        "Monthly",
+        "rate_percent",
+    ),
+    ImfFlowSeries(
+        "IMF_BOP_KABAL_MEX",
+        "MX",
+        "IMF.STA,BOP",
+        "MEX.NETCD_T.KAB.USD.Q",
+        "Balance on capital account, MEX",
+        "U.S. Dollars",
+        "capital_account_balance",
+        "external",
+        "USD",
+        "lagging",
+        "Trade and income balances adjust after the cycle has turned.",
+        "diff",
+        "Balance of Payments (IMF)",
+        "Quarterly",
     ),
 )
 IMF_FLOW_BY_ID = {s.id: s for s in IMF_FLOW_SERIES}

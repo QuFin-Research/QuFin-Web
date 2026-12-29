@@ -45,6 +45,15 @@ def joined(
     return [(p, v) for p, v in spec.older if start <= p < first] + observations
 
 
+def hkma_observations(client: HkmaClient, spec: HkSeries, start: date) -> list[tuple[date, float]]:
+    """The field, with the fields of `also` added to it or taken off, where all are given."""
+    total = dict(client.series(spec.locator, spec.sv, start))
+    for name, sign in spec.also:
+        other = dict(client.series(spec.locator, name, start))
+        total = {p: v + sign * other[p] for p, v in total.items() if p in other}
+    return sorted(total.items())
+
+
 def ingest(
     client: CensTatdClient | HkmaClient,
     session: Session,
@@ -68,7 +77,7 @@ def ingest(
                 )
                 observations = joined(spec, observations, first)
             else:
-                observations = client.series(spec.locator, spec.sv, first)
+                observations = joined(spec, hkma_observations(client, spec, first), first)
             meta = SeriesMeta(
                 id=series_id,
                 source=spec.source,

@@ -19,6 +19,7 @@ from typing import Literal
 
 from app.data.imf_outlook_ids import OUTLOOK_DIFFERS, OUTLOOK_HISTORY
 from app.data.public_finance_notes import DIFFERS, HISTORY
+from app.data.stand_ins import STAND_INS
 
 MatchQuality = Literal["DIRECT", "CLOSE_PROXY", "WEAK_PROXY", "GAP"]
 MATCH_ORDER: tuple[MatchQuality, ...] = ("DIRECT", "CLOSE_PROXY", "WEAK_PROXY", "GAP")
@@ -1859,3 +1860,326 @@ HISTORY_NOTES["CSD_PAYROLL_PER_PERSON"] = (
 HISTORY_NOTES["CSD_WHOLESALE_RECEIPTS"] = (
     "Starts 2005 Q1 in the table. OPEN: the index on the older industry grouping was not read."
 )
+
+# 29 Dec 2026: loaded with a warning at the owner's choice. A large move whose cause was not read is
+# named in the note, so a reader sees it beside the figure.
+MATCHES |= {s.id: _weak(f"{s.note[:-1]}; proxy for {s.shared}.") for s in STAND_INS}
+PROXY_FOR |= {s.id: (s.country, s.shared) for s in STAND_INS}
+MATCHES |= {
+    "ONS_FZLT": _close(
+        "Pay and other labour costs per hour; it moves with the mix of jobs, which the US "
+        "index holds fixed."
+    ),
+    "ONS_NMFX": _close(
+        "Net interest of central government; it swings by billions a month as inflation-linked"
+        " debt is revalued."
+    ),
+    "ONS_J5C4": _close("An index of retail sales with fuel; restaurants are left out."),
+    "ESTAT_MOTOR_TRADE_NO": _close(
+        "Turnover of the motor trade, repairs included. It moves by up to 44% in a month, "
+        "no cause was read."
+    ),
+    "ESTAT_MOTOR_TRADE_DK": _close(
+        "Turnover of the motor trade, repairs included. It moves by up to 33% in a month, "
+        "no cause was read."
+    ),
+    "ESTAT_WHOLESALE_NO": _close("An index of turnover, not an amount."),
+    "ESTAT_WHOLESALE_DK": _close(
+        "An index of turnover, not an amount; rises 23.8% in January 2011, no cause was read."
+    ),
+    "ESTAT_RETAIL_VALUE_DK": _close(
+        "An index of retail turnover; restaurants and cars are left out. Falls 9.5% in April "
+        "2010, no cause was read."
+    ),
+    "ESTAT_LCI_NO": _close(
+        "Labour cost per hour with no fixed mix of jobs. Moves +11.7% in 1999 Q3 and -8.2% in "
+        "2015 Q1, no cause was read."
+    ),
+    "BSI.M.DK.N.A.A20.A.1.U6.2240.Z01.E": _close(
+        "The stock of bank loans to companies, in euro. Falls 5.4% in January 2025, no cause "
+        "was read."
+    ),
+    "BSI.M.DK.N.A.A21.A.1.U6.2250.Z01.E": _close(
+        "Consumer loans of banks only, in euro. Rises 18.3% in October 2013, no cause was read."
+    ),
+    "CISS.D.GB.Z0Z.4F.EC.SS_CIN.IDX": _close(
+        "The ECB's composite index for the UK, the same measure as the euro area's; not a UK "
+        "producer."
+    ),
+    "OECD_IR3_CHN": _close("A 3-month interbank rate, not a government bill."),
+    "OECD_PERMITS_ZAF": _close(
+        "An index of homes permitted. Rises 51% in July 2019, no cause was read."
+    ),
+    "OECD_STARTS_DNK": _close(
+        "An index of homes begun, not a number; it doubles in some single months (2010, 2013, "
+        "2025), no cause was read."
+    ),
+    "OECD_ULC_KOR": _close(
+        "The whole economy; the US series is manufacturing only. Falls 11.6% in 2000 Q1 and "
+        "6.8% in 2008 Q1 and stays lower, no cause was read."
+    ),
+    "IMF_YIELD_MYS": _close(
+        "A government bond yield whose maturity the IMF does not state; taken as the long bond."
+    ),
+    "FSO_CAR_REGISTRATIONS": _close(
+        "New cars registered in number, not dealers' sales in money; unadjusted."
+    ),
+    "BCB_4607": _close(
+        "Net of interest received, federal government only; unadjusted and very uneven by month."
+    ),
+    "BCB_10844": _close(
+        "An index QuFin joins from monthly changes published with two decimals; unadjusted."
+    ),
+    "DOSM_MOTOR_TRADE": _close(
+        "Sales of the motor trade with parts and repair; unadjusted, from 2018."
+    ),
+    "DOSM_WHOLESALE": _close("Unadjusted, from 2018."),
+    "DOSM_RETAIL_SALES": _close("Restaurants are left out; unadjusted, from 2018."),
+    "DATAGOVMY_DEBT_SERVICE": _close(
+        "Debt service charges of the federal government, quarterly; published about two "
+        "quarters late."
+    ),
+    "SCB_HOUSING_STARTS": _close("Two building types added together, quarterly and unadjusted."),
+    "SCB_FACTORY_ORDERS": _close(
+        "An index that includes mining, unadjusted. Rises 47% in June 2026, no cause was read."
+    ),
+    "SCB_RETAIL_SALES": _close(
+        "An index of retail sales without fuel; restaurants are left out. Unadjusted."
+    ),
+    "STATSNZ_GOVERNMENT_INTEREST": _close(
+        "Interest payable in the national accounts, quarterly; experimental, from 2016."
+    ),
+    "HKMA_BUSINESS_LOANS": _close(
+        "Loans for use in Hong Kong less loans to individuals, quarterly; trade finance is "
+        "left out."
+    ),
+    "HKMA_CONSUMER_CREDIT": _close(
+        "Card advances and other private loans, housing left out, quarterly; includes lending "
+        "against wealth."
+    ),
+}
+HISTORY_NOTES |= {
+    "BSI.M.DK.N.A.A20.A.1.U6.2240.Z01.E": (
+        "Starts January 2003, the first period the ECB lists. OPEN: older national central bank "
+        "figures were not read or joined."
+    ),
+    "BSI.M.DK.N.A.A21.A.1.U6.2250.Z01.E": (
+        "Starts January 2003, the first period the ECB lists. OPEN: older national central bank "
+        "figures were not read or joined."
+    ),
+    "SNB_MACHINERY_ORDERS": (
+        "Starts January 1991, the first period the Swiss National Bank lists. OPEN: older Swiss "
+        "National Bank publications were not read."
+    ),
+    "SNB_UNSECURED_LOANS": (
+        "Starts March 2009, the first period the Swiss National Bank lists. OPEN: older Swiss "
+        "National Bank publications were not read."
+    ),
+    "CSD_FACTORY_ORDERS_ON_HAND": (
+        "Starts January 2012, the first period C&SD lists. OPEN: older C&SD reports were not read."
+    ),
+    "HKMA_BUSINESS_LOANS": (
+        "Starts October 2018, the first period the HKMA lists. OPEN: the older workbook uses a "
+        "sector grouping replaced in December 2018 and is not joined."
+    ),
+    "HKMA_CONSUMER_CREDIT": (
+        "Starts October 2018, the first period the HKMA lists. OPEN: the older workbook uses a "
+        "sector grouping replaced in December 2018 and is not joined."
+    ),
+    "ONS_FZLT": (
+        "Starts January 1997, the first period the ONS lists. OPEN: older ONS publications were "
+        "not read."
+    ),
+    "ONS_NMFX": (
+        "Starts April 1997, the first period the ONS lists. OPEN: older ONS publications were not"
+        " read."
+    ),
+    "ONS_YBWI": (
+        "Starts April 1992, the first period the ONS lists. OPEN: older ONS publications were not"
+        " read."
+    ),
+    "ONS_J5C4": (
+        "Starts January 1996, the first period the ONS lists. OPEN: older ONS publications were "
+        "not read."
+    ),
+    "ESTAT_MOTOR_TRADE_NO": (
+        "Starts January 2015, the first period Eurostat lists. OPEN: older national statistics "
+        "were not read or joined."
+    ),
+    "ESTAT_WHOLESALE_NO": (
+        "Starts January 2015, the first period Eurostat lists. OPEN: older national statistics "
+        "were not read or joined."
+    ),
+    "ESTAT_MOTOR_TRADE_DK": (
+        "Starts January 2000, the first period Eurostat lists. OPEN: older national statistics "
+        "were not read or joined."
+    ),
+    "ESTAT_WHOLESALE_DK": (
+        "Starts January 2000, the first period Eurostat lists. OPEN: older national statistics "
+        "were not read or joined."
+    ),
+    "ESTAT_RETAIL_VALUE_DK": (
+        "Starts January 2000, the first period Eurostat lists. OPEN: older national statistics "
+        "were not read or joined."
+    ),
+    "ESTAT_LCI_NO": (
+        "Starts January 1996, the first period Eurostat lists. OPEN: older national statistics "
+        "were not read or joined."
+    ),
+    "ESTAT_LTU_RATE_CH": (
+        "Starts April 2009, the first period Eurostat lists. OPEN: older national statistics were"
+        " not read or joined."
+    ),
+    "ESTAT_LTU_RATE_NO": (
+        "Starts January 2009, the first period Eurostat lists. OPEN: older national statistics "
+        "were not read or joined."
+    ),
+    "ESTAT_LTU_RATE_DK": (
+        "Starts January 2009, the first period Eurostat lists. OPEN: older national statistics "
+        "were not read or joined."
+    ),
+    "ESTAT_OPERATING_SURPLUS_CH": (
+        "Starts January 1995, the first period Eurostat lists. OPEN: older national statistics "
+        "were not read or joined."
+    ),
+    "ESTAT_COMPENSATION_CH": (
+        "Starts January 1995, the first period Eurostat lists. OPEN: older national statistics "
+        "were not read or joined."
+    ),
+    "ESTAT_OPERATING_SURPLUS_DK": (
+        "Starts January 1999, the first period Eurostat lists. OPEN: older national statistics "
+        "were not read or joined."
+    ),
+    "ESTAT_HH_INCOME_DK": (
+        "Starts January 1999, the first period Eurostat lists. OPEN: older national statistics "
+        "were not read or joined."
+    ),
+    "OECD_IR3_CHN": (
+        "Starts June 1997, the first period the OECD lists. The OECD serves no value for January "
+        "2006. OPEN: older national statistics were not read or joined."
+    ),
+    "OECD_PERMITS_ZAF": (
+        "Starts January 1993, the first period the OECD lists. OPEN: older national statistics "
+        "were not read or joined."
+    ),
+    "OECD_CA_MEX": (
+        "Starts January 2006, the first period the OECD lists. OPEN: older national statistics "
+        "were not read or joined."
+    ),
+    "IMF_YIELD_MYS": (
+        "Starts February 1992, the first period the IMF lists. OPEN: older national figures were "
+        "not read."
+    ),
+    "IMF_BOP_KABAL_MEX": (
+        "The IMF serves no value for the eight quarters of 1994 and 1995, and publishes 0 in every "
+        "other quarter before 2002, kept as published. OPEN: the reasons were not found."
+    ),
+    "STATSNZ_GOVERNMENT_INTEREST": (
+        "Starts April 2016, the first period Stats NZ lists. OPEN: older Stats NZ tables were not"
+        " read or joined."
+    ),
+    "STATSNZ_OPERATING_SURPLUS": (
+        "Starts April 2016, the first period Stats NZ lists. OPEN: older Stats NZ tables were not"
+        " read or joined."
+    ),
+    "STATSNZ_BUSINESS_DEBT": (
+        "Starts April 2016, the first period Stats NZ lists. OPEN: older Stats NZ tables were not"
+        " read or joined."
+    ),
+    "STATSNZ_HOUSEHOLD_DEBT": (
+        "Starts April 2016, the first period Stats NZ lists. OPEN: older Stats NZ tables were not"
+        " read or joined."
+    ),
+    "STATSNZ_HOUSEHOLD_INCOME": (
+        "Starts April 2016, the first period Stats NZ lists. OPEN: older Stats NZ tables were not"
+        " read or joined."
+    ),
+    "STATSNZ_FACTORY_SALES": (
+        "Starts January 1995, the first period Stats NZ lists. OPEN: older Stats NZ tables were "
+        "not read or joined."
+    ),
+    "STATSNZ_NONTRADABLE_PRICES": (
+        "Starts April 1999, the first period Stats NZ lists. OPEN: older Stats NZ tables were not"
+        " read or joined."
+    ),
+    "DOSM_MOTOR_TRADE": (
+        "Starts January 2018, the first period data.gov.my lists. OPEN: older Department of "
+        "Statistics reports were not read or joined."
+    ),
+    "DOSM_WHOLESALE": (
+        "Starts January 2018, the first period data.gov.my lists. OPEN: older Department of "
+        "Statistics reports were not read or joined."
+    ),
+    "DOSM_RETAIL_SALES": (
+        "Starts January 2018, the first period data.gov.my lists. OPEN: older Department of "
+        "Statistics reports were not read or joined."
+    ),
+    "DOSM_RETAIL_VOLUME": (
+        "Starts January 2018, the first period data.gov.my lists. OPEN: older Department of "
+        "Statistics reports were not read or joined."
+    ),
+    "DOSM_EMPLOYMENT": (
+        "Starts January 2010, the first period data.gov.my lists. OPEN: older Department of "
+        "Statistics reports were not read or joined."
+    ),
+    "DATAGOVMY_DEBT_SERVICE": (
+        "Starts January 1999, the first period data.gov.my lists. OPEN: older Department of "
+        "Statistics reports were not read or joined."
+    ),
+    "DOSM_LTU_SHARE": (
+        "Starts January 2016, the first period data.gov.my lists. OPEN: older Department of "
+        "Statistics reports were not read or joined."
+    ),
+    "DOSM_MEDIAN_WAGE": (
+        "Starts January 2022, the first period data.gov.my lists. OPEN: older Department of "
+        "Statistics reports were not read or joined."
+    ),
+    "DOSM_SERVICES_PRODUCER_PRICES": (
+        "Starts January 2015, the first period data.gov.my lists. OPEN: older Department of "
+        "Statistics reports were not read or joined."
+    ),
+    "DOSM_SERVICES_WAGES": (
+        "Starts January 2019, the first period data.gov.my lists. OPEN: older Department of "
+        "Statistics reports were not read or joined."
+    ),
+    "SCB_FACTORY_ORDERS": (
+        "Starts January 2000, the first period Statistics Sweden lists. OPEN: older Statistics "
+        "Sweden tables were not read or joined."
+    ),
+    "SCB_PROPERTY_PRICE_RATIO": (
+        "Starts January 1994, the first period Statistics Sweden lists. OPEN: older Statistics "
+        "Sweden tables were not read or joined."
+    ),
+    "SCB_OPERATING_SURPLUS": (
+        "Starts January 1993, the first period Statistics Sweden lists. OPEN: older Statistics "
+        "Sweden tables were not read or joined."
+    ),
+    "SCB_HOUSEHOLD_INCOME": (
+        "Starts January 1993, the first period Statistics Sweden lists. OPEN: older Statistics "
+        "Sweden tables were not read or joined."
+    ),
+    "SCB_MANUAL_LABOUR_COST": (
+        "Starts January 2008, the first period Statistics Sweden lists. OPEN: older Statistics "
+        "Sweden tables were not read or joined."
+    ),
+    "SCB_RETAIL_SALES": (
+        "Starts January 1991, the first period Statistics Sweden lists. OPEN: older Statistics "
+        "Sweden tables were not read or joined."
+    ),
+    "BCB_4607": (
+        "Starts January 1999, the first period the central bank of Brazil lists. OPEN: older "
+        "figures of the producer were not read."
+    ),
+    "BCB_10844": (
+        "Starts January 1991, the first period the central bank of Brazil lists. OPEN: older "
+        "figures of the producer were not read."
+    ),
+    "BCB_29023": (
+        "Starts March 2003, the first period the central bank of Brazil lists. OPEN: older "
+        "figures of the producer were not read."
+    ),
+    "FSO_CAR_REGISTRATIONS": (
+        "Starts January 2005, the first period the Federal Statistical Office lists. OPEN: older "
+        "Federal Statistical Office tables were not read or joined."
+    ),
+}

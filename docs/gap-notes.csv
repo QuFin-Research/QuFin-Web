@@ -5,7 +5,6 @@ fx,NZD,2-year yield,Needs you,,The Reserve Bank of New Zealand's robots.txt bars
 fx,SGD,3-month yield,Blocked,,"Only compounded SORA was found, which looks backward and is not a 3-month yield."
 fx,SGD,Employment,Blocked,,"Only quarterly changes are published in the source checked, not a level."
 fx,GBP,3-month yield,Needs you,,The Bank of England curve gives a 3-month point on few days. The OECD has only an interbank rate.
-fx,CNY,3-month yield,Needs you,,"The OECD's interbank rate misses January 2006, and the loader refuses a history with a hole."
 fx,KRW,Producer prices,Needs you,,The OECD's figures stopped in 2022; the national source needs a free key.
 fx,MXN,Producer prices,Needs you,,The OECD's figures stopped in 2022; the national source needs a free key.
 fx,ZAR,Producer prices,Open,,The OECD's figures stopped in 2022; a national source is needed.

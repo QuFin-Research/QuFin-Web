@@ -25,12 +25,12 @@ from app.connectors.base import HttpSource, SourceError
 
 BASE_URL = "https://www.stats.govt.nz"
 INDEX = "/large-datasets/csv-files-for-download/"
-_LINK = re.compile(r"/assets/Uploads/[^\"\s\\<>]+\.(?:csv|zip)")
+_LINK = re.compile(r"/assets/(?:Uploads|Experimental)/[^\"\s\\<>]+\.(?:csv|zip)")
 _MONTHS = (
     "january", "february", "march", "april", "may", "june", "july", "august", "september",
     "october", "november", "december",
 )  # fmt: skip
-_RELEASE = re.compile(rf"-({'|'.join(_MONTHS)})-(\d{{4}})(?:-quarter)?\.(?:csv|zip)$")
+_WHEN = rf"-({'|'.join(_MONTHS)})-(\d{{4}})(?:-quarter)?"
 _PERIOD = re.compile(r"^(\d{4})\.(\d{1,2})$")
 _EMPTY = frozenset({"", "NA", "..", "C", "S"})
 Frequency = Literal["Monthly", "Quarterly"]
@@ -51,12 +51,16 @@ def parse_period(text: str, frequency: Frequency) -> date:
 
 
 def newest_file(page: str, stem: str) -> str:
-    """The path of the newest release file named `<stem>-<month>-<year>`."""
+    """The path of the newest release file named `<stem>-<month>-<year>`. A `-*-` in the stem
+    marks where the date stands in the names that carry more text after it."""
+    before, _, after = stem.partition("-*-")
+    tail = f"-{re.escape(after)}" if after else ""
+    named = re.compile(rf"^{re.escape(before)}{_WHEN}{tail}\.(?:csv|zip)$")
     found = []
     for path in set(_LINK.findall(html.unescape(page).replace("\\/", "/"))):
         name = path.rsplit("/", 1)[-1].lower()
-        release = _RELEASE.search(name)
-        if release and name[: release.start()] == stem:
+        release = named.match(name)
+        if release:
             found.append((int(release[2]), _MONTHS.index(release[1]), path))
     if not found:
         raise StatsNzError(f"Stats NZ's download page lists no file for {stem}")
@@ -69,7 +73,7 @@ def read_series(lines: Iterable[str], wanted: frozenset[str]) -> dict[str, dict[
     header = [c.strip().lower() for c in next(rows, [])]
     try:
         ref, period = header.index("series_reference"), header.index("period")
-        value = header.index("data_value")
+        value = header.index("data_value" if "data_value" in header else "value")
     except ValueError:
         raise StatsNzError("a Stats NZ file no longer has its three known columns") from None
     out: dict[str, dict[str, str]] = {}
