@@ -19,6 +19,7 @@ from typing import Literal
 
 from app.data.imf_outlook_ids import OUTLOOK_DIFFERS, OUTLOOK_HISTORY
 from app.data.public_finance_notes import DIFFERS, HISTORY
+from app.data.wto_ids import WTO_SERIES
 
 MatchQuality = Literal["DIRECT", "CLOSE_PROXY", "WEAK_PROXY", "GAP"]
 MATCH_ORDER: tuple[MatchQuality, ...] = ("DIRECT", "CLOSE_PROXY", "WEAK_PROXY", "GAP")
@@ -1520,4 +1521,18 @@ HISTORY_NOTES["NBU_BUSINESS_OUTLOOK"] = (
 )
 MATCHES["NBU_BUSINESS_OUTLOOK"] = _close(
     "All sectors, the next 12 months; the shared series is manufacturing."
+)
+
+_WTO_TARIFF_START = (
+    "The WTO's yearly averages begin in 2005 or later. Open: tariffs before then were not searched "
+    "for elsewhere. A missing year is one for which the WTO shows no average; members notify their "
+    "tariffs, and the WTO says some leave gaps."
+)
+HISTORY_NOTES.update({w.id: _WTO_TARIFF_START for w in WTO_SERIES})
+HISTORY_NOTES["WTO_TARIFF_GBR"] = (
+    "Starts 2021, the first year of the United Kingdom's own tariff; before that it applied the "
+    "European Union's."
+)
+MATCHES["WTO_TARIFF_EMU"] = _close(
+    "The European Union's common tariff, which the euro area applies with the other EU members."
 )

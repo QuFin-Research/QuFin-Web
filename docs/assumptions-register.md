@@ -1552,3 +1552,12 @@ Looked for and not loaded, 27 Dec 2026:
 | Wage costs are industry, construction and market services from 2002 | Decision | The owner's; the series with public services starts in 2010 and was replaced. A view dated before 29 Dec 2026 still shows the earlier composition from 2010, beside the new one for 2002 to 2009 |
 | Some countries publish new dwelling sales | Verified | Eurostat `prc_hpi_hsnq` and national sources, read 29 Dec 2026; no euro area total. Nothing loaded |
 | Car registration figures are not cleared for use | Open | The ECB's terms exclude third-party data without the originator's permission, and ACEA's release asks for written consent |
+
+## WTO average tariffs, 29 Dec 2026
+
+| Assumption or decision | Status | Evidence and what is open |
+|---|---|---|
+| Tariffs are taken for 42 economies and the EU | Decided under rules 1 and 16 | The EU's one tariff is stored once, for the euro area. Economies whose latest year is before 2025 are left out |
+| Zero tariffs of Hong Kong and Singapore are kept as real | Confirmed 29 Dec 2026 | Hong Kong: the WTO's profile (https://ttd.wto.org/en/profiles/hong-kong-china) gives 0.0 and 100% of lines duty-free in 2025. Singapore: APEC's 2018 progress report says imports are tariff-free except six lines, beer (two) and samsu (four); its 0.1 to 0.2 in 2012 to 2015 is as the WTO publishes it, and why it rose then was not looked up. Both are in `ZEROS_KEPT` |
+| Colombia, India and Turkiye tariffs are left out | Open | Changes of three points or more in a year: Colombia 2011 and 2014, India 2018 and 2021, Turkiye 2022 (10.7 to 16.8). One search each for India and Turkiye did not confirm a reason; Colombia was not searched |
+| Release dates are the last day of July of the next year | Derived (rule 9) | The API lists July as the update month of the tariffs and gives no day (read 29 Dec 2026) |

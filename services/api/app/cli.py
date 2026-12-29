@@ -22,6 +22,7 @@ uv run python -m app.cli ingest-singstat             # Singapore: every SingStat
 uv run python -m app.cli ingest-riksbank             # Sweden: 2-year government bond yield
 uv run python -m app.cli ingest-bundesbank           # Germany: 2-year Federal securities yield
 uv run python -m app.cli ingest-nbs                  # China: factory output, retail sales
+uv run python -m app.cli ingest-wto                  # WTO: average applied tariffs
 uv run python -m app.cli ingest-statsnz              # New Zealand: every Stats NZ series
 uv run python -m app.cli ingest-nbu                  # Ukraine: the business outlook index
 uv run python -m app.cli ingest-census               # US Census: retail, orders, housing
@@ -119,6 +120,7 @@ from app.connectors.statcan import StatcanClient
 from app.connectors.statsnz import StatsNzClient
 from app.connectors.treasury import TreasuryClient
 from app.connectors.worldbank import WorldBankClient
+from app.connectors.wto import WtoClient
 from app.core.config import get_settings
 from app.data.benchmarks import BENCHMARK_SERIES
 from app.data.candidates import CANDIDATES
@@ -163,6 +165,7 @@ from app.jobs import (
     ingest_statcan,
     ingest_treasury,
     ingest_worldbank,
+    ingest_wto,
     market_pack,
     measure_candidates,
     promote,
@@ -731,6 +734,11 @@ def _probe_client(source: str) -> Any:
         return EiaClient(
             settings.eia_api_key.get_secret_value(), settings.eia_base_url, raw=_raw_zone()
         )
+    if source == "wto":
+        settings = get_settings()
+        if settings.wto_api_key is None:
+            raise SystemExit("QUFIN_WTO_API_KEY is not set")
+        return WtoClient(settings.wto_api_key.get_secret_value(), raw=_raw_zone())
     clients: dict[str, Any] = {
         "boe": BoeYieldClient,
         "boc": BocClient,
@@ -993,6 +1001,29 @@ def _ingest_worldbank(args: argparse.Namespace) -> int:
     for r in results:
         status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
         print(f"{r.series_id:<14} {status}")
+    _finish_report(checks)
+    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _ingest_wto(args: argparse.Namespace) -> int:
+    settings = get_settings()
+    if settings.wto_api_key is None:
+        print(
+            "QUFIN_WTO_API_KEY is not set. Get a free key at https://apiportal.wto.org/products",
+            file=sys.stderr,
+        )
+        return 2
+    upgrade_to_head(get_engine())
+    series_ids = args.series or [s.id for s in CATALOG if s.source == "wto"]
+    with (
+        WtoClient(settings.wto_api_key.get_secret_value(), raw=_raw_zone()) as client,
+        session_scope() as session,
+    ):
+        results = ingest_wto.ingest(client, session, series_ids, args.start)
+        checks = _release_check(session)
+    for r in results:
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
+        print(f"{r.series_id:<24} {status}")
     _finish_report(checks)
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
 
@@ -1936,6 +1967,7 @@ def main(argv: list[str] | None = None) -> int:
         ("ingest-bcb", _ingest_bcb, "Brazil: unemployment and goods trade balance (BCB SGS)"),
         ("ingest-singstat", _ingest_singstat, "Singapore: every SingStat series"),
         ("ingest-statsnz", _ingest_statsnz, "New Zealand: every Stats NZ series"),
+        ("ingest-wto", _ingest_wto, "WTO: average applied tariffs"),
         ("ingest-nbu", _ingest_nbu, "Ukraine: the National Bank's business outlook index"),
     ):
         nat = sub.add_parser(name, help=f"ingest {label}")
