@@ -109,7 +109,9 @@ DERIVED_FROM: dict[tuple[str, str], tuple[str, str]] = {
 }
 # 29 Dec 2026: the current accounts and trade balances below were compared with the total the same
 # publisher prints, over the whole history. They agree within 0.5 million, but for Japan's 1996 Q1
-# (323 million US dollars). A goods balance is exports less imports by definition.
+# (323 million US dollars). Added 30 Dec 2026: Russia (equal in all 130 quarters) and Turkey (its
+# goods equal but for 1991 Q4, which the OECD has wrong; no printed total with services).
+# A goods balance is exports less imports by definition.
 DERIVED_FROM |= {
     ("current_account", iso2): (
         "services_balance",
@@ -122,11 +124,11 @@ DERIVED_FROM |= {
         "services_balance",
         "goods exports - goods imports + services balance",
     )
-    for iso2 in ("CH", "SE", "DK", "BR")
+    for iso2 in ("CH", "SE", "DK", "BR", "RU", "TR")
 }
 DERIVED_FROM |= {
     ("merchandise_trade_balance", iso2): ("goods_exports", "goods exports - goods imports")
-    for iso2 in ("NO", "CN", "MX", "ZA", "KR", "HK", "MY")
+    for iso2 in ("NO", "CN", "MX", "ZA", "KR", "HK", "MY", "RU", "TR", "IS")
 }
 PROXIED = {pair: series_id for series_id, pair in PROXY_FOR.items()}
 GLOBAL_MIN_COUNTRIES = 2  # an indicator two countries share is a cross-country one

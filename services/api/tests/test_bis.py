@@ -9,6 +9,7 @@ from app.connectors.bis import BisClient
 from app.connectors.sdmx import SdmxError, SdmxSeries
 from app.data.bis_calendar import cbta_release, cpi_release, monthly_release, quarterly_release
 from app.data.bis_ids import (
+    BATCH_GAPS,
     BATCH_US,
     BIS_COUNTRIES,
     BIS_SERIES,
@@ -18,6 +19,7 @@ from app.data.bis_ids import (
 )
 from app.data.indicator_concepts import SERIES_CONCEPTS, concept_for
 from app.data.macro_catalog import BY_ID
+from app.data.match_quality import HISTORY_NOTES
 from app.data.series_units import SERIES_UNITS
 from app.data.taxonomy import COUNTRY_BY_ISO2
 from app.domain.units import classify
@@ -168,7 +170,7 @@ def test_every_bis_series_is_in_the_catalog_with_a_unit_a_cycle_and_a_name():
     # 539 until the 98 economies of batch A (22 Nov 2026) were added; 540 before Malta and Serbia
     # moved to Eurostat, then US property.
     # 655 until government credit at nominal value for seven economies, 29 Dec 2026.
-    assert len(BIS_SERIES) == 664
+    assert len(BIS_SERIES) == 680
     for series_id, (code, _area) in BIS_SERIES.items():
         entry = BY_ID[series_id]
         assert entry.source == "bis"
@@ -187,7 +189,10 @@ def test_economies_left_out_stay_out():
     # and the 13 measures promoted on 14 Dec 2026, which no catalog series served (BATCH_US).
     us_ok = ("BIS_SPP_", "BIS_CPP_", *(f"BIS_{code}_US" for code in BATCH_US))
     assert not {i for i in ids if i.endswith("_US") and not i.startswith(us_ok)}
-    assert not {i for i in ids if i.endswith("_RU")}
+    # Russia: only the series the owner let in on 30 Dec 2026, each with its warning.
+    russia = {i for i in ids if i.endswith("_RU")}
+    assert russia == {f"BIS_{code}_RU" for code, a in BATCH_GAPS.items() if "RU" in a}
+    assert all("28 February 2022" in HISTORY_NOTES[i] for i in russia)
     assert "BIS_CBPOL_DE" not in ids and "BIS_CBPOL_FR" not in ids  # the ECB rate, rule 16
     assert "BIS_CBPOL_KW" in ids and "BIS_CBPOL_QA" not in ids
     assert "BIS_CBPOL_XM" not in ids  # the ECB deposit rate is stored already (rule 16)
@@ -595,11 +600,11 @@ def test_every_measure_has_a_verified_flow_and_a_known_area_dimension():
 # --- measures added on 17 Nov 2026 ---------------------------------------------------------------
 
 
-def test_every_new_measure_area_is_in_the_taxonomy_and_never_russia_or_the_us():
+def test_every_new_measure_area_is_in_the_taxonomy_and_russia_and_the_us_are_declared():
     for code in NEW_CODES:
         for area in MEASURES[code].areas:
             assert COUNTRY_BY_ISO2["EA" if area in ("XM", "U2", "4U") else area], (code, area)
-            assert area != "RU"
+            assert area != "RU" or "RU" in BATCH_GAPS.get(code, ()), code
             # the BIS was earlier (rule 38), or no catalog series served the pair (BATCH_US)
             assert area != "US" or code == "CPP" or code in BATCH_US, (code, area)
 

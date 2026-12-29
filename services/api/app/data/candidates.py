@@ -228,35 +228,13 @@ CANDIDATES = (*CANDIDATES, *GAP_CANDIDATES)
 # until a reviewed pull request verifies eligibility (rules 26 and 34). An economy Eurostat serves
 # is left out where Eurostat also publishes the indicator (residential property prices, business
 # and consumer confidence, unemployment): that is Eurostat's to serve (rule 38).
+# On 30 Dec 2026 the sound ones were served (`BATCH_GAPS` in `bis_ids.py`, with the reason each of
+# these stays).
 _BIS_GAP = {
-    "CBPOL": ("RU",),
-    "NEER": ("RU",),
-    "REER": ("RU",),
-    "CREDIT": ("RU",),
-    "CREDGAP": ("RU",),
     "SPP": ("RU",),
-    "TCHH": ("RU",),
-    "DSRP": ("RU",),
     "GLIUSD": ("RU",),
-    "CBTA": (
-        "KR",
-        "ID",
-        "KW",
-    ),
-    "IDS": (
-        "RU",
-        "KW",
-        "OM",
-        "KH",
-        "KE",
-        "LI",
-        "NG",
-        "CG",
-    ),
-    "DSSNFC": (
-        "LV",
-        "LT",
-    ),
+    "CBTA": ("KR",),
+    "IDS": ("KW", "KH", "CG"),
 }
 _OECD_SURVEY_GAP: dict[str, dict[str, str]] = {}
 _OECD_SURVEY = {  # concept -> (OECD measure, title, dimension)
@@ -333,28 +311,9 @@ _ESTAT_FLOWS = {
     "current_account_to_gdp": {"TR": "TR"},  # a quarter behind the other economies
 }
 # India's staged copies became served series on 24 Dec 2026 (`INDIA_FLOWS` in `gap_ids.py`).
-_OECD_FLOWS = {
-    "merchandise_trade_balance": {
-        "US": "USA",
-        "EA": "EA",
-        "CH": "CHE",
-        "NO": "NOR",
-        "CN": "CHN",
-        "MX": "MEX",
-        "TR": "TUR",
-        "ZA": "ZAF",
-        "KR": "KOR",
-        "RU": "RUS",
-        "IS": "ISL",
-    },
-    "trade_balance": {
-        "JP": "JPN",
-        "CA": "CAN",
-        "AU": "AUS",
-        "BR": "BRA",
-        "RU": "RUS",
-    },
-}
+# None left: each balance is held from another source or calculated from the exports, imports and
+# services balance already served (30 Dec 2026, `DERIVED_FROM` in `coverage_matrix.py`).
+_OECD_FLOWS: dict[str, dict[str, str]] = {"merchandise_trade_balance": {}, "trade_balance": {}}
 
 
 def _k(*parts: str) -> str:
@@ -654,9 +613,8 @@ CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
 # `MFS166` is "Monetary policy-related, Rate". The IMF's terms limit some commercial reuse
 # (`docs/licence-register.md`), so none of these is served until the IMF has answered.
 _IMF_NAME = "IMF.STA"
-_IMF_UNEMPLOYMENT = {"RUS": "M"}  # New Zealand is served by Stats NZ
-_IMF_REAL_GDP = ("AUS", "ARG")
-_IMF_POLICY_RATE = ("ARM", "AZE", "BLR", "MDA", "GHA")
+# Served since 30 Dec 2026: five policy rates and Russia's unemployment. Argentina's GDP comes from
+# INDEC and Australia's from its Bureau.
 _IMF_CPI = ("KWT",)  # latest month July 2026: staged to watch it catch up
 
 
@@ -674,56 +632,6 @@ def _imf_candidate(area: str, measure: str, concept: str, **fields: Any) -> Cand
 
 
 IMF_GAP_CANDIDATES: tuple[Candidate, ...] = (
-    *(
-        _imf_candidate(
-            area,
-            "UNE",
-            "unemployment_rate",
-            flow="LS",
-            key=f"{area}.U.PT.{freq}",
-            months=1 if freq == "M" else 3,
-            frequency="Monthly" if freq == "M" else "Quarterly",
-            title=f"Unemployment rate, {ISO3_TO_ISO2[area]}",
-            units="Percent",
-            adjustment="As published by the IMF",
-            dimension="labour",
-            cycle="lagging",
-        )
-        for area, freq in _IMF_UNEMPLOYMENT.items()
-    ),
-    *(
-        _imf_candidate(
-            area,
-            "RGDP",
-            "real_gdp",
-            flow="QNEA",
-            key=f"{area}.B1GQ.Q.SA.XDC.Q",
-            months=3,
-            frequency="Quarterly",
-            title=f"Real GDP (constant prices, seasonally adjusted), {ISO3_TO_ISO2[area]}",
-            units="National currency, constant prices",
-            adjustment="Seasonally Adjusted",
-            dimension="growth",
-            cycle="coincident",
-        )
-        for area in _IMF_REAL_GDP
-    ),
-    *(
-        _imf_candidate(
-            area,
-            "POLICY",
-            "policy_rate",
-            flow="MFS_IR",
-            key=f"{area}.MFS166_RT_PT_A_PT.M",
-            frequency="Monthly",
-            title=f"Monetary policy-related rate, {ISO3_TO_ISO2[area]}",
-            units="Percent per annum",
-            adjustment="Not Seasonally Adjusted",
-            dimension="policy",
-            cycle="leading",
-        )
-        for area in _IMF_POLICY_RATE
-    ),
     *(
         _imf_candidate(
             area,

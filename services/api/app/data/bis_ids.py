@@ -928,6 +928,19 @@ KNOWN_GAPS: dict[str, tuple[tuple[date, date], ...]] = {
         (date(2006, 1, 1), date(2006, 7, 1)),
         (date(2007, 1, 1), date(2007, 10, 1)),
     ),
+    # Read in the BIS's download files, 30 Dec 2026. Lithuania and Latvia had a figure for the last
+    # quarter of each year only; the BIS lists no figure for the other holes. Kuwait: "Data from
+    # August 1990 to February 1991 are not available due to the Iraqi invasion of Kuwait."
+    "BIS_DSSNFC_LT": tuple((date(y, 1, 1), date(y, 7, 1)) for y in range(2001, 2013)),
+    "BIS_DSSNFC_LV": tuple((date(y, 1, 1), date(y, 7, 1)) for y in range(2006, 2011)),
+    "BIS_CBTA_KW": ((date(1990, 7, 1), date(1990, 10, 1)),),
+    "BIS_IDS_KE": ((date(1998, 10, 1), date(2014, 1, 1)),),
+    "BIS_IDS_LI": ((date(1998, 4, 1), date(2001, 10, 1)),),
+    "BIS_IDS_NG": ((date(2006, 10, 1), date(2006, 10, 1)),),
+    "BIS_IDS_OM": (
+        (date(1990, 10, 1), date(1990, 10, 1)),
+        (date(2002, 1, 1), date(2004, 1, 1)),
+    ),
 }
 
 
@@ -1088,8 +1101,27 @@ BATCH_US: dict[str, tuple[str, ...]] = {
         "DSSGOV", "DSSNFC", "DSSFIN",
     )
 }  # fmt: skip
+# Gaps filled on 30 Dec 2026 from the staged sources. Russia by the owner's decision of that day:
+# the BIS has received no official Russian data since 28 February 2022, and each series says so.
+# Left staged: Russia's house prices and dollar credit, Korea's central bank and Kuwait's debt (a
+# jump with no cause found), the Congo (blank while a bond was outstanding) and Cambodia (15
+# quarters of at most 87 million dollars).
+BATCH_GAPS: dict[str, tuple[str, ...]] = {
+    **{c: ("RU",) for c in ("CBPOL", "NEER", "REER", "CREDIT", "CREDGAP", "TCHH", "DSRP")},
+    "CBTA": ("ID", "KW"),
+    "IDS": ("KE", "LI", "NG", "OM", "RU"),
+    "DSSNFC": ("LT", "LV"),
+}
 MEASURES = {
-    code: replace(m, areas=(*m.areas, *BATCH_A.get(code, ()), *BATCH_US.get(code, ())))
+    code: replace(
+        m,
+        areas=(
+            *m.areas,
+            *BATCH_A.get(code, ()),
+            *BATCH_US.get(code, ()),
+            *BATCH_GAPS.get(code, ()),
+        ),
+    )
     for code, m in MEASURES.items()
 }
 

@@ -15,6 +15,7 @@ economies can be compared side by side. Rules (RULEBOOK.md, rules 16-19):
 from dataclasses import dataclass
 
 from app.data.aliases import ALIASES
+from app.data.ar_ids import AR_SERIES
 from app.data.au_ids import ABS_SERIES, RBA_SERIES
 from app.data.banxico_ids import BANXICO_SERIES
 from app.data.bea_ids import BEA_SERIES
@@ -1003,6 +1004,7 @@ SERIES_CONCEPTS |= {("SG", s.id): s.concept for s in SG_SERIES}
 SERIES_CONCEPTS |= {(p.country, p.id): p.concept for p in IMF_FLOW_SERIES}
 SERIES_CONCEPTS |= {("NZ", n.id): n.concept for n in NZ_SERIES}
 SERIES_CONCEPTS |= {("UA", u.id): u.concept for u in UA_SERIES}
+SERIES_CONCEPTS |= {("AR", a.id): a.concept for a in AR_SERIES}
 SERIES_CONCEPTS |= {("MY", m.id): m.concept for m in MY_SERIES}
 SERIES_CONCEPTS |= {("SE", w.id): w.concept for w in SE_SERIES}
 SERIES_CONCEPTS |= {("CA", s.id): s.concept for s in BOC_SERIES}

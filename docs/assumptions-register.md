@@ -1703,3 +1703,28 @@ The gap is the average difference in yearly growth from the WTO, 2006 to 2026, i
 | Sweden's retail sales of 1990 come from the older table | Decision, rule 40 | The owner's, 29 Dec 2026. TAB929 times 0.565438; yearly growth 0.1 points apart on average, 0.4 at most |
 | Brazil's trade balance before 1995 is not filled | Judgement | The older export and import series (SGS 2946, 3034) are on a customs basis, about 1,000 million dollars a year above the balance of payments one: another measure |
 | UK trade series start in 1997 at every frequency | Verified | The quarterly figures of BQKQ, BQKO, BOKI and IKBJ begin in 1997 Q1 too, read on 29 Dec 2026 |
+
+## The 60 staged sources, 30 Dec 2026
+
+The dashboard said each "fills a gap" when no series was named beside it. The coverage matrix says otherwise.
+
+| Statement | Status | Evidence |
+|---|---|---|
+| 12 are timing copies of live United States series | Verified | They name the series they are timed against (BLS and FRED). They stay staged |
+| 13 are already held | Verified | Real GDP for Australia; goods, or goods and services, balances for Australia, Brazil, Canada, Switzerland, China, the euro area, Japan, Korea, Mexico, Norway, the United States and South Africa. No longer registered (rule 16) |
+| 4 are calculated from live series, and so is Turkey's goods and services balance | Verified | Exports less imports: Russia (goods, and goods and services) equals the OECD in all 130 quarters; Turkey's goods in 139 of 140 (the OECD's 1991 Q4 is a known error); Iceland's is in euros at Eurostat, dollars at the OECD |
+| 23 gaps are filled | Rules 34, 38, 40 | Five policy rates (AM, AZ, BY, GH, MD) and Russia's unemployment from the IMF; Argentina's real GDP from INDEC; 16 BIS series: central bank assets (ID, KW), company debt (LT, LV), international debt (KE, LI, NG, OM, RU), Russia's policy rate, exchange rate indexes, credit, credit gap, household credit and debt service |
+| Argentina's real GDP comes from INDEC, not the IMF | Rule 38 | INDEC's quarters are the IMF's times four in all 90 shared quarters: INDEC states a yearly rate |
+| Russia is loaded with a warning | Decision | The owner's, 30 Dec 2026. The BIS writes that it "ceased receiving data from public authorities in Russia after 28 February 2022" (https://data.bis.org/help/legal, read that day) and uses public or commercial sources |
+| 8 stay staged | Judgement | See the next table |
+
+| Left staged | Why |
+|---|---|
+| Congo, international debt | The BIS shows no figure from 2003 Q4 to 2025 Q3, although a bond of 478 million dollars issued in December 2007 was outstanding (Cleary Gottlieb, London Club restructuring) |
+| Cambodia, international debt | 15 quarters of at most 87 million dollars, one of them missing |
+| Kuwait, international debt | 38 quarters missing. Up 21 and 16 thousand million dollars in 2025 Q4 and 2026 Q3; the sovereign bond of October 2025 explains 11 of the first, and the rest was not traced |
+| Korea, central bank assets | Up 16% in February 2011; no cause was found, and the BIS marks no break. The Bank of Korea needs a key only residents can get |
+| Russia, house prices | Down 23% in 2011 Q1; no cause was found |
+| Russia, dollar credit | Up 139% in 2015 Q4; no cause was found |
+| Kuwait, consumer prices | The newest month is July 2026, and June 2026 shows 0.0 between 2.5 and 2.2 |
+| Turkey, current account | Stops at 2026 Q1 at Eurostat |

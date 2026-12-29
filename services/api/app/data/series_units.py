@@ -8,6 +8,7 @@ a series "review" if it no longer matches this declaration. A new series is adde
 is loaded; `unknown` fails the tests until a person decides.
 """
 
+from app.data.ar_ids import AR_SERIES
 from app.data.au_ids import ABS_SERIES, RBA_SERIES
 from app.data.banxico_ids import BANXICO_SERIES
 from app.data.bea_ids import BEA_SERIES
@@ -367,6 +368,7 @@ SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in SG_SERIES}
 SERIES_UNITS |= {p.id: (p.unit_kind, p.currency) for p in IMF_FLOW_SERIES}
 SERIES_UNITS |= {n.id: (n.unit_kind, n.currency) for n in NZ_SERIES}
 SERIES_UNITS |= {u.id: ("index", None) for u in UA_SERIES}
+SERIES_UNITS |= {a.id: ("amount_currency", "ARS") for a in AR_SERIES}
 SERIES_UNITS |= {m.id: (m.unit_kind, m.currency) for m in MY_SERIES}
 SERIES_UNITS |= {w.id: (w.unit_kind, w.currency) for w in SE_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in BOC_SERIES}
@@ -413,6 +415,7 @@ _BIS_CURRENCY: dict[str, str] = {
     "IT": "EUR",
     "JP": "JPY",
     "KR": "KRW",
+    "KW": "KWD",
     "LT": "EUR",
     "LU": "EUR",
     "LV": "EUR",

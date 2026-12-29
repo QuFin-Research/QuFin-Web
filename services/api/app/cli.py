@@ -26,6 +26,7 @@ uv run python -m app.cli ingest-wto                  # WTO: trade volumes and av
 uv run python -m app.cli ingest-statsnz              # New Zealand: every Stats NZ series
 uv run python -m app.cli ingest-datagovmy            # Malaysia: leading index, prices, output
 uv run python -m app.cli ingest-scb                  # Sweden: bank loans
+uv run python -m app.cli ingest-indec                # Argentina: real GDP from INDEC
 uv run python -m app.cli ingest-nbu                  # Ukraine: the business outlook index
 uv run python -m app.cli ingest-census               # US Census: retail, orders, housing
 uv run python -m app.cli ingest-bea                  # US international accounts (BEA)
@@ -117,6 +118,7 @@ from app.connectors.fred import FredClient
 from app.connectors.fso import FsoClient
 from app.connectors.hkma import HkmaClient
 from app.connectors.imf import ImfClient
+from app.connectors.indec import IndecClient
 from app.connectors.inegi import InegiClient
 from app.connectors.ledger import RequestLedger
 from app.connectors.mlit import MlitClient
@@ -795,6 +797,7 @@ def _probe_client(source: str) -> Any:
         "boj": BojClient,
         **ingest_trade_volumes.CLIENTS,
         "nbs": NbsClient,
+        "indec": IndecClient,
         "nbu": NbuClient,
         "scb": ScbClient,
         "datagovmy": DataGovMyClient,
@@ -1227,6 +1230,19 @@ def _ingest_nbu(args: argparse.Namespace) -> int:
     series_ids = args.series or [s.id for s in CATALOG if s.source == "nbu"]
     with NbuClient(raw=_raw_zone()) as client, session_scope() as session:
         results = ingest_national.ingest_nbu(client, session, series_ids, args.start)
+        checks = _release_check(session)
+    for r in results:
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
+        print(f"{r.series_id:<14} {status}")
+    _finish_report(checks)
+    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _ingest_indec(args: argparse.Namespace) -> int:
+    upgrade_to_head(get_engine())
+    series_ids = args.series or [s.id for s in CATALOG if s.source == "indec"]
+    with IndecClient(raw=_raw_zone()) as client, session_scope() as session:
+        results = ingest_national.ingest_indec(client, session, series_ids, args.start)
         checks = _release_check(session)
     for r in results:
         status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
@@ -2141,6 +2157,7 @@ def main(argv: list[str] | None = None) -> int:
             _ingest_trade_volumes,
             "goods trade volumes from the Bank of Japan, Census, DOSM and Statistics Norway",
         ),
+        ("ingest-indec", _ingest_indec, "Argentina: real GDP from the statistics office"),
         ("ingest-nbu", _ingest_nbu, "Ukraine: the National Bank's business outlook index"),
     ):
         nat = sub.add_parser(name, help=f"ingest {label}")

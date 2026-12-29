@@ -2413,3 +2413,74 @@ HISTORY_NOTES["OECD_IP_CHL"] = "Starts April 1991, the OECD's first month. OPEN:
 HISTORY_NOTES["OECD_GOODS_BALANCE_ISR"] = (
     "Before 1995 from the IMF, equal to the OECD's in the first 60 shared quarters."
 )
+
+# Gaps filled from the staged sources on 30 Dec 2026.
+for _iso3 in ("ARM", "AZE", "BLR", "GHA", "MDA"):
+    MATCHES[f"IMF_POLICY_{_iso3}"] = _close("As the IMF reports it from the central bank.")
+_NO_VALUE = "the BIS lists no figure and gives no reason"
+HISTORY_NOTES.update(
+    {
+        "INDEC_REAL_GDP": (
+            "Starts 2004 Q1, the first quarter on INDEC's 2004 base. Quarters are stated as a "
+            "yearly rate. OPEN: accounts on older bases were not compared."
+        ),
+        "IMF_POLICY_ARM": (
+            "Starts December 1999, the first month the IMF holds. OPEN: no reason read."
+        ),
+        "IMF_POLICY_AZE": (
+            "Starts December 1992, the first month the IMF holds; until March 1996 it has one "
+            "month in each quarter only, and April 1996 is missing too."
+        ),
+        "IMF_POLICY_BLR": (
+            "Starts January 2000, the first month the IMF holds. OPEN: no reason read."
+        ),
+        "IMF_POLICY_GHA": (
+            "December 2024 to May 2025 are missing at the IMF, and nothing is filled in."
+        ),
+        "IMF_POLICY_MDA": (
+            "Starts January 2000, the first month the IMF holds. May 2024 is missing at the IMF."
+        ),
+        "IMF_UNE_RUS": "Starts January 2010, the first month the IMF holds. OPEN: no reason read.",
+        "BIS_CBTA_ID": (
+            "Starts 2001 Q4: the BIS has yearly statements only before. Published a quarter later "
+            "than other central banks. Up 13% in 2026 Q2; no cause was read."
+        ),
+        "BIS_CBTA_KW": (
+            "1990 Q3 and Q4 are missing because of the Iraqi invasion. The rise of 68% in 2007 Q1 "
+            "matches the central bank's foreign reserves, up 68% in the same quarter."
+        ),
+        "BIS_DSSNFC_LT": (
+            "Starts 2000 Q4. Until 2012 the BIS has the last quarter of each year only. Small "
+            "amounts: one company's bond moves the total."
+        ),
+        "BIS_DSSNFC_LV": (
+            "Starts 2005 Q4. Until 2010 the BIS has the last quarter of each year only. Small "
+            "amounts: one company's bond moves the total."
+        ),
+        "BIS_IDS_KE": (
+            f"Starts 1997 Q4 with 5 to 10 million dollars. From 1998 Q4 to 2014 Q1 {_NO_VALUE}. "
+            "Use it from 2014 Q2, Kenya's first sovereign bond."
+        ),
+        "BIS_IDS_LI": f"From 1998 Q2 to 2001 Q4 {_NO_VALUE}.",
+        "BIS_IDS_NG": (
+            "Starts 1992 Q1. No figure for 2006 Q4, when Nigeria bought back its Brady par bonds; "
+            "the total falls from 1,450 to 175 million dollars across it."
+        ),
+        "BIS_IDS_OM": f"For 1990 Q4 and from 2002 Q1 to 2004 Q1 {_NO_VALUE}.",
+    }
+)
+_RUSSIA = (
+    "The BIS stopped receiving data from Russia's public authorities after 28 February 2022 and "
+    "uses public or commercial sources since. Read later figures with caution."
+)
+for _measure, _from in {
+    "CBPOL": "Starts January 1992, the first month the BIS holds.",
+    "NEER": "Starts January 1994, the first month the BIS holds.",
+    "REER": "Starts January 1994, the first month the BIS holds.",
+    "CREDIT": "Starts 1995 Q2, the first quarter the BIS holds.",
+    "CREDGAP": "Starts 2005 Q2: the trend needs ten years of credit data.",
+    "TCHH": "Starts 1998 Q1, the first quarter the BIS holds.",
+    "DSRP": "Starts 1999 Q1, the first quarter the BIS holds.",
+    "IDS": "",
+}.items():
+    HISTORY_NOTES[f"BIS_{_measure}_RU"] = f"{_from} {_RUSSIA}".strip()

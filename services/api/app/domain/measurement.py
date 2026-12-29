@@ -53,6 +53,7 @@ ORIGINAL_PRODUCERS = frozenset(
         "bundesbank",
         "nbs",
         "nbu",
+        "indec",
         "datagovmy",
         "scb",
         "boj",
