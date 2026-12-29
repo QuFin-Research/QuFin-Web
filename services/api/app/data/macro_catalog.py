@@ -18,6 +18,7 @@ from app.data.bea_ids import BEA_COUNTRY, BEA_HISTORY_START, BEA_SERIES
 from app.data.bis_ids import BIS_COUNTRIES, BIS_SERIES, MEASURES, NEW_CODES
 from app.data.boc_ids import BOC_COUNTRY, BOC_SERIES
 from app.data.boe_ids import BOE_COUNTRY, BOE_SERIES
+from app.data.boj_ids import BOJ_COUNTRY, BOJ_SERIES
 from app.data.cb_yield_ids import CB_YIELDS
 from app.data.census_ids import CENSUS_COUNTRY, CENSUS_HISTORY_START, CENSUS_SERIES
 from app.data.commodity_ids import COMMODITY_COUNTRY, ENERGY_SERIES, PRICE_SERIES
@@ -125,6 +126,7 @@ class CatalogSeries:
         "wto",
         "datagovmy",
         "scb",
+        "boj",
     ]
     country: str
     dimension: Dimension
@@ -872,6 +874,18 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             history_start=HISTORY_START,
         )
         for w in SE_SERIES
+    ),
+    *(
+        CatalogSeries(
+            b.id,
+            "boj",
+            BOJ_COUNTRY,
+            b.dimension,
+            b.cycle,
+            change="pct",
+            history_start=HISTORY_START,
+        )
+        for b in BOJ_SERIES
     ),
     *(
         CatalogSeries(

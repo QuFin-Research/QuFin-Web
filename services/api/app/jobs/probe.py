@@ -12,6 +12,7 @@ from app.connectors.bcb import BcbClient
 from app.connectors.bis import BisClient
 from app.connectors.boc import BocClient
 from app.connectors.boe_yields import BoeYieldClient
+from app.connectors.boj import BojClient
 from app.connectors.bundesbank import BundesbankClient
 from app.connectors.censtatd import CensTatdClient
 from app.connectors.datagovmy import DataGovMyClient
@@ -38,6 +39,7 @@ from app.connectors.wto import WtoClient
 from app.data.bis_ids import BIS_SERIES, MEASURES
 from app.data.boc_ids import BOC_BY_ID
 from app.data.boe_ids import BOE_BY_ID
+from app.data.boj_ids import BOJ_BY_ID
 from app.data.cb_yield_ids import CB_YIELD_BY_ID
 from app.data.commodity_ids import ENERGY_BY_ID, PRICE_BY_ID
 from app.data.fso_ids import FSO_BY_ID
@@ -94,6 +96,7 @@ PROBE_SOURCES = (
     "hkma",
     "imf",
     "mof",
+    "boj",
     "nbs",
     "nbu",
     "datagovmy",
@@ -127,6 +130,7 @@ type ProbeClient = (
     | NbuClient
     | DataGovMyClient
     | ScbClient
+    | BojClient
     | OecdClient
     | OnsClient
     | PinkSheetClient
@@ -212,6 +216,8 @@ def source_of(series_id: str) -> str | None:
         return "boe"
     if series_id in MOF_BY_ID and MOF_BY_ID[series_id].kind == "jgb":
         return "mof"
+    if series_id in BOJ_BY_ID:
+        return "boj"
     if series_id in EUROSTAT_BY_ID:
         return "eurostat"
     if series_id.startswith(
@@ -286,6 +292,10 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
         ca = STATCAN_BY_ID[series_id]
         obs = client.vector(ca.vector, ca.scalar, date(1900, 1, 1))
         return summarise(obs, ca.frequency)
+    if isinstance(client, BojClient) and series_id in BOJ_BY_ID:
+        jp = BOJ_BY_ID[series_id]
+        quarterly = jp.frequency == "Quarterly"
+        return summarise(client.series(jp.code, _EARLIEST, quarterly, db=jp.db), jp.frequency)
     if isinstance(client, ScbClient) and series_id in SE_BY_ID:
         se = SE_BY_ID[series_id]
         return summarise(swedish_observations(client, se, _EARLIEST), se.frequency)

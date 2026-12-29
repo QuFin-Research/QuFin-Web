@@ -13,6 +13,7 @@ from app.data.bea_ids import BEA_SERIES
 from app.data.bis_ids import BIS_SERIES
 from app.data.boc_ids import BOC_SERIES
 from app.data.boe_ids import BOE_SERIES
+from app.data.boj_ids import BOJ_SERIES
 from app.data.cb_yield_ids import CB_YIELDS
 from app.data.census_ids import CENSUS_SERIES
 from app.data.commodity_ids import ENERGY_SERIES, PRICE_SERIES
@@ -344,6 +345,7 @@ SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in BOE_SERIES}
 SERIES_UNITS |= {s.id: ("amount_currency", "EUR") for s in ECB_BOP}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in ECB_COUNTRY_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in MOF_SERIES}
+SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in BOJ_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, None) for s in ESTAT_SERIES}
 SERIES_UNITS |= {s.id: ("index", None) for s in MLIT_SERIES}
 SERIES_UNITS |= {s.id: (s.unit_kind, s.currency) for s in STATCAN_SERIES}

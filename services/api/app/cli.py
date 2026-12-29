@@ -49,6 +49,7 @@ uv run python -m app.cli intake-draft SERIES...      # rule 45: probe a new seri
 uv run python -m app.cli ingest-boc                 # Canada Bank of Canada yields
 uv run python -m app.cli ingest-abs                 # Australia Bureau of Statistics series
 uv run python -m app.cli ingest-rba                 # Australia Reserve Bank tables
+uv run python -m app.cli ingest-boj                  # Bank of Japan: producer prices
 uv run python -m app.cli ingest-mof                  # Japan Ministry of Finance: JGB yields
 uv run python -m app.cli ingest-bis                  # BIS policy rates, exchange rates, credit
 uv run python -m app.cli ingest-treasury             # Treasury debt, rates, interest
@@ -94,6 +95,7 @@ from app.connectors.bls import BlsClient
 from app.connectors.boc import BocClient
 from app.connectors.boe import BoeClient
 from app.connectors.boe_yields import BoeYieldClient
+from app.connectors.boj import BojClient
 from app.connectors.bundesbank import BundesbankClient
 from app.connectors.censtatd import CensTatdClient
 from app.connectors.census import CensusCalendarClient, CensusClient
@@ -150,6 +152,7 @@ from app.jobs import (
     ingest_bls,
     ingest_boc,
     ingest_boe,
+    ingest_boj,
     ingest_census,
     ingest_cftc,
     ingest_ecb,
@@ -748,6 +751,7 @@ def _probe_client(source: str) -> Any:
         "boc": BocClient,
         "bundesbank": BundesbankClient,
         "mof": MofClient,
+        "boj": BojClient,
         "nbs": NbsClient,
         "nbu": NbuClient,
         "scb": ScbClient,
@@ -1093,6 +1097,19 @@ def _ingest_scb(args: argparse.Namespace) -> int:
     series_ids = args.series or [s.id for s in CATALOG if s.source == "scb"]
     with ScbClient(raw=_raw_zone()) as client, session_scope() as session:
         results = ingest_national.ingest_scb(client, session, series_ids, args.start)
+        checks = _release_check(session)
+    for r in results:
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
+        print(f"{r.series_id:<14} {status}")
+    _finish_report(checks)
+    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _ingest_boj(args: argparse.Namespace) -> int:
+    upgrade_to_head(get_engine())
+    series_ids = args.series or [s.id for s in CATALOG if s.source == "boj"]
+    with BojClient(raw=_raw_zone()) as client, session_scope() as session:
+        results = ingest_boj.ingest(client, session, series_ids, args.start)
         checks = _release_check(session)
     for r in results:
         status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
@@ -2008,6 +2025,7 @@ def main(argv: list[str] | None = None) -> int:
             _ingest_scb,
             "Sweden: loans, jobless spells and cars from Statistics Sweden",
         ),
+        ("ingest-boj", _ingest_boj, "Japan: producer prices from the Bank of Japan"),
         ("ingest-nbu", _ingest_nbu, "Ukraine: the National Bank's business outlook index"),
     ):
         nat = sub.add_parser(name, help=f"ingest {label}")

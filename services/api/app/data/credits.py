@@ -25,6 +25,11 @@ DERIVED_NOTE = (
     "themselves are shown as published."
 )
 
+_BOJ_API = (
+    'This service uses the API provided by the "Bank of Japan Time-Series Data Search." The '
+    "Bank of Japan does not guarantee the content of the service."
+)
+
 
 @dataclass(frozen=True)
 class Credit:
@@ -85,12 +90,13 @@ CREDITS: dict[str, Credit] = {
         "Quoted from the website of the National Bureau of Statistics (www.stats.gov.cn).",
     ),
     "Reserve Bank of Australia": Credit("RBA", "https://www.rba.gov.au"),
-    # Joined series: the older periods come from the Bank's API, whose notice asks for this text.
+    # The notice of the Bank's API asks for this text.
+    "Bank of Japan": Credit("BoJ", "https://www.stat-search.boj.or.jp", _BOJ_API),
+    # Joined series: the older periods come from the same API.
     "Ministry of Finance, Japan; Bank of Japan": Credit(
         "Japan MOF; BoJ",
         "https://www.stat-search.boj.or.jp",
-        'This service uses the API provided by the "Bank of Japan Time-Series Data Search." The '
-        "Bank of Japan does not guarantee the content of the service.",
+        _BOJ_API,
     ),
 }
 
@@ -121,7 +127,6 @@ SHORT_NAMES: dict[str, str] = {
     "JP. Cabinet Office": "Japan Cabinet Office",
     "Moody's": "Moody's",
     "Swiss National Bank": "SNB",
-    "Bank of Japan": "BoJ",
     "World Trade Organization": "WTO",
     "Lewis, Daniel J.; Mertens, Karel; Stock, James H.": "Lewis, Mertens and Stock",
 }

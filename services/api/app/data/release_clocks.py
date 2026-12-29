@@ -217,6 +217,7 @@ CLOCKS: dict[tuple[str, str], Clock] = {
     },
     ("hkma", "HKMA interbank interest rates"): Clock(HONG_KONG, 16, 30, "HKMA"),
     ("boc", "Bank of Canada yields"): Clock(TORONTO, 16, 30, "Bank of Canada"),
+    ("boj", "BoJ Corporate Goods Price Index"): Clock(TOKYO, 8, 50, "Bank of Japan"),
     ("mof", "MoF JGB interest rates"): Clock(TOKYO, 17, 0, "Ministry of Finance"),
     ("mof", "MoF balance of payments"): Clock(TOKYO, 8, 50, "Ministry of Finance"),
     ("mof", "MoF international investment position"): Clock(TOKYO, 8, 50, "Ministry of Finance"),

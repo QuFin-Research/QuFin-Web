@@ -2199,3 +2199,7 @@ HISTORY_NOTES |= {
         "Federal Statistical Office tables were not read or joined."
     ),
 }
+
+MATCHES["BOJ_PPI"] = _close(
+    "All goods firms sell to each other at home, farm goods and power included."
+)

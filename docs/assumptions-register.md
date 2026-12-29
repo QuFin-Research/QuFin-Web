@@ -1585,7 +1585,7 @@ Looked for and not loaded, 27 Dec 2026:
 | Hong Kong's money supply jumps at month ends | Assumption | January 2021 rose 17%; HKMA releases name share-offering loans as a cause of such moves in other months |
 | Hong Kong's producer prices rose 11% in 2026 Q1 | Verified | The Census and Statistics Department's release of 12 Jun 2026 gives +17.7% on the year |
 | Norway's government debt securities rose by half in 2008 and 2009 | Assumption | Read as the bills issued to banks against covered bonds; no source was read |
-| Bank of Japan prices are not loaded | Open | Read and clean from 1960, but its terms bar commercial use without permission |
+| Bank of Japan prices were left out for its terms | Superseded | Rule 7 loads and tags such a series while QuFin is non-commercial; producer prices were loaded later, see the last section |
 | Car registrations and vehicles sold stand for car dealers' sales in Sweden and Brazil | Decision | Same treatment as New Zealand; shown as a close match. Brazil's figures come from the dealers' federation (Fenabrave) and are in the central bank's open data catalogue |
 | Sweden's loans in kronor replace the euro copies at the ECB | Verified | The ECB's figures move with the krona's rate; Statistics Sweden's do not |
 | Disposable income, operating surplus and wage bills are stand-ins in every economy | Decision | Same treatment as the euro area, the owner's of 29 Dec 2026; loaded later the same day; see the next section |
@@ -1608,3 +1608,12 @@ Looked for and not loaded, 27 Dec 2026:
 | Singapore's nine rows are not loaded | Open | SingStat answered 403 and data.gov.sg 429 on 29 Dec 2026; rule 28 stops requests until the owner clears it |
 | The current account as % of GDP of HK, SG and KR is not loaded | Verified | No ratio is published for HK and SG, and GDP in current prices is not stored. The OECD's figure for Korea has no value from 2025 Q1 to 2026 Q2 and then 24.2% |
 | The Reserve Bank of New Zealand's terms allow programs up to 120 requests an hour with a named User-Agent | Open | Search extracts of its terms page, 29 Dec 2026; the page itself was not opened, and its robots.txt says otherwise |
+
+## Japan's producer prices, 29 Dec 2026
+
+| Statement | Status | Evidence |
+|---|---|---|
+| Japan's producer prices come from the Bank of Japan, tagged License | Decision | The owner's, 29 Dec 2026, under rule 7. The Bank was asked on 16 Dec 2026 about money statistics only, not prices |
+| The index without consumption tax is used, not the headline | Judgement | The headline steps up when the tax rises (April 1997: +1.93% against 0.00%; April 2014: +2.91% against +0.19%), which is not a change in producers' prices. Both are published on the same day |
+| It is a close match for industrial producer prices and fills the wider producer price row too | Judgement | Factory goods are 892.3 of 1,000 weights; farm goods, minerals, power and scrap are the rest. Stored once (rule 16), counted twice in the matrix through `STANDS_IN` |
+| A month is dated the 16th of the next, or the next weekday | Derived | November came out on 10 Dec 2026 and December is due on 14 Jan 2027 on the Bank's calendar; errs late (rule 9). Japanese holidays are not tracked |
