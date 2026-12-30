@@ -927,8 +927,8 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             t.id,
             t.source,
             t.country,
-            "external",
-            "coincident",
+            t.dimension,
+            t.cycle,
             change=t.change,
             history_start=HISTORY_START,
         )

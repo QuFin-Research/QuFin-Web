@@ -15,6 +15,7 @@ from app.data.gap_ids import EARLIER_BASE
 from app.data.hk_ids import HK_SERIES
 from app.data.imf_outlook_ids import OUTLOOK_BREAKS
 from app.data.mof_ids import MOF_SERIES
+from app.data.money_archive import OLDER_MONEY
 from app.data.oecd_bop_archive import ARCHIVE, IMF_JOINS, IMF_TABLE, JOINS
 from app.data.producer_price_archive import JOINS as PPI_JOINS
 from app.data.public_finance_notes import BREAK_ROWS
@@ -123,6 +124,33 @@ BREAKS: tuple[Break, ...] = (
         "on 2026-12-29",
         "1990 is the older table times 0.565438. Over 1992 to 2008 yearly growth differs by 0.1 "
         "points on average and 0.4 at most.",
+    ),
+    Break(
+        "BOJ_M3_SA",
+        date(2003, 4, 1),
+        "table boundary",
+        "OECD copy of adjusted M3 (to 2003-03), then the Bank of Japan, database MD02; read "
+        "on 2026-12-30",
+        "1990 to March 2003 are OECD figures times 0.010053. Over 283 shared months the level "
+        "differs by 0.1% on average and 1.1% at most, and yearly growth by 0.1 points on average "
+        "and 1.4 at most.",
+    ),
+    Break(
+        "SSB_M3_SA",
+        date(2008, 1, 1),
+        "table boundary",
+        "Statistics Norway table 08180 (its older M2; the OECD's copy of it before 1995-12), then "
+        "table 10948; read on 2026-12-30",
+        "1992 to 2007 are the older money measure times 0.942819, set over 2008. The two overlap "
+        "to March 2015: yearly growth differs by 0.8 points on average and 1.8 at most.",
+    ),
+    Break(
+        "SSB_M3_SA",
+        date(2015, 4, 1),
+        "method change",
+        "Statistics Norway, note on its closed table 08180; read on 2026-12-31",
+        "The statistics were rebuilt from April 2015, and the producer calls earlier figures not "
+        "comparable. The level falls 4.0% that month.",
     ),
     *(
         Break(
@@ -959,6 +987,8 @@ def expected_break_series() -> dict[str, str]:
         joined[sid] = "joined to an archived Statistics Canada table"
     for sid in SE_EARLIER:
         joined[sid] = "joined to an older Statistics Sweden table"
+    for sid in OLDER_MONEY:
+        joined[sid] = "continued backwards by an older money measure"
     for sid in OLDER_VOLUMES:
         joined[sid] = "continued backwards by the World Trade Organization's quarters"
     joined["WALCL"] = "joined to the Federal Reserve's own weekly releases before 2002-12-18"

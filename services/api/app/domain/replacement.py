@@ -64,18 +64,25 @@ def compare(old: Values, new: Values) -> Comparison:
     return Comparison(len(shared), "different", gap)
 
 
-def replacement_problems(old: Values, new: Values, difference: str = "") -> list[str]:
+def replacement_problems(
+    old: Values,
+    new: Values,
+    difference: str = "",
+    *,
+    adjusted: bool = False,
+    starts: date | None = None,
+) -> list[str]:
     """Why `new` may not replace `old`; empty when it may. `difference` is the reviewed statement
     of how the two differ, needed when the numbers do not show that they are the same."""
     if not old or not new:
         return ["one of the two series holds no values to compare"]
     problems = []
-    if max(new) <= max(old):
+    if max(new) < max(old) or (max(new) == max(old) and not adjusted):
         problems.append(f"not fresher: it ends {max(new)}, the series it replaces {max(old)}")
-    lost = [p for p in old if p >= START and p not in new]
+    lost = [p for p in old if p >= (starts or START) and p not in new]
     if lost:
         problems.append(f"less complete: {len(lost)} periods the old series holds are missing")
-    elif len(new) <= len(old) and min(new) > START:
+    elif len(new) <= len(old) and min(new) > START and not (adjusted or starts):
         problems.append("not more complete, and its history does not reach 1990")
     found = compare(old, new)
     if not found.same and len(difference.split()) < 5:

@@ -1,6 +1,6 @@
 # QuFin Rule Book (master)
 
-**Version 3.21 — 29 December 2026.** This rule book is the property of QuFin (the QuFin-Web repository). It stands on its own: no rule depends on any tool, vendor or person, and it remains in force whoever or whatever builds or maintains QuFin. Everything that builds, tests or reviews QuFin follows it, and a change that breaks a rule is a defect, however convenient. Each subject is ruled once, in one place. Terms used in more than one rule are defined once, in Part 0. Where two rules ever seem to disagree, the stricter reading applies until the rule book is corrected (rule 26); a disagreement is a defect.
+**Version 3.22 — 31 December 2026.** This rule book is the property of QuFin (the QuFin-Web repository). It stands on its own: no rule depends on any tool, vendor or person, and it remains in force whoever or whatever builds or maintains QuFin. Everything that builds, tests or reviews QuFin follows it, and a change that breaks a rule is a defect, however convenient. Each subject is ruled once, in one place. Terms used in more than one rule are defined once, in Part 0. Where two rules ever seem to disagree, the stricter reading applies until the rule book is corrected (rule 26); a disagreement is a defect.
 
 QuFin is a data-extensive trading assistant. Its trading ideas, scores and backtests rest on the data, so the rules below put data integrity first, then comparability, then transparency.
 
@@ -277,7 +277,7 @@ A country-indicator pair is served from one source at a time; rule 38 says which
 
 1. **Apples to apples.** Before the old series is retired, the two are compared: what is measured, what it covers, the unit, the seasonal adjustment (rule 29) and the frequency, and the numbers over every shared period. They are the same series only when the numbers are equal, differ by one constant factor (another base year or unit), or one is the 12-month rate of the other. Matching dates or titles prove nothing.
 2. **A difference is stated, not hidden.** Where the numbers do not match, the source decision says what differs, by how much and why, or that the reason was not found, and the owner approves it. A series that measures something else is not a replacement: it is another indicator, or the pair keeps its old series.
-3. **Fresher and more complete.** The new series ends later than the old one, holds every period the old one holds from `DEFAULT_OBSERVATION_START` (periods filled under rule 40 count), and holds more periods, unless its history already reaches `DEFAULT_OBSERVATION_START` (rules 33 and 40). If either part fails, the old series stays.
+3. **Fresher and more complete.** The new series ends later than the old one, holds every period the old one holds from `DEFAULT_OBSERVATION_START` (periods filled under rule 40 count), and holds more periods, unless its history already reaches `DEFAULT_OBSERVATION_START` (rules 33 and 40). If either part fails, the old series stays. A seasonally adjusted version of the same measure may replace an unadjusted one when it is just as current and loses no history (rule 29).
 4. **Replace and retire in one step.** When steps 1 to 3 hold, the new series is served and the old one must be retired at the same time. The old one keeps its values and load dates and is never deleted.
 5. **No error for a retired series.** The doctor (rule 36) raises no error or warning for a retired series: it is not late, stale or missing. It does warn when a replaced series was not retired.
 
@@ -1044,6 +1044,7 @@ Fixed columns: **Date | Rules touched | Change | Reason | Approved by**. The Rul
 | 27 Dec 2026 | 7 | v3.19. While QuFin is non-commercial, a series that needs a commercial licence is loaded and tagged License; a licence limit alone is not a reason to leave a gap; if QuFin becomes commercial, tagged series are licensed or removed first. | The rule was not updated when the owner declared QuFin non-commercial on 23 Dec 2026, and US business confidence was left out because of its licence. | Owner |
 | 29 Dec 2026 | 46, B (index) | v3.20. New rule 46: every known issue in a series (missing, calculated, merged, broken, not an exact match, late start) is shown as a disclaimer on the dashboard, in the API and in every analyst pack, read from the record of the issue. | The owner asked that no one use a series without seeing its issues first; they were recorded, but shown only to administrators. | Owner (Rule 26 review) |
 | 29 Dec 2026 | 16, 29, 33, 37, 38, 40, 42, 47, B (index) | v3.21. Rule 38: the national source is searched for and checked first, serves the pair when it is the earliest or level with an international source, and is not passed over for a short history. Rule 40, point 6 (new): missing periods are filled from older national data first, then from an international source for the same measure, compared first and always shown. Rules 16, 33 and 42 now refer to it instead of forbidding it. Rule 29: a national series is taken seasonally adjusted where that version is current; otherwise the owner may choose an adjusted international one. Bloc aggregator first is unchanged. New rule 47: QuFin reads the producer's PDF, Excel, Word and CSV documents itself, matches every field to the stored series and compares before adding; rule 38 accepts such a document as access. | The owner wants the national series wherever it is on time, and its missing years filled rather than left out, so that more data is held and each filled part is stated; and it wants QuFin to do the conversion of a document rather than leave the national source for it. | Owner (Rule 26 review) |
+| 31 Dec 2026 | 16 | v3.22. Rule 16, *Replacing a series*, step 3: a seasonally adjusted version of the same measure may replace an unadjusted one when it is just as current and loses no history. | Rule 29 asks for the adjusted version, but step 3 let a series be replaced only by one that ends later, so Japan's and Korea's money supply could not change. | Owner |
 
 ---
 
@@ -1076,4 +1077,4 @@ Rules 41–43 require catalog data that does not exist at install time: coverage
 
 ---
 
-*End of QuFin Rule Book v3.21.*
+*End of QuFin Rule Book v3.22.*

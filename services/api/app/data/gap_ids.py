@@ -1996,9 +1996,11 @@ _OUTPUT_REASON = "Output is the cycle itself: production moves with it."
 _SURVEY_BALANCE = "Percentage balance of opinions"
 
 
-def _money(area: str, iso2: str, currency: str, adjusted: bool = False) -> OecdFlowSeries:
+def _money(
+    area: str, iso2: str, currency: str, adjusted: bool = False, series_id: str = ""
+) -> OecdFlowSeries:
     return OecdFlowSeries(
-        f"OECD_M3_{area}", iso2, f"{_STES}DF_MONAGG,",
+        series_id or f"OECD_M3_{area}", iso2, f"{_STES}DF_MONAGG,",
         f"{area}.M.MABM.XDC._Z.{'Y' if adjusted else 'N'}._Z._Z.N",
         f"Broad money ({'M2' if area == 'KOR' else 'M3'}), national currency, "
         f"end of period, {area}",
@@ -2094,11 +2096,11 @@ FX_FLOWS: tuple[OecdFlowSeries, ...] = (
     *(
         _money(*a)
         for a in (
-            ("JPN", "JP", "JPY"), ("SWE", "SE", "SEK"), ("NOR", "NO", "NOK"),
-            ("DNK", "DK", "DKK"), ("KOR", "KR", "KRW"), ("MEX", "MX", "MXN"),
+            ("SWE", "SE", "SEK"), ("DNK", "DK", "DKK"), ("MEX", "MX", "MXN"),
             ("BRA", "BR", "BRL"), ("ZAF", "ZA", "ZAR"),
         )
     ),
+    _money("KOR", "KR", "KRW", adjusted=True, series_id="OECD_M3_SA_KOR"),
     _industry("BRA", "BR", "BTE", "industry excluding construction"),
     _industry("KOR", "KR", "BTE", "industry excluding construction"),
     _industry("MEX", "MX", "BTE", "industry excluding construction"),

@@ -51,7 +51,7 @@ def test_one_series_per_indicator_and_no_staged_copy() -> None:
 
 def test_proxies_and_licences_are_labelled() -> None:
     assert match_of("OECD_IP_ZAF").quality == "CLOSE_PROXY"
-    assert match_of("OECD_M3_JPN").quality == "CLOSE_PROXY"
+    assert match_of("BOJ_M3_SA").quality == "CLOSE_PROXY"
     assert "Refinitiv" in PENDING_SERIES["RIKSBANK_TB_3M"]
 
 

@@ -795,6 +795,7 @@ def _probe_client(source: str) -> Any:
         "bundesbank": BundesbankClient,
         "mof": MofClient,
         "boj": BojClient,
+        "rba": RbaCsvClient,
         **ingest_trade_volumes.CLIENTS,
         "nbs": NbsClient,
         "indec": IndecClient,

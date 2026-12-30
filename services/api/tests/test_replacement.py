@@ -17,6 +17,7 @@ def months(first_year, count, value=lambda i: 100 + i + (i % 7) / 3):
 
 
 OLD = months(2006, 60)
+STATED = "Same measure, but the new one is seasonally adjusted."
 NEW = months(1990, 16 * 12 + 62)  # from 1990, two months fresher
 
 
@@ -36,8 +37,7 @@ def test_matching_dates_with_other_numbers_are_not_the_same_series():
     other = aligned(lambda v: 200 - v)
     assert compare(OLD, other).kind == "different"
     assert any("not shown to be the same" in p for p in replacement_problems(OLD, other))
-    stated = "Same measure, but the new one is seasonally adjusted."
-    assert replacement_problems(OLD, other, stated) == []
+    assert replacement_problems(OLD, other, STATED) == []
 
 
 def test_a_replacement_must_be_fresher_and_lose_nothing():
@@ -49,9 +49,33 @@ def test_a_replacement_must_be_fresher_and_lose_nothing():
     assert replacement_problems(OLD, {}) != []
 
 
+def test_an_adjusted_version_may_end_level_but_not_earlier_or_lose_history():
+    level = {p: v * 1.01 for p, v in OLD.items()}
+    assert replacement_problems(OLD, level) != []
+    assert replacement_problems(OLD, level, adjusted=True) == []
+    behind = {p: v for p, v in level.items() if p < max(OLD)}
+    assert any("not fresher" in p for p in replacement_problems(OLD, behind, adjusted=True))
+    late = {p: v for p, v in level.items() if p >= date(2007, 1, 1)}
+    assert any("less complete: 12" in p for p in replacement_problems(OLD, late, adjusted=True))
+
+
+def test_a_later_start_passes_only_from_the_month_the_decision_names():
+    late = {p: v for p, v in NEW.items() if p >= date(2007, 1, 1)}
+    assert replacement_problems(OLD, late, STATED, starts=date(2007, 1, 1)) == []
+    assert replacement_problems(OLD, late, STATED, starts=date(2006, 12, 1)) != []
+
+
 def test_a_difference_is_stated_for_every_replacement_that_is_not_identical():
     stated = {b.series_id: b.difference for b in BASELINE if b.difference}
-    assert set(stated) == {"SINGSTAT_CPI", "CSD_CPI", "STATSNZ_REAL_GDP"}
+    assert set(stated) == {
+        "SINGSTAT_CPI",
+        "CSD_CPI",
+        "STATSNZ_REAL_GDP",
+        "RBA_M3_SA",
+        "BOJ_M3_SA",
+        "SSB_M3_SA",
+        "OECD_M3_SA_KOR",
+    }
 
 
 def store_one(session, series_id, code, lifecycle="live", adjustment="Not Seasonally Adjusted"):

@@ -364,9 +364,9 @@ RBA_SERIES: tuple[RbaSeries, ...] = (
         "RBA money market rates", None, _NSA, "Daily", "f01dhist",
     ),
     RbaSeries(
-        "RBA_M3", "d3-data", "DMAM3N", "M3, month-end", _BN, "money_supply", "policy",
+        "RBA_M3_SA", "d3-data", "DMAM3S", "M3, month-end", _BN, "money_supply", "policy",
         "amount_currency", "AUD", "leading", "Money growth feeds spending and prices with a lag.",
-        "pct", _RBA_D, (1, 31), _NSA, "Monthly",
+        "pct", _RBA_D, (1, 31), _SA, "Monthly",
     ),
     RbaSeries(
         "RBA_BUSINESS_CREDIT", "d2-data", "DLCACNFBN",

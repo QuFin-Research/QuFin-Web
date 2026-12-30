@@ -59,6 +59,9 @@ class BaselineDecision:
     predecessor: Predecessor | None = None
     # How the two series differ, when the numbers are not the same (rule 16, v3.18).
     difference: str = ""
+    # The first period of an earlier source chosen under rule 38 whose history is shorter: periods
+    # of the old series before it are given up, and stay in the retired series.
+    starts: date | None = None
 
 
 # The month the series serving each pair stopped at, at the 19 Nov 2026 probe. Eurostat had
@@ -500,6 +503,90 @@ BASELINE: tuple[BaselineDecision, ...] = (
             FIRST_DATE,
             "The BIS served the pair from its first load; recorded when it was replaced.",
         ),
+    ),
+    BaselineDecision(
+        "AU",
+        "money_supply",
+        "RBA_M3_SA",
+        "rba",
+        date(2026, 12, 31),
+        "confirmed",
+        "The adjusted version of the same Reserve Bank table (rule 29, national source): it "
+        "holds every month from 1990 to November 2026.",
+        Predecessor(
+            "RBA_M3",
+            "rba",
+            FIRST_DATE,
+            "Served the pair from its first load, not seasonally adjusted.",
+        ),
+        difference="Same measure, seasonally adjusted instead of not. Over 442 shared "
+        "months the level "
+        "differs by 0.32% on average and 1.34% at most, yearly growth by 0.08 points on average "
+        "and 0.40 at most.",
+    ),
+    BaselineDecision(
+        "JP",
+        "money_supply",
+        "BOJ_M3_SA",
+        "boj",
+        date(2026, 12, 31),
+        "confirmed",
+        "Original producer first (rule 38) and its adjusted version (rule 29): the Bank of "
+        "Japan and the OECD both held October 2026. The Bank's adjusted M3 starts in April "
+        "2003; the OECD's adjusted copy fills 1990 to March 2003 (rule 40).",
+        Predecessor(
+            "OECD_M3_JPN",
+            "oecd",
+            date(2026, 12, 26),
+            "Served the pair from its first load, not seasonally adjusted.",
+        ),
+        difference="Same measure, seasonally adjusted instead of not. In the same unit, "
+        "over 442 shared "
+        "months the level differs by 0.31% on average and 1.69% at most, yearly growth by 0.12 "
+        "points on average and 1.33 at most.",
+    ),
+    BaselineDecision(
+        "NO",
+        "money_supply",
+        "SSB_M3_SA",
+        "ssb",
+        date(2026, 12, 31),
+        "confirmed",
+        "Original producer first (rule 38): Statistics Norway held November 2026, the OECD "
+        "October, and it is adjusted (rule 29). No adjusted figure starts before December 1992; "
+        "the owner accepted the later start on 31 Dec 2026.",
+        Predecessor(
+            "OECD_M3_NOR",
+            "oecd",
+            date(2026, 12, 26),
+            "Served the pair from its first load, not seasonally adjusted.",
+        ),
+        difference="Seasonally adjusted instead of not, and its months before 2008 are an "
+        "older M2 times "
+        "0.942819, which the OECD calls M3 and leaves unjoined. From 2008 the level differs by "
+        "0.71% on average and 2.28% at most; yearly growth, 2008 left out, by 0.12 points on "
+        "average and 0.92 at most.",
+        starts=date(1992, 12, 1),
+    ),
+    BaselineDecision(
+        "KR",
+        "money_supply",
+        "OECD_M3_SA_KOR",
+        "oecd",
+        date(2026, 12, 31),
+        "confirmed",
+        "The adjusted version of the same OECD series (rules 16 and 29), the owner's decision "
+        "of 31 Dec 2026. The Bank of Korea gives keys to residents only.",
+        Predecessor(
+            "OECD_M3_KOR",
+            "oecd",
+            date(2026, 12, 26),
+            "Served the pair from its first load, not seasonally adjusted.",
+        ),
+        difference="Same measure, seasonally adjusted instead of not. Over 275 shared "
+        "months the level "
+        "differs by 0.25% on average and 0.96% at most, yearly growth by 0.20 points on average "
+        "and 0.74 at most.",
     ),
 )
 
