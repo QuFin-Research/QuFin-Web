@@ -141,6 +141,10 @@ CONCEPTS: dict[str, Concept] = {
         "ECI – Employment Cost Index",
         "Employer cost of wages and benefits per hour worked; a key wage-inflation gauge.",
     ),
+    "labour_cost_whole_economy": Concept(
+        "Labour Cost Index, Whole Economy",
+        "Employer cost per hour worked in businesses and public services together.",
+    ),
     "yield_10y": Concept(
         "10-Year Government Bond Yield",
         "Government 10-year borrowing cost; the benchmark for long-term interest rates.",

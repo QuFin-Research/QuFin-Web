@@ -79,6 +79,7 @@ CONCEPT_PILLAR: dict[str, str] = {
     "financial_stress": "MONETARY",
     "trade_weighted_currency": "TRADE",
     "employment_cost_index": "LABOR",
+    "labour_cost_whole_economy": "LABOR",
 }
 
 # What the live scorecard scores today (five pillars, `app/domain/scorecard.py`), as pillars.

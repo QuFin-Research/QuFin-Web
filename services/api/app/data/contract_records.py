@@ -213,8 +213,58 @@ BREAKS: tuple[Break, ...] = (
         )
         for series_id, effective in (
             ("ESTAT_LCI_HU", date(2019, 1, 1)),
+            ("ESTAT_LABOUR_COST_HU", date(2019, 1, 1)),
             ("ESTAT_LCI_RS", date(2018, 1, 1)),
         )
+    ),
+    Break(
+        "ESTAT_LABOUR_COST_DE",
+        date(2022, 1, 1),
+        "flagged by the source",
+        "Eurostat quality report on Germany's labour cost index (lci_esqrs_de), read on 2026-12-30",
+        "The main source changes to the new monthly Earnings Survey; Eurostat marks a break here.",
+    ),
+    Break(
+        "ESTAT_LABOUR_COST_HR",
+        date(2016, 1, 1),
+        "source change",
+        "Eurostat quality report on Croatia's labour cost index (lci_esqrs_hr), read on 2026-12-30",
+        "Pay and hours come from tax records from here, not from a survey, and irregular "
+        "bonuses are included; Croatia calls the series comparable only from here.",
+    ),
+    Break(
+        "ESTAT_LCI_HR",
+        date(2016, 1, 1),
+        "source change",
+        "Eurostat quality report on Croatia's labour cost index (lci_esqrs_hr), read on 2026-12-30",
+        "Pay and hours come from tax records from here, not from a survey, and irregular "
+        "bonuses are included; Croatia calls the series comparable only from here.",
+    ),
+    Break(
+        "ESTAT_LABOUR_COST_PT",
+        date(2008, 1, 1),
+        "definition change",
+        "Eurostat quality report on Portugal's labour cost index (lci_esqrs_pt), read on "
+        "2026-12-30",
+        "Statistics Portugal calls the series comparable only from here; earlier years come "
+        "from older versions of the index.",
+    ),
+    Break(
+        "ESTAT_LCI_PT",
+        date(2008, 1, 1),
+        "definition change",
+        "Eurostat quality report on Portugal's labour cost index (lci_esqrs_pt), read on "
+        "2026-12-30",
+        "Statistics Portugal calls the series comparable only from here; earlier years come "
+        "from older versions of the index.",
+    ),
+    Break(
+        "ESTAT_LABOUR_COST_RS",
+        date(2018, 1, 1),
+        "source change",
+        "Eurostat quality report on Serbia's labour cost index (lci_esqrs_rs), read on 2026-12-30",
+        "Pay and hours come from tax records from here, not from a survey; Eurostat marks a "
+        "break here.",
     ),
     *(Break(*row) for row in BREAK_ROWS),
     *(
