@@ -48,6 +48,7 @@ class EarlierTable:
     # One fixed factor onto the present series, from the first year both hold (rule 40, point 6):
     # the older table is in the dollars of another year. The load stops if they no longer agree.
     factor: float = 1.0
+    minus: int | None = None  # a second vector of the table, taken away from the first
 
 
 # Newest table first. Checked at Statistics Canada on 19 Dec 2026 (docs/assumptions-register.md).
@@ -58,6 +59,10 @@ EARLIER: dict[str, tuple[EarlierTable, ...]] = {
         EarlierTable(4667, "34-10-0008-01", 3),
     ),
     "STATCAN_FACTORY_ORDERS": (EarlierTable(723019, "16-10-0077-01", 3),),
+    # Exports less imports, balance of payments basis, 1988 to 2014-09; read on 30 Dec 2026.
+    "STATCAN_TRADE_BALANCE": (
+        EarlierTable(54056221, "12-10-0070-01", 6, 1.004682, minus=54056193),
+    ),
     "STATCAN_WHOLESALE_SALES": (EarlierTable(25411, "20-10-0044-01", 3),),
     # Basic prices, 1997 dollars, NAICS, 1981 to 2007-07; read on 29 Dec 2026.
     "STATCAN_IP": (EarlierTable(2044343, "36-10-0393-01", 6, 1.388460),),

@@ -2995,3 +2995,5 @@ BIS_CREDIT_RU,1995-04-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv
 BIS_CREDGAP_RU,2005-04-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
 BIS_TCHH_RU,1998-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
 BIS_DSRP_RU,1999-01-01,2026-04-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+SSB_GOODS_BALANCE,1990-01-01,2026-07-01,Quarterly,2026-12-29,docs/intake-records.csv: rule 45 intake record
+STATCAN_TRADE_BALANCE,1990-01-01,2026-10-01,Monthly,2026-12-29,docs/intake-records.csv: rule 45 intake record

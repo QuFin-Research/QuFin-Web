@@ -301,7 +301,7 @@ def test_a_national_candidate_is_staged_never_served(db_session):
 
 
 def test_the_served_volumes_describe_themselves_and_have_one_source():
-    assert len(TRADE_VOLUMES) == 8
+    assert len(TRADE_VOLUMES) == 9
     for v in TRADE_VOLUMES:
         assert probe.source_of(v.id) == v.source == BY_ID[v.id].source
         assert classify(v.units, v.country, v.source).kind == v.unit_kind
@@ -348,3 +348,19 @@ def test_norway_is_asked_for_the_adjusted_volume_of_all_goods():
     assert got == [(date(2026, 4, 1), 101.0)]
     assert seen[0]["valueCodes[ContentsCode]"] == "VolumindJus"
     assert seen[0]["valueCodes[ImpEkspGr]"] == "-"
+
+
+def test_norways_goods_balance_is_asked_for_in_its_own_table():
+    seen = []
+
+    def handler(request):
+        seen.append(request.url)
+        return httpx.Response(200, json=table([309897.0, None]))
+
+    spec = TRADE_VOLUME_BY_ID["SSB_GOODS_BALANCE"]
+    got = ingest_trade_volumes.trade_observations(make(SsbClient, handler), spec, START)
+    assert got == [(date(2026, 4, 1), 309897.0)]
+    assert "/tables/09672/" in seen[0].path
+    assert seen[0].params["valueCodes[DriftKapita]"] == "sal.vareover"
+    assert seen[0].params["valueCodes[ContentsCode]"] == "DriftsKapital"  # not the running total
+    assert spec.change == "diff"  # a balance crosses zero, so no percent change

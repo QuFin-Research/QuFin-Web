@@ -1699,7 +1699,7 @@ The gap is the average difference in yearly growth from the WTO, 2006 to 2026, i
 | Canada's monthly GDP before 1997 comes from Statistics Canada's own older table | Decision, rule 40 | The owner's, 29 Dec 2026. Table 36-10-0390-01 (1997 dollars) times 1.503303; within 0.02% in 1997, yearly growth 0.3 points apart on average, 0.9 at most |
 | Canada's core CPI of 1990 and 1991 comes from the older basket | Decision, rule 40 | The owner's, 29 Dec 2026. Table 18-10-0014-01 times 0.652507; yearly growth 0.12 points apart on average, 0.55 at most |
 | Canada's retail volume starts in 1992 instead of 2017 | Decision, rule 40 | The owner's, 29 Dec 2026. Table 20-10-0078-01 times 1.083388 for 2004 to 2016 (0.7 points apart on average, 2.5 at most) and table 20-10-0028-01 times 1.335586 for 1992 to 2003, checked on three shared months only |
-| Canada's trade balance stays from 1997 | Decision | The owner's, 29 Dec 2026. Table 12-10-0070-01 has 1988 on, 94 million dollars a month apart on average |
+| Canada's trade balance stays from 1997 (changed on 30 Dec 2026, see below) | Decision | The owner's, 29 Dec 2026. Table 12-10-0070-01 has 1988 on, 94 million dollars a month apart on average |
 | Sweden's retail sales of 1990 come from the older table | Decision, rule 40 | The owner's, 29 Dec 2026. TAB929 times 0.565438; yearly growth 0.1 points apart on average, 0.4 at most |
 | Brazil's trade balance before 1995 is not filled | Judgement | The older export and import series (SGS 2946, 3034) are on a customs basis, about 1,000 million dollars a year above the balance of payments one: another measure |
 | UK trade series start in 1997 at every frequency | Verified | The quarterly figures of BQKQ, BQKO, BOKI and IKBJ begin in 1997 Q1 too, read on 29 Dec 2026 |
@@ -1728,3 +1728,13 @@ The dashboard said each "fills a gap" when no series was named beside it. The co
 | Russia, dollar credit | Up 139% in 2015 Q4; no cause was found |
 | Kuwait, consumer prices | The newest month is July 2026, and June 2026 shows 0.0 between 2.5 and 2.2 |
 | Turkey, current account | Stops at 2026 Q1 at Eurostat |
+
+## Two balances taken further back, 30 Dec 2026
+
+| Statement | Status | Evidence |
+|---|---|---|
+| Canada's goods balance from 1990 to 1996 comes from Statistics Canada's own older table | Decision, rule 40 | The owner's, 30 Dec 2026, replacing the one of 29 Dec. Table 12-10-0070-01, exports less imports, times 1.004682. In 1997 the two are at most 13 million Canadian dollars a month apart; to 2010, 26 million on average. The larger gaps (290 million on average, 2011 to 2014) are revisions the archived table never received. Yearly growth differs by 0.2 points on average for exports (2.6 at most) and 0.1 for imports (3.0 at most) |
+| `STATCAN_TRADE_BALANCE` covers goods only but stands under the goods and services balance | Open | Its note says so. Statistics Canada's quarterly balance with services was not compared |
+| Norway's goods balance comes from Statistics Norway | Rule 38, the owner's choice of 30 Dec 2026 | Table 09672, quarterly from 1981, one quarter ahead of Eurostat's, which starts in 2012. In euros the two differ by 679 million a quarter on average (6,070 at most) on a level of 12,452; correlation 0.995. Imports count freight and insurance (CIF) |
+| The euro area's goods balance stays from 2013 | Judgement | The ECB's series for the 19 members starts in 1999, but in 2013 its balance stands 25% above that of today's membership, and exports and imports need different factors |
+| The OECD's copies were not used for either | Rule 40, point 6 | They are quarterly and in US dollars; Canada's also counts services |

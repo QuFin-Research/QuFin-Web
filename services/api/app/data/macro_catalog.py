@@ -929,7 +929,7 @@ _DECLARED: tuple[CatalogSeries, ...] = (
             t.country,
             "external",
             "coincident",
-            change="pct",
+            change=t.change,
             history_start=HISTORY_START,
         )
         for t in TRADE_VOLUMES

@@ -128,7 +128,7 @@ DERIVED_FROM |= {
 }
 DERIVED_FROM |= {
     ("merchandise_trade_balance", iso2): ("goods_exports", "goods exports - goods imports")
-    for iso2 in ("NO", "CN", "MX", "ZA", "KR", "HK", "MY", "RU", "TR", "IS")
+    for iso2 in ("CN", "MX", "ZA", "KR", "HK", "MY", "RU", "TR", "IS")
 }
 PROXIED = {pair: series_id for series_id, pair in PROXY_FOR.items()}
 GLOBAL_MIN_COUNTRIES = 2  # an indicator two countries share is a cross-country one
