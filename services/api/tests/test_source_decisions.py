@@ -310,7 +310,8 @@ def test_the_baseline_switches_every_eurostat_pair_once_and_keeps_the_old_series
     # With New Zealand's GDP, and the euro area's total producer prices beside the domestic ones.
     # The five OECD close matches of 29 Dec 2026, then Mexico's hourly pay, then Belgian
     # factory output and Chilean house prices, then 15 OECD series once its refusal was cleared.
-    assert len(BASELINE) == 389 and len(PREDECESSORS) == 40
+    # Four money supply series, seasonally adjusted, on 31 Dec 2026.
+    assert len(BASELINE) == 393 and len(PREDECESSORS) == 44
 
     put(db_session, "IMF_CPI_DEU", months(date(2020, 1, 1), 60), source="imf")
     put(db_session, "ESTAT_HICP_DE", months(date(2020, 1, 1), 62), source="eurostat")
@@ -318,8 +319,8 @@ def test_the_baseline_switches_every_eurostat_pair_once_and_keeps_the_old_series
     assert cli.main(["source-decision", "--baseline"]) == 0
     assert cli.main(["source-decision", "--baseline"]) == 0
     out = capsys.readouterr().out
-    assert "baseline: 389 decisions recorded, 0 already there" in out
-    assert "baseline: 0 decisions recorded, 389 already there" in out
+    assert "baseline: 393 decisions recorded, 0 already there" in out
+    assert "baseline: 0 decisions recorded, 393 already there" in out
 
     old, new = SourceStore(db_session).history("DE", "consumer_prices")
     assert old.series_id == "IMF_CPI_DEU" and old.effective_to == new.effective_from

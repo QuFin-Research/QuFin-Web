@@ -23,6 +23,7 @@ from app.data.imf_outlook_archive import OLDER_YEARS
 from app.data.macro_catalog import BY_ID
 from app.data.match_quality import HISTORY_NOTES, match_of
 from app.data.mof_ids import MOF_BY_ID
+from app.data.money_archive import OLDER_MONEY
 from app.data.my_ids import MY_BY_ID
 from app.data.nz_ids import NZ_BY_ID
 from app.data.oecd_bop_archive import OLDER_QUARTERS as OLDER_BALANCES
@@ -86,6 +87,7 @@ MERGED: frozenset[str] = frozenset(
         *OLDER_BALANCES,
         *OLDER_FINANCES,
         *OLDER_VOLUMES,
+        *OLDER_MONEY,
         *OLDER_MONTHS,
         *OLDER_YEARS,
         *EARLIER,

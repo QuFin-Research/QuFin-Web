@@ -20,13 +20,15 @@ class BojSeries:
     title: str
     units: str
     concept: str
-    dimension: Literal["inflation"]
+    dimension: Literal["inflation", "policy"]
     cycle: Literal["leading", "coincident", "lagging"]
     cycle_reason: str
     unit_kind: str
     release_name: str
     frequency: Literal["Monthly", "Quarterly"] = "Monthly"
     adjustment: str = "Not Seasonally Adjusted"
+    currency: str | None = None
+    months_later: int = 1  # the release month, counted from the period
 
 
 BOJ_SERIES: tuple[BojSeries, ...] = (
@@ -49,15 +51,34 @@ BOJ_SERIES: tuple[BojSeries, ...] = (
         "index",
         "BoJ Corporate Goods Price Index",
     ),
+    # Read 30 Dec 2026: April 2003 to October 2026, when the monthly averages already held
+    # November. Month-end amounts, as the OECD has them.
+    BojSeries(
+        "BOJ_M3_SA",
+        "MD02",
+        "MAM1XEM3M3MO",
+        "M3, amounts outstanding at the end of the month",
+        "100 Millions of Yen",
+        "money_supply",
+        "policy",
+        "leading",
+        "Money growth feeds spending and prices with a lag.",
+        "amount_currency",
+        "BoJ Money Stock",
+        adjustment="Seasonally Adjusted",
+        currency="JPY",
+        months_later=2,
+    ),
 )
 BOJ_BY_ID = {s.id: s for s in BOJ_SERIES}
 
 
-def boj_release(period: date) -> date:
-    """The index comes in the second week of the next month (November on 10 December 2026, December
-    due on 14 January 2027): dated the 16th, or the next weekday, erring late (rule 9). Japanese
-    holidays are not tracked."""
-    day = date(period.year + period.month // 12, period.month % 12 + 1, 16)
+def boj_release(period: date, months_later: int = 1) -> date:
+    """Prices come in the second week of the next month (November on 10 December 2026, December due
+    on 14 January 2027), month-end money a month later: dated the 16th, or the next weekday, erring
+    late (rule 9). Japanese holidays are not tracked."""
+    month = period.month - 1 + months_later
+    day = date(period.year + month // 12, month % 12 + 1, 16)
     while day.weekday() > 4:
         day += timedelta(days=1)
     return day

@@ -5,14 +5,14 @@ from datetime import date
 import httpx
 
 from app.connectors.boj import BojClient
-from app.data.boj_ids import BOJ_SERIES, boj_release
+from app.data.boj_ids import BOJ_BY_ID, BOJ_SERIES, boj_release
 from app.data.credits import short_name
 from app.data.indicator_concepts import SERIES_CONCEPTS
 from app.data.licences import licence_reason
 from app.data.release_clocks import clock_for
 from app.data.release_times import release_day
 from app.domain.units import classify
-from app.jobs.ingest_boj import ingest
+from app.jobs.ingest_boj import boj_observations, ingest
 from app.stores.macro import MacroStore
 from tests.test_macro_api import db_session  # noqa: F401  (fixture)
 
@@ -52,3 +52,17 @@ def test_every_series_has_a_concept_a_unit_a_clock_and_the_licence_tag():
         assert clock_for("boj", s.release_name) is not None
         assert "blocks commercial copying" in (licence_reason(s.id, "Bank of Japan", None) or "")
     assert short_name("Bank of Japan") == "BoJ"
+
+
+def test_adjusted_money_is_continued_backwards_and_the_banks_own_months_win(db_session):  # noqa: F811
+    values = {"SURVEY_DATES": [200304, 200305], "VALUES": [10127684, 10182706]}
+    body = answer("MAM1XEM3M3MO")
+    body["RESULTSET"][0]["VALUES"] = values
+    transport = httpx.MockTransport(lambda _r: httpx.Response(200, json=body))
+    client = BojClient(transport=transport, sleep=lambda _s: None)
+    held = boj_observations(client, BOJ_BY_ID["BOJ_M3_SA"], date(1990, 1, 1))
+    months = [p for p, _ in held]
+    assert months[0] == date(1990, 1, 1) and months[-1] == date(2003, 5, 1)
+    assert len(months) == len(set(months)) == 161 and dict(held)[date(2003, 4, 1)] == 10127684
+    assert dict(held)[date(2003, 3, 1)] == 10133424.0  # the join shows no step
+    assert release_day("BOJ_M3_SA", "boj", date(2026, 10, 1)) == date(2026, 12, 16)

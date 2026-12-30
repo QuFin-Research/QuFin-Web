@@ -61,6 +61,15 @@ def values_of(session: Session, series_id: str) -> dict[date, float]:
     return {o.period: o.value for o in MacroStore(session).as_of(series_id) if o.value is not None}
 
 
+def _newly_adjusted(old: MacroSeriesRow | None, new: MacroSeriesRow) -> bool:
+    """Whether a seasonally adjusted series replaces an unadjusted one (rules 16 and 29)."""
+    return (
+        old is not None
+        and old.seasonal_adjustment == "Not Seasonally Adjusted"
+        and new.seasonal_adjustment.startswith("Seasonally Adjusted")
+    )
+
+
 def _hand_over(session: Session, decision: BaselineDecision) -> None:
     """Record both decisions: the old series is retired and kept, the new one serves (rule 16)."""
     sources, before = SourceStore(session), decision.predecessor
@@ -137,7 +146,11 @@ def publish(
         problems.append(f"another series holds the code {code}")
     if replaces is not None and old_id is not None:  # apples to apples, fresher, fuller (rule 16)
         problems += replacement_problems(
-            values_of(session, old_id), values_of(session, series_id), replaces.difference
+            values_of(session, old_id),
+            values_of(session, series_id),
+            replaces.difference,
+            adjusted=_newly_adjusted(session.get(MacroSeriesRow, old_id), row),
+            starts=replaces.starts,
         )
     if problems:
         return Published(series_id, problems)

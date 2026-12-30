@@ -171,7 +171,7 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     **{s.id: (s.cycle, s.cycle_reason) for s in MOF_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in BOJ_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in BANXICO_SERIES},
-    **{s.id: ("coincident", s.cycle_reason) for s in TRADE_VOLUMES},
+    **{s.id: (s.cycle, s.cycle_reason) for s in TRADE_VOLUMES},
     **{s.id: (s.cycle, s.cycle_reason) for s in INEGI_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in ESTAT_SERIES},
     **{s.id: (s.cycle, s.cycle_reason) for s in MLIT_SERIES},

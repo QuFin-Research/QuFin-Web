@@ -301,7 +301,7 @@ def test_a_national_candidate_is_staged_never_served(db_session):
 
 
 def test_the_served_volumes_describe_themselves_and_have_one_source():
-    assert len(TRADE_VOLUMES) == 9
+    assert len(TRADE_VOLUMES) == 10
     for v in TRADE_VOLUMES:
         assert probe.source_of(v.id) == v.source == BY_ID[v.id].source
         assert classify(v.units, v.country, v.source).kind == v.unit_kind
@@ -364,3 +364,20 @@ def test_norways_goods_balance_is_asked_for_in_its_own_table():
     assert seen[0].params["valueCodes[DriftKapita]"] == "sal.vareover"
     assert seen[0].params["valueCodes[ContentsCode]"] == "DriftsKapital"  # not the running total
     assert spec.change == "diff"  # a balance crosses zero, so no percent change
+
+
+def test_norways_money_is_monthly_and_its_older_measure_is_scaled():
+    body = table([1347636.0, 1355918.0])
+    body["dimension"]["Tid"]["category"]["index"] = {"2008M01": 0, "2008M02": 1}
+    seen = []
+
+    def handler(request):
+        seen.append(request.url)
+        return httpx.Response(200, json=body)
+
+    spec = TRADE_VOLUME_BY_ID["SSB_M3_SA"]
+    got = dict(ingest_trade_volumes.trade_observations(make(SsbClient, handler), spec, START))
+    assert "/tables/10948/" in seen[0].path
+    assert min(got) == date(1992, 12, 1) and got[date(2008, 1, 1)] == 1347636.0
+    assert got[date(2007, 12, 1)] == round(1430696 * 0.942819, 1)
+    assert (spec.dimension, spec.cycle) == ("policy", "leading")

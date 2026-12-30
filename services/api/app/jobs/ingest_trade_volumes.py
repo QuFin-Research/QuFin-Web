@@ -17,6 +17,7 @@ from app.connectors.census_real_trade import CensusRealTradeClient
 from app.connectors.dosm import DosmClient
 from app.connectors.ssb import SsbClient
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
+from app.data.money_archive import OLDER_MONEY
 from app.data.trade_volume_archive import OLDER_QUARTERS
 from app.data.trade_volume_ids import TRADE_VOLUME_BY_ID, TradeVolume
 from app.domain.load_checks import LoadHeld
@@ -27,6 +28,7 @@ from app.stores.macro import MacroStore, SeriesMeta
 log = logging.getLogger(__name__)
 
 SSB_TABLE = "08241"  # the row for all commodities, seasonally adjusted volume
+SSB_MONEY = "10948"  # M3 by holder, seasonally adjusted, monthly from 2008
 SSB_BALANCES = "09672"  # current and capital account, quarterly from 1981
 type TradeClient = BojRealTradeClient | CensusRealTradeClient | DosmClient | SsbClient
 CLIENTS: dict[str, type[TradeClient]] = {
@@ -44,6 +46,11 @@ def trade_observations(
         if spec.concept == "merchandise_trade_balance":
             asked = {"DriftKapita": spec.key, "ContentsCode": "DriftsKapital"}
             return client.series(SSB_BALANCES, asked, start)
+        if spec.concept == "money_supply":
+            asked = {"Eiersektor": spec.key, "ContentsCode": "M3SesJust"}
+            held = client.series(SSB_MONEY, asked, start)
+            begins = min((p for p, _ in held), default=start)
+            return [o for o in OLDER_MONEY.get(spec.id, ()) if start <= o[0] < begins] + held
         codes = {"ImpEks": spec.key, "ImpEkspGr": "-", "ContentsCode": "VolumindJus"}
         return client.series(SSB_TABLE, codes, start)
     held = client.series(spec.key, start)

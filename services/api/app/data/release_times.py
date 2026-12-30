@@ -66,7 +66,7 @@ def release_day(series_id: str, source: str, period: date) -> date | None:
     if series_id in PRICE_BY_ID:
         return pink_sheet_release(period)
     if series_id in BOJ_BY_ID:
-        return boj_release(period)
+        return boj_release(period, BOJ_BY_ID[series_id].months_later)
     if series_id in BANXICO_BY_ID:
         return BANXICO_BY_ID[series_id].release(period)
     if series_id in AR_BY_ID:

@@ -1,4 +1,4 @@
-"""Goods trade volumes, and Norway's goods balance, from producers only this job reads (rule 38).
+"""Goods trade volumes, and two more Norwegian series, from producers only this job reads (rule 38).
 
 Read on 29 Dec 2026. The WTO publishes the same pairs; each producer here is monthly, or stands
 behind the WTO's figure (findings: docs/assumptions-register.md). The United Kingdom, Hong Kong
@@ -14,6 +14,7 @@ from typing import Literal
 _SA = "Seasonally Adjusted"
 EXPORT_REASON = "Goods shipped abroad move with foreign demand in the same period."
 IMPORT_REASON = "Goods bought from abroad move with domestic demand in the same period."
+MONEY_REASON = "Money growth feeds spending and prices with a lag."
 BALANCE_REASON = "Exports and imports of goods move with demand as the cycle runs."
 
 
@@ -23,7 +24,9 @@ class TradeVolume:
     source: Literal["boj_trade", "census_trade", "dosm", "ssb"]
     country: str  # ISO2
     key: str  # the column, file or flow code at the producer
-    concept: Literal["goods_export_volume", "goods_import_volume", "merchandise_trade_balance"]
+    concept: Literal[
+        "goods_export_volume", "goods_import_volume", "merchandise_trade_balance", "money_supply"
+    ]
     title: str
     units: str
     adjustment: str
@@ -35,6 +38,14 @@ class TradeVolume:
     frequency: Literal["Monthly", "Quarterly"]
 
     @property
+    def dimension(self) -> Literal["external", "policy"]:
+        return "policy" if self.concept == "money_supply" else "external"
+
+    @property
+    def cycle(self) -> Literal["leading", "coincident"]:
+        return "leading" if self.concept == "money_supply" else "coincident"
+
+    @property
     def change(self) -> Literal["pct", "diff"]:
         return "diff" if self.concept == "merchandise_trade_balance" else "pct"
 
@@ -42,6 +53,8 @@ class TradeVolume:
     def cycle_reason(self) -> str:
         if self.concept == "merchandise_trade_balance":
             return BALANCE_REASON
+        if self.concept == "money_supply":
+            return MONEY_REASON
         return EXPORT_REASON if self.concept == "goods_export_volume" else IMPORT_REASON
 
 
@@ -136,6 +149,23 @@ TRADE_VOLUMES: tuple[TradeVolume, ...] = (
         "SSB Balance of payments",
         (5, 10),
         "Quarterly",
+    ),
+    # November 2026 came out on 23 December 2026.
+    TradeVolume(
+        "SSB_M3_SA",
+        "ssb",
+        "NO",
+        "01",
+        "money_supply",
+        "Monetary aggregate M3, all money holders, end of month",
+        "Millions of national currency",
+        _SA,
+        "amount_currency",
+        "NOK",
+        "Statistics Norway",
+        "SSB Monetary aggregates",
+        (2, 1),
+        "Monthly",
     ),
 )
 TRADE_VOLUME_BY_ID = {s.id: s for s in TRADE_VOLUMES}

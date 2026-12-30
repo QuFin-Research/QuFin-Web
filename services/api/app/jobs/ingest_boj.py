@@ -3,17 +3,26 @@
 import logging
 from collections.abc import Iterable
 from datetime import UTC, date, datetime
+from functools import partial
 
 from sqlalchemy.orm import Session
 
 from app.connectors.boj import BojClient, BojError
-from app.data.boj_ids import BOJ_BY_ID, BOJ_COUNTRY, BOJ_PUBLISHER, boj_release
+from app.data.boj_ids import BOJ_BY_ID, BOJ_COUNTRY, BOJ_PUBLISHER, BojSeries, boj_release
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, start_for
+from app.data.money_archive import OLDER_MONEY
 from app.domain.load_checks import LoadHeld
 from app.jobs.ingest_fred import IngestResult
 from app.stores.macro import MacroStore, SeriesMeta
 
 log = logging.getLogger(__name__)
+
+
+def boj_observations(client: BojClient, spec: BojSeries, start: date) -> list[tuple[date, float]]:
+    """The Bank's own values, after the older months another publisher holds (rule 40)."""
+    held = client.series(spec.code, start, spec.frequency == "Quarterly", db=spec.db)
+    begins = min(p for p, _ in held) if held else start
+    return [o for o in OLDER_MONEY.get(spec.id, ()) if start <= o[0] < begins] + held
 
 
 def ingest(
@@ -46,11 +55,9 @@ def ingest(
             release_name=spec.release_name,
         )
         try:
-            quarterly = spec.frequency == "Quarterly"
-            observations = client.series(
-                spec.code, start_for(series_id, start), quarterly, db=spec.db
-            )
-            rows = store.record_latest(meta, observations, boj_release, today)
+            observations = boj_observations(client, spec, start_for(series_id, start))
+            release = partial(boj_release, months_later=spec.months_later)
+            rows = store.record_latest(meta, observations, release, today)
         except (BojError, LoadHeld) as exc:
             session.rollback()
             log.warning("Bank of Japan ingest of %s failed: %s", series_id, exc)

@@ -1453,7 +1453,7 @@ HISTORY_NOTES.update(
             "lower frequency. Before 2008 the source holds two quarters a year, the first "
             "and the third."
         ),
-        "OECD_M3_KOR": (
+        "OECD_M3_SA_KOR": (
             "Starts November 2003: the Bank of Korea redefined M2 in late 2025, leaving "
             "out fund shares. Older copies from 1970 and 1980 use other definitions (about 9% "
             "and 43% higher), so they are not joined (compared 26 Dec 2026)."
@@ -1501,7 +1501,7 @@ MATCHES.update(
     {
         **{
             f"OECD_M3_{area}": _close("Broad money M3; the US series is M2.")
-            for area in ("JPN", "SWE", "NOR", "DNK", "MEX", "BRA", "ZAF")
+            for area in ("SWE", "DNK", "MEX", "BRA", "ZAF")
         },
         "IMF_PPI_CHE": _close(
             "The national producer price index as sent to the IMF; the US series is final demand."
@@ -2488,3 +2488,15 @@ HISTORY_NOTES["SSB_GOODS_BALANCE"] = (
     "In kroner and not seasonally adjusted. Imports count freight and insurance (CIF). The large "
     "swings since 2021 follow oil and gas exports in the same table."
 )
+HISTORY_NOTES["SSB_M3_SA"] = (
+    "Starts December 1992: read 30 Dec 2026, no seasonally adjusted money figure for Norway begins "
+    "earlier. The unadjusted series it replaced holds 1990 to 1992 and is kept as retired."
+)
+HISTORY_NOTES["OECD_M3_ZAF"] = (
+    "Not seasonally adjusted. The OECD's adjusted copy is not used: from 2004 to 2007 it swings "
+    "more than the unadjusted figures, by up to 4 points of yearly growth, and no cause was found."
+)
+MATCHES |= {
+    i: _close("Broad money M3; the US series is M2.")
+    for i in ("RBA_M3_SA", "BOJ_M3_SA", "SSB_M3_SA")
+}

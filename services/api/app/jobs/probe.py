@@ -33,6 +33,7 @@ from app.connectors.nbu import NbuClient
 from app.connectors.oecd import CLI_FLOW, OecdClient
 from app.connectors.ons import OnsClient
 from app.connectors.pinksheet import PinkSheetClient
+from app.connectors.rba_csv import RbaCsvClient
 from app.connectors.riksbank import RiksbankClient
 from app.connectors.scb import ScbClient
 from app.connectors.singstat import SingStatClient
@@ -41,7 +42,7 @@ from app.connectors.statcan import StatcanClient
 from app.connectors.statsnz import StatsNzClient
 from app.connectors.wto import WtoClient
 from app.data.ar_ids import AR_BY_ID
-from app.data.au_ids import ABS_BY_ID
+from app.data.au_ids import ABS_BY_ID, RBA_BY_ID
 from app.data.banxico_ids import BANXICO_BY_ID
 from app.data.bis_ids import BIS_SERIES, MEASURES
 from app.data.boc_ids import BOC_BY_ID
@@ -76,6 +77,7 @@ from app.data.ua_ids import UA_BY_ID
 from app.data.wto_ids import ECONOMIES, WTO_BY_ID
 from app.domain.intake import DEFAULT_START, missing_periods
 from app.jobs.ingest_au import gfs_observations
+from app.jobs.ingest_boj import boj_observations
 from app.jobs.ingest_eia import energy_observations
 from app.jobs.ingest_eurostat import joined_series
 from app.jobs.ingest_hk import hkma_observations, joined
@@ -109,6 +111,7 @@ PROBE_SOURCES = (
     "imf",
     "mof",
     "boj",
+    "rba",
     "banxico",
     "boj_trade",
     "census_trade",
@@ -152,6 +155,7 @@ type ProbeClient = (
     | DataGovMyClient
     | ScbClient
     | BojClient
+    | RbaCsvClient
     | BanxicoClient
     | TradeClient
     | InegiClient
@@ -245,6 +249,8 @@ def source_of(series_id: str) -> str | None:
         return "mof"
     if series_id in BOJ_BY_ID:
         return "boj"
+    if series_id in RBA_BY_ID and not RBA_BY_ID[series_id].history:  # one current table
+        return "rba"
     if series_id in BANXICO_BY_ID:
         return "banxico"
     if series_id in TRADE_VOLUME_BY_ID:
@@ -342,8 +348,13 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
             return summarise(trade_observations(client, volume, _EARLIEST), volume.frequency)
     if isinstance(client, BojClient) and series_id in BOJ_BY_ID:
         jp = BOJ_BY_ID[series_id]
-        quarterly = jp.frequency == "Quarterly"
-        return summarise(client.series(jp.code, _EARLIEST, quarterly, db=jp.db), jp.frequency)
+        return summarise(boj_observations(client, jp, _EARLIEST), jp.frequency)
+    if isinstance(client, RbaCsvClient) and series_id in RBA_BY_ID:
+        au = RBA_BY_ID[series_id]
+        held = client.table(au.table, {au.code})[au.code]
+        if au.release:  # stored on the month's first day, as the loader does
+            held = [(d.replace(day=1), v) for d, v in held]
+        return summarise(held, au.frequency)
     if isinstance(client, ScbClient) and series_id in SE_BY_ID:
         se = SE_BY_ID[series_id]
         return summarise(swedish_observations(client, se, _EARLIEST), se.frequency)
