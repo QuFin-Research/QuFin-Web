@@ -72,6 +72,16 @@ def test_a_failed_second_copy_is_reported_and_the_first_is_kept(database, tmp_pa
     assert len(backup.copies(tmp_path / "here")) == 1
 
 
+def test_an_open_office_file_does_not_stop_the_notes(tmp_path):
+    private = tmp_path / "private"
+    private.mkdir()
+    for name in ("list.xlsx", "~$list.xlsx"):  # Office keeps the second while the first is open
+        (private / name).write_bytes(b"x")
+    backup.pack_notes(private, tmp_path / "notes.zip")
+    with zipfile.ZipFile(tmp_path / "notes.zip") as packed:
+        assert packed.namelist() == ["list.xlsx"]
+
+
 def test_a_missing_database_is_an_error_not_an_empty_backup(tmp_path):
     with pytest.raises(backup.BackupError):
         backup.run(f"sqlite:///{(tmp_path / 'none.db').as_posix()}", tmp_path / "here")

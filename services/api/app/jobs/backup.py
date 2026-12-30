@@ -60,6 +60,8 @@ def pack_notes(private: Path, target: Path) -> None:
     """The scorecard recipe and the market views, checked after packing."""
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as packed:
         for file in sorted(p for p in private.rglob("*") if p.is_file()):
+            if file.name.startswith("~$"):  # Office's lock on an open file; it cannot be read
+                continue
             packed.write(file, file.relative_to(private).as_posix())
     with zipfile.ZipFile(target) as packed:
         damaged = packed.testzip()
