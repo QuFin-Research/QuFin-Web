@@ -17,7 +17,7 @@ listed is DIRECT, so every entry below is a decision with a reason.
 from dataclasses import dataclass
 from typing import Literal
 
-from app.data.gap_ids import HICP_GEO, LABOUR_COST_ECONOMIES
+from app.data.gap_ids import HICP_GEO, LABOUR_COST_ECONOMIES, WHOLE_LABOUR_COST_ECONOMIES
 from app.data.imf_outlook_ids import OUTLOOK_DIFFERS, OUTLOOK_HISTORY
 from app.data.public_finance_notes import DIFFERS, HISTORY
 from app.data.stand_ins import STAND_INS
@@ -2500,3 +2500,54 @@ MATCHES |= {
     i: _close("Broad money M3; the US series is M2.")
     for i in ("RBA_M3_SA", "BOJ_M3_SA", "SSB_M3_SA")
 }
+
+# Labour cost of the whole economy, 31 Dec 2026: what differs from the business series beside it,
+# and the cause of the largest moves that the business series does not share.
+_WHOLE_LABOUR_COST = (
+    "Covers the whole economy, public administration, schools and hospitals included; the business "
+    "labour cost index leaves them out, so the two can differ. "
+)
+_WHOLE_LABOUR_COST_NOTES = {
+    "AT": "Starts in 2009, because Austria has no figures for public services before then.",
+    "FR": "Starts in 2008; the business index starts in 1998.",
+    "EL": (
+        "Starts in 2009. Eurostat has 2000 to 2008, but the index falls 7.3% in 2007 Q4, rises "
+        "7.3% in 2008 Q1 and falls 8.2% in 2008 Q4, mostly in education, and no reason is given, "
+        "so those years are left out."
+    ),
+    "HU": (
+        "Rises 8.6% in 2022 Q1 and 9.0% in 2026 Q1 and falls back after each: soldiers and police "
+        "got a bonus of six months' pay. It also rises 8.2% in 2005 Q1, when public workers got "
+        "their extra month's pay in January instead of December."
+    ),
+    "MT": (
+        "Rises 6.3% in 2024 Q4, from a rise of 62% in education; teachers got a new pay deal with "
+        "arrears in July 2024, the likely cause."
+    ),
+    "PT": (
+        "Falls 7.3% in 2012 Q2, mostly in public services. Holiday bonuses count in this index; "
+        "their suspension for public workers that year is the likely cause."
+    ),
+    "RO": (
+        "Rises 13.8% in 2000 Q2, with education up 90%. The producer gives no reason; pay in the "
+        "whole economy was rising fast then."
+    ),
+    "RS": (
+        "Rises 10.6% in 2019 Q4: public pay went up 8% to 15% that November. Education rises 46%, "
+        "more than the pay rise explains."
+    ),
+    "SE": "Starts in 2008, when Sweden's index first covers the public sector.",
+    "SI": (
+        "Rises 12.2% in 2025 Q4 and falls 6.8% after it: a new law made every employer pay a "
+        "winter bonus by 18 December 2025."
+    ),
+}
+HISTORY_NOTES.update(
+    {
+        f"ESTAT_LABOUR_COST_{HICP_GEO[iso2]}": _WHOLE_LABOUR_COST
+        + _WHOLE_LABOUR_COST_NOTES.get(
+            HICP_GEO[iso2], "Starts when Eurostat's table does for this economy."
+        )
+        for iso2 in WHOLE_LABOUR_COST_ECONOMIES
+    }
+)

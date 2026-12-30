@@ -3465,6 +3465,44 @@ EUROSTAT_SERIES = (
         for iso2 in LABOUR_COST_ECONOMIES
     ),
 )
+
+# The same index for the whole economy (B-S: public administration, schools and hospitals too), an
+# indicator of its own beside the business one (the owner's decision, 31 Dec 2026). The euro area's
+# starts in 2010 and is not loaded.
+WHOLE_LABOUR_COST_ECONOMIES = tuple(sorted((*LABOUR_COST_ECONOMIES, "DK", "NO")))
+EUROSTAT_SERIES = (
+    *EUROSTAT_SERIES,
+    *(
+        EurostatSeries(
+            f"ESTAT_LABOUR_COST_{HICP_GEO[iso2]}",
+            iso2,
+            "lc_lci_r2_q",
+            {
+                "freq": "Q",
+                "unit": "I20",
+                "s_adj": "SCA",
+                "nace_r2": "B-S",
+                "lcstruct": "D1_D4_MD5",
+                "geo": HICP_GEO[iso2],
+            },
+            "Labour cost index per hour worked, whole economy with public services, "
+            f"{HICP_GEO[iso2]}",
+            "Index, 2020=100",
+            "Seasonally and Calendar Adjusted",
+            "labour_cost_whole_economy",
+            "labour",
+            "index",
+            "lagging",
+            "Wages are renegotiated after the cycle has turned.",
+            "pct",
+            release="Eurostat Labour cost index",
+            frequency="Quarterly",
+        )
+        for iso2 in WHOLE_LABOUR_COST_ECONOMIES
+    ),
+)
+# Earlier periods the source offers and QuFin leaves out, because nobody explains their jumps.
+SERVED_FROM = {"ESTAT_LABOUR_COST_EL": date(2009, 1, 1)}
 EUROSTAT_BY_ID = {s.id: s for s in EUROSTAT_SERIES}
 
 OECD_FLOW_SERIES = (

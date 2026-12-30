@@ -1750,3 +1750,19 @@ The dashboard said each "fills a gap" when no series was named beside it. The co
 | Norway starts in December 1992 | Decision | The owner's, 31 Dec 2026: 35 months of unadjusted figures stay in the retired series. No adjusted figure begins earlier |
 | Korea's own central bank is not used | Verified | It gives keys to residents only |
 | South Africa stays unadjusted | Judgement | The OECD's adjusted copy swings more than the unadjusted one from 2001 to 2005 (average change of monthly growth 1.9 against 1.3 points) and moves yearly growth by up to 4.2 points in 2004. No cause was found, and no adjusted series was found at the Reserve Bank |
+
+## Labour cost of the whole economy, 31 Dec 2026
+
+| Statement | Status | Evidence |
+|---|---|---|
+| 29 economies hold a second labour cost index, for the whole economy | The owner's decision, 31 Dec 2026 | Eurostat `lc_lci_r2_q`, B-S, `ESTAT_LABOUR_COST_*`. It adds public administration, schools and hospitals to the business index (B-N), so it is another measure, not a copy (rule 16). Yearly growth differs by more than 2 points in 51 of 103 quarters in Greece and in none in six economies |
+| It is one indicator with one name, so 58 economies show a gap | Rules 18 and 37 | `labour_cost_whole_economy`. The euro area's version starts in 2010 and is not loaded |
+| Greece starts in 2009 | The owner's decision, 31 Dec 2026 | Eurostat has 2000 to 2008. The index falls 7.3% in 2007 Q4, rises 7.3% and falls 8.2% in 2008 Q4, mostly in education; neither Eurostat nor the producer's quality report gives a cause. The periods left out are set in `SERVED_FROM` (`app/data/gap_ids.py`) |
+| Breaks: Germany 2022, Croatia 2016, Hungary 2019, Portugal 2008, Serbia 2018 | Verified | Eurostat's break flags and the producers' quality reports (`https://ec.europa.eu/eurostat/cache/metadata/EN/lci_esqrs_<geo>.htm`). Croatia's and Portugal's hold for the business index too and were missing there |
+| Hungary's jumps of 2022 Q1 and 2026 Q1 are a bonus of six months' pay for soldiers and police | Verified | https://think.ing.com/snaps/huge-wage-growth-in-hungary-distorted-by-bonus/ and https://www.portfolio.hu/en/economy/20250224/hungary-to-pay-firearms-money-again-in-2026-743467. Public administration rises 54% and 73% in those quarters |
+| Hungary's jump of 2005 Q1 is the extra month's pay moved from December to January | Verified | https://gki.hu/wp-content/uploads/gki/haviprognozis_en_20050228.pdf |
+| Slovenia's jump of 2025 Q4 is the new winter bonus | Verified in part | Due by 18 December 2025 in the public and private sectors: https://selih.si/en/labour-law/right-to-winter-bonus/. Its share of the rise was not measured |
+| Serbia's jump of 2019 Q4 is a public pay rise of 8% to 15% | Verified in part | https://www.srbija.gov.rs/vest/en/145263/government-to-increase-salaries-from-8-to-15-percent-as-of-1-november.php. Education rises 46%, more than its 9% pay rise explains |
+| Malta 2024 Q4 (teachers' pay deal) and Portugal 2012 Q2 (holiday bonuses suspended) | Judgement | The jumps sit in education and in public services. The deal was signed in July 2024 (https://maltatoday.com.mt/news/national/130250/government_and_teachers_union_finalise_sectoral_agreement_for_educators); no source was found that links either event to the index |
+| Romania's rise of 2000 Q2 (education up 90%) has no known cause | Open | Shown in the series' disclaimer |
+| The other large moves are in the business index too | Verified | Checked for all 29, quarter by quarter, wherever the index moves 5% or more |

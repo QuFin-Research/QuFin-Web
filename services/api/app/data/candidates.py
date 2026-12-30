@@ -656,7 +656,8 @@ CANDIDATE_BY_ID = {c.id: c for c in CANDIDATES}
 # (probe of 12 Dec 2026). Total hourly labour cost (compensation plus taxes minus subsidies),
 # industry, construction and services, seasonally and calendar adjusted, index 2020=100: current
 # to 2026 Q2 for 29 economies. All but Malta are served since 29 Dec 2026 (`ESTAT_LCI_*`); Malta
-# has 22 missing quarters. Staged only: the
+# has 22 missing quarters. The whole-economy ones are served since 31 Dec 2026
+# (`ESTAT_LABOUR_COST_*`). Staged only: the
 # definitions differ in one respect (the Eurostat total includes taxes less subsidies, the US
 # index does not) and a reviewed pull request must verify eligibility (rules 12, 26 and 34).
 _ESTAT_LCI: list[str] = []  # all served on 29 Dec 2026
