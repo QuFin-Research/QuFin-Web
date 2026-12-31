@@ -2542,12 +2542,23 @@ _WHOLE_LABOUR_COST_NOTES = {
         "winter bonus by 18 December 2025."
     ),
 }
+_REVISED_22_DEC = (
+    " Revised by Eurostat on 22 December 2026: a read as of an earlier date returns the figures it "
+    "published before, as read on 12 December 2026."
+)
+_WHOLE_LABOUR_COST_REVISED = {
+    "BG": "",  # nothing was revised
+    "EE": "",
+    "LT": "",
+    "MT": _REVISED_22_DEC + " The revision raised the first half of 2026 by 10% to 12%.",
+}
 HISTORY_NOTES.update(
     {
         f"ESTAT_LABOUR_COST_{HICP_GEO[iso2]}": _WHOLE_LABOUR_COST
         + _WHOLE_LABOUR_COST_NOTES.get(
             HICP_GEO[iso2], "Starts when Eurostat's table does for this economy."
         )
+        + _WHOLE_LABOUR_COST_REVISED.get(HICP_GEO[iso2], _REVISED_22_DEC)
         for iso2 in WHOLE_LABOUR_COST_ECONOMIES
     }
 )

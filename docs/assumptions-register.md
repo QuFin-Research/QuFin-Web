@@ -1766,3 +1766,18 @@ The dashboard said each "fills a gap" when no series was named beside it. The co
 | Malta 2024 Q4 (teachers' pay deal) and Portugal 2012 Q2 (holiday bonuses suspended) | Judgement | The jumps sit in education and in public services. The deal was signed in July 2024 (https://maltatoday.com.mt/news/national/130250/government_and_teachers_union_finalise_sectoral_agreement_for_educators); no source was found that links either event to the index |
 | Romania's rise of 2000 Q2 (education up 90%) has no known cause | Open | Shown in the series' disclaimer |
 | The other large moves are in the business index too | Verified | Checked for all 29, quarter by quarter, wherever the index moves 5% or more |
+
+## Older published figures carried into live series, 31 Dec 2026
+
+| Statement | Status | Evidence |
+|---|---|---|
+| 686 older figures of 26 whole-economy labour cost series were added as closed vintages | The owner's decision, rules 6 and 43 | The staged copies were first read on 12 Dec 2026; Eurostat revised the series on 22 Dec 2026; the live series were loaded on 30 Dec 2026 and held only the revised figures, dated from their first release. Moved with `carry-vintages`. Periods 1996 to 2026 Q2, source `lc_lci_r2_q` |
+| No current figure changed | Verified | All current figures of the 29 series equal those before the move; reads as of 15 and 21 Dec 2026 equal the staged copies' for every period served. Before the move 686 of them did not |
+| Catalog version | Rule 43 | `9f964a8476a2` before and after: no series, source or decision changed |
+| What an as-of read before 12 Dec 2026 shows | Estimate | The figures as they stood on 12 Dec 2026, from each period's derived release date. Revisions made earlier were never seen |
+| Bulgaria, Estonia and Lithuania have no older figures | Verified | Eurostat changed nothing on 22 Dec 2026 in what the copies hold |
+| Greece 2000 to 2008 is archived, not served | The owner's decision of 31 Dec 2026 to start in 2009 | 36 quarters and 10 older figures, with the whole copy, in the private archive `archive-greece-labour-cost-2000-2008`; SHA-256 of `observations.csv` starts `102cbf171277a507` |
+| 21 staged copies deleted on 31 Dec 2026 held 274 older figures | Correction | Australia's real GDP (146) and goods and services balance (127), New Zealand's goods balance (1). Their loss was not stated when the deletion was decided. All 2,606 rows were recovered from the backup into the private archive `archive-deleted-staged-copies-2026-12-31`; SHA-256 of `observations.csv` starts `665dda06818bd34a` |
+| No staged copy is removed while it holds something its live series lacks | Decision | The owner's, 31 Dec 2026. `staged-check` compares periods, current figures and older published figures; `prune-staged` runs it, removes only copies that are named, and refuses the whole request if one holds more. The owner's decision to lose one is given with `--accept` |
+| The check proves itself on every run | Design choice | It first compares `ESTAT_LABOUR_COST_MT` with a damaged version of itself and stops unless it finds the missing period, the changed figure and the older 125.6 of 2026 Q1. A hand-written check had reported "no older figures" where there were hundreds: SQLite reads a date column as a number, so `realtime_end < '9999'` matches nothing. A database without that series gives no result and deletes nothing |
+| 86 copies listed for removal are still stored: 48 can go, 38 are held | Verified | `staged-check`, 31 Dec 2026. 27 of the 38 hold older figures, and 11 only other differences or no single live series to compare with |
