@@ -16,7 +16,7 @@ from app.jobs import refresh
 from app.jobs.ingest_staged import ingest, prune_staged, staging_due, stale_staged
 from app.stores.candidates import CandidateStore
 from app.stores.macro import MacroStore, SeriesMeta
-from tests.staging import DE
+from tests.staging import DE, plant_canary
 from tests.test_macro_api import db_session  # noqa: F401  (fixture)
 
 FRA = Candidate(
@@ -186,7 +186,8 @@ def test_staged_series_no_candidate_names_are_found_and_removed_with_their_first
     ingest({"imf": FakeImf(months(30))}, db_session, [DE, FRA], today=TODAY)
     assert stale_staged(db_session, [DE.id]) == [FRA.id]  # FRA is no longer a candidate
     assert stale_staged(db_session, [DE.id, FRA.id]) == []
-    assert prune_staged(db_session, [FRA.id]) == 1
+    plant_canary(db_session)  # its pair is not stored here, so losing it is the owner's decision
+    assert prune_staged(db_session, {FRA.id: None}, accepted=[FRA.id]) == 1
     store = MacroStore(db_session)
     assert store.lifecycle_of(FRA.id) is None and store.lifecycle_of(DE.id) == "staged"
     assert CandidateStore(db_session).sightings(FRA.id) == []
@@ -198,7 +199,9 @@ def test_only_staged_series_can_be_pruned(db_session):
     from tests.test_measurement import _serve_hicp_de
 
     _serve_hicp_de(db_session, date(2026, 11, 18))
-    assert prune_staged(db_session, ["ESTAT_HICP_DE"]) == 0  # a served series is never touched
+    assert (
+        prune_staged(db_session, {"ESTAT_HICP_DE": None}) == 0
+    )  # a served series is never touched
     assert _live.lifecycle_of("ESTAT_HICP_DE") == "live"
 
 

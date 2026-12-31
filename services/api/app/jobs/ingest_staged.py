@@ -31,6 +31,7 @@ from app.data.macro_catalog import DEFAULT_OBSERVATION_START
 from app.data.oecd_calendar import oecd_quarterly_release, oecd_release
 from app.jobs.ingest_bis import PUBLISHER, RELEASE_RULES, RELEASES, _check_units
 from app.jobs.ingest_fred import IngestResult
+from app.jobs.staged_check import refuse_loss
 from app.stores.candidates import CandidateSightingRow, CandidateStore
 from app.stores.db import as_utc
 from app.stores.macro import (
@@ -325,14 +326,24 @@ def stale_staged(session: Session, registered: Iterable[str] | None = None) -> l
     return [s.meta.id for s in MacroStore(session).list_series((STAGED,)) if s.meta.id not in ids]
 
 
-def prune_staged(session: Session, series_ids: Iterable[str]) -> int:
+def prune_staged(
+    session: Session, copies: Mapping[str, str | None], accepted: Iterable[str] = ()
+) -> int:
     """Delete staged series, their values and first-read days. Only staged ones: a staged series
-    never served or scored anything, so no as-of read refers to it."""
-    removed = 0
-    for series_id in series_ids:
+    never served or scored anything, so no as-of read refers to it.
+
+    `copies` names the live series that holds each one's figures (None: look it up). If any copy
+    holds something its live series lacks, nothing is deleted and WouldLoseError says what; the
+    owner's decision to lose it is given in `accepted`."""
+    staged = {}
+    for series_id, live_id in copies.items():
         row = session.get(MacroSeriesRow, series_id)
-        if row is None or row.lifecycle != STAGED:
-            continue
+        if row is not None and row.lifecycle == STAGED:
+            staged[series_id] = live_id
+    if staged:
+        refuse_loss(session, staged, accepted)
+    removed = 0
+    for series_id in staged:
         for table, column in (
             (CandidateSightingRow, CandidateSightingRow.series_id),
             (MacroObservationRow, MacroObservationRow.series_id),

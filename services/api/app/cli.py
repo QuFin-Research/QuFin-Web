@@ -12,9 +12,11 @@ uv run python -m app.cli ingest-imf                  # IMF reserves (where FRED 
 uv run python -m app.cli ingest-staged               # candidate sources, loaded but never served
 uv run python -m app.cli candidates                  # which candidate is timed against which pair
 uv run python -m app.cli measure-candidates          # their release lags, and what rule 38 would do
-uv run python -m app.cli prune-staged [--yes]        # remove staged series no candidate names
+uv run python -m app.cli staged-check [COPY=LIVE...]  # what copies hold that live series lack
+uv run python -m app.cli prune-staged COPY=LIVE... [--yes]  # remove copies held in full
 uv run python -m app.cli decide-sources [--apply]    # confirm the provisional decisions it supports
 uv run python -m app.cli promote-candidate ID --as NEW --from DATE --reason TEXT  # a winner
+uv run python -m app.cli carry-vintages COPY=LIVE... [--apply]  # older figures to live
 uv run python -m app.cli ingest-eurostat             # Eurostat: industrial production, core HICP
 uv run python -m app.cli ingest-worldbank           # World Bank annual indicators (new economies)
 uv run python -m app.cli ingest-bcb                  # Brazil: unemployment, goods trade balance
@@ -153,6 +155,7 @@ from app.domain.versioning import SCORECARD_VERSION, catalog_version
 from app.jobs import (
     analyst_pack,
     build_calendar,
+    carry_vintages,
     coverage_matrix,
     decide_sources,
     doctor,
@@ -194,6 +197,7 @@ from app.jobs import (
     promote,
     quant_pack,
     refresh,
+    staged_check,
     sync_taxonomy,
 )
 from app.jobs import source_health as source_health_job
@@ -473,20 +477,54 @@ def _ingest_staged(args: argparse.Namespace) -> int:
     return 0 if not failed else 1
 
 
+def _copies(texts: list[str]) -> dict[str, str | None]:
+    """COPY or COPY=LIVE: a staged copy, and the live series that repeats it."""
+    pairs = (t.partition("=") for t in texts)
+    return {copy: live or None for copy, _, live in pairs}
+
+
+def _staged_check(args: argparse.Namespace) -> int:
+    """What each staged copy holds that its live series does not. Changes nothing."""
+    upgrade_to_head(get_engine())
+    with session_scope() as session:
+        copies = _copies(args.copies) or {
+            s.meta.id: None for s in MacroStore(session).list_series(("staged",))
+        }
+        try:
+            results = staged_check.check(session, copies)
+        except (staged_check.CanaryError, ValueError) as exc:
+            print(f"staged-check: stopped, no result: {exc}")
+            return 2
+    for r in results:
+        print(r)
+    held = sum(not r.safe for r in results)
+    print(f"staged-check: proved itself; {len(results)} copies, {held} to hold")
+    return 1 if held else 0
+
+
 def _prune_staged(args: argparse.Namespace) -> int:
-    """Remove staged series no candidate names any more, after a backup. Needs --yes."""
+    """Remove the named staged series no candidate names any more, after a backup. Needs --yes."""
     upgrade_to_head(get_engine())
     with session_scope() as session:
         stale = ingest_staged.stale_staged(session)
-        if not stale:
-            print("no stale staged series")
-            return 0
-        print(f"staged series no candidate names: {len(stale)}")
-        if not args.yes:
-            print("nothing removed; run again with --yes to back up the database and remove them")
-            return 1
-        backup = doctor.backup_database(session)
-        removed = ingest_staged.prune_staged(session, stale)
+        copies = _copies(args.copies)
+        if not copies:
+            print(f"staged series no candidate names: {len(stale)}")
+            print("nothing removed; name the ones to remove, as COPY or COPY=LIVE")
+            return 1 if stale else 0
+        if unknown := sorted(set(copies) - set(stale)):
+            print(f"refused: not staged, or still named by a candidate: {', '.join(unknown)}")
+            return 2
+        try:
+            staged_check.refuse_loss(session, copies, args.accept)
+            if not args.yes:
+                print(f"{len(copies)} can be removed; run again with --yes to back up and remove")
+                return 1
+            backup = doctor.backup_database(session)
+            removed = ingest_staged.prune_staged(session, copies, args.accept)
+        except (staged_check.CanaryError, ValueError) as exc:
+            print(f"refused, nothing removed: {exc}")
+            return 2
         print(f"removed {removed} staged series; backup: {backup}")
     return 0
 
@@ -569,6 +607,28 @@ def _promote_candidate(args: argparse.Namespace) -> int:
         f"{done.candidate_id} -> {done.series_id}: {done.observations} observations and "
         f"{done.sightings} first reads moved; {done.retired} is retired from {args.effective_from}"
     )
+    return 0
+
+
+def _carry_vintages(args: argparse.Namespace) -> int:
+    """Move the older published figures of staged copies into their live series (rule 6)."""
+    pairs = [tuple(p.split("=", 1)) for p in args.pairs]
+    if any(len(p) != 2 for p in pairs):
+        print("refused: write each pair as COPY=LIVE")
+        return 2
+    upgrade_to_head(get_engine())
+    with session_scope() as session:
+        try:
+            done = carry_vintages.carry(session, pairs, apply=args.apply)
+        except carry_vintages.CarryError as exc:
+            print(f"refused, nothing changed: {exc}")
+            return 2
+    for d in done:
+        print(
+            f"{d.copy_id} -> {d.series_id}: {d.carried} older figures"
+            f", {d.already_there} already there, {len(d.not_served)} in periods not served"
+        )
+    print(f"{'moved' if args.apply else 'would move'} {sum(d.carried for d in done)}")
     return 0
 
 
@@ -1886,10 +1946,24 @@ def main(argv: list[str] | None = None) -> int:
         help="the candidate sources, the pair each is timed against, and what was read",
     ).set_defaults(func=_candidates)
     pruned = sub.add_parser(
-        "prune-staged", help="remove staged series no candidate names any more (backs up first)"
+        "prune-staged",
+        help="remove named staged series the live ones hold in full (backs up first)",
+    )
+    pruned.add_argument("copies", nargs="*", metavar="COPY[=LIVE]")
+    pruned.add_argument(
+        "--accept",
+        action="append",
+        default=[],
+        metavar="COPY",
+        help="the owner decided to lose what only this copy holds (repeatable)",
     )
     pruned.add_argument("--yes", action="store_true", help="really remove them")
     pruned.set_defaults(func=_prune_staged)
+    checked = sub.add_parser(
+        "staged-check", help="what each staged copy holds that its live series does not"
+    )
+    checked.add_argument("copies", nargs="*", metavar="COPY[=LIVE]", help="default: every copy")
+    checked.set_defaults(func=_staged_check)
     sub.add_parser(
         "measure-candidates",
         help="each candidate release lag against the series it is timed against",
@@ -1907,6 +1981,12 @@ def main(argv: list[str] | None = None) -> int:
     promo.add_argument("--from", dest="effective_from", type=date.fromisoformat, required=True)
     promo.add_argument("--reason", required=True, help="the measurement, per rule 38")
     promo.set_defaults(func=_promote_candidate)
+    carried = sub.add_parser(
+        "carry-vintages", help="move the older published figures of staged copies to live series"
+    )
+    carried.add_argument("pairs", nargs="+", metavar="COPY=LIVE")
+    carried.add_argument("--apply", action="store_true", help="really move them")
+    carried.set_defaults(func=_carry_vintages)
 
     bea = sub.add_parser(
         "ingest-bea", help="ingest BEA international transactions and investment position"
