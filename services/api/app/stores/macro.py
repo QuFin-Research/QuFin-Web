@@ -300,6 +300,16 @@ class MacroStore:
             self.session.delete(row)
         self.session.commit()
 
+    def _holds(self, series_id: str, vintages: list[Vintage]) -> bool:
+        """Whether exactly these vintages are stored already. Reading them writes nothing."""
+        table = MacroObservationRow
+        columns = (table.period, table.realtime_start, table.realtime_end, table.value)
+        with self.session.no_autoflush:
+            held = self.session.execute(select(*columns).where(table.series_id == series_id))
+            stored = {tuple(r) for r in held}
+        new = {(v.period, v.realtime_start, v.realtime_end, v.value) for v in vintages}
+        return len(vintages) == len(new) and stored == new
+
     def replace_series(
         self, meta: SeriesMeta, vintages: Iterable[Vintage], today: date | None = None
     ) -> int:
@@ -309,6 +319,9 @@ class MacroStore:
         transaction is both simple and idempotent. Returns the number of vintage rows.
         """
         vintages = [v for v in vintages if not is_placeholder(meta.id, v.period, v.value)]
+        # Read before anything is written: writing an unchanged history back would hold the
+        # database for seconds a series, and the suppliers loading beside this one give up.
+        unchanged = self._holds(meta.id, vintages)
         lifecycle = self._admit(
             meta,
             {v.period: v.value for v in vintages if v.realtime_end == OPEN_END},
@@ -325,7 +338,7 @@ class MacroStore:
             for v in vintages
         ]
         series = self._upsert_meta(meta, lifecycle)
-        held = self._current(meta.id)
+        held = {} if unchanged else self._current(meta.id)
         if held:
             self._note(
                 meta,
@@ -343,11 +356,12 @@ class MacroStore:
         series.first_period = min(valued or periods, default=None)
         series.last_period = max(periods, default=None)
         series.vintage_rows = len(rows)
-        self.session.flush()
-        self.session.execute(
-            delete(MacroObservationRow).where(MacroObservationRow.series_id == meta.id)
-        )
-        self.session.add_all(rows)
+        if not unchanged:
+            self.session.flush()
+            self.session.execute(
+                delete(MacroObservationRow).where(MacroObservationRow.series_id == meta.id)
+            )
+            self.session.add_all(rows)
         self.session.commit()
         return len(rows)
 
