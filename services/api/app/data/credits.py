@@ -78,6 +78,12 @@ CREDITS: dict[str, Credit] = {
     "Statistics Sweden": Credit(
         "Statistics Sweden", "https://www.scb.se/en/finding-statistics/statistical-database/"
     ),
+    "National Bureau of Statistics of the Republic of Moldova": Credit(
+        "National Bureau of Statistics of Moldova, CC BY 4.0", "https://statistica.gov.md/en"
+    ),
+    "Central Bank of Nigeria": Credit(
+        "Central Bank of Nigeria", "https://www.cbn.gov.ng/rates/inflrates.html"
+    ),
     "National Bank of Ukraine": Credit("NBU", "https://bank.gov.ua/en/statistic/nbusurvey"),
     "Census and Statistics Department (C&SD)": Credit("C&SD", "https://www.censtatd.gov.hk"),
     "Hong Kong Monetary Authority (HKMA)": Credit("HKMA", "https://apidocs.hkma.gov.hk"),

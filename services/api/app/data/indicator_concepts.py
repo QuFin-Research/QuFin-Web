@@ -50,6 +50,7 @@ from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
 from app.data.my_ids import MY_SERIES
+from app.data.national_cpi_ids import NATIONAL_CPI
 from app.data.nbs_ids import NBS_COUNTRY, NBS_SERIES
 from app.data.nz_ids import NZ_SERIES
 from app.data.reserves_ids import RESERVES
@@ -1008,6 +1009,7 @@ SERIES_CONCEPTS |= {("SG", s.id): s.concept for s in SG_SERIES}
 SERIES_CONCEPTS |= {(p.country, p.id): p.concept for p in IMF_FLOW_SERIES}
 SERIES_CONCEPTS |= {("NZ", n.id): n.concept for n in NZ_SERIES}
 SERIES_CONCEPTS |= {("UA", u.id): u.concept for u in UA_SERIES}
+SERIES_CONCEPTS |= {(c.country, c.id): "consumer_prices" for c in NATIONAL_CPI}
 SERIES_CONCEPTS |= {("AR", a.id): a.concept for a in AR_SERIES}
 SERIES_CONCEPTS |= {("MY", m.id): m.concept for m in MY_SERIES}
 SERIES_CONCEPTS |= {("SE", w.id): w.concept for w in SE_SERIES}

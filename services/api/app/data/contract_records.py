@@ -80,6 +80,23 @@ EUROSTAT_FLAGGED: dict[str, tuple[date, ...]] = {
 }
 BREAKS: tuple[Break, ...] = (
     Break(
+        "STATMD_CPI",
+        date(1995, 1, 1),
+        "source change",
+        "National Bureau of Statistics of Moldova, tables PRE012300 and PRE012600; read on "
+        "2027-01-01",
+        "1992 to 1994 are the IMF's rate. From 1995 to 2013 the IMF's rate and the one worked "
+        "out from the Bureau's index differ by 0.24 points at most.",
+    ),
+    Break(
+        "STATMD_CPI",
+        date(2000, 1, 1),
+        "calculation",
+        "National Bureau of Statistics of Moldova, table PRE012600; read on 2027-01-01",
+        "1995 to 1999 are worked out by QuFin from the Bureau's index; from 2000 the rate is the "
+        "Bureau's own.",
+    ),
+    Break(
         "STATCAN_GDP_MONTHLY",
         date(1997, 1, 1),
         "table boundary",

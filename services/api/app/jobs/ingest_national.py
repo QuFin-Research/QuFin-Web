@@ -15,11 +15,13 @@ from sqlalchemy.orm import Session
 
 from app.connectors.base import SourceError
 from app.connectors.bcb import BcbClient, BcbError
+from app.connectors.cbn import CbnClient
 from app.connectors.datagovmy import DataGovMyClient
 from app.connectors.indec import IndecClient
 from app.connectors.nbu import NbuClient
 from app.connectors.scb import ScbClient, ScbError
 from app.connectors.singstat import SingStatClient, SingStatError
+from app.connectors.statmd import StatmdClient
 from app.connectors.statsnz import StatsNzClient
 from app.data.ar_ids import AR_BY_ID, AR_COUNTRY, INDEC_PUBLISHER, indec_release
 from app.data.gap_ids import BCB_BY_ID, BCB_COUNTRY, SINGSTAT_BY_ID, SINGSTAT_COUNTRY, BcbSeries
@@ -30,6 +32,7 @@ from app.data.national_calendar import (
     brazil_release,
     singapore_quarterly_release,
 )
+from app.data.national_cpi_ids import NATIONAL_CPI_BY_ID, NationalCpi
 from app.data.nz_ids import NZ_BY_ID, NZ_COUNTRY, NzSeries
 from app.data.se_ids import SCB_PUBLISHER, SE_BY_ID, SE_COUNTRY, SE_EARLIER, SeSeries
 from app.data.sg_ids import SG_BY_ID, SG_COUNTRY, SgSeries
@@ -158,7 +161,8 @@ def nz_observations(
 
 
 def sg_release(
-    spec: SgSeries | NzSeries | UaSeries | MySeries | SeSeries | TradeVolume, period: date
+    spec: SgSeries | NzSeries | UaSeries | MySeries | SeSeries | TradeVolume | NationalCpi,
+    period: date,
 ) -> date:
     """The period's release: `spec.release` months after its first month, on that day, or the
     next business day (rule 9: late is safe)."""
@@ -350,6 +354,103 @@ def ingest_nbu(
         results.append(IngestResult(series_id, rows))
     store.analyze()
     return results
+
+
+def moldova_observations(
+    client: StatmdClient, store: MacroStore, start: date
+) -> list[tuple[date, float]]:
+    """The Bureau's published rate from 2000; before it, the rate worked out from the Bureau's
+    index from 1995; before that, the IMF's rate already held (rule 40 point 6)."""
+    published = client.published_rate()
+    first = published[0][0]
+    earlier = [o for o in client.computed_rate() if o[0] < first]
+    if not earlier:
+        raise LoadHeld("STATMD_CPI: the index table gives nothing before the published rate")
+    imf = [
+        (o.period, o.value)
+        for o in store.as_of("IMF_CPI_MDA")
+        if o.value is not None and o.period < earlier[0][0]
+    ]
+    return [o for o in imf + earlier + published if o[0] >= start]
+
+
+def _ingest_national_cpi(
+    session: Session,
+    series_ids: Iterable[str],
+    source: str,
+    fetch: Callable[[MacroStore, str, date], list[tuple[date, float]]],
+    start: date,
+    today: date | None,
+) -> list[IngestResult]:
+    today = today or datetime.now(UTC).date()
+    store = MacroStore(session)
+    results: list[IngestResult] = []
+    for series_id in series_ids:
+        entry, spec = BY_ID.get(series_id), NATIONAL_CPI_BY_ID.get(series_id)
+        if entry is None or spec is None or spec.source != source:
+            results.append(IngestResult(series_id, None, f"not a {source} series in the catalog"))
+            continue
+        meta = SeriesMeta(
+            id=spec.id,
+            source=source,
+            title=spec.title,
+            units="Percent",
+            frequency="Monthly",
+            seasonal_adjustment="Not Seasonally Adjusted",
+            country=spec.country,
+            dimension=entry.dimension,
+            last_updated=None,
+            cycle=entry.cycle,
+            source_name=spec.publisher,
+            release_name=spec.release_name,
+        )
+        try:
+            observations = fetch(store, series_id, start_for(series_id, start))
+            rows = store.record_latest(meta, observations, partial(sg_release, spec), today)
+        except (SourceError, LoadHeld) as exc:
+            session.rollback()
+            log.warning("%s ingest of %s failed: %s", source, series_id, exc)
+            results.append(IngestResult(series_id, None, str(exc)))
+            continue
+        results.append(IngestResult(series_id, rows))
+    store.analyze()
+    return results
+
+
+def ingest_statmd(
+    client: StatmdClient,
+    session: Session,
+    series_ids: Iterable[str],
+    start: date = DEFAULT_OBSERVATION_START,
+    today: date | None = None,
+) -> list[IngestResult]:
+    """Moldova's consumer prices, from the National Bureau of Statistics."""
+    return _ingest_national_cpi(
+        session,
+        series_ids,
+        "statmd",
+        lambda store, _id, begin: moldova_observations(client, store, begin),
+        start,
+        today,
+    )
+
+
+def ingest_cbn(
+    client: CbnClient,
+    session: Session,
+    series_ids: Iterable[str],
+    start: date = DEFAULT_OBSERVATION_START,
+    today: date | None = None,
+) -> list[IngestResult]:
+    """Nigeria's headline inflation, from the Central Bank's table."""
+    return _ingest_national_cpi(
+        session,
+        series_ids,
+        "cbn",
+        lambda _store, _id, begin: [o for o in client.headline_inflation() if o[0] >= begin],
+        start,
+        today,
+    )
 
 
 def ingest_indec(

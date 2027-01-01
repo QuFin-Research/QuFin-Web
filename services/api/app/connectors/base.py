@@ -234,6 +234,39 @@ class HttpSource:
                 self._throttle.failed(self.source)
         return self.error(f"{self.source} returned {res.status_code}: {self.describe_error(res)}")
 
+    def post_json(self, path: str, payload: dict[str, Any], raw_name: str | None = None) -> dict:
+        """POST a JSON body, for the sources that take their query that way.
+
+        Same retry policy as the base class's GET: network errors, 429 and 5xx are
+        retried with backoff.
+        """
+        content = json.dumps(payload).encode()
+        for attempt in range(self._max_retries + 1):
+            self._before_request()
+            try:
+                res = self._client.post(path, content=content)
+            except httpx.HTTPError as exc:
+                if attempt == self._max_retries:
+                    self._unreachable()
+                    raise self.error(
+                        f"{self.source} request failed: {type(exc).__name__}"
+                    ) from None
+                self._sleep(2**attempt)
+                continue
+            if may_retry(res, attempt, self._max_retries):
+                self._sleep(retry_delay(res.headers.get("retry-after"), attempt))
+                continue
+            if res.status_code != 200:
+                raise self._fail(res)
+            self._answered()
+            if self._raw is not None and raw_name:
+                self._raw.save(self.source, raw_name, res.content)
+            try:
+                return json.loads(res.content.decode("utf-8-sig"))
+            except ValueError:
+                raise self.error(f"{self.source} returned a response that is not JSON") from None
+        raise self.error(f"{self.source} kept failing")  # pragma: no cover
+
     def get(
         self,
         path: str,

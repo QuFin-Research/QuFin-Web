@@ -41,6 +41,7 @@ from app.data.macro_ids import IMF_CPI, OECD_MACRO
 from app.data.mlit_ids import MLIT_SERIES
 from app.data.mof_ids import MOF_SERIES
 from app.data.my_ids import MY_SERIES
+from app.data.national_cpi_ids import NATIONAL_CPI
 from app.data.nbs_ids import NBS_SERIES
 from app.data.nz_ids import NZ_SERIES
 from app.data.reserves_ids import RESERVES
@@ -211,6 +212,7 @@ QUFIN_CYCLE: dict[str, tuple[Cycle, str]] = {
     "SINGSTAT_UNE": ("lagging", "Employers hire and fire after output has already turned."),
     # --- Consumer prices and unemployment by country (P1-23) ---------------------------------
     **{series_id: ("lagging", _INFLATION) for series_id in IMF_CPI},
+    **{c.id: ("lagging", _INFLATION) for c in NATIONAL_CPI},
     **{
         series_id: ("lagging", "Employers hire and fire after output has already turned.")
         for series_id in OECD_MACRO

@@ -105,11 +105,7 @@ LATE_AT_SOURCE: dict[str, LateNote] = {
             _CHECKED,
             f"the IMF has no value after {month} for {name}; 32 others have September or later",
         )
-        for c, name, last, month in (
-            ("COG", "Congo", date(2026, 8, 1), "August"),
-            ("NGA", "Nigeria", date(2026, 8, 1), "August"),
-            ("MDA", "Moldova", date(2026, 7, 1), "July"),
-        )
+        for c, name, last, month in (("COG", "Congo", date(2026, 8, 1), "August"),)
     },
     "OECD_BCI_AUS": LateNote(
         date(2026, 8, 1),

@@ -2562,3 +2562,12 @@ HISTORY_NOTES.update(
         for iso2 in WHOLE_LABOUR_COST_ECONOMIES
     }
 )
+
+HISTORY_NOTES["STATMD_CPI"] = (
+    "1992 to 1994 are the IMF's figures and 1995 to 1999 are worked out by QuFin from the "
+    "national index; the Bureau's own rate begins in January 2000."
+)
+HISTORY_NOTES["CBN_CPI"] = (
+    "Starts January 2003, the first month of the Central Bank's table. OPEN: older figures of "
+    "the statistics bureau not searched. June 2025 repeats May's 26.06; the IMF shows 25.29."
+)

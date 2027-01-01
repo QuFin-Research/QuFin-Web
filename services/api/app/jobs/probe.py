@@ -16,6 +16,7 @@ from app.connectors.boc import BocClient
 from app.connectors.boe_yields import BoeYieldClient
 from app.connectors.boj import BojClient
 from app.connectors.bundesbank import BundesbankClient
+from app.connectors.cbn import CbnClient
 from app.connectors.censtatd import CensTatdClient
 from app.connectors.datagovmy import DataGovMyClient
 from app.connectors.ecb import EcbClient
@@ -39,6 +40,7 @@ from app.connectors.scb import ScbClient
 from app.connectors.singstat import SingStatClient
 from app.connectors.snb import SnbClient
 from app.connectors.statcan import StatcanClient
+from app.connectors.statmd import StatmdClient
 from app.connectors.statsnz import StatsNzClient
 from app.connectors.wto import WtoClient
 from app.data.ar_ids import AR_BY_ID
@@ -66,6 +68,7 @@ from app.data.inegi_ids import INEGI_BY_ID
 from app.data.macro_catalog import OECD_SERIES
 from app.data.mof_ids import MOF_BY_ID
 from app.data.my_ids import MY_BY_ID
+from app.data.national_cpi_ids import NATIONAL_CPI_BY_ID
 from app.data.nbs_ids import NBS_BY_ID, NBS_RELEASES
 from app.data.nz_ids import NZ_BY_ID
 from app.data.se_ids import SE_BY_ID
@@ -121,6 +124,8 @@ PROBE_SOURCES = (
     "abs",
     "nbs",
     "nbu",
+    "statmd",
+    "cbn",
     "indec",
     "datagovmy",
     "scb",
@@ -233,6 +238,8 @@ def source_of(series_id: str) -> str | None:
         return "datagovmy"
     if series_id in UA_BY_ID:
         return "nbu"
+    if series_id in NATIONAL_CPI_BY_ID:
+        return NATIONAL_CPI_BY_ID[series_id].source
     if series_id in AR_BY_ID:
         return "indec"
     if series_id in IMF_FLOW_BY_ID:
@@ -363,6 +370,13 @@ def probe(series_id: str, client: ProbeClient) -> Offered:
         return summarise(malaysian_observations(client, my, _EARLIEST), my.frequency)
     if isinstance(client, IndecClient) and series_id in AR_BY_ID:
         return summarise(client.series(AR_BY_ID[series_id].code, _EARLIEST), "Quarterly")
+    if isinstance(client, CbnClient) and series_id in NATIONAL_CPI_BY_ID:
+        return summarise(client.headline_inflation(), "Monthly")
+    if isinstance(client, StatmdClient) and series_id in NATIONAL_CPI_BY_ID:
+        # The Bureau's own rate and, before 2000, the one worked out from its index.
+        published = client.published_rate()
+        earlier = [o for o in client.computed_rate() if o[0] < published[0][0]]
+        return summarise(earlier + published, "Monthly")
     if isinstance(client, NbuClient) and series_id in UA_BY_ID:
         return summarise(client.series(UA_BY_ID[series_id].row, _EARLIEST), "Quarterly")
     if isinstance(client, StatsNzClient) and series_id in NZ_BY_ID:

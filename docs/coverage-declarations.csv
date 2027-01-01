@@ -3030,3 +3030,5 @@ ESTAT_LABOUR_COST_RS,2011-01-01,2026-07-01,Quarterly,2026-12-30,docs/intake-reco
 ESTAT_LABOUR_COST_SE,2008-01-01,2026-07-01,Quarterly,2026-12-30,docs/intake-records.csv: rule 45 intake record
 ESTAT_LABOUR_COST_SI,2001-01-01,2026-07-01,Quarterly,2026-12-30,docs/intake-records.csv: rule 45 intake record
 ESTAT_LABOUR_COST_SK,2000-01-01,2026-07-01,Quarterly,2026-12-30,docs/intake-records.csv: rule 45 intake record
+STATMD_CPI,1995-01-01,2026-11-01,Monthly,2027-01-01,docs/intake-records.csv: rule 45 intake record
+CBN_CPI,2003-01-01,2026-11-01,Monthly,2027-01-01,docs/intake-records.csv: rule 45 intake record
