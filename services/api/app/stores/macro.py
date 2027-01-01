@@ -22,10 +22,12 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    bindparam,
     delete,
     func,
     select,
     text,
+    update,
 )
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
@@ -300,28 +302,88 @@ class MacroStore:
             self.session.delete(row)
         self.session.commit()
 
-    def _holds(self, series_id: str, vintages: list[Vintage]) -> bool:
-        """Whether exactly these vintages are stored already. Reading them writes nothing."""
+    def _difference(
+        self, series_id: str, vintages: list[Vintage]
+    ) -> tuple[list[Vintage], list[Vintage], list[tuple[date, date]]]:
+        """What writing `vintages` would change: rows to add, rows to correct and the (period,
+        realtime_start) of rows the source no longer lists. Reading them writes nothing."""
         table = MacroObservationRow
         columns = (table.period, table.realtime_start, table.realtime_end, table.value)
         with self.session.no_autoflush:
             held = self.session.execute(select(*columns).where(table.series_id == series_id))
-            stored = {tuple(r) for r in held}
-        new = {(v.period, v.realtime_start, v.realtime_end, v.value) for v in vintages}
-        return len(vintages) == len(new) and stored == new
+            stored = {(p, s): (e, v) for p, s, e, v in held}
+        added, changed, listed = [], [], set()
+        for v in vintages:
+            key = (v.period, v.realtime_start)
+            listed.add(key)
+            if key not in stored:
+                added.append(v)
+            elif stored[key] != (v.realtime_end, v.value):
+                changed.append(v)
+        if len(listed) != len(vintages):  # correcting row by row would keep the last one unsaid
+            raise ValueError(f"{series_id}: two rows for one period and release day")
+        return added, changed, [key for key in stored if key not in listed]
+
+    def _apply(
+        self,
+        series_id: str,
+        added: list[Vintage],
+        changed: list[Vintage],
+        gone: list[tuple[date, date]],
+    ) -> None:
+        if gone:
+            table = MacroObservationRow
+            self.session.connection().execute(
+                delete(table).where(
+                    table.series_id == series_id,
+                    table.period == bindparam("gone_period"),
+                    table.realtime_start == bindparam("gone_start"),
+                ),
+                [{"gone_period": p, "gone_start": s} for p, s in gone],
+            )
+        if changed:
+            self.session.execute(
+                update(MacroObservationRow),
+                [self._columns(series_id, v) for v in changed],
+            )
+        self.session.add_all(MacroObservationRow(**self._columns(series_id, v)) for v in added)
+
+    @staticmethod
+    def _columns(series_id: str, v: Vintage) -> dict:
+        return {
+            "series_id": series_id,
+            "period": v.period,
+            "realtime_start": v.realtime_start,
+            "realtime_end": v.realtime_end,
+            "value": v.value,
+        }
+
+    def keep_if_unchanged(self, series_id: str, last_updated: datetime | None) -> int | None:
+        """The stored vintage rows, and the load recorded, when the source's history carries the
+        same update stamp as the one stored. None when it has to be read."""
+        row = self.session.get(MacroSeriesRow, series_id)
+        if row is None or last_updated is None or row.last_updated is None:
+            return None
+        # SQLite keeps the clock time and drops the offset, so the clock times are compared.
+        if row.last_updated.replace(tzinfo=None) != last_updated.replace(tzinfo=None):
+            return None
+        row.ingested_at = datetime.now(UTC)
+        self.session.commit()
+        return row.vintage_rows
 
     def replace_series(
         self, meta: SeriesMeta, vintages: Iterable[Vintage], today: date | None = None
     ) -> int:
         """Store a series and its full vintage history, replacing what was there.
 
-        ALFRED returns the complete history on every fetch, so a replace inside one
-        transaction is both simple and idempotent. Returns the number of vintage rows.
+        ALFRED returns the complete history on every fetch; only the rows that differ from what is
+        stored are written, in one transaction. Returns the number of vintage rows.
         """
         vintages = [v for v in vintages if not is_placeholder(meta.id, v.period, v.value)]
         # Read before anything is written: writing an unchanged history back would hold the
         # database for seconds a series, and the suppliers loading beside this one give up.
-        unchanged = self._holds(meta.id, vintages)
+        added, changed, gone = self._difference(meta.id, vintages)
+        unchanged = not (added or changed or gone)
         lifecycle = self._admit(
             meta,
             {v.period: v.value for v in vintages if v.realtime_end == OPEN_END},
@@ -358,11 +420,15 @@ class MacroStore:
         series.vintage_rows = len(rows)
         if not unchanged:
             self.session.flush()
-            self.session.execute(
-                delete(MacroObservationRow).where(MacroObservationRow.series_id == meta.id)
-            )
-            self.session.add_all(rows)
+            self._apply(meta.id, added, changed, gone)
         self.session.commit()
+        log.info(
+            "%s: %d rows added, %d corrected, %d withdrawn",
+            meta.id,
+            len(added),
+            len(changed),
+            len(gone),
+        )
         return len(rows)
 
     def record_latest(
