@@ -131,6 +131,9 @@ class JobStep(ApiModel):
     finished_at: datetime | None = None
     # Requests sent, by supplier; None: not recorded (before 29 Dec 2026, or stopped half way).
     requests: dict[str, int] | None = None
+    # New and revised figures the run has had from this supplier by the end of this step.
+    figures: int | None = None
+    series_ids: list[str] = Field(default_factory=list)  # what it asked for; empty: not recorded
 
 
 class JobRun(ApiModel):
@@ -165,6 +168,7 @@ class RunSummary(RunCounts):
     seconds: float | None
     suppliers: list[str]
     series: int
+    figures: int | None  # new and revised; None: not counted (before 1 Jan 2027)
     steps: int
     failed_steps: int
 
@@ -187,12 +191,34 @@ class RunAsk(ApiModel):
     attempt: int
 
 
+class RunSeries(ApiModel):
+    """One series a run asked for, as QuFin holds it now."""
+
+    source: str
+    series_id: str
+    title: str
+    latest_period: date | None
+    latest_value: float | None
+    figures: int  # new and revised in this run
+
+
+class RunFigure(ApiModel):
+    source: str
+    series_id: str
+    period: date
+    before: float | None  # None: a new period
+    value: float | None
+
+
 class RunDetail(ApiModel):
     data: DataOrigin = Field(default="live", description=ORIGIN_DESCRIPTION)
     run: RunSummary
     suppliers: list[RunSupplier]
     asks: list[RunAsk]
     asks_left_out: int
+    series: list[RunSeries]  # empty: which series were asked was not recorded
+    figures: list[RunFigure]
+    figures_left_out: int
 
 
 class ScorecardStatus(ApiModel):

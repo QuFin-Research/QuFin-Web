@@ -76,7 +76,15 @@ export function lastRunLine(t: RefreshTimetable): string {
 }
 
 /** The mechanism in plain sentences; every number comes from the API. */
-export function mechanism(p: RefreshPolicy): { title: string; text: string }[] {
+export function mechanism(
+  p: RefreshPolicy,
+  paces: number[] = [p.releaseEveryMinutes]
+): { title: string; text: string }[] {
+  const [fastest, slowest] = [Math.min(...paces), Math.max(...paces)];
+  const pace =
+    fastest === slowest
+      ? formatWait(fastest)
+      : `${formatWait(fastest)} to ${formatWait(slowest)}, as each supplier's limits allow,`;
   const tiers = p.tiers.map((t, i) => {
     const every = `every ${formatWait(t.everyMinutes)}`;
     if (t.untilHours === null) return `then ${every}`;
@@ -88,23 +96,23 @@ export function mechanism(p: RefreshPolicy): { title: string; text: string }[] {
   return [
     {
       title: 'It looks often',
-      text: `Every ${formatWait(p.lookEveryMinutes)} on the clock, and at each known release minute, QuFin checks its own database for what is due. The look itself contacts nobody.`
+      text: `QuFin reads its own database for what is due every ${formatWait(p.lookEveryMinutes)} on the clock, at each known release minute, and every few minutes just after one. A look contacts nobody and is not a run: a run starts only when something is due, one for each supplier.`
     },
     {
       title: 'It asks only for what is due',
-      text: 'A supplier is contacted only when one of its series has a release due or is overdue. The rest are left alone. Sources on trial (staging) are asked apart from this.'
+      text: 'The refresh asks for a series when its release has arrived, when it is overdue, and ahead of a release day that is only an estimate. Apart from this, sources on trial (staging) are asked, and the daily check reads a thirtieth of the recorded series at their sources.'
     },
     {
       title: 'At a known release time',
-      text: `It waits for the exact minute, then asks every ${formatWait(p.releaseEveryMinutes)} for ${formatWait(p.releaseForMinutes)}.`
+      text: `Nothing is asked before the minute. Then it asks every ${pace} for ${formatWait(p.releaseForMinutes)}.`
     },
     {
       title: 'When only the day is known',
-      text: 'It starts on the day the publisher or the usual delay gives, from 00:00 UTC.'
+      text: "A confirmed day with no hour is asked from 00:00 UTC. A day that is only an estimate is also looked at once a day from 7 days before it, once the period has ended (not for the OECD), and on the day at the publisher's usual hour."
     },
     {
       title: 'Due, but not published yet',
-      text: `It asks ${tiers.join(', ')}, always on the clock, so that series are asked together. A day after an early date, or once overdue, it asks every ${formatWait(p.overdueEveryHours * 60)}: next ${formatWhen(p.overdueAt)}.`
+      text: `It asks ${tiers.join(', ')}, always on the clock, so that series are asked together. Once overdue, or after a day of asking ahead of the usual delay, it asks every ${formatWait(p.overdueEveryHours * 60)}: next ${formatWhen(p.overdueAt)}.`
     },
     {
       title: 'If a supplier fails or refuses',
@@ -112,9 +120,9 @@ export function mechanism(p: RefreshPolicy): { title: string; text: string }[] {
     },
     {
       title: 'The Run refresh button',
-      text: `It contacts the suppliers too, and skips the waits: it asks for everything due, overdue or under review. ${
+      text: `It skips the waits and asks at once for every series whose release has arrived, is overdue or is under review. A blocked or paused supplier is still left alone. ${
         p.buttonWaitSeconds > 0
-          ? `It opens ${formatWait(p.buttonWaitSeconds / 60)} after the last run started.`
+          ? `It opens ${formatWait(p.buttonWaitSeconds / 60)} after the last press; the background refresh does not count.`
           : 'It can be pressed again at once.'
       }`
     }

@@ -163,6 +163,8 @@ export type RunSummary = RunCounts & {
   seconds: number | null;
   suppliers: string[];
   series: number;
+  /** New and revised figures. Null: not counted. */
+  figures: number | null;
   steps: number;
   failedSteps: number;
 };
@@ -186,11 +188,34 @@ export type RunAsk = {
   attempt: number;
 };
 
+export type RunSeries = {
+  source: string;
+  seriesId: string;
+  title: string;
+  latestPeriod: string | null;
+  latestValue: number | null;
+  /** New and revised in this run. */
+  figures: number;
+};
+
+export type RunFigure = {
+  source: string;
+  seriesId: string;
+  period: string;
+  /** Null: a new period. */
+  before: number | null;
+  value: number | null;
+};
+
 export type RunDetail = {
   run: RunSummary;
   suppliers: RunSupplier[];
   asks: RunAsk[];
   asksLeftOut: number;
+  /** Empty: which series were asked was not recorded. */
+  series: RunSeries[];
+  figures: RunFigure[];
+  figuresLeftOut: number;
 };
 
 export type ScorecardState = 'updated' | 'partial' | 'stale';

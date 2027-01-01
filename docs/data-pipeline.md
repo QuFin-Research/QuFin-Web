@@ -323,3 +323,10 @@ name one and path parts shaped like one are left out, and headers are not record
 FRED is asked for a series' release and producers once in 7 days (`macro_series.release_checked`).
 A refresh's steps do not run `ANALYZE`: it holds the database for seconds, and many loads queued on
 it until some failed with "database is locked". The daily check runs it.
+
+The scheduler records each supplier it asks as its own run; the refresh timetable joins those it
+started together into one round for its "Last run". A run's "New or revised" counts the figures of
+served series that arrived in it (`arrivals.run`, migration 0025). It is not the number of series
+asked, and a run from before it was counted shows a dash. Opening a run lists the series it asked
+for with the newest figure now held, and each figure it changed with the value before
+(`arrivals.before`, migration 0026).

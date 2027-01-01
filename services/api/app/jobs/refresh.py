@@ -53,6 +53,7 @@ from app.jobs.build_calendar import next_period
 from app.jobs.check_data import LAG_WINDOW, check_positioning, macro_status
 from app.jobs.ingest_staged import STAGED, staging_due
 from app.schemas.admin import JobStep
+from app.stores import arrivals
 from app.stores.db import as_utc
 from app.stores.held_loads import beat
 from app.stores.jobs import (
@@ -659,6 +660,7 @@ def summarize_steps(steps: Sequence[Step]) -> list[JobStep]:
             command=s.command,
             source=s.source,
             series=len(s.series_ids),
+            series_ids=list(s.series_ids),
             status="skipped" if s.skip_reason else "pending",
             detail=s.skip_reason or "",
         )
@@ -727,6 +729,7 @@ def execute(
                     update={
                         "finished_at": datetime.now(UTC),
                         "requests": before if sent is None else sent,
+                        "figures": arrivals.brought(session, run_id, steps[i].source),
                     }
                 )
                 put(i, result.status, result.detail)

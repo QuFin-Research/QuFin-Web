@@ -7,7 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.stores.db import as_utc
-from app.stores.macro import ArrivalRow, MacroSeriesRow
+from app.stores.macro import OPEN_END, ArrivalRow, MacroObservationRow, MacroSeriesRow
 from app.stores.taxonomy import EconomicEventRow
 
 Key = tuple[str, date]  # series, period
@@ -44,6 +44,55 @@ def first_seen(session: Session, series_ids: Iterable[str]) -> dict[Key, datetim
         .group_by(ArrivalRow.series_id, ArrivalRow.period)
     )
     return {(series_id, period): as_utc(at) for series_id, period, at in rows}
+
+
+def brought(session: Session, run_id: str, source: str) -> int:
+    """New and revised figures of served series that a run has had from one supplier."""
+    query = (
+        select(func.count())
+        .select_from(ArrivalRow)
+        .join(MacroSeriesRow, MacroSeriesRow.id == ArrivalRow.series_id)
+        .where(
+            ArrivalRow.run == run_id,
+            ArrivalRow.source == source,
+            MacroSeriesRow.lifecycle == "live",
+        )
+    )
+    return session.scalar(query) or 0
+
+
+def of_run(session: Session, run_id: str) -> list[ArrivalRow]:
+    """The new and revised figures of served series that a run brought."""
+    query = (
+        select(ArrivalRow)
+        .join(MacroSeriesRow, MacroSeriesRow.id == ArrivalRow.series_id)
+        .where(ArrivalRow.run == run_id, MacroSeriesRow.lifecycle == "live")
+        .order_by(ArrivalRow.series_id, ArrivalRow.period, ArrivalRow.id)
+    )
+    return list(session.scalars(query))
+
+
+def held_now(
+    session: Session, series_ids: Iterable[str]
+) -> list[tuple[str, str, date | None, float | None]]:
+    """Each served series with its title, newest period and that period's value."""
+    query = (
+        select(
+            MacroSeriesRow.id,
+            MacroSeriesRow.title,
+            MacroSeriesRow.last_period,
+            MacroObservationRow.value,
+        )
+        .outerjoin(
+            MacroObservationRow,
+            (MacroObservationRow.series_id == MacroSeriesRow.id)
+            & (MacroObservationRow.period == MacroSeriesRow.last_period)
+            & (MacroObservationRow.realtime_end == OPEN_END),
+        )
+        .where(MacroSeriesRow.id.in_(set(series_ids)), MacroSeriesRow.lifecycle == "live")
+        .order_by(MacroSeriesRow.id)
+    )
+    return [(i, title, period, value) for i, title, period, value in session.execute(query)]
 
 
 def delay_seconds(seen: datetime | None, due: datetime | None) -> int | None:
