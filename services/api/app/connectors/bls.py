@@ -7,13 +7,10 @@ The API is a JSON POST; a registration key raises the daily limit but is not req
 for a small number of series. Without a key, requests are rate-limited by BLS.
 """
 
-import json
 from datetime import UTC, date, datetime
 from typing import Any
 
-import httpx
-
-from app.connectors.base import HttpSource, SourceError, may_retry, retry_delay
+from app.connectors.base import HttpSource, SourceError
 from app.connectors.policy import DAY
 
 BASE_URL = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
@@ -168,36 +165,3 @@ class BlsClient(HttpSource):
         if self._api_key:
             text = text.replace(self._api_key, "***")
         return text
-
-    def post_json(self, path: str, payload: dict[str, Any], raw_name: str | None = None) -> dict:
-        """POST a JSON body; BLS v2 uses POST for all data requests.
-
-        Same retry policy as the base class's GET: network errors, 429 and 5xx are
-        retried with backoff (BLS enforces 50 requests per 10 seconds).
-        """
-        content = json.dumps(payload).encode()
-        for attempt in range(self._max_retries + 1):
-            self._before_request()
-            try:
-                res = self._client.post(path, content=content)
-            except httpx.HTTPError as exc:
-                if attempt == self._max_retries:
-                    self._unreachable()
-                    raise self.error(
-                        f"{self.source} request failed: {type(exc).__name__}"
-                    ) from None
-                self._sleep(2**attempt)
-                continue
-            if may_retry(res, attempt, self._max_retries):
-                self._sleep(retry_delay(res.headers.get("retry-after"), attempt))
-                continue
-            if res.status_code != 200:
-                raise self._fail(res)
-            self._answered()
-            if self._raw is not None and raw_name:
-                self._raw.save(self.source, raw_name, res.content)
-            try:
-                return json.loads(res.content.decode("utf-8-sig"))
-            except ValueError:
-                raise self.error(f"{self.source} returned a response that is not JSON") from None
-        raise self.error(f"{self.source} kept failing")  # pragma: no cover

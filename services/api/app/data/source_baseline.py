@@ -445,6 +445,45 @@ BASELINE: tuple[BaselineDecision, ...] = (
         "stored is seasonally adjusted (0.09 points on average, 0.76 at most).",
     ),
     BaselineDecision(
+        "MD",
+        CONCEPT,
+        "STATMD_CPI",
+        "statmd",
+        date(2027, 1, 1),
+        "confirmed",
+        "Original producer first (rule 38): the National Bureau of Statistics published November "
+        "2026 when the IMF copy stopped at July 2026. 1992 to 1994 are the IMF's, 1995 to 1999 "
+        "are worked out from the Bureau's index, 2000 on is the Bureau's published rate.",
+        Predecessor(
+            "IMF_CPI_MDA",
+            "imf",
+            FIRST_DATE,
+            "The IMF served the pair from its first load; recorded when it was replaced.",
+        ),
+        difference="Same measure, all items, 12-month rate. The Bureau publishes one decimal. "
+        "Over 319 shared months from 2000 the two differ by 0.06 points on average and 0.47 at "
+        "most, in August 2003.",
+    ),
+    BaselineDecision(
+        "NG",
+        CONCEPT,
+        "CBN_CPI",
+        "cbn",
+        date(2027, 1, 1),
+        "confirmed",
+        "National source first (rule 38): the Central Bank of Nigeria's table of the statistics "
+        "bureau's headline rate held November 2026 when the IMF copy stopped at August 2026.",
+        Predecessor(
+            "IMF_CPI_NGA",
+            "imf",
+            FIRST_DATE,
+            "The IMF served the pair from its first load; recorded when it was replaced.",
+        ),
+        difference="Same measure, headline rate, all items. 247 of 248 shared months agree to "
+        "the Bank's one decimal. In June 2025 the Bank shows 26.06, its May figure again, and "
+        "the IMF 25.29.",
+    ),
+    BaselineDecision(
         "HK",
         CONCEPT,
         "CSD_CPI",

@@ -69,6 +69,8 @@ def test_a_difference_is_stated_for_every_replacement_that_is_not_identical():
     stated = {b.series_id: b.difference for b in BASELINE if b.difference}
     assert set(stated) == {
         "SINGSTAT_CPI",
+        "STATMD_CPI",
+        "CBN_CPI",
         "CSD_CPI",
         "STATSNZ_REAL_GDP",
         "RBA_M3_SA",

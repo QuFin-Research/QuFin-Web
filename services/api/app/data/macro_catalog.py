@@ -53,6 +53,7 @@ from app.data.macro_ids import IMF_CPI, MACRO_COUNTRY, OECD_MACRO
 from app.data.mlit_ids import MLIT_COUNTRY, MLIT_SERIES
 from app.data.mof_ids import MOF_COUNTRY, MOF_SERIES
 from app.data.my_ids import MY_COUNTRY, MY_SERIES
+from app.data.national_cpi_ids import NATIONAL_CPI, NationalCpi
 from app.data.nbs_ids import NBS_COUNTRY, NBS_SERIES
 from app.data.nz_ids import NZ_COUNTRY, NZ_SERIES
 from app.data.reserves_ids import FRED_RESERVES, RESERVES
@@ -127,6 +128,8 @@ class CatalogSeries:
         "bundesbank",
         "nbs",
         "nbu",
+        "statmd",
+        "cbn",
         "indec",
         "wto",
         "datagovmy",
@@ -409,6 +412,19 @@ def _bis(series_id: str) -> CatalogSeries:
 def _oecd_unemployment(series_id: str) -> CatalogSeries:
     """Unemployment rate, percent of the labour force (OECD, ILO definition); change in points."""
     return CatalogSeries(series_id, "oecd", MACRO_COUNTRY[series_id], "labour", change="diff")
+
+
+def _national_cpi(spec: NationalCpi) -> CatalogSeries:
+    """The same measure as `_imf_cpi`, from the country's own publisher (rule 38)."""
+    return CatalogSeries(
+        spec.id,
+        spec.source,
+        spec.country,
+        "inflation",
+        change="diff",
+        published_as_change=True,
+        history_start=HISTORY_START,
+    )
 
 
 def _imf_cpi(series_id: str) -> CatalogSeries:
@@ -735,6 +751,7 @@ _DECLARED: tuple[CatalogSeries, ...] = (
     *(_oecd(series_id) for series_id in OECD_SERIES),
     # --- Consumer prices and unemployment for the comparison view (P1-23), not scored -----
     *(_imf_cpi(series_id) for series_id in IMF_CPI),
+    *(_national_cpi(spec) for spec in NATIONAL_CPI),
     *(_oecd_unemployment(series_id) for series_id in OECD_MACRO),
     # --- Coverage gaps (Sprints 1-4): FRED for other economies, ONS for the UK (old rule H), each
     # loaded from 1990 where the source goes back that far (Rule 33) --------------------------

@@ -88,6 +88,7 @@ import sys
 import threading
 import time
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -109,6 +110,7 @@ from app.connectors.boe_yields import BoeYieldClient
 from app.connectors.boj import BojClient
 from app.connectors.boj_real_trade import BojRealTradeClient
 from app.connectors.bundesbank import BundesbankClient
+from app.connectors.cbn import CbnClient
 from app.connectors.censtatd import CensTatdClient
 from app.connectors.census import CensusCalendarClient, CensusClient
 from app.connectors.census_real_trade import CensusRealTradeClient
@@ -141,6 +143,7 @@ from app.connectors.singstat import SingStatClient
 from app.connectors.snb import SnbClient
 from app.connectors.ssb import SsbClient
 from app.connectors.statcan import StatcanClient
+from app.connectors.statmd import StatmdClient
 from app.connectors.statsnz import StatsNzClient
 from app.connectors.throttle import Throttle, paused_text, pauses
 from app.connectors.treasury import TreasuryClient
@@ -935,6 +938,8 @@ def _probe_client(source: str) -> Any:
         "nbs": NbsClient,
         "indec": IndecClient,
         "nbu": NbuClient,
+        "statmd": StatmdClient,
+        "cbn": CbnClient,
         "scb": ScbClient,
         "datagovmy": DataGovMyClient,
         "riksbank": RiksbankClient,
@@ -1359,6 +1364,27 @@ def _ingest_trade_volumes(args: argparse.Namespace) -> int:
         print(f"{r.series_id:<20} {status}")
     _finish_report(checks)
     return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _ingest_national_cpi(args: argparse.Namespace, source: str, make: type, run: Callable) -> int:
+    upgrade_to_head(get_engine())
+    series_ids = args.series or [s.id for s in CATALOG if s.source == source]
+    with make(raw=_raw_zone()) as client, session_scope() as session:
+        results = run(client, session, series_ids, args.start)
+        checks = _release_check(session)
+    for r in results:
+        status = f"{r.rows} new or revised periods" if r.error is None else f"FAILED: {r.error}"
+        print(f"{r.series_id:<14} {status}")
+    _finish_report(checks)
+    return 0 if all(r.error is None for r in results) and _all_usable(checks) else 1
+
+
+def _ingest_statmd(args: argparse.Namespace) -> int:
+    return _ingest_national_cpi(args, "statmd", StatmdClient, ingest_national.ingest_statmd)
+
+
+def _ingest_cbn(args: argparse.Namespace) -> int:
+    return _ingest_national_cpi(args, "cbn", CbnClient, ingest_national.ingest_cbn)
 
 
 def _ingest_nbu(args: argparse.Namespace) -> int:
@@ -2426,6 +2452,8 @@ def main(argv: list[str] | None = None) -> int:
         ),
         ("ingest-indec", _ingest_indec, "Argentina: real GDP from the statistics office"),
         ("ingest-nbu", _ingest_nbu, "Ukraine: the National Bank's business outlook index"),
+        ("ingest-statmd", _ingest_statmd, "Moldova: consumer prices from the statistics bureau"),
+        ("ingest-cbn", _ingest_cbn, "Nigeria: headline inflation from the central bank"),
     ):
         nat = sub.add_parser(name, help=f"ingest {label}")
         nat.add_argument(

@@ -1798,3 +1798,15 @@ The dashboard said each "fills a gap" when no series was named beside it. The co
 | Jump: 8 robust standard deviations and larger than every earlier change but the largest | Assumption | QuFin's own threshold, set on the stored history of 1 January 2027; not validated against known errors. Warning only |
 | Alarm limits: a run over 15 minutes, or over 10% of its requests tried again | Assumption | 15 minutes is past nine in ten of the 239 runs of 29 Dec 2026 to 1 Jan 2027 (5 minutes would have rung for 73). The 10% is QuFin's own, not yet tried on recorded retries |
 | FRED release details are kept 7 days | Decision | A series' release and producers rarely change; asked again after 7 days |
+
+## Moldova and Nigeria consumer prices from national publishers (1 January 2027)
+
+| What | Status | Basis |
+|---|---|---|
+| `STATMD_CPI` replaces `IMF_CPI_MDA` | Verified | Candidates at 1 Jan 2027: the Bureau, monthly, latest November 2026 (updated 10 Dec 2026); the IMF, monthly, latest July 2026. 319 shared months from 2000 differ by 0.06 points on average, 0.47 at most |
+| Moldova 1995 to 1999 worked out from the Bureau's index, 1992 to 1994 taken from the IMF | Design choice | Rule 40 point 6; the series are not equal, so the join needs the owner's approval (point 6c) |
+| `CBN_CPI` replaces `IMF_CPI_NGA` | Verified | Candidates at 1 Jan 2027: the Central Bank, monthly, latest November 2026; the IMF, monthly, latest August 2026. 247 of 248 shared months agree to one decimal |
+| Nigeria, June 2025 | Unverified | The Bank shows 26.06, the same as May; the IMF 25.29. The reason was not found; the Bank's figure is stored and the difference shown |
+| The Bank's table address is a supported way to read it | Unverified | It is what the Bank's page calls; no documentation was found |
+| Release days: 12th (Moldova), 18th (Nigeria) of the following month | Convention | Dated late on purpose (rule 9); not read from a release calendar |
+| The statistics bureau of Nigeria, the original producer, was not read | Unverified | Its documents were not searched; the Central Bank republishes its headline rate |
