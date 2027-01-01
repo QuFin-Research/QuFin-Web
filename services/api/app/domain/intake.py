@@ -17,6 +17,9 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[4]
 RECORDS = REPO_ROOT / "docs" / "intake-records.csv"
 LEGACY = REPO_ROOT / "docs" / "intake-legacy-series.txt"
+# Holes already known and explained, one missing period a row: any other hole is new.
+KNOWN_HOLES = REPO_ROOT / "docs" / "known-holes.csv"
+KNOWN_JUMPS = REPO_ROOT / "docs" / "known-jumps.csv"
 ENFORCED_FROM = date(2026, 12, 23)  # rule 45
 DEFAULT_START = date(1990, 1, 1)  # DEFAULT_OBSERVATION_START, rule 33
 MIN_SEARCHES = 3  # places searched for older data, rule 45
@@ -98,6 +101,20 @@ def save_records(changed: Mapping[str, IntakeRecord], path: Path = RECORDS) -> N
         writer = csv.DictWriter(fh, fieldnames=COLUMNS, lineterminator="\r\n")
         writer.writeheader()
         writer.writerows(asdict(rec) for rec in merged.values())
+
+
+def load_known_holes(today: date, path: Path = KNOWN_HOLES) -> dict[str, set[date]]:
+    """Findings already looked into, by series: holes, or jumps with their own list. A row past its
+    `review_after` date no longer counts, so a reason is looked at again; a blank date stands."""
+    found: dict[str, set[date]] = {}
+    if path.exists():
+        with path.open(encoding="utf-8", newline="") as file:
+            for row in csv.DictReader(file):
+                until = row.get("review_after")
+                if not until or date.fromisoformat(until) >= today:
+                    period = date.fromisoformat(row["period"])
+                    found.setdefault(row["series_id"], set()).add(period)
+    return found
 
 
 def load_legacy(path: Path = LEGACY) -> frozenset[str]:

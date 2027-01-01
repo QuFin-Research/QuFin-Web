@@ -4,6 +4,9 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') || undefine
 
 export const isApiConfigured = API_URL !== undefined;
 
+/** For what `apiClient` cannot open, such as a live feed. */
+export const apiUrl = API_URL;
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,

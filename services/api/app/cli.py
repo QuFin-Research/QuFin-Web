@@ -42,6 +42,7 @@ uv run python -m app.cli ingest-snb                  # Switzerland National Bank
 uv run python -m app.cli ingest-censtatd             # Hong Kong Census and Statistics series
 uv run python -m app.cli ingest-hkma                 # Hong Kong Monetary Authority series
 uv run python -m app.cli intake-check                # rule 45: intake records against the catalog
+uv run python -m app.cli request-log [--repeats N]   # what was asked of each supplier
 uv run python -m app.cli publish [SERIES...]         # rule 45: staging to live, once checked
 uv run python -m app.cli held-loads [--accept S]     # rule 41: loads that failed their checks
 uv run python -m app.cli backup                      # the daily database backup
@@ -84,7 +85,9 @@ import logging
 import os
 import sqlite3
 import sys
+import threading
 import time
+from collections import Counter, defaultdict
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -130,6 +133,7 @@ from app.connectors.nbu import NbuClient
 from app.connectors.oecd import OecdClient
 from app.connectors.ons import OnsCalendarClient, OnsClient
 from app.connectors.pinksheet import PinkSheetClient
+from app.connectors.policy import allowed, policy, supplier
 from app.connectors.rba_csv import RbaCsvClient
 from app.connectors.riksbank import RiksbankClient
 from app.connectors.scb import ScbClient
@@ -138,6 +142,7 @@ from app.connectors.snb import SnbClient
 from app.connectors.ssb import SsbClient
 from app.connectors.statcan import StatcanClient
 from app.connectors.statsnz import StatsNzClient
+from app.connectors.throttle import Throttle, paused_text, pauses
 from app.connectors.treasury import TreasuryClient
 from app.connectors.worldbank import WorldBankClient
 from app.connectors.wto import WtoClient
@@ -192,13 +197,16 @@ from app.jobs import (
     ingest_treasury,
     ingest_worldbank,
     ingest_wto,
+    lanes,
     market_pack,
     measure_candidates,
     promote,
     quant_pack,
+    race,
     refresh,
     staged_check,
     sync_taxonomy,
+    watchdog,
 )
 from app.jobs import source_health as source_health_job
 from app.jobs.check_data import DataCheck, check_all, check_macro, check_positioning, format_report
@@ -381,17 +389,82 @@ def _ingest_imf(args: argparse.Namespace) -> int:
 def _blocked_sources() -> dict[str, str]:
     """Suppliers that refused and have not been cleared by the owner (rule 28): source -> reason."""
     with session_scope() as session:
-        return {source: row.reason for source, row in BlockStore(session).all().items()}
+        kept = {source: row.reason for source, row in BlockStore(session).all().items()}
+    # a refusal any program met, in a run or not, and the notices in force
+    return pauses([c.source for c in CANDIDATES] + list(refresh.SOURCE_COMMAND)) | (
+        Throttle().refusals() | kept
+    )
 
 
 def _clear_block(args: argparse.Namespace) -> int:
     """The owner has dealt with the cause of a supplier's refusal: calls to it may resume."""
     upgrade_to_head(get_engine())
     with session_scope() as session:
-        if not BlockStore(session).clear(args.source):
+        blocked = BlockStore(session).clear(args.source)
+        resting = Throttle().clear(args.source)
+        if not blocked and not resting:
             print(f"{args.source} is not blocked")
             return 1
     print(f"{args.source} cleared: the next refresh may ask it again")
+    return 0
+
+
+def _limits(_args: argparse.Namespace) -> int:
+    """Each supplier's limits, what was asked of it in the last day and whether it is resting."""
+    used = Throttle().today()
+    now = time.time()
+    print(f"{'supplier':<12} {'asked 24h':>9}  {'most allowed':<36} {'at release':>10}  state")
+    for source in sorted({supplier(s) for s in refresh.SOURCE_COMMAND} | set(used)):
+        rules = policy(source)
+        asked, until, refused = used.get(source, (0, 0.0, None))
+        state = "REFUSED" if refused else ("resting" if until > now else "ok")
+        pace = f"{int(rules.release_every.total_seconds() // 60)} min"
+        print(f"{source:<12} {asked:>9}  {allowed(source):<36} {pace:>10}  {state}")
+    return 0
+
+
+def _pause(args: argparse.Namespace) -> int:
+    """Record a supplier's notice (an outage, a holiday, a postponement), end it, or list them."""
+    gate = Throttle()
+    if args.source and args.end:
+        print(f"{args.source}: " + ("notice ended" if gate.resume(args.source) else "no notice"))
+        return 0
+    if args.source:
+        if not (args.until and args.reason):
+            print("give --until and --reason, or --end", file=sys.stderr)
+            return 2
+        until = args.until if args.until.tzinfo else args.until.replace(tzinfo=UTC)
+        if until <= datetime.now(UTC):
+            print("--until is already past", file=sys.stderr)
+            return 2
+        gate.pause(args.source, args.reason, until.timestamp())
+    noted = gate.paused()
+    for name, notice in sorted(noted.items()):
+        print(f"{name}: {paused_text(*notice)}")
+    if not noted:
+        print("no notice is in force")
+    return 0
+
+
+def _request_log(args: argparse.Namespace) -> int:
+    """Per supplier and command: requests sent, how many asked the same thing again, and how many
+    got no good answer. With --repeats, what was asked more than once by one process."""
+    rows = Throttle().log(datetime.now(UTC).timestamp() - args.hours * 3600)
+    groups: dict[tuple[str, str], list[tuple[int, str, int]]] = defaultdict(list)
+    for r in rows:
+        groups[(r.source, r.command)].append((r.pid, r.what, r.status))
+    print(f"{'supplier':<12} {'command':<20} {'sent':>6} {'different':>9} {'failed':>6}")
+    for (name, command), asked in sorted(groups.items()):
+        different = len({what for _, what, _ in asked})
+        failed = sum(not 200 <= status < 400 for *_, status in asked)
+        print(f"{name:<12} {command:<20} {len(asked):>6} {different:>9} {failed:>6}")
+    if args.repeats:
+        again = Counter((r.pid, r.source, r.what) for r in rows)
+        for (_, name, what), times in again.most_common(args.repeats):
+            if times > 1:
+                print(f"{times:>4} x {name} {what}")
+    if not rows:
+        print("no request recorded")
     return 0
 
 
@@ -826,6 +899,8 @@ def _probe_client(source: str) -> Any:
         return FredClient(
             settings.fred_api_key.get_secret_value(), settings.fred_base_url, raw=_raw_zone()
         )
+    if source == "oecd":  # capped per hour, across every program that asks it (rule 28)
+        return OecdClient(raw=_raw_zone(), ledger=_ledger())
     if source == "eia":
         settings = get_settings()
         if settings.eia_api_key is None:
@@ -870,7 +945,6 @@ def _probe_client(source: str) -> Any:
         "eurostat": EurostatClient,
         "hkma": HkmaClient,
         "imf": ImfClient,
-        "oecd": OecdClient,
         "ons": OnsClient,
         "singstat": SingStatClient,
         "statcan": StatcanClient,
@@ -951,8 +1025,9 @@ def _daily_check(args: argparse.Namespace) -> int:
 
     upgrade_to_head(get_engine())
     with session_scope() as session:
-        result = daily_check.run(session, _today(), _probe_client)
-    print(result.report)
+        result = daily_check.run(
+            session, _today(), _probe_client, lambda text: print(text, flush=True)
+        )
     if args.notify and result.alerts:
         daily_check.notify(result.alerts)
     return 1 if result.errors else 0
@@ -1439,20 +1514,120 @@ def _refresh(args: argparse.Namespace) -> int:
     before."""
     if not args.watch:
         return _refresh_tick(args)
+    upgrade_to_head(get_engine())
+    settings = get_settings()
+    stale = settings.refresh_run_timeout_seconds
+    with refresh.single_instance(refresh.LOCK_FILE, stale) as held:
+        if not held:
+            print("refresh: another refresh is running; nothing started")
+            return 0
+        with session_scope() as session:
+            JobStore(session).interrupt("scheduler")  # we hold the lock: any left open is dead
+            factory = sessionmaker(session.get_bind(), expire_on_commit=False)
+        running = lanes.Lanes(factory, settings, after=_after_lanes)
+        try:
+            while True:
+                wait = refresh.WATCH_TICK.total_seconds()
+                try:
+                    os.utime(refresh.LOCK_FILE)  # alive: the lock must not age out under us
+                    wait = _watch_tick(running)
+                except Exception as exc:
+                    print(f"refresh: FAILED {type(exc).__name__}: {str(exc)[:300]}")
+                print(f"refresh: next look in {wait:.0f} s", flush=True)
+                time.sleep(wait)
+        except KeyboardInterrupt:
+            print("refresh: stopped")
+            return 0
+
+
+_racing: dict[datetime, threading.Thread] = {}
+
+
+def _race_sources() -> dict[str, "race.Latest"]:
+    """The BLS API and FRED as the race asks them: each takes and returns FRED's series ids."""
+    settings = get_settings()
+    found: dict[str, race.Latest] = {}
+    if settings.bls_api_key is not None:
+        key = settings.bls_api_key.get_secret_value()
+
+        def bls(wanted: list[str]) -> dict[str, date]:
+            ids = {race.RIVALS[i]: i for i in wanted}
+            with BlsClient(key, urgent=True) as client:
+                newest = client.latest_periods(list(ids), _today().year)
+            return {ids[i]: day for i, day in newest.items() if i in ids}
+
+        found["bls"] = bls
+    if settings.fred_api_key is not None:
+        fred_key = settings.fred_api_key.get_secret_value()
+
+        def fred(wanted: list[str]) -> dict[str, date]:
+            with FredClient(fred_key, settings.fred_base_url, urgent=True) as client:
+                newest = {i: client.latest_period(i) for i in wanted}
+            return {i: day for i, day in newest.items() if day is not None}
+
+        found["fred"] = fred
+    return found
+
+
+def _start_races(factory: sessionmaker[Session], now: datetime) -> None:
+    with factory() as session:
+        releases = race.due(session, now)
+    for at, entries in releases.items():
+        if at not in _racing:  # once a release; its results are kept, so a restart resumes it
+            thread = threading.Thread(
+                target=race.run, args=(factory, entries, _race_sources()), daemon=True
+            )
+            _racing[at] = thread
+            thread.start()
+            print(f"refresh: racing {len(entries)} series due {at:%H:%M} UTC")
+
+
+def _race_report(_args: argparse.Namespace) -> int:
+    upgrade_to_head(get_engine())
+    with session_scope() as session:
+        print(race.report(session))
+    return 0
+
+
+def _watch_tick(running: "lanes.Lanes") -> float:
+    """Start what is due and free, leave a heartbeat, and report what missed its deadline. The
+    watcher itself asks no supplier, so none can stop this from happening. Returns the sleep."""
+    from app.jobs import daily_check, run_log
+    from app.stores.held_loads import beat
+
+    now = datetime.now(UTC)
     try:
-        while True:
-            wait = refresh.WATCH_TICK.total_seconds()
-            try:
-                _refresh_tick(args)
-                with session_scope() as session:
-                    wait = refresh.seconds_to_next_tick(session, datetime.now(UTC))
-            except Exception as exc:
-                print(f"refresh: FAILED {type(exc).__name__}: {str(exc)[:300]}")
-            print(f"refresh: next look in {wait:.0f} s", flush=True)
-            time.sleep(wait)
-    except KeyboardInterrupt:
-        print("refresh: stopped")
-        return 0
+        for source, release in running.tick(_today(), now):
+            print(f"refresh: asking {source} ({'release' if release else 'routine'})")
+    except Exception as exc:  # the watchdog below still reports what is missing
+        print(f"refresh: FAILED to start lanes {type(exc).__name__}: {str(exc)[:300]}")
+    try:
+        _start_races(running.factory, now)
+    except Exception as exc:
+        print(f"refresh: FAILED to start a race {type(exc).__name__}: {str(exc)[:300]}")
+    with session_scope() as session:
+        beat(session, refresh.HEARTBEAT)
+        beat(session, refresh.WATCHER, refresh.series_list_version())
+        if pages := watchdog.newly_late(session, now) + run_log.newly(session, now):
+            daily_check.notify(pages)
+            print("\n".join(f"  ! {page}" for page in pages))
+        return refresh.seconds_to_next_tick(session, datetime.now(UTC))
+
+
+def _after_lanes() -> None:
+    """What a run ends with, once for all the lanes that finished: the release check, the
+    publishers' dates and the calendar."""
+    try:
+        done = refresh.subprocess_executor(
+            refresh.Step(refresh.CHECK_COMMAND, "release check", ()),
+            get_settings().refresh_step_timeout_seconds,
+        )
+        print(f"refresh: release check {done.status}")
+        _fetch_release_dates_if_due()
+        with session_scope() as session:
+            build_calendar.build(session, _today())
+    except Exception as exc:
+        print(f"refresh: FAILED after the lanes {type(exc).__name__}: {str(exc)[:300]}")
 
 
 def _refresh_tick(args: argparse.Namespace) -> int:
@@ -1821,6 +1996,17 @@ def _build_calendar(_args: argparse.Namespace) -> int:
     with session_scope() as session:
         result = build_calendar.build(session, _today())
     print(f"calendar: {result.released} released events, {result.scheduled} scheduled")
+    with session_scope() as session:
+        unmatched = build_calendar.unmatched(session, "eurostat", _today())
+        moved, unlisted = build_calendar.date_changes(session, _today())
+    for (source, name, new), old in sorted(moved.items()):
+        print(f"moved by the publisher's calendar: {source} {name}, {old} to {new}")
+    for (source, name), days in sorted(unlisted.items()):
+        listed = ", ".join(map(str, days))
+        print(f"WARNING: {source} {name}: the fetched calendar does not list {listed}")
+    # one line per release, so the mapping can be filled one at a time
+    for name, ids in sorted(unmatched.items()):
+        print(f"no Eurostat calendar release for {name}: {', '.join(ids)}")
     return 0
 
 
@@ -2377,12 +2563,28 @@ def main(argv: list[str] | None = None) -> int:
     )
     bias.set_defaults(func=_scorecard_bias)
 
+    sub.add_parser("race", help="how soon the BLS API and FRED had each release").set_defaults(
+        func=_race_report
+    )
+    sub.add_parser("limits", help="each supplier's limits and today's use").set_defaults(
+        func=_limits
+    )
     sub.add_parser("blocks", help="suppliers blocked after a refusal (rule 28)").set_defaults(
         func=_blocks
     )
     clear = sub.add_parser("clear-block", help="the owner clears a supplier's block (rule 28)")
     clear.add_argument("source", help="the supplier's source name, e.g. fred")
     clear.set_defaults(func=_clear_block)
+    pause = sub.add_parser("pause", help="record a supplier's notice: it is not asked until then")
+    pause.add_argument("source", nargs="?", help="the supplier, e.g. abs; none: list the notices")
+    pause.add_argument("--until", type=datetime.fromisoformat, help="ISO date or time, UTC")
+    pause.add_argument("--reason", help="what the supplier announced")
+    pause.add_argument("--end", action="store_true", help="end the notice now")
+    pause.set_defaults(func=_pause)
+    log_ = sub.add_parser("request-log", help="what was asked of each supplier, from the record")
+    log_.add_argument("--hours", type=float, default=24.0, help="how far back (kept 30 days)")
+    log_.add_argument("--repeats", type=int, default=0, help="list this many repeated requests")
+    log_.set_defaults(func=_request_log)
 
     args = parser.parse_args(argv)
     ingest_source = {command: source for source, command in refresh.SOURCE_COMMAND.items()}.get(
@@ -2392,11 +2594,13 @@ def main(argv: list[str] | None = None) -> int:
         upgrade_to_head(get_engine())
         reason = _blocked_sources().get(ingest_source)
         if reason is not None:
-            print(
-                f"{ingest_source} is blocked after a refusal ({reason}); "
-                f"run `clear-block {ingest_source}` once the cause is fixed",
-                file=sys.stderr,
+            advice = (
+                f"{ingest_source} is {reason}; `pause {ingest_source} --end` lifts the notice"
+                if reason.startswith("paused")
+                else f"{ingest_source} is blocked after a refusal ({reason}); "
+                f"run `clear-block {ingest_source}` once the cause is fixed"
             )
+            print(advice, file=sys.stderr)
             return 2
     if getattr(args, "func", None) is _scorecard_bias and args.end is None:
         args.end = _today() - timedelta(days=125)

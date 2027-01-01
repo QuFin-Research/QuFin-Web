@@ -13,7 +13,8 @@ from typing import Any
 
 import httpx
 
-from app.connectors.base import RETRY_STATUSES, HttpSource, SourceError, retry_delay
+from app.connectors.base import HttpSource, SourceError, may_retry, retry_delay
+from app.connectors.policy import DAY
 
 BASE_URL = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
 
@@ -67,6 +68,29 @@ class BlsClient(HttpSource):
         except ValueError:
             return res.reason_phrase
 
+    def latest_periods(self, series_ids: list[str], year: int) -> dict[str, date]:
+        """The newest period with a figure for each id, all in one request (up to 50)."""
+        payload: dict[str, Any] = {
+            "seriesid": series_ids,
+            "startyear": str(year - 1),
+            "endyear": str(year),
+        }
+        if self._api_key:
+            payload["registrationkey"] = self._api_key
+        body = self.post_json("/", payload)
+        self._check(body, "the newest periods")
+        newest: dict[str, date] = {}
+        for found in body.get("Results", {}).get("series") or []:
+            days = [
+                date.fromisoformat(day)
+                for item in found.get("data", [])
+                if item.get("value") not in (None, "", ".", " ", "-")
+                and (day := _period_to_date(item["year"], item["period"]))
+            ]
+            if days:
+                newest[found["seriesID"]] = max(days)
+        return newest
+
     def series(
         self,
         series_id: str,
@@ -105,8 +129,7 @@ class BlsClient(HttpSource):
             payload["registrationkey"] = self._api_key
 
         body = self.post_json("/", payload, f"{series_id}-{start_year}-{end_year}")
-        if body.get("status") != "REQUEST_SUCCEEDED":
-            raise BlsError(f"BLS request for {series_id} failed: {self._message(body)}")
+        self._check(body, series_id)
         results = body.get("Results", {})
         series_list = results.get("series") or []
         if not series_list:
@@ -130,6 +153,15 @@ class BlsClient(HttpSource):
         observations.sort()
         return observations
 
+    def _check(self, body: dict, what: str) -> None:
+        """BLS answers 200 when its daily allowance is spent, so the reply itself is read."""
+        if body.get("status") == "REQUEST_SUCCEEDED":
+            return
+        message = self._message(body)
+        if "threshold" in message.lower():
+            self._used_up(DAY)
+        raise BlsError(f"BLS request for {what} failed: {message}")
+
     def _message(self, body: dict) -> str:
         """BLS explains failures in a message array, which can echo the API key."""
         text = " ".join(str(m) for m in body.get("message") or []) or str(body.get("status"))
@@ -150,16 +182,18 @@ class BlsClient(HttpSource):
                 res = self._client.post(path, content=content)
             except httpx.HTTPError as exc:
                 if attempt == self._max_retries:
+                    self._unreachable()
                     raise self.error(
                         f"{self.source} request failed: {type(exc).__name__}"
                     ) from None
                 self._sleep(2**attempt)
                 continue
-            if res.status_code in RETRY_STATUSES and attempt < self._max_retries:
+            if may_retry(res, attempt, self._max_retries):
                 self._sleep(retry_delay(res.headers.get("retry-after"), attempt))
                 continue
             if res.status_code != 200:
                 raise self._fail(res)
+            self._answered()
             if self._raw is not None and raw_name:
                 self._raw.save(self.source, raw_name, res.content)
             try:

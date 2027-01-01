@@ -4,10 +4,11 @@ For every weekly, monthly, quarterly or annual series (daily rates and prices ar
 one released event per period first published in the last year (release date, first print, the
 previous period's value as known on that day), and one scheduled event for the next period, dated
 by the day the supplier's own calendar gives (`fetch_release_dates`) or, where none has been
-fetched, the series' usual release lag (rule 9: derived, erring late), with the hour of the
-release when the publisher's schedule gives one (`app/data/release_times.py`). Consensus and
-surprise are never produced here: they stay empty until a licensed feed fills them (rule 8),
-and a row's consensus is kept when this job runs again.
+fetched, the series' usual release lag (rule 9: derived, erring late). A published day carries the
+hour of the release when the publisher's schedule gives one (`app/data/release_times.py`); an
+estimated day never carries an hour, is never on a weekend and says that it is an estimate.
+Consensus and surprise are never produced here: they stay empty until a licensed feed fills them
+(rule 8), and a row's consensus is kept when this job runs again.
 """
 
 from collections import defaultdict
@@ -17,13 +18,21 @@ from datetime import date, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.data.release_times import release_day, release_time
+from app.data.official_dates import (
+    COVERS_FROM,
+    OFFICIAL_BY_PERIOD,
+    OFFICIAL_DATES,
+    may_move,
+    rescheduled,
+)
+from app.data.release_times import ESTIMATED, release_day, release_time
 from app.domain.freshness import assess, frequency_code
 from app.domain.surprise import surprise, surprise_score
 from app.stores.macro import MacroObservationRow, MacroSeriesRow, MacroStore
 from app.stores.release_dates import ReleaseDateStore
 from app.stores.taxonomy import EconomicEventRow
 
+MISSED = timedelta(days=7)
 WINDOW_DAYS = 365
 # One period before the window, so the first event in it has a previous value.
 BACK_DAYS = WINDOW_DAYS + 120
@@ -73,6 +82,11 @@ def published_after(dates: list[date] | None, after: date) -> date | None:
     return next((d for d in dates or [] if d > after), None)
 
 
+def working_day(day: date) -> date:
+    """An estimate on a weekend moves to the Monday: later, never earlier (rule 9)."""
+    return day + timedelta(days=max(0, 7 - day.weekday()) if day.weekday() >= 5 else 0)
+
+
 def build(session: Session, today: date) -> CalendarResult:
     """Everything is worked out first and written in one short step at the end: a write that stays
     open while the rest is read locks the database for every other load."""
@@ -80,6 +94,26 @@ def build(session: Session, today: date) -> CalendarResult:
         result = _build(session, today)
     session.commit()
     return result
+
+
+def _since(source: str, last_release: date, today: date) -> date:
+    """From when a supplier's listed day can be a series' next one. Eurostat releases go out with
+    some countries missing: a day over a week past, without the series, was not its release."""
+    return max(last_release, today - MISSED) if source == "eurostat" else last_release
+
+
+def _not_before(period: date, frequency: str, lags: list[int]) -> date | None:
+    """The earliest day a Eurostat date can be this period's: its usual lag less half a period.
+
+    One Eurostat release serves every country, and a country already ahead of it holds the period
+    the release is for, so the next date on the calendar is not its next one. Lags of more than
+    four periods are first loads of history, not releases, and say nothing.
+    """
+    length = (next_period(period, frequency) - period).days
+    usual = sorted(lag for lag in lags if 0 < lag <= 4 * length)
+    if len(usual) < 3:
+        return None
+    return period + timedelta(days=usual[len(usual) // 2] - length // 2)
 
 
 def _build(session: Session, today: date) -> CalendarResult:
@@ -157,15 +191,33 @@ def _build(session: Session, today: date) -> CalendarResult:
         ].status == "released":
             continue
         last_rows = rows_by_period.get(last)
-        published_day = release_day(series.id, series.source, upcoming)
-        if published_day is None:  # the supplier's own calendar, when it has been fetched
-            last_release = lag_releases.get(series.id, {}).get(last, last)
-            published_day = published_after(
-                supplier_dates.get((series.source, series.release_name or "")), last_release
-            )
-        day = published_day or fresh.next_due
-        moment = release_time(
-            series.id, series.source, day, series.release_name, date_published=bool(published_day)
+        last_release = lag_releases.get(series.id, {}).get(last, last)
+        if frequency_code(series.frequency) in ("Q", "S", "A"):
+            # A later estimate of the last period is not the first of the next one, which
+            # cannot come before its period has ended.
+            ended = next_period(upcoming, series.frequency) - timedelta(days=1)
+            last_release = max(last_release, ended)
+        key = (series.source, series.release_name or "")
+        official = OFFICIAL_DATES.get(key, ()) if fresh.next_due >= COVERS_FROM else ()
+        if may_move(key):
+            official = rescheduled(official, supplier_dates.get(key, []))[0]
+        after = _since(series.source, last_release, today)
+        ahead = series.source == "eurostat" and _not_before(upcoming, series.frequency, lags)
+        if ahead:
+            after = max(after, ahead - timedelta(days=1))
+        # A day the publisher printed, else its stated rule, else the supplier's calendar.
+        own = OFFICIAL_BY_PERIOD.get((*key, frequency_code(series.frequency)), {})
+        published_day = (
+            own.get(upcoming)
+            or published_after(list(official), last_release)
+            or release_day(series.id, series.source, upcoming)
+            or published_after(supplier_dates.get(key), after)
+        )
+        day = published_day or working_day(fresh.next_due)
+        moment = (
+            release_time(series.id, series.source, day, series.release_name)
+            if published_day
+            else None
         )
         _upsert(
             session,
@@ -175,7 +227,7 @@ def _build(session: Session, today: date) -> CalendarResult:
             release_date=day,
             release_at=moment.at if moment else None,
             time_zone=moment.zone if moment else None,
-            time_source=moment.source if moment else None,
+            time_source=(moment.source if moment else None) if published_day else ESTIMATED,
             release_time_utc=moment.at.time() if moment else None,
             status="scheduled",
             previous_value=last_rows[-1].value if last_rows else None,
@@ -184,3 +236,40 @@ def _build(session: Session, today: date) -> CalendarResult:
         )
         scheduled += 1
     return CalendarResult(released, scheduled)
+
+
+def unmatched(session: Session, source: str, today: date) -> dict[str, list[str]]:
+    """Upcoming days that are still estimates, by release: the series with no publisher's day."""
+    rows = session.execute(
+        select(MacroSeriesRow.release_name, MacroSeriesRow.id)
+        .join(EconomicEventRow, EconomicEventRow.series_id == MacroSeriesRow.id)
+        .where(
+            MacroSeriesRow.source == source,
+            MacroSeriesRow.lifecycle == "live",
+            EconomicEventRow.status == "scheduled",
+            EconomicEventRow.release_date >= today,
+            EconomicEventRow.time_source == ESTIMATED,
+        )
+        .order_by(MacroSeriesRow.id)
+    )
+    found: dict[str, list[str]] = defaultdict(list)
+    for name, series_id in rows:
+        found[name or "(no release name)"].append(series_id)
+    return dict(found)
+
+
+def date_changes(session: Session, today: date) -> tuple[dict, dict]:
+    """Where publishers' calendars disagree with the typed days: ({(source, release, new day):
+    old day}, {(source, release): typed days the calendar disagrees with but may not move})."""
+    calendars = ReleaseDateStore(session).all()
+    moved: dict[tuple[str, str, date], date] = {}
+    unlisted: dict[tuple[str, str], list[date]] = {}
+    for key, typed in OFFICIAL_DATES.items():
+        _, changes, gone = rescheduled(typed, calendars.get(key, []))
+        if may_move(key):
+            moved |= {(*key, new): old for new, old in changes.items()}
+        else:
+            gone = sorted({*gone, *changes.values()})
+        if ahead := [d for d in gone if d >= today]:
+            unlisted[key] = ahead
+    return moved, unlisted

@@ -54,6 +54,13 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
+        title: 'Calendar',
+        url: '/dashboard/calendar',
+        icon: 'calendar',
+        isActive: false,
+        items: []
+      },
+      {
         title: 'Macro data',
         url: '/dashboard/macro',
         icon: 'world',

@@ -38,8 +38,10 @@ class Recorder:
 
 
 @pytest.fixture
-def factory_and_app():
-    engine = make_engine("sqlite://")
+def factory_and_app(tmp_path):
+    # A file, not "sqlite://": the refresh loads suppliers in threads, and threads sharing the one
+    # connection of an in-memory database crash the interpreter.
+    engine = make_engine(f"sqlite:///{(tmp_path / 'admin.db').as_posix()}")
     create_all(engine)
     factory = sessionmaker(engine, expire_on_commit=False)
 
@@ -303,7 +305,9 @@ def test_a_failed_step_fails_the_run_and_the_panel_can_say_which(factory_and_app
     app.state.refresh_executor = Recorder("failed")
     store_series(factory_and_app[0])
     run = admin.post("/v1/admin/jobs/refresh", json={}).json()
-    assert run["status"] == "failed" and run["error"] == "2 of 2 steps failed"
+    assert run["status"] == "failed" and run["error"].startswith(
+        "0 of 1 suppliers refreshed; fred failed (last success "
+    )
     assert run["steps"][0]["status"] == "failed"
     status = admin.get("/v1/admin/status").json()
     assert status["lastRun"]["status"] == "failed"

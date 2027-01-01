@@ -133,4 +133,4 @@ def test_the_refresh_reports_deferred_series_as_left_for_the_next_run(monkeypatc
     )
     result = refresh.subprocess_executor(step, 60)
     assert result.status == "ok"  # a deferral is not a failure
-    assert "1 of 3 series loaded" in result.detail and "2 left for the next run" in result.detail
+    assert "1 of 3 series loaded" in result.detail and "2 left for a later run" in result.detail

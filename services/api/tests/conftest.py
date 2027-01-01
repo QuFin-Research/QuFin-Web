@@ -19,6 +19,23 @@ def _own_refresh_lock(tmp_path, monkeypatch):
     monkeypatch.setattr(refresh, "LOCK_FILE", tmp_path / ".refresh.lock")
 
 
+@pytest.fixture(autouse=True)
+def _never_the_real_database(tmp_path, monkeypatch):
+    """A test that reaches for the default database gets an empty one of its own, never the
+    developer's: one did, and marked a live refresh run as interrupted."""
+    from app.core.config import get_settings
+    from app.stores import db
+
+    caches = (get_settings, db.get_engine, db._session_factory)
+    monkeypatch.setenv("QUFIN_THROTTLE_FILE", str(tmp_path / "requests.db"))
+    monkeypatch.setenv("QUFIN_DATABASE_URL", f"sqlite:///{(tmp_path / 'test.db').as_posix()}")
+    for cached in caches:
+        cached.cache_clear()
+    yield
+    for cached in caches:
+        cached.cache_clear()
+
+
 @pytest.fixture
 def exempt(monkeypatch):
     """Treat these catalog additions of a test as older series: the test is not about rule 45."""

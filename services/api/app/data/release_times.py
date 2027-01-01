@@ -38,6 +38,8 @@ from app.data.wto_calendar import tariff_release, volume_release
 from app.data.wto_ids import WTO_BY_ID
 
 NEW_YORK = "America/New_York"
+# What the calendar says beside a day that no publisher gave (rules 9 and 12).
+ESTIMATED = "Estimated from the usual lag; the publisher's date is not known"
 EIA_SOURCE = "EIA Weekly Petroleum Status Report schedule"
 TREASURY_SOURCE = "Treasury Fiscal Data release calendar"
 TREASURY_MONTHLY = frozenset({"TREAS_AVG_RATE_MARKETABLE", "TREAS_INTEREST_EXPENSE"})
@@ -52,6 +54,7 @@ class ReleaseTime:
 
 
 GAS_SOURCE = "EIA Weekly Natural Gas Storage Report schedule"
+STEO_SOURCE = "EIA Short-Term Energy Outlook schedule, 12:00"
 
 
 def _at(day: date, hour: int, minute: int, zone: str) -> datetime:
@@ -88,18 +91,16 @@ def release_time(
     source: str,
     release_date: date,
     release_name: str | None = None,
-    date_published: bool = True,
 ) -> ReleaseTime | None:
     """The moment a release is published, or None when no hour is recorded for the series.
 
     `release_name` is the release the source files the series under (`release_clocks`).
-    `date_published` is False when the day is derived from the usual lag rather than taken from
-    the publisher's schedule: the hour is the publisher's, the day is an estimate, and the label
-    says so (rule 9).
+    The calendar gives it only days the publisher gave: an estimated day has no hour.
     """
     if series_id in ENERGY_BY_ID:
         if ENERGY_BY_ID[series_id].release != GAS_STORAGE:
-            return None  # the outlook's hour has not been read at the EIA (rule 12)
+            # "normally released between 12:00 pm (noon) and 12:15 pm", its release schedule
+            return ReleaseTime(_at(release_date, 12, 0, NEW_YORK), NEW_YORK, STEO_SOURCE)
         hour, minute = gas_storage_hour(release_date)
         return ReleaseTime(_at(release_date, hour, minute, NEW_YORK), NEW_YORK, GAS_SOURCE)
     if source == "eia":
@@ -110,8 +111,7 @@ def release_time(
     clock = clock_for(source, release_name)
     if clock is None:
         return None
-    label = clock.label if date_published else f"{clock.label}; date derived from the usual lag"
-    return ReleaseTime(clock.at(release_date), clock.zone, label)
+    return ReleaseTime(clock.at(release_date), clock.zone, clock.label)
 
 
 def valid_zone(name: str) -> bool:

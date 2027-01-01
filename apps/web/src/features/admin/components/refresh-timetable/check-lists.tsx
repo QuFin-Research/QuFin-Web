@@ -46,17 +46,24 @@ const TONE: Record<CheckReason, string> = {
 
 const supplier = (source: string) => source.replace('_', ' ').toUpperCase();
 
-/** The publisher's minute where it is recorded, else the expected day, marked as expected. */
+/** The publisher's minute or day; a day no publisher gave is marked as our estimate. */
 function Release({ check }: { check: ScheduledCheck }) {
-  const { releaseAt, releaseDate, releasePeriod } = check;
+  const { releaseAt, releaseDate, releaseEstimated, releasePeriod } = check;
   const past = check.why === 'retry' || check.why === 'overdue';
+  if (check.releaseNote) return <span className='text-muted-foreground'>{check.releaseNote}</span>;
   if (!releaseAt && !releaseDate)
     return <span className='text-muted-foreground'>No date known</span>;
   return (
     <>
       {releaseAt ? formatWhen(releaseAt) : formatWhen(`${releaseDate}T00:00:00Z`, false)}
       <span className='text-muted-foreground block text-xs'>
-        {past ? 'was due' : releaseAt ? 'publisher’s hour' : 'expected day'}
+        {releaseEstimated
+          ? 'our estimate, date not published'
+          : past
+            ? 'was due'
+            : releaseAt
+              ? 'publisher’s hour'
+              : 'expected day'}
         {releasePeriod ? `, ${periodLabel(releasePeriod, check.frequency)} data` : ''}
       </span>
     </>

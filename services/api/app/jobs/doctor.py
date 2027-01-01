@@ -22,6 +22,7 @@ from collections import defaultdict
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
+from itertools import groupby
 from pathlib import Path
 from typing import Literal
 
@@ -34,14 +35,20 @@ from app.data.country_sources import COUNTRY_SOURCES, portal_label
 from app.data.defects import DEFECTS
 from app.data.indicator_concepts import CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID
-from app.data.match_quality import HISTORY_NOTES
 from app.data.placeholder_zeros import ZEROS_KEPT
 from app.data.publisher_schedules import late_note
 from app.data.taxonomy import COUNTRIES, COUNTRY_BY_ISO2, TaxonomyError, canonical_code
 from app.data.withdrawn_values import ACCEPTED
 from app.domain import contract
 from app.domain.harmonize import adjustment_tag
-from app.domain.intake import load_records
+from app.domain.intake import (
+    DEFAULT_START,
+    KNOWN_JUMPS,
+    load_known_holes,
+    load_records,
+    missing_periods,
+)
+from app.domain.jumps import jumps
 from app.jobs import intake_check
 from app.jobs.check_data import LAG_WINDOW, macro_status
 from app.jobs.ingest_fred import replaced_series, stale_series
@@ -410,29 +417,53 @@ class _Run:
             )
 
     def holes(self) -> None:
-        """Periods missing inside a series with no reason recorded (rule 40.4)."""
+        """Periods missing inside any live series that are not already known (rule 40.4). A
+        history note or an intake record explains the holes it was written for, not later ones."""
         rows = self.session.execute(
             text(
-                "SELECT s.id, s.frequency, MIN(o.period), MAX(o.period), COUNT(DISTINCT o.period) "
+                "SELECT s.id, s.frequency, o.period, o.value "
                 "FROM macro_series s JOIN macro_observations o ON o.series_id = s.id "
                 "WHERE s.lifecycle = 'live' AND o.realtime_end = '9999-12-31' "
-                "AND o.value IS NOT NULL GROUP BY s.id, s.frequency"
+                "AND o.value IS NOT NULL ORDER BY s.id, o.period"
             )
-        ).all()
-        recorded = load_records()
-        for series_id, frequency, first, last, count in rows:
-            step = {"Monthly": 1, "Quarterly": 3, "Annual": 12}.get(frequency.split(",")[0])
-            if step is None or series_id in HISTORY_NOTES or series_id in recorded:
+        )
+        known, recorded = load_known_holes(self.today), load_records()
+        looked_at = load_known_holes(self.today, KNOWN_JUMPS)
+        listed = load_known_holes(date.min)  # with those past their review date
+        for (series_id, frequency), found in groupby(rows, key=lambda r: (r[0], r[1])):
+            points = [(date.fromisoformat(str(r[2])[:10]), float(r[3])) for r in found]
+            periods = [p for p, _ in points]
+            self._jumps(series_id, points, looked_at.get(series_id, set()))
+            gone = missing_periods(periods, frequency.split(",")[0])
+            new = [p for p in gone if p not in known.get(series_id, ())]
+            record = recorded.get(series_id)
+            # A record written since the list was, counting every hole the series has.
+            if (
+                record is not None
+                and series_id not in listed
+                and all(p >= DEFAULT_START for p in gone)
+                and len(gone) <= int(record.missing_periods or 0)
+            ):
                 continue
-            a, b = date.fromisoformat(str(first)[:10]), date.fromisoformat(str(last)[:10])
-            missing = ((b.year - a.year) * 12 + b.month - a.month) // step + 1 - count
-            if missing > 0:
+            if new:
                 self.add(
                     "unexplained hole",
                     "error",
                     series_id,
-                    f"{missing} periods missing between {a} and {b}, no reason recorded",
+                    f"{len(new)} missing, not listed as known or due for review, "
+                    f"the latest at {new[-1]}",
                 )
+
+    def _jumps(self, series_id: str, points: list[tuple[date, float]], seen: set[date]) -> None:
+        new = [p for p in jumps(points) if p not in seen]
+        if new:
+            self.add(
+                "jump",
+                "warning",
+                series_id,
+                f"a change far beyond any before, at {new[-1]}; check the figure, then list it "
+                "in docs/known-jumps.csv",
+            )
 
     def withdrawn(self) -> None:
         """Values the source blanked inside a series' history, not yet looked at (rule 44)."""

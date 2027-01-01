@@ -145,6 +145,56 @@ class JobRun(ApiModel):
     error: str | None
 
 
+class RunCounts(ApiModel):
+    """What a run, or one supplier in it, asked. None: not recorded."""
+
+    requests: int | None = None
+    different: int | None = None
+    failed_requests: int | None = None
+    retries: int | None = None  # requests whose same ask had already failed in the run
+
+
+class RunSummary(RunCounts):
+    data: DataOrigin = Field(default="live", description=ORIGIN_DESCRIPTION)
+    id: str
+    trigger: Literal["scheduler", "button"]
+    requested_by: str
+    status: JobStatus
+    started_at: datetime
+    finished_at: datetime | None
+    seconds: float | None
+    suppliers: list[str]
+    series: int
+    steps: int
+    failed_steps: int
+
+
+class RunSupplier(RunCounts):
+    source: str
+    series: int
+    status: str
+    detail: str
+    p50_ms: int | None
+    p95_ms: int | None
+
+
+class RunAsk(ApiModel):
+    at: datetime
+    source: str
+    what: str
+    status: int  # 0: no answer
+    ms: int | None
+    attempt: int
+
+
+class RunDetail(ApiModel):
+    data: DataOrigin = Field(default="live", description=ORIGIN_DESCRIPTION)
+    run: RunSummary
+    suppliers: list[RunSupplier]
+    asks: list[RunAsk]
+    asks_left_out: int
+
+
 class ScorecardStatus(ApiModel):
     """Whether the scorecard is being kept up to date by the backend."""
 
@@ -206,7 +256,7 @@ class StagingState(ApiModel):
     not_loaded: dict[str, int]  # by supplier
 
 
-SourceState = Literal["ready", "blocked", "no_key", "no_command"]
+SourceState = Literal["ready", "blocked", "paused", "no_key", "no_command"]
 ContactOutcome = Literal["contacted", "not_contacted", "skipped", "unknown"]
 
 
@@ -227,6 +277,10 @@ class SourceTimetable(ApiModel):
     last_contact_exact: bool  # False: the run's start, from before steps kept their own times
     last_contact_requests: int | None
     last_loaded_at: datetime | None  # by any load, a refresh or by hand
+    limit: str  # QuFin's ceiling for this supplier, across every program
+    asked_day: int  # requests sent to it in the last 24 hours
+    release_every_minutes: float  # the pace at its release minute
+    resting_until: datetime | None  # it failed or asked to wait; nobody asks before this
 
 
 class RunSource(ApiModel):
@@ -283,7 +337,9 @@ class ScheduledCheck(ApiModel):
     next_check_at: datetime | None  # a known day starts at 00:00 UTC
     release_period: date | None  # the period the next release is for
     release_at: datetime | None  # the publisher's own hour, where it is recorded
-    release_date: date | None  # otherwise the expected day, from the calendar or the usual lag
+    release_date: date | None  # the day, the publisher's own or an estimate
+    release_estimated: bool  # no publisher gave the day: it comes from the usual lag
+    release_note: str | None = None  # why no day is shown (`app/data/schedule_status.py`)
     last_asked_at: datetime | None  # by the refresh
     last_loaded_at: datetime | None
 

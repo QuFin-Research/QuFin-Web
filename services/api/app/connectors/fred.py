@@ -116,6 +116,14 @@ class FredClient(HttpSource):
             notes=s.get("notes") or "",
         )
 
+    def latest_period(self, series_id: str) -> date | None:
+        """The newest period with a figure (one request)."""
+        params: dict[str, str | int] = {"series_id": series_id, "sort_order": "desc", "limit": 1}
+        items = self._get("/series/observations", params).get("observations") or []
+        if not items or items[0].get("value") in (None, "", "."):
+            return None
+        return date.fromisoformat(items[0]["date"])
+
     def release(self, series_id: str) -> FredRelease:
         """The release a series is published in and the agencies that produce it."""
         releases = self._get("/series/release", {"series_id": series_id}).get("releases") or []

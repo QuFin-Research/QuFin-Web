@@ -14,9 +14,18 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query, Request
 from sqlalchemy.orm import sessionmaker
 
+from app.connectors.throttle import Throttle, paused_text
 from app.core.auth import Admin, AppSettings, DbSession, Staff
 from app.core.clock import Today
-from app.jobs import admin_status, coverage_matrix, ops_alerts, refresh, timetable
+from app.jobs import (
+    admin_status,
+    coverage_matrix,
+    lanes,
+    ops_alerts,
+    refresh,
+    run_log,
+    timetable,
+)
 from app.schemas.admin import (
     AdminStatus,
     CoverageSummary,
@@ -24,18 +33,41 @@ from app.schemas.admin import (
     RefreshChecks,
     RefreshRequest,
     RefreshTimetable,
+    RunDetail,
+    RunSummary,
 )
+from app.stores.db import as_utc
 from app.stores.jobs import JobStore
+from app.stores.macro import MacroStore
 
 router = APIRouter(prefix="/v1/admin", tags=["admin"])
+SCHEDULER = (
+    "scheduler"  # the background refresh: it neither blocks the button nor counts as a press
+)
+SHOW_PRESS_FOR = timedelta(hours=1)  # the panel keeps showing what the last press did
 
 
 def _next_allowed(jobs: JobStore, settings: AppSettings, now: datetime) -> datetime | None:
-    last = jobs.last_started(refresh.JOB)
-    if last is None or settings.refresh_min_interval_seconds == 0:
+    pressed = jobs.last_run(refresh.JOB, besides=SCHEDULER)
+    if pressed is None or settings.refresh_min_interval_seconds == 0:
         return None
+    last = as_utc(pressed.started_at)
     allowed = last + timedelta(seconds=settings.refresh_min_interval_seconds)
     return allowed if allowed > now else None
+
+
+def _not_to_ask(jobs: JobStore, stale: timedelta, now: datetime) -> dict[str, str]:
+    """Per supplier a press leaves alone, the reason said on the run."""
+    gate = Throttle()
+    skip = {
+        source: f"resting until {datetime.fromtimestamp(until, UTC):%H:%M} UTC after failures"
+        for source, (_, until, _) in gate.today().items()
+        if until > now.timestamp()
+    }
+    skip |= {source: "refused; the owner must clear it" for source in gate.refusals()}
+    skip |= {name: paused_text(*noted) for name, noted in gate.paused().items()}
+    busy = jobs.asked_by_others("", stale, now)
+    return skip | {source: "the background refresh is asking it now" for source in busy}
 
 
 @router.get("/coverage", response_model=CoverageSummary)
@@ -53,8 +85,11 @@ def get_status(
     now = datetime.now(UTC)
     jobs = JobStore(session)
     stale = timedelta(seconds=settings.refresh_run_timeout_seconds)
-    running = jobs.running(stale, now)
-    last = running or next(iter(jobs.recent(1)), None)
+    running = jobs.running(stale, now, besides=SCHEDULER)
+    pressed = jobs.last_run(refresh.JOB, besides=SCHEDULER)
+    if pressed and now - as_utc(pressed.started_at) > SHOW_PRESS_FOR:
+        pressed = None
+    last = running or pressed or next(iter(jobs.recent(1)), None)
     return AdminStatus(
         scorecard=admin_status.scorecard_status(session, today, last, now),
         coverage=admin_status.coverage_headline(session, coverage_matrix.build(session, today)),
@@ -81,6 +116,37 @@ def get_timetable_checks(
     """Every series and every trial source with its next check and next release, the next one
     first. Reads the database only."""
     return timetable.checks(session, settings, today, datetime.now(UTC))
+
+
+@router.get("/runs", response_model=list[RunSummary])
+def list_runs(
+    _user: Staff,
+    session: DbSession,
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
+    status: str | None = None,
+    trigger: str | None = None,
+    supplier: str | None = None,
+) -> list[RunSummary]:
+    """The latest refresh runs with what each one sent (kept 30 days), newest first."""
+    runs = [
+        r
+        for r in JobStore(session).recent(run_log.RECENT)
+        if (status is None or r.status == status)
+        and (trigger is None or run_log.trigger(r) == trigger)
+        and (supplier is None or any(s.source == supplier for s in r.steps))
+    ]
+    return run_log.summaries(runs[:limit])
+
+
+@router.get("/runs/{run_id}", response_model=RunDetail)
+def get_run(
+    _user: Staff, session: DbSession, run_id: str, supplier: str | None = None
+) -> RunDetail:
+    """One run by supplier, with the requests that failed or repeated, or all of `supplier`'s."""
+    run = JobStore(session).get(run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="Unknown run")
+    return run_log.detail(run, supplier)
 
 
 @router.get("/jobs", response_model=list[JobRun])
@@ -111,7 +177,8 @@ def start_refresh(
     once; poll `/v1/admin/jobs/{id}`. One run at a time, and not more often than the interval."""
     now = datetime.now(UTC)
     jobs = JobStore(session)
-    if jobs.running(timedelta(seconds=settings.refresh_run_timeout_seconds), now) is not None:
+    stale = timedelta(seconds=settings.refresh_run_timeout_seconds)
+    if jobs.running(stale, now, besides=SCHEDULER) is not None:
         raise HTTPException(status_code=409, detail="A refresh is already running")
     if (allowed := _next_allowed(jobs, settings, now)) is not None:
         wait = int((allowed - now).total_seconds()) + 1
@@ -121,6 +188,10 @@ def start_refresh(
             headers={"Retry-After": str(wait)},
         )
     steps = refresh.plan(session, settings, today, now=now, force=True)  # the button: no back-off
+    # Not asked by a press: a supplier resting after failures, one that refused, and one the
+    # background refresh is asking right now (rule 28).
+    skip = _not_to_ask(jobs, stale, now)
+    last_success = MacroStore(session).last_loaded()
     refresh.record_attempts(session, steps, now)
     run = jobs.start(refresh.JOB, user.email, now)
     jobs.set_steps(run.id, refresh.summarize_steps(steps))
@@ -129,14 +200,15 @@ def start_refresh(
     sleep = getattr(request.app.state, "refresh_sleep", time.sleep)
 
     def work() -> None:
-        refresh.execute(
+        lanes.execute_by_supplier(
             run.id,
             factory,
             steps,
             executor,
-            step_timeout=settings.refresh_step_timeout_seconds,
+            settings.refresh_step_timeout_seconds,
+            skip=skip,
+            last_success=last_success,
             sleep=sleep,
-            budget_seconds=settings.refresh_run_timeout_seconds * 0.9,
         )
 
     if getattr(request.app.state, "refresh_inline", False):

@@ -133,4 +133,37 @@ DEFECTS: tuple[Defect, ...] = (
         "doctor:withdrawn",
         "resolved",
     ),
+    Defect(
+        "D-2026-12-31-01",
+        date(2026, 12, 31),
+        "The scheduled daily check was stopped before its end on five days in a row, and 20 OECD "
+        "series were reported as different from their source when the OECD had refused to answer",
+        "the daily check of 27 to 31 Dec 2026; OECD series read after the 60th request",
+        "It read every recorded series in one run while their number grew from 231 to 1,071 and "
+        "its limit stayed at 30 minutes; it asked the OECD outside the hourly request budget; and "
+        "no answer was counted as a difference.",
+        "test:tests/test_source_check.py",
+        "resolved",
+    ),
+    Defect(
+        "D-2026-12-31-02",
+        date(2026, 12, 31),
+        "The calendar gave 182 series an exact release minute on a day it had only estimated; 86 "
+        "fell on a weekend, and the US jobs report was shown on 6 January instead of 8 January",
+        "scheduled releases of publishers whose coming days no supplier lists",
+        "The publisher's usual hour was added to a day taken from the usual lag, and the admin "
+        "page called it the publisher's hour.",
+        "test:tests/test_official_dates.py",
+        "resolved",
+    ),
+    Defect(
+        "D-2026-12-31-03",
+        date(2026, 12, 31),
+        "One supplier that was down or retrying held every later release for up to 90 minutes, "
+        "and nothing reported a release that had not arrived",
+        "the automatic refresh, all suppliers",
+        "One run asked the suppliers one after another and slept out each retry inside it.",
+        "test:tests/test_lanes.py",
+        "resolved",
+    ),
 )

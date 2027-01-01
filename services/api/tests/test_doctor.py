@@ -4,6 +4,7 @@
 # ruff: noqa: F811
 
 from datetime import date, timedelta
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import text
@@ -313,3 +314,67 @@ def test_the_refresh_command_runs_the_plan_outside_the_server_and_one_at_a_time(
     JobStore(db_session).start(refresh.JOB, "admin@example.com")
     assert cli.main(["refresh"]) == 0 and len(ran) == 1
     assert "another refresh is running" in capsys.readouterr().out
+
+
+def test_a_new_hole_is_flagged_even_in_a_series_that_already_has_a_recorded_one(
+    db_session, monkeypatch
+):
+    """A series with a recorded hole used to be left out of the check altogether."""
+    put(db_session, "UNRATE")
+
+    def cut(month):
+        db_session.execute(
+            text("DELETE FROM macro_observations WHERE series_id = 'UNRATE' AND period = :p"),
+            {"p": month},
+        )
+        db_session.commit()
+        return found(doctor.run(db_session, TODAY), "unexplained hole")
+
+    months = [
+        str(p)[:10]
+        for (p,) in db_session.execute(
+            text("SELECT period FROM macro_observations WHERE series_id = 'UNRATE' ORDER BY 1")
+        )
+    ]
+    first, second = months[1], months[-2]
+    listed = {"UNRATE": {date.fromisoformat(first)}}
+    monkeypatch.setattr(doctor, "load_known_holes", lambda _today, *jump_list: listed)
+    assert cut(first) == []  # listed: already known
+    (finding,) = cut(second)
+    assert finding.subject == "UNRATE" and second in finding.detail
+
+
+def test_a_jump_is_a_warning_until_it_is_listed(db_session, monkeypatch):
+    put(db_session, "UNRATE")
+    last = db_session.execute(
+        text("SELECT max(period) FROM macro_observations WHERE series_id = 'UNRATE'")
+    ).scalar_one()
+    period = date.fromisoformat(str(last)[:10])
+    monkeypatch.setattr(doctor, "jumps", lambda points: [period])
+    (finding,) = found(doctor.run(db_session, TODAY), "jump")
+    assert finding.subject == "UNRATE" and finding.level == "warning"
+    listed = {"UNRATE": {period}}
+    monkeypatch.setattr(doctor, "load_known_holes", lambda _today, *path: listed if path else {})
+    assert found(doctor.run(db_session, TODAY), "jump") == []
+
+
+def test_a_hole_past_its_review_date_is_not_excused_by_the_intake_record(db_session, monkeypatch):
+    put(db_session, "UNRATE")
+    rows = db_session.execute(
+        text("SELECT period FROM macro_observations WHERE series_id = 'UNRATE' ORDER BY period")
+    )
+    gone = str([p for (p,) in rows][1])[:10]
+    db_session.execute(
+        text("DELETE FROM macro_observations WHERE series_id = 'UNRATE' AND period = :p"),
+        {"p": gone},
+    )
+    db_session.commit()
+    record = SimpleNamespace(missing_periods="1")
+    monkeypatch.setattr(doctor, "load_records", lambda: {"UNRATE": record})
+    monkeypatch.setattr(doctor, "DEFAULT_START", date.min)
+    listed = {"UNRATE": {date.fromisoformat(gone)}}  # listed, and its review date has passed
+    monkeypatch.setattr(
+        doctor, "load_known_holes", lambda today, *p: listed if today == date.min else {}
+    )
+    (finding,) = found(doctor.run(db_session, TODAY), "unexplained hole")
+    assert finding.subject == "UNRATE"

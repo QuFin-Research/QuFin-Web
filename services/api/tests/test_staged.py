@@ -907,7 +907,7 @@ def test_the_euro_area_gaps_filled_on_29_dec_each_have_one_series_and_say_how_th
             assert (unit.kind, unit.currency) == SERIES_UNITS[i]
 
 
-def test_a_staged_candidate_is_asked_at_its_pairs_release_moment_every_two_minutes(
+def test_a_staged_candidate_is_asked_at_its_pairs_release_moment_at_its_suppliers_pace(
     db_session, monkeypatch
 ):
     from app.stores.jobs import AttemptStore
@@ -927,8 +927,8 @@ def test_a_staged_candidate_is_asked_at_its_pairs_release_moment_every_two_minut
     assert asked(at - timedelta(seconds=1)) == []  # not before the moment (rule 28)
     assert asked(at) == [DE.id]
     AttemptStore(db_session).record({DE.id: ""}, at)
-    assert asked(at + timedelta(seconds=90)) == []
-    assert asked(at + timedelta(minutes=2)) == [DE.id]
+    assert asked(at + timedelta(minutes=14)) == []  # the IMF is asked every 15 minutes
+    assert asked(at + timedelta(minutes=15)) == [DE.id]
     assert asked(at + timedelta(minutes=2), blocked=["imf"]) == []  # a blocked supplier
     assert refresh.staged_at_release(db_session, store, {}, {}, {}, at) == []  # no moment
 

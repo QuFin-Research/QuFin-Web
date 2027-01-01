@@ -227,7 +227,8 @@ derived to a known kind, matching their declarations.
 | OECD amplitude adjustment (`AA`) and working-day adjustment (`SWDA`) keep their own codes | Design choice | They are not plain seasonal adjustment |
 | The first print is the calendar's "actual" | Design choice | A later revision is a vintage, not the release figure a consensus is compared with |
 | Daily series are left out of the calendar | Design choice | Rates and prices are not scheduled releases |
-| Calendar release dates are the stored first-publication dates; scheduled ones use the usual lag | Design choice | Rule 9: derived, erring late; the time of day is empty until recorded |
+| Calendar release dates are the stored first-publication dates; scheduled ones are the publisher's days (`app/data/official_dates.py`, supplier calendars), else an estimate from the usual lag | Design choice | Rule 9. An estimate is labelled as one, never carries a time of day and is moved from a weekend to the Monday |
+| Release days read by hand for the BLS, the Census Bureau, the Federal Reserve G.17 (2027) and Statistics Canada (4 to 15 January 2027) | Verified | Each publisher's own schedule page, read 31 Dec 2026; the pages are named in `app/data/official_dates.py`. The FRED M3 survey series is dated by the advance report, which gives the figure first |
 | Consensus and surprise | Not available | Trading Economics and Forex Factory consensus is proprietary and may not be scraped (rule 28); needs a licensed feed |
 | The surprise score is standardised by the spread of that series' own past surprises, from at least 8 | Design choice | Needs consensus history; empty otherwise |
 
@@ -1781,3 +1782,19 @@ The dashboard said each "fills a gap" when no series was named beside it. The co
 | No staged copy is removed while it holds something its live series lacks | Decision | The owner's, 31 Dec 2026. `staged-check` compares periods, current figures and older published figures; `prune-staged` runs it, removes only copies that are named, and refuses the whole request if one holds more. The owner's decision to lose one is given with `--accept` |
 | The check proves itself on every run | Design choice | It first compares `ESTAT_LABOUR_COST_MT` with a damaged version of itself and stops unless it finds the missing period, the changed figure and the older 125.6 of 2026 Q1. A hand-written check had reported "no older figures" where there were hundreds: SQLite reads a date column as a number, so `realtime_end < '9999'` matches nothing. A database without that series gives no result and deletes nothing |
 | 86 copies listed for removal are still stored: 48 can go, 38 are held | Verified | `staged-check`, 31 Dec 2026. 27 of the 38 hold older figures, and 11 only other differences or no single live series to compare with |
+| The watcher asks each supplier in its own lane | Correction | 31 Dec 2026, D-2026-12-31-03. A hung or retrying supplier delays no other (`tests/test_lanes.py`). Not yet seen on a live release |
+| Watchdog limits of 2, 15 and 60 minutes, and which reports are tier B | Design choice | The owner's text of 31 Dec 2026 gives the limits. Tier A is US jobs, CPI and producer prices; central-bank decisions have no release clock yet, so they are not watched |
+| Open pages are told of a figure within seconds of it being stored | Verified | 31 Dec 2026, on a copy of the database: 1.2 s from stored to shown. It says nothing about how soon QuFin fetches a figure, which is still every 2 minutes at a release (rule 35) |
+| The BLS API is raced against FRED; BLS release pages are not read | Decision | The owner asked on 31 Dec 2026 to race BLS against FRED by reading the pages. Rule 28 bars page scraping where an API exists, so the API is used. Whether the API lags the release (a BLS note of 2013 says one day) is what the race measures |
+| Request ceilings and release pace per supplier | Assumption | Where a supplier publishes no limit, `app/connectors/policy.py` sets QuFin's own (1,800 an hour and 5,000 a day by default). At a release: every 2 minutes, 5 for the OECD, 10 for data.gov.my and Stats NZ, 15 for BIS, IMF, World Bank and WTO. No ceiling guarantees a supplier never refuses |
+| Printed release days read on 1 Jan 2027 | Decision | US (Census trade, Chicago and Dallas Fed, H.6, gasoline), SingStat and the World Bank Pink Sheet are in `app/data/official_dates.py`; a printed day now beats a stated rule. Eurostat's whole release feed is read. The OECD refused (403) and the IMF calendar lists none of our datasets, so both stay estimated |
+| Which missing days are shown as estimates | Decision | World Bank annual indicators are "not scheduled"; OECD (403), IMF (not in its calendar), Stats NZ (not checked), Statistics Canada (two weeks only) and unmatched Eurostat releases are "unavailable" with the reason. The estimated day is kept inside QuFin so the refresh knows roughly when to ask |
+
+## Source reads and jumps (1 January 2027)
+
+| Item | Status | Note |
+|---|---|---|
+| The recorded series are read at their sources in a 30-day cycle | Assumption | A thirtieth a day (`READ_EVERY`). Rule 36 says the daily check "reads the recorded series at their sources" and does not say all each day; this reading is for the owner to confirm. A change at a source that brings no release can take up to 30 days to be seen |
+| Jump: 8 robust standard deviations and larger than every earlier change but the largest | Assumption | QuFin's own threshold, set on the stored history of 1 January 2027; not validated against known errors. Warning only |
+| Alarm limits: a run over 15 minutes, or over 10% of its requests tried again | Assumption | 15 minutes is past nine in ten of the 239 runs of 29 Dec 2026 to 1 Jan 2027 (5 minutes would have rung for 73). The 10% is QuFin's own, not yet tried on recorded retries |
+| FRED release details are kept 7 days | Decision | A series' release and producers rarely change; asked again after 7 days |

@@ -108,6 +108,9 @@ export function RefreshBar({
               </Link>
             </div>
           ) : null}
+          {run?.error && !status.running ? (
+            <p className='text-destructive mt-0.5 text-xs'>{run.error}</p>
+          ) : null}
         </div>
         <div className='flex flex-wrap items-center gap-3'>
           {button.hint && !busy ? (
@@ -128,7 +131,6 @@ export function RefreshBar({
       ) : null}
       {run ? (
         <CollapsibleContent className='mt-2 max-h-72 overflow-y-auto border-t pt-2'>
-          {run.error ? <p className='text-destructive mb-1 text-sm'>{run.error}</p> : null}
           <Steps run={run} />
         </CollapsibleContent>
       ) : null}

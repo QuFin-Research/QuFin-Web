@@ -6,7 +6,7 @@ import pytest
 
 from app.domain.intake import COLUMNS, load_records, save_records
 from app.domain.load_checks import LoadHeld, load_problems
-from app.jobs import daily_check, doctor_selftest
+from app.jobs import daily_check, doctor_selftest, source_check
 from app.jobs.doctor_selftest import OLDER, TODAY, load, points
 from app.jobs.probe import summarise
 from app.jobs.verify_coverage import differences
@@ -87,7 +87,8 @@ def test_records_are_rewritten_without_losing_a_row(tmp_path):
 
 
 def test_the_daily_check_alerts_once_and_notices_a_missing_refresh(db_session, monkeypatch):  # noqa: F811
-    monkeypatch.setattr(daily_check, "verify_coverage", lambda *_: ([], {}))
+    nothing = source_check.SourceCheck([], [], 0, 0)
+    monkeypatch.setattr(daily_check.source_check, "run", lambda *_, **__: nothing)
     first = daily_check.run(db_session, TODAY, lambda _s: None)
     second = daily_check.run(db_session, TODAY, lambda _s: None)
     assert len(first.alerts) > 1

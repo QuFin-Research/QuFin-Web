@@ -8,6 +8,7 @@ scorecards free of look-ahead from later revisions.
 """
 
 import logging
+import os
 from collections.abc import Callable, Collection, Iterable, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
@@ -41,6 +42,8 @@ from app.stores.held_loads import ACCEPTED, HeldLoadStore
 log = logging.getLogger(__name__)
 
 # ALFRED's marker for "still the current value".
+# Set for a step of a refresh: its checks, and `MacroStore.analyze`, are left to later.
+DEFER_ENV = "QUFIN_DEFER_RELEASE_CHECK"
 OPEN_END = date(9999, 12, 31)
 
 
@@ -62,6 +65,8 @@ class MacroSeriesRow(Base):
     # The organisation behind source_name, one spelling each (app/data/publishers.py).
     publisher: Mapped[str | None] = mapped_column(String(255), nullable=True)
     release_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # The day the supplier was last asked which release and producers these are (FRED only).
+    release_checked: Mapped[date | None] = mapped_column(Date, nullable=True)
     # FRED's note when it publishes later than the source, e.g. "delayed by 1 month".
     delay_notice: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Derived from `units` at every ingest (app/domain/units.py, rule 23).
@@ -121,6 +126,22 @@ class MacroObservationRow(Base):
     )
 
 
+class ArrivalRow(Base):
+    """The second a figure was first seen, appended and never changed. Only figures that arrive
+    after a series' first load are noted: history read at once says nothing about speed."""
+
+    __tablename__ = "arrivals"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    series_id: Mapped[str] = mapped_column(String(64))
+    period: Mapped[date] = mapped_column(Date)
+    value: Mapped[float | None] = mapped_column(Float, nullable=True)
+    source: Mapped[str] = mapped_column(String(32))
+    first_observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    __table_args__ = (Index("ix_arrivals_series", "series_id", "period"),)
+
+
 @dataclass(frozen=True)
 class SeriesMeta:
     id: str
@@ -144,6 +165,7 @@ class SeriesMeta:
     pillar: str | None = None
     scale: float = 1.0
     publisher: str | None = None
+    release_checked: date | None = None  # when the supplier was last asked for the release
 
 
 @dataclass(frozen=True)
@@ -295,6 +317,18 @@ class MacroStore:
             for v in vintages
         ]
         series = self._upsert_meta(meta, lifecycle)
+        held = self._current(meta.id)
+        if held:
+            self._note(
+                meta,
+                [
+                    (r.period, r.value)
+                    for r in rows
+                    if r.realtime_end == OPEN_END
+                    and (r.period not in held or held[r.period].value != r.value)
+                ],
+                today,
+            )
         periods = [r.period for r in rows]
         # History starts at the first value: a source may list older periods without one.
         valued = [r.period for r in rows if r.realtime_end == OPEN_END and r.value is not None]
@@ -336,15 +370,11 @@ class MacroStore:
             lifecycle = self._admit(meta, dict(observations), today, since)
         series = self._upsert_meta(meta, lifecycle)
         self.session.flush()
-        current = {
-            r.period: r
-            for r in self.session.scalars(
-                select(MacroObservationRow).where(
-                    MacroObservationRow.series_id == meta.id,
-                    MacroObservationRow.realtime_end == OPEN_END,
-                )
-            )
-        }
+        current = self._current(meta.id)
+        observations = list(observations)
+        if current:
+            new = [(p, v) for p, v in observations if p not in current or current[p].value != v]
+            self._note(meta, new, today)
         written = 0
         for period, value in observations:
             row = current.get(period)
@@ -430,6 +460,30 @@ class MacroStore:
             )
         return out
 
+    def _current(self, series_id: str) -> dict[date, MacroObservationRow]:
+        rows = self.session.scalars(
+            select(MacroObservationRow).where(
+                MacroObservationRow.series_id == series_id,
+                MacroObservationRow.realtime_end == OPEN_END,
+            )
+        )
+        return {r.period: r for r in rows}
+
+    def _note(
+        self, meta: SeriesMeta, seen: Sequence[tuple[date, float | None]], day: date | None
+    ) -> None:
+        from app.stores.taxonomy import land  # the calendar's store imports this one
+
+        now = datetime.now(UTC)
+        for period, value in seen:
+            land(self.session, meta.id, period, value, day or now.date())
+        self.session.add_all(
+            ArrivalRow(
+                series_id=meta.id, period=p, value=v, source=meta.source, first_observed_at=now
+            )
+            for p, v in seen
+        )
+
     def _upsert_meta(self, meta: SeriesMeta, lifecycle: str = "live") -> MacroSeriesRow:
         existing = self.session.get(MacroSeriesRow, meta.id)
         series = existing or MacroSeriesRow(id=meta.id, lifecycle=lifecycle)
@@ -445,6 +499,7 @@ class MacroStore:
         series.publisher = canonical_publisher(meta.source_name)
         series.release_name = meta.release_name
         series.delay_notice = meta.delay_notice
+        series.release_checked = meta.release_checked
         unit = classify(meta.units, meta.country, meta.source)
         series.unit_kind, series.currency = unit.kind, unit.currency
         try:
@@ -466,6 +521,15 @@ class MacroStore:
         return series
 
     # --- reads -----------------------------------------------------------------------------
+
+    def last_loaded(self) -> dict[str, datetime]:
+        """Per supplier, when any load last brought its data in."""
+        rows = self.session.execute(
+            select(MacroSeriesRow.source, func.max(MacroSeriesRow.ingested_at)).group_by(
+                MacroSeriesRow.source
+            )
+        )
+        return {source: as_utc(when) for source, when in rows if when}
 
     def list_series(
         self, lifecycles: Collection[str] = ("live",), aliases: bool = False
@@ -494,7 +558,12 @@ class MacroStore:
         return listed
 
     def analyze(self) -> None:
-        """Refresh the planner's statistics after a bulk load, so it picks the right index."""
+        """Refresh the planner's statistics after a bulk load, so it picks the right index.
+
+        It holds the database for seconds. A refresh's steps load many at once and queued on it
+        until some gave up with "database is locked", so they skip it: the daily check does it."""
+        if os.environ.get(DEFER_ENV) == "1":
+            return
         self.session.execute(text("ANALYZE macro_observations"))
         self.session.commit()
 

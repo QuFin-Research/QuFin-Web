@@ -1,7 +1,7 @@
 # Registers QuFin's three scheduled tasks for the signed-in user. Safe to run again.
 #   refresh   at sign-in and every 15 minutes: starts the watcher if it is not running
 #   backup    every day at 03:00 (or as soon as the computer is on)
-#   check     every day at 09:00
+#   check     every day at 09:00; it stops reading sources after 90 minutes (source_check.BUDGET)
 $ErrorActionPreference = 'Stop'
 $api = Split-Path $PSScriptRoot -Parent
 $python = Join-Path $api '.venv\Scripts\python.exe'
@@ -30,5 +30,5 @@ Register-QuFinTask 'QuFin data refresh' 'refresh --watch' 'refresh-watch.log' @(
 Register-QuFinTask 'QuFin daily backup' 'backup' 'backup.log' (New-ScheduledTaskTrigger -Daily -At '03:00') `
     (New-TimeSpan -Minutes 30) 'QuFin database backup, checked and compressed.'
 Register-QuFinTask 'QuFin daily check' 'daily-check --notify' 'daily-check.log' (New-ScheduledTaskTrigger -Daily -At '09:00') `
-    (New-TimeSpan -Minutes 30) 'QuFin doctor and source check, independent of the data refresh (rule 36)'
+    (New-TimeSpan -Hours 2) 'QuFin doctor and source check, independent of the data refresh (rule 36)'
 Get-ScheduledTask -TaskName 'QuFin*' | Get-ScheduledTaskInfo | Select-Object TaskName, LastRunTime, NextRunTime

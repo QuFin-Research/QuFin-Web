@@ -3,7 +3,7 @@
 import logging
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -17,6 +17,8 @@ from app.domain.load_checks import LoadHeld
 from app.stores.macro import OPEN_END, MacroSeriesRow, MacroStore, SeriesMeta, Vintage
 
 log = logging.getLogger(__name__)
+# A series' release and producers change rarely: asked again after this long (rule 28).
+RELEASE_DETAILS_KEPT = timedelta(days=7)
 
 
 @dataclass(frozen=True)
@@ -26,6 +28,20 @@ class IngestResult:
     error: str | None = None
 
 
+def release_details(
+    client: FredClient, session: Session, entry: CatalogSeries
+) -> tuple[str | None, str | None, date]:
+    """(source name, release name, the day FRED was asked) for a series."""
+    today = datetime.now(UTC).date()
+    row = session.get(MacroSeriesRow, entry.id)
+    asked = row.release_checked if row and row.release_name else None
+    if row and asked and today - asked < RELEASE_DETAILS_KEPT:
+        return entry.source_override or row.source_name, row.release_name, asked
+    release = client.release(entry.id)
+    name = entry.source_override or "; ".join(release.sources) or None
+    return name, release.name or None, today
+
+
 def ingest_series(
     client: FredClient,
     store: MacroStore,
@@ -33,7 +49,7 @@ def ingest_series(
     observation_start: date = DEFAULT_OBSERVATION_START,
 ) -> int:
     info = client.series(entry.id)
-    release = client.release(entry.id)
+    source_name, release_name, asked_on = release_details(client, store.session, entry)
     vintages = client.vintages(entry.id, start_for(entry.id, observation_start))
     if entry.market:
         vintages = date_pre_archive_periods(vintages)
@@ -51,8 +67,9 @@ def ingest_series(
         dimension=entry.dimension,
         cycle=entry.cycle,
         last_updated=info.last_updated,
-        source_name=entry.source_override or "; ".join(release.sources) or None,
-        release_name=release.name or None,
+        source_name=source_name,
+        release_name=release_name,
+        release_checked=asked_on,
         delay_notice=info.delay_notice,
     )
     return store.replace_series(meta, vintages)

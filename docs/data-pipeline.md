@@ -99,6 +99,51 @@ database read and starts no run (nothing is written to the panel's history).
   more than 15 minutes), so no scheduler tick is needed for releases that have a recorded hour. A
   run that loaded data rebuilds the calendar, which turns the release into a released event and
   schedules the next.
+- **Lanes.** The watcher asks each supplier on its own (`app/jobs/lanes.py`): a release lane for
+  series at their release moment and a routine lane for the rest, each in its own thread with its
+  own retry waits and its own run record. A supplier that hangs or is retrying delays no other. A
+  release step is stopped after 5 minutes. The release check and the calendar rebuild run when the
+  lanes are quiet, or every 30 minutes. A one-off `refresh` and the panel's button still run one
+  after another.
+- **Arrivals.** `arrivals` notes, to the second, when a new or changed figure was first seen. It
+  is appended and never changed. A series' first load is not noted.
+- **Watchdog.** `app/jobs/watchdog.py` reads only the calendar and the stored data. A release with
+  a confirmed time that has not arrived is late after 2 minutes (tier A: US jobs, CPI and producer
+  prices), 15 minutes (tier B: other headline reports, told by the release name) or 60 (tier C).
+  The watcher shows a Windows notification once per late release, and the admin alerts list them.
+  These are alert limits, not a promise of delivery within them.
+- **Live feed.** A newly arrived figure marks its calendar event released at once.
+  `GET /v1/macro/calendar/stream` sends it to open pages as a server-sent event, reading the
+  arrivals once a second; the browser resumes from the last one it saw. The calendar page
+  (`/dashboard/calendar`) puts it in its row without reloading. A calendar event carries
+  `firstObservedAt` and `delaySeconds`: the publisher's own lateness and QuFin's look for the
+  figure, together.
+- **The race.** From the minute of a US labour or price release with a confirmed time, the
+  watcher asks the BLS API and FRED every 20 seconds for the new period of the same series
+  (`app/jobs/race.py`) and keeps the seconds each took. `python -m app.cli race` prints them. No
+  figure is stored or shown, and no series changes its source without rule 38. BLS release pages
+  are not read: rule 28 bars scraping where an API exists.
+- **Supplier notices.** `python -m app.cli pause abs --until 2027-01-04 --reason "..."` records
+  an outage, a holiday or a postponement: no program asks that supplier before the date, the
+  calendar and the refresh page show the reason, and `--end` lifts it. The owner records it; no
+  notice is read automatically.
+- **Rescheduled releases.** Where a publisher's own calendar (BEA, Census, ONS, Eurostat, or FRED
+  for the BLS reports) no longer lists a typed-in release day and lists another close by, the
+  calendar's day is used and the row says it moved. Every other disagreement, and a day with
+  nothing close by, keeps the typed day and `build-calendar` warns. Statistics Canada's typed days
+  have no calendar to check them against.
+- **The button's lanes.** The panel's Refresh asks each supplier in its own lane: three tries
+  within 30 seconds, then that supplier is recorded as failed and the run ends without it. A
+  supplier resting after failures, one that refused, and one the background refresh is asking are
+  skipped, each with the reason. The run says how many suppliers refreshed and when each failed one
+  last loaded.
+- **What a day means.** `scheduleStatus` is confirmed, estimated, not_scheduled or unavailable
+  (`app/data/schedule_status.py`). No day is shown for the last two; `scheduleNote` says why.
+- **Undated major releases.** A tier A or B release expected within 48 hours on an estimated day
+  only raises an operations alert and is paged once by the watcher.
+- **One Eurostat date, many countries.** A series takes a Eurostat release day only if it falls no
+  earlier than its usual lag less half a period; a country already ahead of the release waits for
+  the next one.
 - **Time zones.** Moments are stored in UTC with the publisher's zone. `GET /v1/macro/calendar`
   takes `tz` (an IANA name such as `Europe/Berlin` or `America/Toronto`) and returns
   `releaseAtLocal` with that zone's offset, so each user sees the release on their own clock and
@@ -125,10 +170,18 @@ database read and starts no run (nothing is written to the panel's history).
   scheduler or the button, and again only at the release moment of the series it is timed against.
   While the BIS service is down, its candidates are read from the BIS download files, as
   `ingest-bis` does; a file older than the last load changes nothing.
+- **An estimated day.** Where no publisher or supplier gives the coming day, the calendar holds an
+  estimate from the usual lag, marked `estimated`, without an hour and never on a weekend. The
+  refresh still asks at the publisher's usual hour on that day. Days read by hand from a
+  publisher's schedule are in `app/data/official_dates.py`.
 - **A known day without an hour.** A series is asked from the day the calendar gives for its
   release, not only from its usual lag, which errs late. If a day of asking does not bring it, it
   is asked once a day until the usual lag has passed. A day before the period has ended is not
   used: it belongs to an earlier period or another table of the same release.
+- **An estimated day.** It comes from release dates that are themselves partly assumed and err late,
+  so the publisher is asked once a day from seven days before it, never before the period has ended.
+  OECD is left out: its hourly limit is tight. A release more than seven days ahead of its estimate
+  is still found late.
 - **Shown on its own page (Admin, Refresh timetable).** `GET /v1/admin/timetable`
   (`app/jobs/timetable.py`) gives the waits, the next look, each supplier's next ask and what the
   last runs did; `GET /v1/admin/timetable/checks` lists every series and every staged candidate
@@ -138,6 +191,16 @@ database read and starts no run (nothing is written to the panel's history).
   supplier, and the run's step keeps them with its start and end time. A step that sent none (a
   spent request budget) is not a contact. Steps from before 29 Dec 2026 have no count: they prove
   a contact only by the series they loaded. Loads by hand and the daily check are not run records.
+- **The daily check reads a day's share.** After the doctor, `daily-check` reads a thirtieth of the
+  recorded series at their sources (`app/jobs/source_check.py`, `READ_EVERY`), those read longest
+  ago first, so the whole list is compared with its sources in 30 days. A series that differed is
+  read again once a day, at most another thirtieth of them, so a day never passes two shares. The
+  comparison is of the series' shape (first and last period, frequency, missing periods, how far
+  behind), not of its values: a revised value is picked up when the series is next fetched. A change at a source that brings no release (a longer history, a changed
+  frequency) can therefore take up to 30 days to be seen. A run lasts at most 90 minutes (the
+  Windows task is stopped at two hours). It asks the OECD within the same hourly
+  request budget as the loads. It reports apart: a
+  source that differs, a source that did not answer or refused, and a series not read for 45 days.
 - **A running scheduler keeps the series list it started with.** It leaves a mark of that list with
   its heartbeat, and the page warns when the list or the timetable has changed since: restart the scheduled task
   "QuFin data refresh" so that new series are asked for. Stopping the task can leave its program
@@ -173,6 +236,7 @@ filter by those days. An event with no recorded hour keeps the publisher's date.
 | `GET /macro/series` | every macro series: names, units, cycle, source, release status, timeliness, latest changes |
 | `GET /macro/series/{id}` | one series; `asOf` gives it as published on that date, `start` and `end` limit the range |
 | `GET /macro/series/{id}/revisions` | every value a period has had and when each was published |
+| `GET /macro/calendar`, `/macro/calendar/releases`, `/macro/calendar/stream` | releases on the user's clock, and each figure as it arrives |
 | `GET /positioning`, `/positioning/{symbol}` | CFTC positioning with the COT index; `asOf` respects release dates |
 | `GET /scorecards/countries` | country scores with confidence and pending releases; `asOf` for any past date |
 | `GET /scorecards/methodology` | what QuFin tells users about the scorecard (shown or hidden, rule 20) |
@@ -214,3 +278,48 @@ series as actual values or as its change over a year (rule 22).
   at a stated rate and date.
 - Per-person or per-organisation disclosure of the scorecard recipe (today one setting for all).
 - Connectors for the World Bank and central banks (backlog P1-23 and P1-24).
+
+## Holes
+
+The daily check (`doctor`) looks for a missing period inside every live series, daily and weekly
+ones included. `docs/known-holes.csv` lists the ones already there on 1 January 2027 in series with
+a history note or an intake record; any other hole is an error. The list is not a reason: the reason
+stays in the note or the record. It was made from what was stored that day, so whether each note
+explains each of its periods has not been checked one by one.
+
+Every row in `docs/known-holes.csv` carries a `review_after` date. Past that date it no longer
+counts and the hole is raised again. The rows of 1 January 2027 have no `reason` yet; their dates
+are spread from 1 April to 29 June 2027 so that they come back a few series at a time.
+
+## Jumps
+
+The doctor also judges the three newest figures of every live series with at least 36 earlier
+changes (`app/domain/jumps.py`). The change is the percent change, or the difference where a value
+is zero or negative. A figure is a jump when its change is more than 8 robust standard deviations
+(median absolute deviation) from the usual change and larger than every earlier one but the
+largest, so one old outlier does not hide a later break of the same size; a large change taken
+straight back (one wrong figure) counts once. A series far calmer now than in its early years can
+still hide a break behind them. A move made twice or more
+before is not raised, and the threshold is set for few false alarms: smaller breaks are missed. How
+many is not measured, as there is no list of known breaks to test it on. It is a
+warning to check the figure, never a reason to change it; no supplier is asked. Once checked, it is
+listed in `docs/known-jumps.csv` with its `reason` and `review_after`.
+
+## Runs, requests and alarms
+
+Every request passes the shared gate (`app/connectors/throttle.py`), which records it for 30 days:
+the supplier, what was asked (method, path, parameters, and the series of a POST body), the answer,
+the time taken, the command and the refresh run. Keys and tokens are never written: parameters that
+name one and path parts shaped like one are left out, and headers are not recorded.
+
+- The admin panel's Refresh timetable page, tab Past runs, lists the runs (trigger, time taken,
+  outcome, requests, series, failed, tried again) and opens one by supplier.
+- `python -m app.cli request-log --hours 24 --repeats 20` gives the same from the command line,
+  including loads made by hand and the daily check.
+- Alarms on the last 24 hours (`app/jobs/run_log.py`): a run failed or was interrupted; a run took
+  over 15 minutes; more than 10% of a run's requests (10 or more) were asks that had already failed.
+  They show in the app, and the watcher raises a Windows notification once for each.
+
+FRED is asked for a series' release and producers once in 7 days (`macro_series.release_checked`).
+A refresh's steps do not run `ANALYZE`: it holds the database for seconds, and many loads queued on
+it until some failed with "database is locked". The daily check runs it.

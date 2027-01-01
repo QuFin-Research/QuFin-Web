@@ -139,9 +139,12 @@ class JobStore:
         self.session.commit()
         return _run(row)
 
-    def running(self, stale_after: timedelta, now: datetime | None = None) -> JobRun | None:
-        """The run in progress. A run older than `stale_after` is marked interrupted: the
-        server that started it can no longer be running it."""
+    def running(
+        self, stale_after: timedelta, now: datetime | None = None, besides: str | None = None
+    ) -> JobRun | None:
+        """The run in progress, leaving out those `besides` asked for. A run older than
+        `stale_after` is marked interrupted: the server that started it can no longer be
+        running it."""
         now = now or datetime.now(UTC)
         rows = self.session.scalars(select(JobRunRow).where(JobRunRow.status == RUNNING)).all()
         live = None
@@ -149,10 +152,21 @@ class JobStore:
             if now - as_utc(row.started_at) > stale_after:
                 row.status, row.finished_at = INTERRUPTED, now
                 row.error = "The run did not finish: the server stopped or it ran too long"
-            else:
+            elif row.requested_by != besides:
                 live = row
         self.session.commit()
         return _run(live) if live else None
+
+    def asked_by_others(self, requested_by: str, stale_after: timedelta, now: datetime) -> set[str]:
+        """The suppliers that another requester's running refresh asks (the panel's button)."""
+        rows = self.session.scalars(
+            select(JobRunRow).where(
+                JobRunRow.status == RUNNING,
+                JobRunRow.requested_by != requested_by,
+                JobRunRow.started_at > now - stale_after,
+            )
+        )
+        return {s["source"] for row in rows for s in json.loads(row.steps_json)}
 
     def interrupt(self, requested_by: str, now: datetime | None = None) -> int:
         """Close the runs a requester left open. Only its lock holder may call this: holding the
@@ -193,11 +207,12 @@ class JobStore:
         )
         return [_run(r) for r in rows]
 
-    def last_started(self, job: str) -> datetime | None:
+    def last_run(self, job: str, besides: str) -> JobRun | None:
+        """The newest run that `besides` did not ask for."""
         row = self.session.scalars(
             select(JobRunRow)
-            .where(JobRunRow.job == job)
+            .where(JobRunRow.job == job, JobRunRow.requested_by != besides)
             .order_by(JobRunRow.started_at.desc())
             .limit(1)
         ).first()
-        return as_utc(row.started_at) if row else None
+        return _run(row) if row else None
