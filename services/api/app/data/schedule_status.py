@@ -25,11 +25,23 @@ WHY_UNAVAILABLE = {
 }
 
 
+def derived_day(time_source: str | None) -> bool:
+    """A publisher's usual hour on a day it did not give: neither the day nor the hour stands."""
+    return "date derived" in (time_source or "")
+
+
 def schedule_status(
     released: bool, time_source: str | None, source: str, frequency: str
 ) -> tuple[ScheduleStatus, str | None]:
     """The status of one calendar row, and the note shown where no day is."""
-    if released or time_source != ESTIMATED:
+    if derived_day(time_source):
+        return "estimated", None
+    if released:
+        # ALFRED records the day a FRED figure came out. Anywhere else, a figure with no
+        # publisher's day is filed under one QuFin worked out or first saw it on.
+        publishers = time_source not in (None, ESTIMATED)
+        return ("confirmed" if publishers or source == "fred" else "estimated"), None
+    if time_source != ESTIMATED:
         return "confirmed", None
     if source == "worldbank" and frequency.lower().startswith("annual"):
         return "not_scheduled", "Annual, no scheduled time"

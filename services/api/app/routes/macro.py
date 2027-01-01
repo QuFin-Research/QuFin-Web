@@ -135,6 +135,7 @@ def list_series(store: Store, today: Today) -> list[MacroSeriesSummary]:
     treated as current data.
     """
     releases = store.first_releases(today - LAG_WINDOW)
+    latest = store.latest_values(today - CHANGE_LOOKBACK)
     return [
         MacroSeriesSummary(
             **_series(s.meta).model_dump(),
@@ -147,7 +148,7 @@ def list_series(store: Store, today: Today) -> list[MacroSeriesSummary]:
                 BY_ID.get(catalog_id(s.meta.id))
                 and BY_ID[catalog_id(s.meta.id)].published_as_change
             ),
-            changes=_changes(store, s.meta, None, today),
+            changes=_changes(s.meta, latest.get(s.meta.id, [])),
             **_status(
                 s.meta, macro_status(s.meta, s.last_period, releases.get(s.meta.id, {}), today)
             ),
@@ -163,15 +164,12 @@ def _change_kind(series_id: str) -> ChangeKind:
     return entry.change if entry else "diff"
 
 
-def _changes(
-    store: MacroStore, meta: SeriesMeta, as_of: date | None, today: date
-) -> list[SeriesChange]:
-    """Latest moves within one vintage (as published on `as_of`, or the latest)."""
-    recent = store.as_of(meta.id, as_of, start=(as_of or today) - CHANGE_LOOKBACK)
+def _changes(meta: SeriesMeta, recent: list[tuple[date, float | None]]) -> list[SeriesChange]:
+    """Latest moves within one vintage: `recent` holds values as published on one day."""
     return [
         SeriesChange(horizon=c.horizon, value=c.value, unit=c.unit)
         for c in change_measures(
-            [(v.period, v.value) for v in recent],
+            recent,
             meta.frequency,
             _change_kind(meta.id),
             base_year_breaks(meta.id),
@@ -221,7 +219,13 @@ def get_series(
     return MacroSeriesData(
         series=_series(meta),
         **_status(meta, status),
-        changes=_changes(store, meta, as_of, today),
+        changes=_changes(
+            meta,
+            [
+                (v.period, v.value)
+                for v in store.as_of(meta.id, as_of, start=(as_of or today) - CHANGE_LOOKBACK)
+            ],
+        ),
         as_of=as_of,
         observations=[
             MacroObservation(period=v.period, value=v.value, realtime_start=v.realtime_start)

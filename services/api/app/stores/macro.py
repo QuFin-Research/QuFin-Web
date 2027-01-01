@@ -9,6 +9,7 @@ scorecards free of look-ahead from later revisions.
 
 import logging
 import os
+from collections import defaultdict
 from collections.abc import Callable, Collection, Iterable, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
@@ -728,6 +729,23 @@ class MacroStore:
             query = query.where(MacroObservationRow.period <= end)
         rows = self.session.scalars(query.order_by(MacroObservationRow.period))
         return [_vintage(r) for r in rows]
+
+    def latest_values(self, start: date) -> dict[str, list[tuple[date, float | None]]]:
+        """Every series' latest values from `start` on, in one query: what `as_of` gives one
+        series at a time, and an alias its target's from its first period."""
+        table = MacroObservationRow
+        rows = self.session.execute(
+            select(table.series_id, table.period, table.value)
+            .where(table.realtime_end == OPEN_END, table.period >= start)
+            .order_by(table.series_id, table.period)
+        )
+        found: dict[str, list[tuple[date, float | None]]] = defaultdict(list)
+        for series_id, period, value in rows:
+            found[series_id].append((period, value))
+        for alias in ALIASES:
+            held = found.get(alias.target, [])
+            found[alias.id] = [(p, v) for p, v in held if p >= alias.effective_from]
+        return found
 
     def revisions(self, series_id: str, period: date) -> Sequence[Vintage]:
         """Every published value of one period, first release first."""

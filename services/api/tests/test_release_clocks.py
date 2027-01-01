@@ -9,7 +9,7 @@ from datetime import UTC, date, datetime, timedelta
 from app.data.release_clocks import CLOCKS, clock_for
 from app.data.release_times import ESTIMATED, release_time
 from app.jobs import build_calendar
-from app.stores.macro import MacroStore, SeriesMeta, Vintage
+from app.stores.macro import MacroSeriesRow, MacroStore, SeriesMeta, Vintage
 from app.stores.taxonomy import EconomicEventRow
 from tests.test_admin_api import app, factory_and_app  # noqa: F401
 from tests.test_macro_api import db_session, ingested  # noqa: F401  (fixtures)
@@ -234,3 +234,73 @@ def test_the_releases_view_files_a_release_under_the_users_day_and_untimed_ones_
     assert [r["releaseName"] for r in rows] == ["Eurostat Labour market", "GDP quarterly estimates"]
     assert {r["localDate"] for r in rows} == {"2026-12-09"}
     assert rows[0]["releaseAt"] is None  # no hour is recorded: the publisher's date stands
+
+
+def test_a_released_figure_whose_day_qufin_worked_out_is_marked_and_has_no_hour(db_session, client):
+    add_country_series(db_session, "WORKED", "DE", "Eurostat", "Eurostat Labour market")
+    row = db_session.query(EconomicEventRow).filter_by(series_id="WORKED").one()
+    row.time_source = "Eurostat release schedule, 11:00; date derived from the usual lag"
+    db_session.commit()
+    params = {"tz": "UTC", "from": "2026-12-01", "to": "2026-12-01"}
+    [release] = client.get("/v1/macro/calendar/releases", params=params).json()
+    assert release["status"] == "released"
+    assert release["scheduleStatus"] == "estimated" and release["estimated"] is True
+    assert release["releaseAt"] is None and release["releaseAtLocal"] is None
+
+
+def test_a_released_figure_drops_an_hour_that_belongs_to_another_day(db_session):
+    # US industrial production came out on 16 December and was filed under 24 November, the day a
+    # schedule had given it before.
+    MacroStore(db_session).replace_series(
+        SeriesMeta(
+            id="STALE",
+            source="fred",
+            title="Industrial Production (test)",
+            units="Index",
+            frequency="Monthly",
+            seasonal_adjustment="Seasonally Adjusted",
+            country="US",
+            dimension="growth",
+            last_updated=None,
+            publisher="Federal Reserve Board",
+            release_name="G.17",
+        ),
+        [
+            Vintage(date(2026, 10, 1), date(2026, 11, 17), OPEN, 1.0),
+            Vintage(date(2026, 11, 1), date(2026, 12, 16), OPEN, 2.0),
+        ],
+    )
+    for period, at in (
+        (date(2026, 10, 1), datetime(2026, 11, 17, 14, 15, tzinfo=UTC)),
+        (date(2026, 11, 1), datetime(2026, 11, 24, 14, 15, tzinfo=UTC)),
+    ):
+        db_session.add(
+            EconomicEventRow(
+                series_id="STALE",
+                period=period,
+                release_date=at.date(),
+                release_at=at,
+                release_time_utc=at.time(),
+                time_zone="America/New_York",
+                time_source="Federal Reserve Board release schedule, 09:15",
+                status="scheduled",
+            )
+        )
+    db_session.commit()
+    build_calendar.build(db_session, date(2027, 1, 1))
+    rows = {
+        r.period: r for r in db_session.query(EconomicEventRow).filter_by(series_id="STALE").all()
+    }
+    right, stale = rows[date(2026, 10, 1)], rows[date(2026, 11, 1)]
+    assert right.release_date == date(2026, 11, 17) and right.release_at is not None
+    assert stale.release_date == date(2026, 12, 16)
+    assert stale.release_at is None and stale.release_time_utc is None
+    assert stale.time_zone is None and stale.time_source is None
+
+
+def test_a_retired_series_is_not_in_the_calendar(db_session, client):
+    add_country_series(db_session, "GONE", "DE", "Eurostat", "Eurostat Labour market")
+    db_session.get(MacroSeriesRow, "GONE").lifecycle = "retired"
+    db_session.commit()
+    params = {"tz": "UTC", "from": "2026-12-01", "to": "2026-12-01"}
+    assert client.get("/v1/macro/calendar", params=params).json() == []

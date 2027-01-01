@@ -7,6 +7,7 @@ source counts as contacted only when a run really sent it a request."""
 from collections import Counter
 from datetime import UTC, date, datetime, timedelta
 
+from app.connectors.throttle import Throttle
 from app.data.candidates import CANDIDATES
 from app.jobs import refresh, timetable
 from app.jobs.build_calendar import next_period
@@ -300,3 +301,38 @@ def test_a_calendar_day_before_the_period_has_ended_is_not_shown_as_a_release(fa
         session.commit()
     [check] = all_checks(factory, app)
     assert check.release_date is None and check.release_at is None
+
+
+def scheduled(session, period, day):
+    session.add(
+        EconomicEventRow(series_id="UNRATE", period=period, release_date=day, status="scheduled")
+    )
+
+
+def test_a_week_ending_figure_due_within_the_next_week_shows_its_day(factory_and_app):
+    factory, app = factory_and_app
+    store_series(factory)
+    with factory() as session:
+        row = session.get(MacroSeriesRow, "UNRATE")
+        row.frequency, row.last_period = "Weekly, Ending Friday", date(2026, 10, 16)
+        scheduled(session, date(2026, 10, 23), date(2026, 10, 29))
+        session.commit()
+    [check] = all_checks(factory, app)
+    assert check.release_date == date(2026, 10, 29)
+
+
+def test_a_publisher_notice_is_the_same_on_the_timetable_and_the_calendar(
+    factory_and_app, scientist, monkeypatch
+):
+    factory, app = factory_and_app
+    store_series(factory)
+    with factory() as session:
+        period = next_period(MacroStore(session).last_period("UNRATE"), "Monthly")
+        scheduled(session, period, date(2026, 11, 6))
+        session.commit()
+    notice = {"fred": (datetime(2026, 11, 9, tzinfo=UTC).timestamp(), "offline until Monday")}
+    monkeypatch.setattr(Throttle, "paused", lambda _self: notice)
+    [check] = all_checks(factory, app)
+    params = {"from": "2026-11-06", "to": "2026-11-06"}
+    [event] = scientist.get("/v1/macro/calendar", params=params).json()
+    assert check.release_note == event["scheduleNote"] == "Publisher notice: offline until Monday"

@@ -19,7 +19,6 @@ from app.core.auth import Admin, AppSettings, DbSession, Staff
 from app.core.clock import Today
 from app.jobs import (
     admin_status,
-    coverage_matrix,
     lanes,
     ops_alerts,
     refresh,
@@ -92,7 +91,7 @@ def get_status(
     last = running or pressed or next(iter(jobs.recent(1)), None)
     return AdminStatus(
         scorecard=admin_status.scorecard_status(session, today, last, now),
-        coverage=admin_status.coverage_headline(session, coverage_matrix.build(session, today)),
+        coverage=admin_status.coverage_headline(session, admin_status.cells_of(session, today)),
         last_run=last,
         running=running is not None,
         next_refresh_allowed_at=_next_allowed(jobs, settings, now),

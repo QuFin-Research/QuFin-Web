@@ -36,6 +36,16 @@ export function withFigure(releases: CalendarRelease[], figure: LiveFigure) {
 export const hasDay = (release: Pick<CalendarRelease, 'scheduleStatus'>) =>
   release.scheduleStatus === 'confirmed' || release.scheduleStatus === 'estimated';
 
+/** Whether a release is past its time, or its day where no hour is given, and not all out. */
+export function isLate(
+  release: Pick<CalendarRelease, 'status' | 'scheduleStatus' | 'releaseAt' | 'localDate'>,
+  now: Date
+) {
+  if (release.status === 'released' || !hasDay(release)) return false;
+  if (release.releaseAt) return now > new Date(release.releaseAt);
+  return release.localDate < localDay(now);
+}
+
 /** The months or quarters a release's figures are for. */
 export const periods = (events: Pick<CalendarEvent, 'period' | 'frequency'>[]) =>
   [...new Set(events.map((e) => periodLabel(e.period, e.frequency)))].join(', ');

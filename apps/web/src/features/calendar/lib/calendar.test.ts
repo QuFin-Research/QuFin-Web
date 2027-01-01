@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalendarEvent, CalendarRelease, LiveFigure } from '../api/types';
-import { delayText, localDay, releaseTime, withFigure } from './calendar';
+import { delayText, isLate, localDay, releaseTime, withFigure } from './calendar';
 
 const event = (seriesId: string): CalendarEvent => ({
   seriesId,
@@ -69,5 +69,26 @@ describe('labels', () => {
     expect(delayText(2040)).toBe('34 min after release');
     expect(delayText(null)).toBe('');
     expect(localDay(new Date(2027, 0, 31, 23), 1)).toBe('2027-02-01');
+  });
+});
+
+describe('isLate', () => {
+  const noon = (day: string) => new Date(`${day}T12:00:00Z`);
+
+  it('is late once its hour has passed and it is not out', () => {
+    expect(isLate(release, new Date('2027-01-08T13:29:00Z'))).toBe(false);
+    expect(isLate(release, new Date('2027-01-08T13:31:00Z'))).toBe(true);
+    expect(isLate({ ...release, status: 'released' }, noon('2027-01-09'))).toBe(false);
+  });
+
+  it('with no hour, is late only after its day is over', () => {
+    const untimed = { ...release, releaseAt: null };
+    expect(isLate(untimed, noon('2027-01-08'))).toBe(false);
+    expect(isLate(untimed, noon('2027-01-09'))).toBe(true);
+  });
+
+  it('is never late without a day', () => {
+    const undated = { ...release, releaseAt: null, scheduleStatus: 'unavailable' as const };
+    expect(isLate(undated, noon('2027-02-01'))).toBe(false);
   });
 });

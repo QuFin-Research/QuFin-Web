@@ -4,7 +4,9 @@ from collections import Counter, defaultdict
 from collections.abc import Mapping
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal
+from weakref import WeakKeyDictionary
 
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.data.indicator_concepts import SERIES_CONCEPTS
@@ -30,7 +32,7 @@ from app.schemas.admin import (
     ScorecardStatus,
     SourceHealthRow,
 )
-from app.stores.macro import MacroStore
+from app.stores.macro import MacroSeriesRow, MacroStore
 
 TIMINGS: tuple[Literal["leading", "coincident", "lagging"], ...] = (
     "leading",
@@ -152,8 +154,30 @@ def late_series(checks: list[DataCheck], cells: list[Cell]) -> list[LateSeries]:
     return sorted(late, key=lambda s: (s.source, s.country, s.series_id))
 
 
+# One matrix per database: every page asks for it, and it changes only when a series does.
+_CELLS: WeakKeyDictionary = WeakKeyDictionary()
+
+
+def cells_of(session: Session, today: date) -> list[coverage_matrix.Cell]:
+    """The coverage matrix, worked out again only after a load or a change of what is served."""
+    stamp = (
+        today,
+        *tuple(
+            session.execute(
+                select(
+                    MacroSeriesRow.lifecycle, func.count(), func.max(MacroSeriesRow.ingested_at)
+                ).group_by(MacroSeriesRow.lifecycle)
+            ).tuples()
+        ),
+    )
+    held = _CELLS.get(session.get_bind())
+    if held is None or held[0] != stamp:
+        held = _CELLS[session.get_bind()] = (stamp, coverage_matrix.build(session, today))
+    return held[1]
+
+
 def coverage_summary(session: Session, today: date, now: datetime | None = None) -> CoverageSummary:
-    cells = coverage_matrix.build(session, today)
+    cells = cells_of(session, today)
     checks = check_macro(session, today, compare_values=False)
     names = {c.concept_key: c.indicator for c in cells}
     indicators = indicator_gaps(cells)
