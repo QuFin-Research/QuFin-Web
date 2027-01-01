@@ -3,7 +3,7 @@
 # Fixtures imported from test_macro_api are used by name, which ruff reads as redefinition.
 # ruff: noqa: F811
 
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime
 
 import pytest
 
@@ -321,8 +321,8 @@ def test_rebuilding_changes_nothing_and_keeps_a_consensus_a_feed_supplied(db_ses
 def test_a_release_becomes_released_when_its_period_lands(db_session, ingested):
     build_calendar.build(db_session, date(2026, 10, 10))
     assert events(db_session)[date(2026, 10, 1)].status == "scheduled"
-    # The employment report is released at 08:30 New York: 13:30 UTC on 4 November (EST).
-    assert events(db_session)[date(2026, 10, 1)].release_time_utc == time(13, 30)
+    # The day is an estimate, so it carries no hour although the BLS keeps to 08:30.
+    assert events(db_session)[date(2026, 10, 1)].release_time_utc is None
 
 
 # --- the endpoints ----------------------------------------------------------------------------

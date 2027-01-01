@@ -100,3 +100,19 @@ def calendar_window(
     if iso2:
         query = query.where(MacroSeriesRow.country == iso2)
     return [(event, series) for event, series in session.execute(query)]
+
+
+def land(session: Session, series_id: str, period: date, value: float | None, day: date) -> None:
+    """A figure has just arrived: the calendar shows it now, not at its next rebuild. A revision
+    of a figure already released leaves the first print as it was."""
+    event = session.scalars(
+        select(EconomicEventRow).where(
+            EconomicEventRow.series_id == series_id,
+            EconomicEventRow.period == period,
+            EconomicEventRow.status == "scheduled",
+        )
+    ).first()
+    if event is not None and value is not None:
+        event.status, event.actual_value = "released", value
+        if event.release_at is None:  # no confirmed day: the day it arrived is the day
+            event.release_date = day

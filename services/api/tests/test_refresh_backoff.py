@@ -246,3 +246,29 @@ def test_the_weekly_positioning_reports_are_refreshed_too(factory_and_app):
     assert "cftc" not in {s.source for s in soon}
     later = plan_at(factory, settings, NOW + timedelta(hours=25))
     assert "cftc" in {s.source for s in later}
+
+
+def test_an_estimated_day_is_looked_for_a_week_early_and_then_once_a_day():
+    """Singapore's and Sweden's November figures were out days before the estimate made from
+    assumed release dates, and nothing had asked for them (1 Jan 2027)."""
+    usual = Freshness("ok", date(2027, 1, 4), 64, 0, "")
+    last, day = date(2026, 10, 1), date(2027, 1, 4)
+    look = refresh.early_look("singstat", date(2026, 11, 1), "Monthly", day)
+    assert look == date(2026, 12, 28)
+
+    def ask(now, tried=None):
+        return refresh.next_ask(usual, tried, last, now.date(), now, day, look)
+
+    before = ask(datetime(2026, 12, 27, 9, 0, tzinfo=UTC))
+    assert (before.due, before.at) == (False, datetime(2026, 12, 28, tzinfo=UTC))
+    first = datetime(2026, 12, 28, 0, 0, tzinfo=UTC)
+    assert (ask(first).due, ask(first).why) == (True, "daily")
+    tried = RefreshAttemptRow(series_id="X", episode=last.isoformat(), first_attempt_at=first)
+    tried.last_attempt_at = first
+    assert ask(first + timedelta(hours=1), tried).at == first + timedelta(hours=6)
+
+
+def test_no_early_look_before_the_period_has_ended_or_at_a_tightly_limited_supplier():
+    look = refresh.early_look
+    assert look("scb", date(2026, 12, 1), "Monthly", date(2027, 1, 4)) == date(2027, 1, 1)
+    assert look("oecd", date(2026, 11, 1), "Monthly", date(2027, 1, 4)) is None

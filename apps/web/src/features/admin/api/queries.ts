@@ -5,6 +5,8 @@ import {
   getAdminStatus,
   getRefreshChecks,
   getRefreshTimetable,
+  getRun,
+  getRuns,
   startRefresh
 } from './service';
 
@@ -49,6 +51,20 @@ export const adminQueries = {
       retry: false,
       staleTime: 5 * 60_000,
       placeholderData: keepPreviousData
+    }),
+  runs: (trigger: string, status: string) =>
+    queryOptions({
+      queryKey: [...adminQueries.all(), 'runs', trigger, status] as const,
+      queryFn: () => getRuns(trigger, status),
+      retry: false,
+      refetchInterval: POLL_IDLE,
+      placeholderData: keepPreviousData
+    }),
+  run: (id: string) =>
+    queryOptions({
+      queryKey: [...adminQueries.all(), 'run', id] as const,
+      queryFn: () => getRun(id),
+      retry: false
     }),
   jobs: (enabled: boolean) =>
     queryOptions({

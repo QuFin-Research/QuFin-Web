@@ -42,9 +42,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.connectors.base import URGENT_ENV
+from app.connectors.policy import policy, supplier
+from app.connectors.throttle import RUN_ENV, Throttle, pauses
 from app.core.config import Settings
 from app.data.candidates import CANDIDATE_BY_ID
 from app.data.macro_catalog import BY_ID
+from app.data.release_times import ESTIMATED, release_time
 from app.domain.freshness import Freshness
 from app.jobs.build_calendar import next_period
 from app.jobs.check_data import LAG_WINDOW, check_positioning, macro_status
@@ -60,7 +63,7 @@ from app.stores.jobs import (
     JobStore,
     RefreshAttemptRow,
 )
-from app.stores.macro import MacroSeriesRow, MacroStore, SeriesSummary
+from app.stores.macro import DEFER_ENV, MacroSeriesRow, MacroStore, SeriesSummary
 from app.stores.taxonomy import EconomicEventRow
 
 JOB = "refresh"
@@ -70,7 +73,6 @@ HEARTBEAT = "refresh"  # how the daily check knows that a refresh ran
 WATCHER = "refresh-watch"
 CHECK_COMMAND = "check-data"
 STAGING_COMMAND = "ingest-staged"
-DEFER_ENV = "QUFIN_DEFER_RELEASE_CHECK"
 COUNT_ENV = "QUFIN_COUNT_REQUESTS"  # the command ends by saying how many requests it sent
 REQUESTS_LINE = "requests sent:"
 API_DIR = Path(__file__).resolve().parents[2]
@@ -144,7 +146,9 @@ RETRY_LADDER = (15, 60, 300, 900, 3600)
 RETRY_JITTER = 0.2
 _REFUSED = re.compile(r"returned 403")  # a 429 is retried on the ladder first (rule 35)
 _TOO_MANY = re.compile(r"returned 429")
-_TRANSIENT = re.compile(r"timed out|returned (408|429|5\d\d)|request failed|kept failing")
+_TRANSIENT = re.compile(
+    r"database is locked|timed out|returned (408|429|5\d\d)|request failed|kept failing"
+)
 
 
 @dataclass(frozen=True)
@@ -153,6 +157,7 @@ class Step:
     source: str
     series_ids: tuple[str, ...]
     skip_reason: str | None = None
+    run_id: str = ""  # set when the step is run, for the request record
 
 
 @dataclass(frozen=True)
@@ -216,6 +221,23 @@ def upcoming_releases(session: Session, now: datetime) -> dict[str, datetime]:
     for series_id, at in rows:
         if at is not None:
             soonest.setdefault(series_id, as_utc(at))
+    # An estimated day has no hour in the calendar. On that day the series is still asked at the
+    # clock time its publisher keeps, in case the estimate is right.
+    guesses = session.execute(
+        select(MacroSeriesRow, EconomicEventRow.release_date)
+        .join(EconomicEventRow, EconomicEventRow.series_id == MacroSeriesRow.id)
+        .where(
+            EconomicEventRow.status == "scheduled",
+            EconomicEventRow.time_source == ESTIMATED,
+            EconomicEventRow.release_date.between(
+                now.date() - timedelta(days=1), now.date() + timedelta(days=1)
+            ),
+        )
+    )
+    for series, day in guesses:
+        moment = release_time(series.id, series.source, day, series.release_name)
+        if moment and now - RELEASE_WINDOW < moment.at <= now + timedelta(days=1):
+            soonest.setdefault(series.id, moment.at)
     return soonest
 
 
@@ -272,7 +294,20 @@ class Ask:
     at: datetime | None  # None: no date known, or never automatically
     due: bool  # now
     arrived: bool  # its release has arrived or passed: the button asks for it
-    why: Literal["release", "scheduled", "retry", "overdue", "held"]
+    why: Literal["release", "scheduled", "retry", "overdue", "daily", "held"]
+
+
+# An estimated day errs late (rule 9), which is right for what was public when and wrong for when
+# to ask: the publisher is looked at from this long before it.
+EARLY_ESTIMATE = timedelta(days=7)
+NO_EARLY_LOOK = frozenset({"oecd"})  # its limit is tight, and it republishes others' figures
+
+
+def early_look(source: str, period: date, frequency: str, estimate: date) -> date | None:
+    """From when a series whose release day is only an estimate is asked once a day."""
+    if supplier(source) in NO_EARLY_LOOK:
+        return None
+    return max(next_period(period, frequency), estimate - EARLY_ESTIMATE)
 
 
 def next_ask(
@@ -282,21 +317,29 @@ def next_ask(
     today: date,
     now: datetime,
     expected: date | None = None,
+    early_from: date | None = None,
 ) -> Ask:
     """The date-only timetable of one series: `plan` runs what is due, and the timetable page
     shows the rest, so the two cannot differ. `expected` is the calendar's day for the release:
-    the series is asked from then on, not only from `next_due`, its usual lag, which errs late."""
+    the series is asked from then on, not only from `next_due`, its usual lag, which errs late.
+    `early_from` (`early_look`) starts a daily look before a day that is only an estimate."""
     days = [d for d in (fresh.next_due, expected) if d is not None]
     usual = fresh.next_due is not None and fresh.next_due <= today
+    episode = last_period.isoformat() if last_period else ""
     if fresh.usable and not any(d <= today for d in days):
-        day = min(days, default=None)
+        if early_from and early_from <= today:
+            look = now
+            if tried is not None and tried.episode == episode:
+                look = max(now, next_slot(as_utc(tried.last_attempt_at), OVERDUE_GAP))
+            return Ask(look, due=look <= now, arrived=True, why="daily")
+        day = min([*days, early_from] if early_from else days, default=None)
         at = datetime(day.year, day.month, day.day, tzinfo=UTC) if day else None
         return Ask(at, due=False, arrived=False, why="scheduled")
     if fresh.status in ("discontinued", "review"):
         return Ask(None, due=False, arrived=True, why="held")
     overdue = fresh.status == "overdue"
     at = now
-    if tried is not None and tried.episode == (last_period.isoformat() if last_period else ""):
+    if tried is not None and tried.episode == episode:
         first, last = as_utc(tried.first_attempt_at), as_utc(tried.last_attempt_at)
         # The wait is set when the series is asked, so the time shown for it does not move.
         # Before its usual lag has passed the calendar may be early: after a day, ask daily.
@@ -305,11 +348,17 @@ def next_ask(
     return Ask(at, due=at <= now, arrived=True, why="overdue" if overdue else "retry")
 
 
-def release_ask(moment: datetime, tried: RefreshAttemptRow | None, now: datetime) -> Ask:
-    """The timetable at a known release minute: nothing before it, then every `RELEASE_GAP`."""
+def release_ask(
+    moment: datetime,
+    tried: RefreshAttemptRow | None,
+    now: datetime,
+    every: timedelta = RELEASE_GAP,
+) -> Ask:
+    """The timetable at a known release minute: nothing before it, then `every` so often, the
+    supplier's own pace (`app/connectors/policy.py`)."""
     if now < moment:
         return Ask(moment, due=False, arrived=False, why="release")
-    at = now if tried is None else max(now, as_utc(tried.last_attempt_at) + RELEASE_GAP)
+    at = now if tried is None else max(now, as_utc(tried.last_attempt_at) + every)
     return Ask(at, due=at <= now, arrived=True, why="release")
 
 
@@ -324,18 +373,39 @@ def series_asks(
     store = MacroStore(session)
     releases = store.first_releases(today - LAG_WINDOW)
     calendar = expected_releases(session, now)
+    notices = Throttle().paused()
+
+    def held_back(source: str, ask: Ask) -> Ask:
+        """A supplier under a notice is not asked before its date."""
+        noted = notices.get(supplier(source))
+        if noted is None:
+            return ask
+        until = datetime.fromtimestamp(noted[0], UTC)
+        return replace(ask, at=max(until, ask.at or until), due=False)
+
     for s in store.list_series():
         if s.meta.id not in BY_ID:
             continue
         tried = attempts.get(s.meta.id)
         moment = moments.get(s.meta.id)
-        if moment is not None:
-            yield s, release_ask(moment, tried, now)
-            continue
-        fresh = macro_status(s.meta, s.last_period, releases.get(s.meta.id, {}), today).freshness
         event = calendar.get(s.meta.id)
+        early = None
+        if event and event.time_source == ESTIMATED:
+            early = early_look(s.meta.source, event.period, s.meta.frequency, event.release_date)
+        timed = None
+        if moment is not None:
+            every = policy(s.meta.source).release_every
+            timed = release_ask(moment, tried, now, every)
+            if timed.arrived or early is None:
+                yield s, held_back(s.meta.source, timed)
+                continue
+        fresh = macro_status(s.meta, s.last_period, releases.get(s.meta.id, {}), today).freshness
         expected = event.release_date if event else None
-        yield s, next_ask(fresh, tried, s.last_period, today, now, expected)
+        ask = next_ask(fresh, tried, s.last_period, today, now, expected, early)
+        # An hour guessed for an estimated day does not stop the daily look before it.
+        if timed is not None and not (ask.why == "daily" and ask.due):
+            ask = timed
+        yield s, held_back(s.meta.source, ask)
 
 
 def plan(
@@ -355,6 +425,7 @@ def plan(
     attempts = AttemptStore(session).all()
     moments = {} if force else upcoming_releases(session, now)
     blocked = BlockStore(session).all()  # rule 28: not even the button calls a blocked supplier
+    notices = pauses([*SOURCE_COMMAND, "cftc"])
     due: dict[str, list[str]] = defaultdict(list)
     for s, ask in series_asks(session, today, now, attempts, moments):
         if ask.arrived if force else ask.due:
@@ -368,7 +439,9 @@ def plan(
         ids = sorted(due[source])
         command = SOURCE_COMMAND.get(source)
         skip = None
-        if source in blocked:
+        if notice := notices.get(source) or pauses([source]).get(source):
+            skip = notice
+        elif source in blocked:
             skip = (
                 f"blocked after a refusal ({blocked[source].reason[:80]}); the owner must clear it"
             )
@@ -420,13 +493,19 @@ def staged_at_release(
     `RELEASE_WINDOW`, like the series itself. Without this the pair's staged side is read once a
     day and the publisher-versus-FRED comparison is unfair. Blocked suppliers are left alone."""
     due: list[str] = []
+    notices = Throttle().paused()
     for s in store.list_series((STAGED,)):
         cand = CANDIDATE_BY_ID.get(s.meta.id)
         moment = moments.get(cand.serves) if cand and cand.serves else None
         if cand is None or moment is None or now < moment or cand.source in blocked:
             continue
+        if supplier(cand.source) in notices:
+            continue
         tried = attempts.get(cand.id)
-        if tried is None or now - as_utc(tried.last_attempt_at) >= RELEASE_GAP:
+        if (
+            tried is None
+            or now - as_utc(tried.last_attempt_at) >= policy(cand.source).release_every
+        ):
             due.append(cand.id)
     return sorted(due)
 
@@ -531,7 +610,7 @@ def subprocess_executor(step: Step, timeout: int) -> StepResult:
     cmd = [sys.executable, "-m", "app.cli", step.command, *ids]
     ingest = step.command not in (CHECK_COMMAND, STAGING_COMMAND)
     # A scheduled step catches releases: time-critical, so it may use a source's reserved requests.
-    env = {**os.environ, COUNT_ENV: "1"}
+    env = {**os.environ, COUNT_ENV: "1", RUN_ENV: step.run_id}
     if ingest:
         env |= {DEFER_ENV: "1", URGENT_ENV: "1"}
     try:
@@ -558,7 +637,7 @@ def _read_result(step: Step, code: int, lines: Sequence[str], ingest: bool) -> S
         loaded = len(step.series_ids) - len(failed) - len(deferred)
         detail = f"{loaded} of {len(step.series_ids)} series loaded"
         if deferred:
-            detail += f"; {len(deferred)} left for the next run (request budget spent)"
+            detail += f"; {len(deferred)} left for a later run (supplier limit or rest)"
         detail += notes
         if code == 0:
             return StepResult("ok", detail)
@@ -639,7 +718,7 @@ def execute(
                 began = progress[i].started_at or datetime.now(UTC)
                 progress[i] = progress[i].model_copy(update={"started_at": began})
                 put(i, "running")
-                result = executor(steps[i], step_timeout)
+                result = executor(replace(steps[i], run_id=run_id), step_timeout)
                 before = progress[i].requests
                 sent = result.requests
                 if before and sent is not None:  # a retry adds to what the first try sent

@@ -5,7 +5,7 @@
 
 import io
 import zipfile
-from datetime import date
+from datetime import UTC, date, datetime
 
 import httpx
 import pytest
@@ -46,7 +46,8 @@ def test_gas_storage_is_thursday_except_on_the_days_the_eia_lists():
     assert noon is not None and noon.at.hour == 17  # noon in New York
     hour = release_time("EIA_GAS_STORAGE", "eia", date(2026, 12, 17))
     assert hour is not None and hour.at.hour == 15 and hour.at.minute == 30  # 10:30 in New York
-    assert release_time("EIA_WORLD_OIL_SUPPLY", "eia", date(2026, 12, 8)) is None  # not read
+    outlook = release_time("EIA_WORLD_OIL_SUPPLY", "eia", date(2026, 12, 8))
+    assert outlook.at == datetime(2026, 12, 8, 17, 0, tzinfo=UTC)  # noon in New York
 
 
 def test_prices_are_dated_on_the_third_working_day_of_the_next_month():

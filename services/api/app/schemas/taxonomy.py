@@ -3,6 +3,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from app.data.schedule_status import ScheduleStatus
 from app.schemas.base import ORIGIN_DESCRIPTION, ApiModel, DataOrigin
 from app.schemas.disclaimer import SeriesDisclaimer
 
@@ -88,8 +89,22 @@ class EconomicEvent(ApiModel):
     data: DataOrigin = Field(default="live", description=ORIGIN_DESCRIPTION)
     canonical_code: str
     series_id: str
+    title: str = Field(description="The series' name")
+    units: str
+    country: str | None = Field(description="ISO3")
     period: date
-    release_date: date = Field(description="The day on the publisher's own calendar")
+    frequency: str = Field(default="", description="What `period` is: Monthly, Quarterly, ...")
+    release_date: date = Field(
+        description="The publisher's day, or an estimate where `estimated` is true"
+    )
+    estimated: bool = Field(
+        default=False, description="No publisher gave the day: it comes from the usual lag"
+    )
+    schedule_status: ScheduleStatus = Field(
+        default="confirmed",
+        description="Show no day for `not_scheduled` and `unavailable`; `schedule_note` says why",
+    )
+    schedule_note: str | None = None
     local_date: date = Field(
         description="The day on the user's calendar (`tz`); the publisher's if no hour is known"
     )
@@ -118,6 +133,24 @@ class EconomicEvent(ApiModel):
     surprise_score: float | None = Field(
         description="Standardised actual minus consensus; empty without consensus and history"
     )
+    first_observed_at: datetime | None = Field(
+        default=None, description="When QuFin first saw the figure; empty for older history"
+    )
+    delay_seconds: int | None = Field(
+        default=None,
+        description="Seconds from the publisher's confirmed time to `first_observed_at`",
+    )
+
+
+class LiveFigure(ApiModel):
+    """One figure as it arrives, sent on the live feed."""
+
+    id: int
+    series_id: str
+    period: date
+    value: float | None
+    first_observed_at: datetime
+    delay_seconds: int | None
 
 
 class CalendarRelease(ApiModel):
@@ -130,7 +163,17 @@ class CalendarRelease(ApiModel):
     )
     publisher: str | None
     release_name: str | None
-    release_date: date = Field(description="The day on the publisher's own calendar")
+    release_date: date = Field(
+        description="The publisher's day, or an estimate where `estimated` is true"
+    )
+    estimated: bool = Field(
+        default=False, description="No publisher gave the day: it comes from the usual lag"
+    )
+    schedule_status: ScheduleStatus = Field(
+        default="confirmed",
+        description="Show no day for `not_scheduled` and `unavailable`; `schedule_note` says why",
+    )
+    schedule_note: str | None = None
     local_date: date = Field(description="The day on the user's calendar (`tz`)")
     release_at: datetime | None = Field(
         default=None, description="The moment of release in UTC; empty until the hour is recorded"

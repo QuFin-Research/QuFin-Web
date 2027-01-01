@@ -4,7 +4,7 @@ supplier's day and not an estimate.
 - FRED: for every release its series belong to, the days the release came out and the days it is
   scheduled for (FRED takes these from the agencies' own calendars, which the BLS and others do
   not let QuFin read directly, rule 28).
-- Eurostat: its own euro indicators calendar (iCal).
+- Eurostat: its own release calendar (iCal).
 
 A supplier that refuses is left alone (rule 28) and a failure for one release never stops the
 others; the calendar keeps the estimate for anything not fetched.
@@ -24,13 +24,14 @@ from app.connectors.census import CensusCalendarClient
 from app.connectors.eurostat import EurostatCalendarClient
 from app.connectors.fred import FredClient
 from app.connectors.ons import OnsCalendarClient
+from app.connectors.throttle import pauses
 from app.data.census_ids import CENSUS_RELEASES
 from app.data.published_calendars import (
     BEA_TITLES,
     BIS_TITLES,
     EUROSTAT_TITLES,
-    EXTRA_KEYS,
     ONS_TITLES,
+    eurostat_title,
 )
 from app.stores.jobs import BlockStore
 from app.stores.macro import MacroSeriesRow
@@ -70,7 +71,8 @@ def fetch(
     bis: BisCalendarClient | None = None,
 ) -> FetchResult:
     store = ReleaseDateStore(session)
-    blocked = BlockStore(session).all()
+    calendars = ("fred", "bea", "census", "ons", "bis", "eurostat")
+    blocked = set(BlockStore(session).all()) | set(pauses(calendars))
     since = today - timedelta(days=LOOK_BACK_DAYS)
     result = FetchResult()
     if fred is not None and "fred" not in blocked:
@@ -95,13 +97,12 @@ def fetch(
         except SourceError as exc:
             result.failed.append(f"eurostat calendar: {exc}")
             calendar = []
-        by_key: dict[tuple[str, str], list[date]] = {}
+        by_key: dict[tuple[str, str], set[date]] = {}
         for title, day in calendar:
-            for key in (EUROSTAT_TITLES.get(title), EXTRA_KEYS.get(title)):
-                if key:
-                    by_key.setdefault(key, []).append(day)
+            for key in EUROSTAT_TITLES.get(eurostat_title(title), ()):
+                by_key.setdefault(key, set()).add(day)
         for (source, name), days in by_key.items():
-            result.stored[(source, name)] = store.replace(source, name, days, since, now)
+            result.stored[(source, name)] = store.replace(source, name, sorted(days), since, now)
     return result
 
 

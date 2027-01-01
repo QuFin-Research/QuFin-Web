@@ -3,12 +3,13 @@
 The schema is owned by the Alembic migrations in `migrations/`; see app/stores/migrate.py.
 """
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from functools import lru_cache
 
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -70,6 +71,20 @@ def _session_factory() -> sessionmaker[Session]:
 def session_scope() -> Session:
     """A session for scripts and jobs (use as a context manager)."""
     return _session_factory()()
+
+
+def patiently[T](session: Session, work: Callable[[], T], tries: int = 5) -> T:
+    """Do `work` again while another job's long write holds the database. Each try already waits a
+    minute, so a check that only reads outlasts a load instead of ending with it. `work` must be
+    safe to repeat."""
+    for attempt in range(1, tries + 1):
+        try:
+            return work()
+        except OperationalError as exc:
+            session.rollback()
+            if "database is locked" not in str(exc) or attempt == tries:
+                raise
+    raise AssertionError("unreachable")  # pragma: no cover
 
 
 def get_session() -> Iterator[Session]:

@@ -10,8 +10,13 @@ from datetime import UTC, date, datetime, time, timedelta
 
 from sqlalchemy.orm import Session
 
+from app.connectors.policy import allowed, supplier
+from app.connectors.policy import policy as supplier_policy
+from app.connectors.throttle import Throttle, pauses
 from app.core.config import Settings
 from app.data.candidates import CANDIDATE_BY_ID
+from app.data.release_times import ESTIMATED
+from app.data.schedule_status import schedule_status
 from app.jobs import refresh
 from app.jobs.ingest_staged import staged_candidates, staging_due
 from app.jobs.ops_alerts import WATCH_SILENT
@@ -113,6 +118,8 @@ def _contacts(runs: list[JobRun]) -> dict[str, tuple[datetime, bool, int | None]
 
 
 def _state(source: str, settings: Settings, blocked: dict) -> tuple[SourceState, str]:
+    if notice := pauses([source]).get(source):
+        return "paused", notice
     if source in blocked:
         return "blocked", blocked[source].reason
     if source not in refresh.SOURCE_COMMAND:
@@ -156,11 +163,17 @@ def build(session: Session, settings: Settings, today: date, now: datetime) -> R
         if s.meta.source not in loaded or s.ingested_at > loaded[s.meta.source]:
             loaded[s.meta.source] = s.ingested_at
     contacts, blocked = _contacts(runs), BlockStore(session).all()
+    gate = Throttle()
+    used, refusals = gate.today(), gate.refusals()
     look = max(next_look, now) if next_look else now
 
     sources = []
     for source, group in asks.items():
         source_state, reason = _state(source, settings, blocked)
+        asked_day, until, _ = used.get(supplier(source), (0, 0.0, None))
+        refused = refusals.get(supplier(source))
+        if source_state == "ready" and refused:
+            source_state, reason = "blocked", f"Refused: {refused}. The owner clears this."
         ready = source_state == "ready"
         timed = sorted((a for a in group if a.at is not None), key=lambda a: a.at or now)
         days = Counter((a.at.date() - today).days for a in timed if a.at is not None)
@@ -181,6 +194,12 @@ def build(session: Session, settings: Settings, today: date, now: datetime) -> R
                 last_contact_exact=contact[1] if contact else False,
                 last_contact_requests=contact[2] if contact else None,
                 last_loaded_at=loaded.get(source),
+                limit=allowed(source),
+                asked_day=asked_day,
+                release_every_minutes=supplier_policy(source).release_every.total_seconds() / 60,
+                resting_until=(
+                    datetime.fromtimestamp(until, UTC) if until > now.timestamp() else None
+                ),
             )
         )
     last = datetime.max.replace(tzinfo=UTC)
@@ -242,6 +261,9 @@ def checks(session: Session, settings: Settings, today: date, now: datetime) -> 
             why, at = "stopped", None
         event = releases.get(serves or s.meta.id)
         tried = attempts.get(s.meta.id)
+        note = None
+        if event:
+            _, note = schedule_status(False, event.time_source, s.meta.source, s.meta.frequency)
         return ScheduledCheck(
             series_id=s.meta.id,
             title=s.meta.title,
@@ -257,6 +279,8 @@ def checks(session: Session, settings: Settings, today: date, now: datetime) -> 
             release_period=event.period if event else None,
             release_at=as_utc(event.release_at) if event and event.release_at else None,
             release_date=event.release_date if event else None,
+            release_estimated=bool(event and event.time_source == ESTIMATED),
+            release_note=note,
             last_asked_at=as_utc(tried.last_attempt_at) if tried else None,
             last_loaded_at=s.ingested_at,
         )
@@ -285,6 +309,7 @@ def checks(session: Session, settings: Settings, today: date, now: datetime) -> 
                 release_period=None,
                 release_at=None,
                 release_date=ask.at.date() if ask.at and ask.why == "scheduled" else None,
+                release_estimated=False,
                 last_asked_at=as_utc(tried.last_attempt_at) if tried else None,
                 last_loaded_at=None,
             )
@@ -298,7 +323,8 @@ def checks(session: Session, settings: Settings, today: date, now: datetime) -> 
         moment, tried = moments.get(serves), attempts.get(s.meta.id)
         at, why = (now if s.meta.id in due else tomorrow), "daily"
         if moment is not None:  # it is also asked beside the series it is compared with
-            beside = refresh.release_ask(moment, tried, now).at
+            every = supplier_policy(CANDIDATE_BY_ID[s.meta.id].source).release_every
+            beside = refresh.release_ask(moment, tried, now, every).at
             if beside is not None and beside < at:
                 at, why = beside, "release"
         found.append(row(s, why, at, serves))

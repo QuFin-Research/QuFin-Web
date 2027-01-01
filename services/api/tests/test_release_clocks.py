@@ -7,7 +7,7 @@ and the calendar by release, with bloc releases (several countries at once) as o
 from datetime import UTC, date, datetime, timedelta
 
 from app.data.release_clocks import CLOCKS, clock_for
-from app.data.release_times import release_time
+from app.data.release_times import ESTIMATED, release_time
 from app.jobs import build_calendar
 from app.stores.macro import MacroStore, SeriesMeta, Vintage
 from app.stores.taxonomy import EconomicEventRow
@@ -63,14 +63,6 @@ def test_an_unrecorded_release_has_no_hour_rather_than_a_guess():
     assert release_time("PAYEMS", "fred", date(2026, 12, 4), "Not a real release") is None
 
 
-def test_a_derived_day_says_so_next_to_the_publishers_hour():
-    derived = release_time(
-        "UNRATE", "fred", date(2026, 12, 4), "Employment Situation", date_published=False
-    )
-    assert derived is not None and "date derived" in derived.source
-    assert "BLS release schedule, 08:30" in derived.source
-
-
 def test_every_clock_is_a_valid_time_in_a_real_zone():
     for (source, name), clock in CLOCKS.items():
         assert source and name
@@ -78,13 +70,13 @@ def test_every_clock_is_a_valid_time_in_a_real_zone():
         assert clock.at(date(2026, 12, 9)).tzinfo is not None  # the zone name resolves
 
 
-def test_the_calendar_stamps_a_known_release_with_its_clock(db_session, ingested):
+def test_an_estimated_day_never_carries_an_hour(db_session, ingested):
     # The fixture's UNRATE is filed under the BLS Employment Situation release.
     build_calendar.build(db_session, date(2026, 11, 12))
     row = db_session.query(EconomicEventRow).filter_by(status="scheduled").one()
-    assert row.release_at is not None and row.release_at.hour in (12, 13)  # 08:30 New York
-    assert row.release_at.minute == 30 and row.time_zone == "America/New_York"
-    assert "date derived" in (row.time_source or "")
+    assert row.release_at is None and row.release_time_utc is None and row.time_zone is None
+    assert row.time_source == ESTIMATED
+    assert row.release_date.weekday() < 5
 
 
 def add_country_series(session, series_id, country, publisher, release_name):

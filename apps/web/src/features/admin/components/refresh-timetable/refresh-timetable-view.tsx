@@ -10,7 +10,8 @@ import { adminAvailable } from '../../api/service';
 import { isStaff } from '../../lib/admin-status';
 import { Message } from '../data-health/parts';
 import { AllSeries, ComingChecks, StagingChecks } from './check-lists';
-import { Figures, HowItWorks, PastRuns, RestartNote, StagingNote, Suppliers } from './sections';
+import { RunLog } from './run-log';
+import { Figures, HowItWorks, RestartNote, StagingNote, Suppliers } from './sections';
 
 const VIEWS = ['next', 'series', 'staging', 'suppliers', 'runs', 'how'] as const;
 type View = (typeof VIEWS)[number];
@@ -85,7 +86,7 @@ export function RefreshTimetableView() {
           ) : view === 'suppliers' ? (
             <Suppliers timetable={timetable} />
           ) : view === 'runs' ? (
-            <PastRuns timetable={timetable} />
+            <RunLog />
           ) : (
             <HowItWorks timetable={timetable} />
           )}

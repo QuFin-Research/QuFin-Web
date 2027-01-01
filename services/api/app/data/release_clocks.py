@@ -75,6 +75,7 @@ from app.data.census_ids import (
 from app.data.published_calendars import BIS_TITLES
 
 NEW_YORK = "America/New_York"
+CHICAGO = "America/Chicago"
 FRANKFURT = "Europe/Berlin"  # CET/CEST; the IANA database has no Frankfurt key
 LUXEMBOURG = "Europe/Luxembourg"  # the zone Eurostat's release calendar is kept in
 LONDON = "Europe/London"
@@ -135,7 +136,8 @@ CLOCKS: dict[tuple[str, str], Clock] = {
     ("census", VACANCIES): _CENSUS_1000,
     ("fred", "New Residential Construction"): _CENSUS_0830,
     ("fred", "New Residential Sales"): _CENSUS_1000,
-    ("fred", "Manufacturer's Shipments, Inventories, and Orders (M3) Survey"): _CENSUS_1000,
+    # The advance report, at 08:30, gives the figure first; the full report follows at 10:00.
+    ("fred", "Manufacturer's Shipments, Inventories, and Orders (M3) Survey"): _CENSUS_0830,
     ("fred", "Unemployment Insurance Weekly Claims Report"): Clock(
         NEW_YORK, 8, 30, "Employment and Training Administration"
     ),
@@ -148,6 +150,19 @@ CLOCKS: dict[tuple[str, str], Clock] = {
     ("ecb", "Monetary developments in the euro area"): Clock(
         FRANKFURT, 10, 0, "European Central Bank"
     ),
+    ("census_trade", "Census U.S. International Trade in Goods and Services"): _CENSUS_0830,
+    # "at 8:30 a.m. ET on Wednesday", its data release calendar
+    ("fred", "Chicago Fed National Financial Conditions Index"): Clock(
+        NEW_YORK, 8, 30, "Federal Reserve Bank of Chicago"
+    ),
+    # "Release (9:30 a.m. CT)"
+    ("fred", "Texas Manufacturing Outlook Survey"): Clock(
+        CHICAGO, 9, 30, "Federal Reserve Bank of Dallas"
+    ),
+    # "generally at 1:00 p.m."
+    ("fred", "H.6 Money Stock Measures"): Clock(NEW_YORK, 13, 0, "Federal Reserve Board"),
+    # "published around 10:00 a.m. Tuesday eastern time"
+    ("fred", "Gasoline and Diesel Fuel Update"): Clock(NEW_YORK, 10, 0, "EIA"),
     ("fred", "G.19 Consumer Credit"): Clock(NEW_YORK, 15, 0, "Federal Reserve Board"),
     ("fred", "U.S. International Trade in Goods and Services"): _CENSUS_0830,
     ("fred", "Empire State Manufacturing Survey"): Clock(
@@ -235,7 +250,7 @@ CLOCKS: dict[tuple[str, str], Clock] = {
     ),
     ("eurostat", "Eurostat Balance of payments"): _EUROSTAT_1100,
     ("eurostat", "Eurostat Residential House Price Index"): _EUROSTAT_1100,
-    ("ecb", "Eurosystem international reserves"): Clock(FRANKFURT, 10, 0, "European Central Bank"),
+    ("ecb", "Eurosystem international reserves"): Clock(FRANKFURT, 12, 0, "European Central Bank"),
     ("ecb", "ECB euro area balance of payments"): Clock(FRANKFURT, 10, 0, "European Central Bank"),
     ("ecb", "HICP (flash estimate, then final)"): _EUROSTAT_1100,
     ("eurostat", "Eurostat HICP"): _EUROSTAT_1100,
@@ -243,6 +258,7 @@ CLOCKS: dict[tuple[str, str], Clock] = {
     ("eurostat", "Eurostat National accounts"): _EUROSTAT_1100,
     ("eurostat", "Eurostat International trade in goods"): _EUROSTAT_1100,
     ("eurostat", "Eurostat Short-term business statistics"): _EUROSTAT_1100,
+    ("eurostat", "Eurostat Industrial producer prices"): _EUROSTAT_1100,
 }
 
 
@@ -250,4 +266,8 @@ def clock_for(source: str, release_name: str | None) -> Clock | None:
     """The clock time of a series' release, or None when none is recorded for it."""
     if not release_name:
         return None
-    return CLOCKS.get((source, release_name))
+    if clock := CLOCKS.get((source, release_name)):
+        return clock
+    if source == "eurostat":  # "National accounts: employment" goes out with its report
+        return CLOCKS.get((source, release_name.split(":")[0]))
+    return None

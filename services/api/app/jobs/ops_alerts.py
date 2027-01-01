@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
-from app.jobs import backup, daily_check, refresh
+from app.jobs import backup, daily_check, refresh, run_log, watchdog
 from app.schemas.admin import JobRun, OpsAlert
 from app.stores.db import as_utc
 from app.stores.held_loads import HeartbeatRow, HeldLoadStore
@@ -93,6 +93,8 @@ def alerts(session: Session, last_run: JobRun | None, now: datetime) -> list[Ops
                 detail=("Sources: " + ", ".join(bad) + ".") if bad else (last_run.error or ""),
             )
         )
+    failed_shown = last_run is not None and last_run.status in (FAILED, INTERRUPTED)
+    found += run_log.alerts(session, now, skip_failed=failed_shown)
     for source in sorted(BlockStore(session).all()):
         found.append(
             OpsAlert(
@@ -107,6 +109,25 @@ def alerts(session: Session, last_run: JobRun | None, now: datetime) -> list[Ops
                 level="error",
                 title=f"{held} load{'s' if held > 1 else ''} waiting for review",
                 detail="The stored data stays as it was until you decide.",
+            )
+        )
+    if missed := watchdog.late(session, now):
+        more = f" and {len(missed) - 3} more" if len(missed) > 3 else ""
+        found.append(
+            OpsAlert(
+                level="error",
+                title=f"{len(missed)} release{'s are' if len(missed) > 1 else ' is'} late",
+                detail="; ".join(item.text() for item in missed[:3]) + more,
+            )
+        )
+    if vague := watchdog.undated(session, now):
+        more = f" and {len(vague) - 3} more" if len(vague) > 3 else ""
+        found.append(
+            OpsAlert(
+                level="warning",
+                title=f"{len(vague)} major release{'s' if len(vague) > 1 else ''} due within "
+                "48 hours without a publisher's date",
+                detail="; ".join(item.text() for item in vague[:3]) + more,
             )
         )
     if (late := _backup(session, now)) is not None:

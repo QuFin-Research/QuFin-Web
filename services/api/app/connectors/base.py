@@ -14,6 +14,7 @@ endpoints to call and how to parse them. The base gives every source the same be
 
 import json
 import os
+import re
 import ssl
 import time
 from collections import Counter
@@ -26,6 +27,7 @@ import httpx
 import truststore
 
 from app.connectors.ledger import RequestLedger
+from app.connectors.throttle import RestingError, Throttle
 from app.stores.raw_zone import RawZone
 
 RETRY_STATUSES = {429, 500, 502, 503, 504}
@@ -38,24 +40,56 @@ MAX_RETRY_WAIT = 120.0
 URGENT_ENV = "QUFIN_URGENT"
 # Requests this process sent, by source: how the refresh knows that a supplier was really contacted.
 REQUESTS_SENT: Counter[str] = Counter()
+# Never written to the request log: a parameter that names a key, and anything in a path shaped
+# like one (INEGI puts its token there). Keys sent in headers are not logged at all.
+_SECRET_NAME = re.compile(r"key|token|secret|password|userid|appid", re.IGNORECASE)
+_SECRET_PART = re.compile(r"[0-9a-f]{8}-[0-9a-f-]{27}|[0-9a-f]{24,}", re.IGNORECASE)
 
 
-def retry_delay(retry_after: str | None, attempt: int) -> float:
-    """Seconds to wait before a retry: `Retry-After` (seconds or an HTTP date), else backoff."""
-    backoff = float(2**attempt)
+def asked_for(request: httpx.Request) -> str:
+    """The request in words fit to keep: method, path, parameters and any series in its body."""
+    text = f"{request.method} {_SECRET_PART.sub('***', request.url.path)}"
+    params = [(k, v) for k, v in request.url.params.multi_items() if not _SECRET_NAME.search(k)]
+    if params:
+        text += "?" + "&".join(f"{k}={v}" for k, v in params)
+    if request.method == "POST":
+        try:
+            series = json.loads(request.content)["seriesid"]
+        except (ValueError, KeyError, TypeError):
+            return text
+        text += f" seriesid={','.join(map(str, series))}"
+    return text
+
+
+def asked_wait(retry_after: str | None) -> float | None:
+    """The wait a supplier asked for (`Retry-After`: seconds or an HTTP date), if it gave one."""
     if retry_after is None:
-        return backoff
+        return None
     try:
         wait = float(retry_after)
     except ValueError:
         try:
             when = parsedate_to_datetime(retry_after)
         except (TypeError, ValueError):
-            return backoff
+            return None
         if when.tzinfo is None:
             when = when.replace(tzinfo=UTC)
         wait = (when - datetime.now(UTC)).total_seconds()
-    return min(max(wait, 0.0), MAX_RETRY_WAIT)
+    return max(wait, 0.0)
+
+
+def retry_delay(retry_after: str | None, attempt: int) -> float:
+    """Seconds to wait before a retry: what the supplier asked, else backoff."""
+    wait = asked_wait(retry_after)
+    return float(2**attempt) if wait is None else min(wait, MAX_RETRY_WAIT)
+
+
+def may_retry(res: httpx.Response, attempt: int, retries: int) -> bool:
+    """A passing failure is tried again, but never sooner than the supplier asked: a longer wait
+    than one run can sit out ends the run, and the shared gate keeps everyone else off too."""
+    if res.status_code not in RETRY_STATUSES or attempt >= retries:
+        return False
+    return (asked_wait(res.headers.get("retry-after")) or 0.0) <= MAX_RETRY_WAIT
 
 
 class SourceError(Exception):
@@ -86,6 +120,8 @@ class HttpSource:
         headers: dict[str, str] | None = None,
         min_interval: float | None = None,
         ledger: RequestLedger | None = None,
+        throttle: Throttle | None = None,
+        urgent: bool = False,
     ) -> None:
         self._client = httpx.Client(
             base_url=base_url.rstrip("/"),
@@ -93,6 +129,7 @@ class HttpSource:
             transport=transport,
             headers={"User-Agent": USER_AGENT, **(headers or {})},
             verify=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT),
+            event_hooks={"request": [self._sent], "response": [self._heard]},
         )
         self._max_retries = max_retries
         self._sleep = sleep
@@ -101,7 +138,28 @@ class HttpSource:
         self._last_request: float | None = None
         self._refused = False
         self._ledger = ledger
-        self._urgent = bool(os.environ.get(URGENT_ENV))
+        self._urgent = urgent or bool(os.environ.get(URGENT_ENV))
+        # A transport is given only to stand in for the supplier: nothing real to pace then.
+        self._throttle = throttle or (Throttle() if transport is None else None)
+
+    def _sent(self, request: httpx.Request) -> None:
+        if self._throttle is not None:
+            what = asked_for(request)
+            request.extensions["logged"] = self._throttle.sent(self.source, what)
+
+    def _heard(self, response: httpx.Response) -> None:
+        row = response.request.extensions.get("logged")
+        if self._throttle is not None and row:
+            self._throttle.answered(row, response.status_code)
+
+    @property
+    def refused(self) -> bool:
+        """The supplier refused a request, so this run asks it nothing more."""
+        return self._refused
+
+    @property
+    def has_ledger(self) -> bool:
+        return self._ledger is not None
 
     def close(self) -> None:
         self._client.close()
@@ -134,6 +192,15 @@ class HttpSource:
                 exc.deferred = True  # type: ignore[attr-defined]
                 raise exc
             self._ledger.record(self.source, window)
+        if self._throttle is not None:
+            try:
+                queued = self._throttle.book(self.source, self._min_interval, self._urgent)
+            except RestingError as rest:
+                exc = self.error(f"{rest}; it waits for a later run")
+                exc.deferred = True  # type: ignore[attr-defined]
+                raise exc from None
+            if queued > 0:
+                self._sleep(queued)
         if self._min_interval and self._last_request is not None:
             wait = self._min_interval - (time.monotonic() - self._last_request)
             if wait > 0:
@@ -141,9 +208,30 @@ class HttpSource:
         self._last_request = time.monotonic()
         REQUESTS_SENT[self.source] += 1
 
+    def _used_up(self, seconds: float) -> None:
+        """The supplier says its allowance is spent: nobody asks again for `seconds`."""
+        self._refused = True
+        if self._throttle is not None:
+            self._throttle.told_to_wait(self.source, seconds)
+
+    def _unreachable(self) -> None:
+        if self._throttle is not None:
+            self._throttle.failed(self.source)
+
+    def _answered(self) -> None:
+        if self._throttle is not None:
+            self._throttle.succeeded(self.source)
+
     def _fail(self, res: httpx.Response) -> SourceError:
         if res.status_code in REFUSED_STATUSES:
             self._refused = True
+        if self._throttle is not None:
+            if res.status_code == 403:
+                self._throttle.refuse(self.source, "returned 403")
+            elif res.status_code == 429:
+                self._throttle.told_to_wait(self.source, asked_wait(res.headers.get("retry-after")))
+            elif res.status_code in RETRY_STATUSES:
+                self._throttle.failed(self.source)
         return self.error(f"{self.source} returned {res.status_code}: {self.describe_error(res)}")
 
     def get(
@@ -159,16 +247,18 @@ class HttpSource:
                 res = self._client.get(path, params=params, headers=headers)
             except httpx.HTTPError as exc:
                 if attempt == self._max_retries:
+                    self._unreachable()
                     raise self.error(
                         f"{self.source} request failed: {type(exc).__name__}"
                     ) from None
                 self._sleep(2**attempt)
                 continue
-            if res.status_code in RETRY_STATUSES and attempt < self._max_retries:
+            if may_retry(res, attempt, self._max_retries):
                 self._sleep(retry_delay(res.headers.get("retry-after"), attempt))
                 continue
             if res.status_code != (206 if headers and "Range" in headers else 200):
                 raise self._fail(res)
+            self._answered()
             if self._raw is not None and raw_name:
                 self._raw.save(self.source, raw_name, res.content)
             return res

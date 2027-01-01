@@ -11,6 +11,7 @@ from app.routes import (
     auth,
     backtests,
     decisions,
+    live,
     macro,
     market,
     positioning,
@@ -68,7 +69,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_origins=settings.cors_origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "DELETE"],
-        allow_headers=["Content-Type"],
+        allow_headers=["Content-Type", "Last-Event-ID"],  # the live feed's resume
     )
 
     @app.middleware("http")
@@ -88,6 +89,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(market.router)
     app.include_router(macro.router)
     app.include_router(taxonomy.router)
+    app.include_router(live.router)
     app.include_router(studio.router)
     app.include_router(positioning.router)
     app.include_router(backtests.router)

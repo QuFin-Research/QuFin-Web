@@ -7,17 +7,21 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Path, Query
 from sqlalchemy import select
 
+from app.connectors.policy import supplier
+from app.connectors.throttle import Throttle
 from app.core.auth import DbSession
 from app.core.clock import Today
 from app.data.aliases import catalog_id
 from app.data.indicator_concepts import COMPARED_AS, CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID
-from app.data.release_times import to_local, valid_zone
+from app.data.release_times import ESTIMATED, to_local, valid_zone
+from app.data.schedule_status import schedule_status
 from app.data.series_variants import variant_notice, variant_of
 from app.data.taxonomy import COUNTRY_BY_ISO2, COUNTRY_BY_ISO3, PILLARS, pillar_for
 from app.domain.comparability import concept_scales
 from app.domain.comparison import BASES, Point, on_basis, points_ago
 from app.domain.units import UnitInfo, classify
+from app.jobs import build_calendar
 from app.jobs.check_data import LAG_WINDOW, macro_status
 from app.schemas.disclaimer import series_disclaimers
 from app.schemas.taxonomy import (
@@ -32,6 +36,7 @@ from app.schemas.taxonomy import (
     PillarScores,
     PitSeries,
 )
+from app.stores import arrivals
 from app.stores.db import as_utc
 from app.stores.macro import MacroSeriesRow, MacroStore
 from app.stores.point_in_time import CountryNotFoundError, PointInTime, SeriesNotFoundError
@@ -311,7 +316,27 @@ def get_calendar(
         if first <= _local_day(event, tz) <= last
     ]
     kept.sort(key=lambda r: (r[0], _moment(r[1]), r[2].id))  # untimed events lead their day
-    return [_event_out(event, series, tz) for _, event, series in kept[:MAX_EVENTS]]
+    kept = kept[:MAX_EVENTS]
+    seen = arrivals.first_seen(session, (series.id for _, _, series in kept))
+    news = _publisher_news(session, today, [(event, series) for _, event, series in kept])
+    return [
+        _event_out(event, series, tz, seen.get((series.id, event.period)), news)
+        for _, event, series in kept
+    ]
+
+
+def _publisher_news(session, today: date, rows: list) -> dict[str, str]:
+    """By series: a supplier's notice in force over its release, or a day its calendar moved."""
+    notices = Throttle().paused()
+    moved, _ = build_calendar.date_changes(session, today)
+    news: dict[str, str] = {}
+    for event, series in rows:
+        if old := moved.get((series.source, series.release_name, event.release_date)):
+            news[series.id] = f"Moved from {old:%d %b} by the publisher's calendar"
+        noted = notices.get(supplier(series.source))
+        if noted and event.release_date <= datetime.fromtimestamp(noted[0], UTC).date():
+            news[series.id] = f"Publisher notice: {noted[1]}"
+    return news
 
 
 def _moment(event) -> datetime:
@@ -325,12 +350,26 @@ def _local_day(event, tz: str) -> date:
     return to_local(as_utc(event.release_at), tz).date()
 
 
-def _event_out(event, series, tz: str) -> EconomicEvent:
+def _event_out(
+    event, series, tz: str, seen: datetime | None, news: dict[str, str]
+) -> EconomicEvent:
+    status, note = schedule_status(
+        event.status == "released", event.time_source, series.source, series.frequency
+    )
+    if event.status != "released":
+        note = news.get(event.series_id) or note
     return EconomicEvent(
+        schedule_status=status,
+        schedule_note=note,
         canonical_code=series.canonical_code or "",
         series_id=series.id,
+        title=series.title,
+        units=series.units,
+        country=place.iso3 if (place := COUNTRY_BY_ISO2.get(series.country or "")) else None,
         period=event.period,
+        frequency=series.frequency,
         release_date=event.release_date,
+        estimated=event.status != "released" and event.time_source == ESTIMATED,
         local_date=_local_day(event, tz),
         release_time_utc=event.release_time_utc,
         release_at=as_utc(event.release_at) if event.release_at else None,
@@ -344,6 +383,8 @@ def _event_out(event, series, tz: str) -> EconomicEvent:
         consensus_source=event.consensus_source,
         actual_value=event.actual_value,
         surprise_score=event.surprise_score,
+        first_observed_at=seen,
+        delay_seconds=arrivals.delay_seconds(seen, event.release_at),
     )
 
 
@@ -374,9 +415,10 @@ def get_calendar_releases(
     groups: dict[tuple, list[EconomicEvent]] = defaultdict(list)
     for e in events:
         s = series_by_id[e.series_id]
-        groups[(s.publisher, s.release_name, e.release_date, e.release_at)].append(e)
+        key = (s.publisher, s.release_name, e.release_date, e.release_at, e.schedule_status)
+        groups[key].append(e)
     out = []
-    for (publisher, name, day, at), items in groups.items():
+    for (publisher, name, day, at, _), items in groups.items():
         iso3 = sorted(
             {
                 place.iso3
@@ -391,6 +433,9 @@ def get_calendar_releases(
                 publisher=publisher,
                 release_name=name,
                 release_date=day,
+                estimated=first.estimated,
+                schedule_status=first.schedule_status,
+                schedule_note=first.schedule_note,
                 local_date=first.local_date,
                 release_at=at,
                 release_at_local=first.release_at_local,

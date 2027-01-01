@@ -161,7 +161,7 @@ def test_one_failed_look_does_not_end_the_watcher(monkeypatch, capsys):
 
     looks, waits = [], []
 
-    def look(_args):
+    def look(_running):
         looks.append(1)
         raise sqlite3.OperationalError("database is locked")
 
@@ -170,7 +170,7 @@ def test_one_failed_look_does_not_end_the_watcher(monkeypatch, capsys):
         if len(waits) == 2:
             raise KeyboardInterrupt
 
-    monkeypatch.setattr(cli, "_refresh_tick", look)
+    monkeypatch.setattr(cli, "_watch_tick", look)
     monkeypatch.setattr(cli.time, "sleep", wait)
     assert cli._refresh(argparse.Namespace(watch=True, force=False)) == 0
     assert len(looks) == 2 and waits[0] == refresh.WATCH_TICK.total_seconds()

@@ -1,26 +1,69 @@
 """Which of our releases each entry of a supplier's own calendar is (rule 9).
 
-Eurostat's euro indicators calendar (https://ec.europa.eu/eurostat/news/euro-indicators/
-release-calendar, read as its iCal feed on 9 Dec 2026) names a release by title, not by dataset.
-Each title below is the release that publishes the data of the series filed under our release
-name. Only titles that clearly are one of our releases are mapped. The calendar does not list
-industrial production, unemployment, retail trade or trade in goods among these euro indicators
-(it was read in full), so those releases keep a date estimated from the usual lag until a supplier
-calendar for them is read.
+Eurostat's release calendar (https://ec.europa.eu/eurostat/news/release-calendar, read as its iCal
+feed) names a release by title, not by dataset. Each title below is the release that publishes the
+data of the series filed under our release name. Only titles that clearly are one of our releases
+are mapped. Until 1 Jan 2027 only the euro indicators part of the feed was read, which left
+industrial production, unemployment, retail trade, trade in goods and government finance on dates
+estimated from the usual lag; the whole feed lists them.
 """
 
-# Eurostat calendar title -> (our source, our release name) it dates
-EUROSTAT_TITLES: dict[str, tuple[str, str]] = {
-    "Inflation (HICP)": ("eurostat", "Eurostat HICP"),
-    "Flash estimate inflation euro area": ("ecb", "HICP (flash estimate, then final)"),
-    "GDP main aggregates and employment": ("eurostat", "Eurostat National accounts"),
-    "Balance of payments": ("eurostat", "Eurostat Balance of payments"),
-    "House price index": ("eurostat", "Eurostat Residential House Price Index"),
+import re
+
+_HICP_ECB = ("ecb", "HICP (flash estimate, then final)")
+_FINANCE = ("eurostat", "Eurostat Quarterly government finance")
+_DEBT = ("eurostat", "Eurostat Quarterly government debt")
+
+# Eurostat calendar title -> the (our source, our release name) it dates
+EUROSTAT_TITLES: dict[str, tuple[tuple[str, str], ...]] = {
+    "Inflation (HICP)": (("eurostat", "Eurostat HICP"), _HICP_ECB),  # the flash, then the final
+    "Flash estimate inflation euro area": (_HICP_ECB,),
+    "GDP main aggregates and employment": (
+        ("eurostat", "Eurostat National accounts"),
+        ("eurostat", "Eurostat National accounts: employment"),
+    ),
+    "Balance of payments": (("eurostat", "Eurostat Balance of payments"),),
+    "House price index": (("eurostat", "Eurostat Residential House Price Index"),),
+    "Industrial production": (("eurostat", "Eurostat Short-term business statistics"),),
+    "Industrial producer prices, domestic market": (
+        ("eurostat", "Eurostat Short-term business statistics: producer prices"),
+        ("eurostat", "Eurostat Industrial producer prices"),
+    ),
+    "Retail trade": (("eurostat", "Eurostat Short-term business statistics: retail trade"),),
+    "International trade in goods": (("eurostat", "Eurostat International trade in goods"),),
+    "Unemployment": (("eurostat", "Eurostat Labour market"),),
+    "Job vacancy": (("eurostat", "Eurostat Job vacancy statistics"),),
+    "Labour cost index": (("eurostat", "Eurostat Labour cost index"),),
+    "Building permits": (
+        ("eurostat", "Eurostat Short-term business statistics: building permits"),
+    ),
+    "First release sector accounts (households and businesses)": (
+        ("eurostat", "Eurostat Quarterly sector accounts"),
+    ),
+    "Labour Force Survey (LFS) quarter": (
+        ("eurostat", "Eurostat Labour force survey"),
+        ("eurostat", "Eurostat Labour Force Survey"),
+    ),
+    "Labour productivity": (
+        ("eurostat", "Eurostat Labour productivity and unit labour costs"),
+        ("eurostat", "Eurostat National accounts: productivity"),
+    ),
+    "Government deficit": (_FINANCE,),
+    "Quarterly government deficit": (_FINANCE,),
+    "Government debt": (_DEBT,),
+    "Quarterly government debt": (_DEBT,),
 }
-# The final HICP is a release of the same series as the flash estimate (the figure is revised).
-EXTRA_KEYS: dict[str, tuple[str, str]] = {
-    "Inflation (HICP)": ("ecb", "HICP (flash estimate, then final)"),
-}
+
+# The labour force survey is titled by the quarter it covers: "... (LFS) Q1/2027 main indicators".
+_LFS_QUARTER = re.compile(r"^Labour Force Survey \(LFS\) Q\d/\d{4}( main indicators| data)?$")
+
+
+def eurostat_title(title: str) -> str:
+    """The calendar's title as `EUROSTAT_TITLES` spells it: the feed carries stray non-breaking
+    spaces, and names the labour force survey by its quarter."""
+    plain = " ".join(title.replace("\ufffd", " ").split())
+    return "Labour Force Survey (LFS) quarter" if _LFS_QUARTER.match(plain) else plain
+
 
 # BEA's own release-date file (https://apps.bea.gov/API/signup/release_dates.json, read 9 Dec 2026)
 # names releases by title. Each title below is the release FRED files our series under, so the

@@ -102,7 +102,7 @@ def parse(body: dict) -> EurostatSeries:
 
 
 class EurostatCalendarClient(HttpSource):
-    """Eurostat's own release calendar for the euro indicators, an iCal feed it publishes for
+    """Eurostat's own release calendar, an iCal feed it publishes for
     machine reading. It gives the day of each release (all-day events, no hour)."""
 
     source = "eurostat"
@@ -113,10 +113,10 @@ class EurostatCalendarClient(HttpSource):
         super().__init__(base_url, **kwargs)
 
     def release_calendar(self) -> list[tuple[str, date]]:
-        """(title, day) of every euro indicator release in the calendar."""
-        text = self.get(
-            "/eurostat/o/calendars/eventsIcal", {"theme": 2, "category": 2}, "release-calendar"
-        ).content.decode("utf-8", errors="replace")
+        """(title, day) of every release in the calendar."""
+        text = self.get("/eurostat/o/calendars/eventsIcal", {}, "release-calendar").content.decode(
+            "utf-8", errors="replace"
+        )
         return parse_ical_days(text)
 
 

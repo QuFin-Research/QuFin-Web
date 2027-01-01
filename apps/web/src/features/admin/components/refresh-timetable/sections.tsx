@@ -11,32 +11,10 @@ import {
   TableRow
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import type {
-  ContactOutcome,
-  RefreshTimetable,
-  RunContacts,
-  RunSource,
-  SourceTimetable
-} from '../../api/types';
+import type { RefreshTimetable, SourceTimetable } from '../../api/types';
 import { formatAgo } from '../../lib/admin-status';
-import { dayLabels, formatWhen, isStaging, mechanism, runLine } from '../../lib/timetable';
+import { dayLabels, formatWhen, mechanism, runLine } from '../../lib/timetable';
 import { Nothing } from '../data-health/parts';
-
-const OUTCOME: Record<ContactOutcome, { label: string; tone: string }> = {
-  contacted: {
-    label: 'contacted',
-    tone: 'border-emerald-600/40 text-emerald-700 dark:text-emerald-300'
-  },
-  not_contacted: { label: 'no request sent', tone: 'text-muted-foreground' },
-  skipped: {
-    label: 'skipped',
-    tone: 'border-amber-500/40 text-amber-700 dark:text-amber-300'
-  },
-  unknown: {
-    label: 'contact not recorded',
-    tone: 'text-muted-foreground border-dashed'
-  }
-};
 
 const plural = (n: number, word: string) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
 
@@ -155,6 +133,24 @@ function LastContact({ row }: { row: SourceTimetable }) {
   );
 }
 
+function Limit({ row }: { row: SourceTimetable }) {
+  if (!row.limit) return null; // a server started before limits were reported
+  return (
+    <div className='text-xs tabular-nums'>
+      <span className='block'>{row.askedDay.toLocaleString()} asked in 24 hours</span>
+      <span className='text-muted-foreground block'>Most: {row.limit}</span>
+      <span className='text-muted-foreground block'>
+        At a release: every {row.releaseEveryMinutes} min
+      </span>
+      {row.restingUntil ? (
+        <span className='block text-amber-700 dark:text-amber-300'>
+          Resting until {formatWhen(row.restingUntil)}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 export function Suppliers({ timetable: t }: { timetable: RefreshTimetable }) {
   const days = dayLabels(t.today);
   const most = Math.max(1, ...t.sources.flatMap((s) => s.nextDays));
@@ -180,6 +176,7 @@ export function Suppliers({ timetable: t }: { timetable: RefreshTimetable }) {
                 </TableHead>
               ))}
               <TableHead>Last contacted</TableHead>
+              <TableHead>Limit</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -214,47 +211,15 @@ export function Suppliers({ timetable: t }: { timetable: RefreshTimetable }) {
                 <TableCell className='tabular-nums'>
                   <LastContact row={row} />
                 </TableCell>
+                <TableCell>
+                  <Limit row={row} />
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </CardContent>
     </Card>
-  );
-}
-
-function SourceChip({ step }: { step: RunSource }) {
-  const { label, tone } = OUTCOME[step.outcome];
-  const sent = step.requests ? `, ${plural(step.requests, 'request')}` : '';
-  return (
-    <Badge variant='outline' className={cn('font-normal', tone)} title={step.detail}>
-      <span className='font-medium uppercase'>{step.source.replace('_', ' ')}</span> {label}
-      {sent}
-    </Badge>
-  );
-}
-
-function RunRow({ run, suppliers }: { run: RunContacts; suppliers: number }) {
-  const bad = run.status === 'failed' || run.status === 'interrupted';
-  const steps = run.sources.toSorted((a, b) => Number(isStaging(a)) - Number(isStaging(b)));
-  return (
-    <li className='grid gap-2 py-3 sm:grid-cols-[9rem_1fr]'>
-      <div className='text-sm'>
-        <div className='font-medium tabular-nums'>{formatWhen(run.startedAt)}</div>
-        <div className='text-muted-foreground text-xs break-all'>{run.requestedBy}</div>
-      </div>
-      <div className='min-w-0 space-y-1.5'>
-        <p className='text-muted-foreground text-xs'>
-          {bad ? <span className='text-destructive'>Run {run.status}. </span> : null}
-          {runLine(run, suppliers).replace(/^c/, 'C')}.
-        </p>
-        <div className='flex flex-wrap gap-1.5'>
-          {steps.map((s, i) => (
-            <SourceChip key={`${s.source}-${i}`} step={s} />
-          ))}
-        </div>
-      </div>
-    </li>
   );
 }
 
@@ -287,36 +252,6 @@ export function HowItWorks({ timetable }: { timetable: RefreshTimetable }) {
             </div>
           ))}
         </dl>
-      </CardContent>
-    </Card>
-  );
-}
-
-export function PastRuns({ timetable }: { timetable: RefreshTimetable }) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>What the last runs did</CardTitle>
-        <CardDescription>
-          A look that finds nothing due starts no run, so it is not listed.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        {timetable.runs.length === 0 ? (
-          <Nothing>No refresh has been run yet.</Nothing>
-        ) : (
-          <ul className='divide-y'>
-            {timetable.runs.map((run) => (
-              <RunRow key={run.id} run={run} suppliers={timetable.sources.length} />
-            ))}
-          </ul>
-        )}
-        <p className='text-muted-foreground mt-3 text-xs'>
-          Last contact covers refresh runs
-          {timetable.runsReadSince ? ` since ${formatWhen(timetable.runsReadSince)}` : ''}, not
-          loads made by hand or the daily check. &ldquo;Contact not recorded&rdquo; marks a run from
-          before QuFin counted its requests.
-        </p>
       </CardContent>
     </Card>
   );

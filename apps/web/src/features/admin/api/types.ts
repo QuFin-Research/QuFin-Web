@@ -143,6 +143,56 @@ export type JobRun = {
   error: string | null;
 };
 
+export type RunCounts = {
+  /** null: not recorded for this run. */
+  requests: number | null;
+  different: number | null;
+  failedRequests: number | null;
+  /** Requests whose same ask had already failed in the run. */
+  retries: number | null;
+};
+
+export type RunSummary = RunCounts & {
+  data: 'live';
+  id: string;
+  trigger: 'scheduler' | 'button';
+  requestedBy: string;
+  status: JobStatus;
+  startedAt: string;
+  finishedAt: string | null;
+  seconds: number | null;
+  suppliers: string[];
+  series: number;
+  steps: number;
+  failedSteps: number;
+};
+
+export type RunSupplier = RunCounts & {
+  source: string;
+  series: number;
+  status: string;
+  detail: string;
+  p50Ms: number | null;
+  p95Ms: number | null;
+};
+
+export type RunAsk = {
+  at: string;
+  source: string;
+  what: string;
+  /** 0: no answer. */
+  status: number;
+  ms: number | null;
+  attempt: number;
+};
+
+export type RunDetail = {
+  run: RunSummary;
+  suppliers: RunSupplier[];
+  asks: RunAsk[];
+  asksLeftOut: number;
+};
+
 export type ScorecardState = 'updated' | 'partial' | 'stale';
 
 export type ScorecardStatus = {
@@ -186,9 +236,13 @@ export type RefreshPolicy = {
 };
 
 export type SourceTimetable = {
+  limit: string;
+  askedDay: number;
+  releaseEveryMinutes: number;
+  restingUntil: string | null;
   source: string;
   series: number;
-  state: 'ready' | 'blocked' | 'no_key' | 'no_command';
+  state: 'ready' | 'paused' | 'blocked' | 'no_key' | 'no_command';
   stateReason: string;
   nextAskAt: string | null;
   /** False: only the (UTC) day is known. */
@@ -271,8 +325,11 @@ export type ScheduledCheck = {
   releasePeriod: string | null;
   /** The publisher's own hour, where it is recorded. */
   releaseAt: string | null;
-  /** Otherwise the day it is expected. */
+  /** The day, the publisher's own or an estimate. */
   releaseDate: string | null;
+  /** No publisher gave the day: it comes from the usual lag. */
+  releaseEstimated: boolean;
+  releaseNote: string | null;
   lastAskedAt: string | null;
   lastLoadedAt: string | null;
 };
