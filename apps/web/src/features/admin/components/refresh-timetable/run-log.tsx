@@ -61,6 +61,97 @@ function Choice<T extends string>({
   );
 }
 
+const figure = (v: number | null) =>
+  v === null ? '–' : v.toLocaleString('en', { maximumFractionDigits: 4 });
+
+/** What the run asked each supplier for, and what it changed in the database. */
+function Results({ detail }: { detail: RunDetail }) {
+  if (detail.series.length === 0) {
+    return (
+      <p className='text-muted-foreground text-sm'>
+        Which series this run asked for was not recorded.
+      </p>
+    );
+  }
+  const counted = detail.run.figures !== null;
+  return (
+    <div className='space-y-3'>
+      <div>
+        <p className='text-sm font-medium'>What changed in the database</p>
+        {detail.figures.length === 0 ? (
+          <p className='text-muted-foreground text-sm'>
+            {counted
+              ? 'Nothing: the suppliers returned no new or revised figure.'
+              : 'Not counted for this run.'}
+          </p>
+        ) : (
+          <div className='max-h-80 overflow-y-auto'>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Supplier</TableHead>
+                  <TableHead>Series</TableHead>
+                  <TableHead>Period</TableHead>
+                  <TableHead className='text-right'>Before</TableHead>
+                  <TableHead className='text-right'>Now</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {detail.figures.map((f, i) => (
+                  <TableRow key={i}>
+                    <TableCell>{f.source}</TableCell>
+                    <TableCell>{f.seriesId}</TableCell>
+                    <TableCell>{f.period}</TableCell>
+                    <TableCell className='text-right tabular-nums'>
+                      {f.before === null ? 'new' : figure(f.before)}
+                    </TableCell>
+                    <TableCell className='text-right tabular-nums'>{figure(f.value)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+        {detail.figuresLeftOut > 0 ? (
+          <p className='text-muted-foreground text-xs'>{detail.figuresLeftOut} more not shown.</p>
+        ) : null}
+      </div>
+      <div>
+        <p className='text-sm font-medium'>Asked for ({detail.series.length} series)</p>
+        <div className='max-h-80 overflow-y-auto'>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Supplier</TableHead>
+                <TableHead>Series</TableHead>
+                <TableHead>Latest period held</TableHead>
+                <TableHead className='text-right'>Value</TableHead>
+                <TableHead className='text-right'>Changed</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {detail.series.map((s) => (
+                <TableRow key={s.seriesId}>
+                  <TableCell>{s.source}</TableCell>
+                  <TableCell className='whitespace-normal'>
+                    {s.title}
+                    <span className='text-muted-foreground block text-xs'>{s.seriesId}</span>
+                  </TableCell>
+                  <TableCell>{s.latestPeriod ?? '–'}</TableCell>
+                  <TableCell className='text-right tabular-nums'>{figure(s.latestValue)}</TableCell>
+                  <TableCell className='text-right tabular-nums'>
+                    {counted ? s.figures || 'no' : '–'}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Detail({ detail }: { detail: RunDetail }) {
   return (
     <div className='space-y-3 py-2'>
@@ -95,6 +186,7 @@ function Detail({ detail }: { detail: RunDetail }) {
           ))}
         </TableBody>
       </Table>
+      <Results detail={detail} />
       {detail.asks.length > 0 ? (
         <div>
           <p className='text-sm font-medium'>Failed or asked more than once</p>
@@ -141,6 +233,9 @@ function Row({ run, open, onToggle }: { run: RunSummary; open: boolean; onToggle
         </button>
       </TableCell>
       <TableCell>{run.trigger === 'button' ? run.requestedBy : 'scheduler'}</TableCell>
+      <TableCell className='max-w-64 whitespace-normal'>
+        {run.suppliers.join(', ') || '–'}
+      </TableCell>
       <TableCell className='text-right tabular-nums'>{formatTook(run.seconds)}</TableCell>
       <TableCell className={cn(bad(run.status) && 'text-destructive')}>
         {run.status}
@@ -148,6 +243,7 @@ function Row({ run, open, onToggle }: { run: RunSummary; open: boolean; onToggle
       </TableCell>
       <TableCell className='text-right tabular-nums'>{count(run.requests)}</TableCell>
       <TableCell className='text-right tabular-nums'>{run.series}</TableCell>
+      <TableCell className='text-right tabular-nums'>{count(run.figures)}</TableCell>
       <TableCell className='text-right tabular-nums'>{count(run.failedRequests)}</TableCell>
       <TableCell className='text-right tabular-nums'>{count(run.retries)}</TableCell>
     </TableRow>
@@ -214,10 +310,12 @@ export function RunLog() {
               <TableRow>
                 <TableHead>Started</TableHead>
                 <TableHead>Trigger</TableHead>
+                <TableHead>Supplier</TableHead>
                 <TableHead className='text-right'>Took</TableHead>
                 <TableHead>Outcome</TableHead>
                 <TableHead className='text-right'>Requests</TableHead>
                 <TableHead className='text-right'>Series</TableHead>
+                <TableHead className='text-right'>New or revised</TableHead>
                 <TableHead className='text-right'>Failed</TableHead>
                 <TableHead className='text-right'>Tried again</TableHead>
               </TableRow>
@@ -232,7 +330,7 @@ export function RunLog() {
                   />
                   {open === run.id ? (
                     <TableRow>
-                      <TableCell colSpan={8} className='bg-muted/40'>
+                      <TableCell colSpan={10} className='bg-muted/40'>
                         <OpenRun id={run.id} />
                       </TableCell>
                     </TableRow>

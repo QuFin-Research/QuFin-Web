@@ -29,6 +29,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
+from app.connectors.throttle import RUN_ENV
 from app.data.aliases import ALIAS_BY_ID, ALIASES, Alias
 from app.data.placeholder_zeros import PLACEHOLDER_ZEROS, is_placeholder, without_placeholders
 from app.data.publishers import canonical_publisher
@@ -138,8 +139,15 @@ class ArrivalRow(Base):
     value: Mapped[float | None] = mapped_column(Float, nullable=True)
     source: Mapped[str] = mapped_column(String(32))
     first_observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # the refresh run that brought it; None when a command run by hand did
+    run: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    # what the period held until then; None for a period that is new
+    before: Mapped[float | None] = mapped_column(Float, nullable=True)
 
-    __table_args__ = (Index("ix_arrivals_series", "series_id", "period"),)
+    __table_args__ = (
+        Index("ix_arrivals_series", "series_id", "period"),
+        Index("ix_arrivals_run", "run"),
+    )
 
 
 @dataclass(frozen=True)
@@ -374,7 +382,7 @@ class MacroStore:
         observations = list(observations)
         if current:
             new = [(p, v) for p, v in observations if p not in current or current[p].value != v]
-            self._note(meta, new, today)
+            self._note(meta, new, today, {p: current[p].value for p, _ in new if p in current})
         written = 0
         for period, value in observations:
             row = current.get(period)
@@ -470,7 +478,11 @@ class MacroStore:
         return {r.period: r for r in rows}
 
     def _note(
-        self, meta: SeriesMeta, seen: Sequence[tuple[date, float | None]], day: date | None
+        self,
+        meta: SeriesMeta,
+        seen: Sequence[tuple[date, float | None]],
+        day: date | None,
+        held: dict[date, float | None] | None = None,
     ) -> None:
         from app.stores.taxonomy import land  # the calendar's store imports this one
 
@@ -479,7 +491,13 @@ class MacroStore:
             land(self.session, meta.id, period, value, day or now.date())
         self.session.add_all(
             ArrivalRow(
-                series_id=meta.id, period=p, value=v, source=meta.source, first_observed_at=now
+                series_id=meta.id,
+                period=p,
+                value=v,
+                source=meta.source,
+                first_observed_at=now,
+                run=os.environ.get(RUN_ENV) or None,
+                before=(held or {}).get(p),
             )
             for p, v in seen
         )

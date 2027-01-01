@@ -6,7 +6,7 @@ only. A request "tried again" is one whose same ask had already failed in that r
 """
 
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Sequence
 from datetime import datetime, timedelta
 from typing import Literal
@@ -16,13 +16,17 @@ from sqlalchemy.orm import Session
 from app.connectors.throttle import Logged, Throttle
 from app.schemas.admin import (
     JobRun,
+    JobStep,
     OpsAlert,
     RunAsk,
     RunCounts,
     RunDetail,
+    RunFigure,
+    RunSeries,
     RunSummary,
     RunSupplier,
 )
+from app.stores import arrivals
 from app.stores.held_loads import HeartbeatRow, beat
 from app.stores.jobs import FAILED, INTERRUPTED, JobStore
 
@@ -34,6 +38,7 @@ MIN_REQUESTS = 10  # below this a single retry is over the share
 LOOKBACK = timedelta(hours=24)
 RECENT = 500  # runs read for the alarms and the list
 ASKS_SHOWN = 500
+FIGURES_SHOWN = 500
 ALARMS = "run-alarms"  # the heartbeat that keeps what has already been notified
 CHECK = "release check"
 
@@ -67,6 +72,15 @@ def _counts(rows: Sequence[Logged]) -> RunCounts:
     )
 
 
+def _figures(steps: Sequence[JobStep]) -> int | None:
+    """Each step counts all its supplier's figures in the run so far, so the largest is the sum."""
+    per: dict[str, int] = {}
+    for s in steps:
+        if s.figures is not None:
+            per[s.source] = max(s.figures, per.get(s.source, 0))
+    return sum(per.values()) if per else None
+
+
 def _summary(run: JobRun, rows: Sequence[Logged]) -> RunSummary:
     steps = [s for s in run.steps if s.source != CHECK]
     end = run.finished_at
@@ -85,6 +99,7 @@ def _summary(run: JobRun, rows: Sequence[Logged]) -> RunSummary:
         seconds=(end - run.started_at).total_seconds() if end else None,
         suppliers=sorted({s.source for s in steps}),
         series=sum(s.series for s in steps),
+        figures=_figures(steps),
         failed_steps=sum(s.status in ("failed", "degraded") for s in run.steps),
         steps=len(run.steps),
         **counts.model_dump(),
@@ -112,7 +127,7 @@ def _percentile(values: Sequence[float], share: float) -> int | None:
     return round(1000 * ordered[min(len(ordered) - 1, int(share * len(ordered)))])
 
 
-def detail(run: JobRun, supplier: str | None = None) -> RunDetail:
+def detail(session: Session, run: JobRun, supplier: str | None = None) -> RunDetail:
     """One run by supplier. The requests listed are all of `supplier`'s, or without one those
     that failed or were asked more than once."""
     rows = Throttle().log(run.started_at.timestamp(), run=run.id)
@@ -156,7 +171,30 @@ def detail(run: JobRun, supplier: str | None = None) -> RunDetail:
             else not _good(r.status) or (r.source, r.what) in repeated
         )
     ]
+    source_of = {i: s.source for s in run.steps if s.source != CHECK for i in s.series_ids}
+    brought = arrivals.of_run(session, run.id)
+    count = Counter(a.series_id for a in brought)
+    series = [
+        RunSeries(
+            source=source_of[series_id],
+            series_id=series_id,
+            title=title,
+            latest_period=period,
+            latest_value=value,
+            figures=count[series_id],
+        )
+        for series_id, title, period, value in arrivals.held_now(session, source_of)
+    ]
+    figures = [
+        RunFigure(
+            source=a.source, series_id=a.series_id, period=a.period, before=a.before, value=a.value
+        )
+        for a in brought
+    ]
     return RunDetail(
+        series=sorted(series, key=lambda s: (-s.figures, s.source, s.series_id)),
+        figures=figures[:FIGURES_SHOWN],
+        figures_left_out=max(0, len(figures) - FIGURES_SHOWN),
         run=_summary(run, rows),
         suppliers=suppliers,
         asks=sorted(asks, key=lambda a: (a.source, a.what, a.at))[:ASKS_SHOWN],

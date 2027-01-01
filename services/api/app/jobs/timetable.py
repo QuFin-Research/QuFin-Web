@@ -92,6 +92,53 @@ def _outcome(step: JobStep) -> RunSource:
     )
 
 
+def _status(statuses: set[str]) -> str:
+    return next(s for s in ("running", "failed", "interrupted", "succeeded") if s in statuses)
+
+
+def _joined(sources: list[RunSource]) -> RunSource:
+    """One supplier asked by two lanes of a round."""
+    outcomes = {s.outcome for s in sources}
+    sent = [s.requests for s in sources if s.requests is not None]
+    return RunSource(
+        source=sources[0].source,
+        outcome=next(
+            o for o in ("contacted", "unknown", "not_contacted", "skipped") if o in outcomes
+        ),
+        series=sum(s.series for s in sources),
+        requests=sum(sent) if sent else None,
+        detail="; ".join(dict.fromkeys(s.detail for s in sources if s.detail)),
+    )
+
+
+def _rounds(runs: list[JobRun]) -> list[RunContacts]:
+    """The scheduler records each supplier it asks as a run of its own (app/jobs/lanes.py). Those
+    it started together are one round, which is what a reader means by the last run."""
+    rounds: dict[tuple[str, datetime], list[JobRun]] = defaultdict(list)
+    for run in runs:
+        together = "scheduler" if run.requested_by == "scheduler" else run.id
+        rounds[(together, run.started_at)].append(run)
+    out = []
+    for group in rounds.values():
+        sources: dict[str, list[RunSource]] = defaultdict(list)
+        for run in group:
+            for step in run.steps:
+                if step.source != RELEASE_CHECK:
+                    sources[step.source].append(_outcome(step))
+        ends = [run.finished_at for run in group]
+        out.append(
+            RunContacts(
+                id=group[0].id,
+                started_at=group[0].started_at,
+                finished_at=None if None in ends else max(e for e in ends if e),
+                requested_by=group[0].requested_by,
+                status=_status({run.status for run in group}),  # type: ignore[arg-type]
+                sources=[_joined(found) for found in sources.values()],
+            )
+        )
+    return out
+
+
 def _loaded_some(detail: str) -> bool:
     """`3 of 3 series loaded` or `staged: 27 of 60 candidates loaded`."""
     first = detail.removeprefix("staged: ").split(" ", 1)[0]
@@ -229,17 +276,7 @@ def build(session: Session, settings: Settings, today: date, now: datetime) -> R
             ),
             not_loaded=dict(Counter(s.meta.source for s in waiting).most_common()),
         ),
-        runs=[
-            RunContacts(
-                id=run.id,
-                started_at=run.started_at,
-                finished_at=run.finished_at,
-                requested_by=run.requested_by,
-                status=run.status,
-                sources=[_outcome(s) for s in run.steps if s.source != RELEASE_CHECK],
-            )
-            for run in runs[:RUNS_SHOWN]
-        ],
+        runs=_rounds(runs)[:RUNS_SHOWN],
         runs_read_since=runs[-1].started_at if runs else None,
     )
 

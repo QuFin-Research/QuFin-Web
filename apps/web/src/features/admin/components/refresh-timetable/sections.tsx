@@ -245,7 +245,10 @@ export function HowItWorks({ timetable }: { timetable: RefreshTimetable }) {
       </CardHeader>
       <CardContent>
         <dl className='grid gap-x-8 gap-y-4 sm:grid-cols-2 xl:grid-cols-3'>
-          {mechanism(timetable.policy).map((m) => (
+          {mechanism(
+            timetable.policy,
+            timetable.sources.map((s) => s.releaseEveryMinutes)
+          ).map((m) => (
             <div key={m.title}>
               <dt className='text-sm font-medium'>{m.title}</dt>
               <dd className='text-muted-foreground mt-0.5 text-sm'>{m.text}</dd>

@@ -146,7 +146,7 @@ def get_run(
     run = JobStore(session).get(run_id)
     if run is None:
         raise HTTPException(status_code=404, detail="Unknown run")
-    return run_log.detail(run, supplier)
+    return run_log.detail(session, run, supplier)
 
 
 @router.get("/jobs", response_model=list[JobRun])
