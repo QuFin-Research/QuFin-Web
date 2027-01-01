@@ -8,7 +8,7 @@ from datetime import UTC, date, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.connectors.fred import FredClient, FredError
+from app.connectors.fred import FredClient, FredError, FredSeries
 from app.data.h41_history import RELEASES
 from app.data.macro_catalog import BY_ID, DEFAULT_OBSERVATION_START, CatalogSeries, start_for
 from app.data.source_baseline import PREDECESSORS
@@ -49,6 +49,9 @@ def ingest_series(
     observation_start: date = DEFAULT_OBSERVATION_START,
 ) -> int:
     info = client.series(entry.id)
+    kept = _kept(store, entry, info, observation_start)
+    if kept is not None:
+        return kept
     source_name, release_name, asked_on = release_details(client, store.session, entry)
     vintages = client.vintages(entry.id, start_for(entry.id, observation_start))
     if entry.market:
@@ -73,6 +76,24 @@ def ingest_series(
         delay_notice=info.delay_notice,
     )
     return store.replace_series(meta, vintages)
+
+
+def _kept(
+    store: MacroStore, entry: CatalogSeries, info: FredSeries, observation_start: date
+) -> int | None:
+    """The stored rows when the history need not be asked for: FRED stamps it as it was at the
+    last read. Read whole again after a week, with the release details, so that a correction
+    QuFin makes to what it stores reaches every series."""
+    row = store.session.get(MacroSeriesRow, entry.id)
+    asked = row.release_checked if row else None
+    if observation_start != DEFAULT_OBSERVATION_START or row is None or asked is None:
+        return None
+    if datetime.now(UTC).date() - asked >= RELEASE_DETAILS_KEPT:
+        return None
+    # FRED can put a delay notice on a series without stamping its history as updated.
+    if (row.source, row.lifecycle, row.delay_notice) != (entry.source, "live", info.delay_notice):
+        return None
+    return store.keep_if_unchanged(entry.id, info.last_updated)
 
 
 def keep_withdrawn(series_id: str, vintages: Sequence[Vintage]) -> list[Vintage]:

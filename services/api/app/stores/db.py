@@ -3,17 +3,21 @@
 The schema is owned by the Alembic migrations in `migrations/`; see app/stores/migrate.py.
 """
 
+import logging
+import time
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from functools import lru_cache
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.core.config import get_settings
+
+log = logging.getLogger(__name__)
 
 
 class Base(DeclarativeBase):
@@ -42,13 +46,37 @@ def as_utc(value: datetime) -> datetime:
     return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 
+SLOW_WRITE_SECONDS = 5.0  # a write held this long makes the jobs beside it wait, or give up
+
+
+def _log_long_writes(engine: Engine) -> None:
+    """Say which statement began any write that kept SQLite's one write lock too long."""
+
+    @event.listens_for(engine, "before_cursor_execute")
+    def started(conn, _cursor, statement, *_args) -> None:
+        if statement.lstrip()[:6].upper() in ("INSERT", "UPDATE", "DELETE"):
+            conn.info.setdefault("writing", (time.monotonic(), statement[:80]))
+
+    @event.listens_for(engine, "commit")
+    def ended(conn) -> None:
+        began = conn.info.pop("writing", None)
+        if began and (held := time.monotonic() - began[0]) >= SLOW_WRITE_SECONDS:
+            log.warning("A write held the database for %.1f s: %s", held, began[1])
+
+    @event.listens_for(engine, "rollback")
+    def dropped(conn) -> None:
+        conn.info.pop("writing", None)
+
+
 def make_engine(url: str) -> Engine:
     if url.startswith("sqlite"):
         # Wait for another job's write (the default, 5 seconds, ended the refresh watcher).
         kwargs: dict = {"connect_args": {"check_same_thread": False, "timeout": 60}}
         if url in ("sqlite://", "sqlite:///:memory:"):
             kwargs["poolclass"] = StaticPool  # one shared in-memory database
-        return create_engine(url, **kwargs)
+        engine = create_engine(url, **kwargs)
+        _log_long_writes(engine)
+        return engine
     return create_engine(url, pool_pre_ping=True)
 
 
