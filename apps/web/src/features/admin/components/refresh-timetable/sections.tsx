@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import type { RefreshTimetable, SourceTimetable } from '../../api/types';
 import { formatAgo } from '../../lib/admin-status';
 import { dayLabels, mechanism, runLine } from '../../lib/timetable';
+import { PageAlert } from '@/components/layout/page-alerts';
 import { useTimezoneMode } from '@/hooks/use-timezone-mode';
 import { useWhen } from '../../lib/use-when';
 import { Nothing } from '../data-health/parts';
@@ -233,15 +234,10 @@ export function Suppliers({ timetable: t }: { timetable: RefreshTimetable }) {
 
 export function RestartNote() {
   return (
-    <p className='rounded-xl border border-amber-500/50 p-4 text-sm'>
-      <span className='font-medium'>The scheduler needs a restart.</span>{' '}
-      <span className='text-muted-foreground'>
-        It started before the last change to the series list or the timetable, so it still follows
-        the old one, and the times below are not exact. Stop the Windows task &ldquo;QuFin data
-        refresh&rdquo;, end any &ldquo;refresh --watch&rdquo; program still running, then start the
-        task again.
-      </span>
-    </p>
+    <PageAlert
+      title='The scheduler needs a restart'
+      detail='It still follows the old series list or timetable, so the times on this page are not exact. Stop the Windows task "QuFin data refresh", end any "refresh --watch" program, then start the task again.'
+    />
   );
 }
 
