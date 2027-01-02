@@ -108,7 +108,18 @@ def test_a_eurostat_day_long_past_is_not_a_late_countrys_next_release():
     [
         (False, "BLS release schedule, 08:30", "fred", "Monthly", "confirmed"),
         (False, None, "singstat", "Monthly", "confirmed"),  # a day and no hour
-        (True, ESTIMATED, "oecd", "Monthly", "confirmed"),
+        # A figure that is out keeps the mark when no publisher gave its day.
+        (True, ESTIMATED, "oecd", "Monthly", "estimated"),
+        (True, None, "eurostat", "Monthly", "estimated"),
+        (
+            True,
+            "Eurostat release schedule, 11:00; date derived from the usual lag",
+            "eurostat",
+            "Monthly",
+            "estimated",
+        ),
+        (True, None, "fred", "Monthly", "confirmed"),  # ALFRED records the day
+        (True, "European Central Bank release schedule, 10:00", "ecb", "Monthly", "confirmed"),
         (False, ESTIMATED, "abs", "Monthly", "estimated"),
         (False, ESTIMATED, "worldbank", "Annual", "not_scheduled"),
         (False, ESTIMATED, "oecd", "Monthly", "unavailable"),

@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
 from app.core.config import Settings, get_settings
@@ -62,6 +63,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ):
             return JSONResponse({"detail": "Origin not allowed"}, status_code=403)
         return await call_next(request)
+
+    # The series list is 5 MB of JSON and shrinks to a tenth; the live feed is left as it is.
+    app.add_middleware(GZipMiddleware, minimum_size=10_000)
 
     # Added after the origin check, so it wraps it and the 403s carry CORS headers too.
     app.add_middleware(

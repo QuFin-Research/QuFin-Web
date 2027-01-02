@@ -20,6 +20,7 @@ from app.data.schedule_status import schedule_status
 from app.jobs import refresh
 from app.jobs.ingest_staged import staged_candidates, staging_due
 from app.jobs.ops_alerts import WATCH_SILENT
+from app.jobs.publisher_news import publisher_news
 from app.schemas.admin import (
     AskTier,
     JobRun,
@@ -290,6 +291,8 @@ def checks(session: Session, settings: Settings, today: date, now: datetime) -> 
         refresh.expected_releases(session, now),
     )
 
+    shown: list = []  # each served series with its next release, for the publishers' notices
+
     def row(
         s: SeriesSummary, why: str, at: datetime | None, serves: str | None = None
     ) -> ScheduledCheck:
@@ -301,6 +304,8 @@ def checks(session: Session, settings: Settings, today: date, now: datetime) -> 
         note = None
         if event:
             _, note = schedule_status(False, event.time_source, s.meta.source, s.meta.frequency)
+            if serves is None:
+                shown.append((event, s.meta))
         return ScheduledCheck(
             series_id=s.meta.id,
             title=s.meta.title,
@@ -366,6 +371,14 @@ def checks(session: Session, settings: Settings, today: date, now: datetime) -> 
                 at, why = beside, "release"
         found.append(row(s, why, at, serves))
 
+    # The same words the calendar puts beside the release.
+    news = publisher_news(session, today, shown)
+    found = [
+        c.model_copy(update={"release_note": news[key]})
+        if (key := c.serves or c.series_id) in news
+        else c
+        for c in found
+    ]
     last = datetime.max.replace(tzinfo=UTC)
     found.sort(key=lambda c: (c.next_check_at or last, c.source, c.series_id))
     return RefreshChecks(generated_at=now, checks=found)

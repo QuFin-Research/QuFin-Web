@@ -166,4 +166,15 @@ DEFECTS: tuple[Defect, ...] = (
         "test:tests/test_lanes.py",
         "resolved",
     ),
+    Defect(
+        "D-2027-01-01-01",
+        date(2027, 1, 1),
+        "The calendar showed days QuFin had worked out as confirmed, some with an exact hour, "
+        "and marked no release that was past its day",
+        "released figures of suppliers that keep no record of the release day",
+        "Every released row was called confirmed whatever its day came from, and the page knew "
+        "only out or to come.",
+        "test:tests/test_release_clocks.py",
+        "resolved",
+    ),
 )

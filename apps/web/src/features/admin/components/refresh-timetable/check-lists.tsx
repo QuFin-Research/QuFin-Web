@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table';
+import { isLate } from '@/features/calendar/lib/calendar';
 import { cn } from '@/lib/utils';
 import type { CheckReason, ScheduledCheck } from '../../api/types';
 import { formatAgo } from '../../lib/admin-status';
@@ -46,25 +47,30 @@ const TONE: Record<CheckReason, string> = {
 
 const supplier = (source: string) => source.replace('_', ' ').toUpperCase();
 
-/** The publisher's minute or day; a day no publisher gave is marked as our estimate. */
+/** The publisher’s minute or day as the calendar shows it; a day no publisher gave is marked as
+ * our estimate, and a notice stands beside the day, not in its place. */
 function Release({ check }: { check: ScheduledCheck }) {
   const { releaseAt, releaseDate, releaseEstimated, releasePeriod } = check;
-  const past = check.why === 'retry' || check.why === 'overdue';
-  if (check.releaseNote) return <span className='text-muted-foreground'>{check.releaseNote}</span>;
+  const [now] = useState(() => new Date());
   if (!releaseAt && !releaseDate)
-    return <span className='text-muted-foreground'>No date known</span>;
+    return <span className='text-muted-foreground'>{check.releaseNote ?? 'No date known'}</span>;
+  // The calendar’s own test, so a release is late on both pages or on neither.
+  const late = isLate(
+    { status: 'scheduled', scheduleStatus: 'confirmed', releaseAt, localDate: releaseDate ?? '' },
+    now
+  );
   return (
     <>
       {releaseAt ? formatWhen(releaseAt) : formatWhen(`${releaseDate}T00:00:00Z`, false)}
       <span className='text-muted-foreground block text-xs'>
+        {late ? 'late, ' : ''}
         {releaseEstimated
           ? 'our estimate, date not published'
-          : past
-            ? 'was due'
-            : releaseAt
-              ? 'publisher’s hour'
-              : 'expected day'}
+          : releaseAt
+            ? 'publisher’s hour'
+            : 'publisher’s day'}
         {releasePeriod ? `, ${periodLabel(releasePeriod, check.frequency)} data` : ''}
+        {check.releaseNote ? <span className='block'>{check.releaseNote}</span> : null}
       </span>
     </>
   );

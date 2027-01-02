@@ -14,6 +14,7 @@ Consensus and surprise are never produced here: they stay empty until a licensed
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, timedelta
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -28,6 +29,7 @@ from app.data.official_dates import (
 from app.data.release_times import ESTIMATED, release_day, release_time
 from app.domain.freshness import assess, frequency_code
 from app.domain.surprise import surprise, surprise_score
+from app.stores.db import as_utc
 from app.stores.macro import MacroObservationRow, MacroSeriesRow, MacroStore
 from app.stores.release_dates import ReleaseDateStore
 from app.stores.taxonomy import EconomicEventRow
@@ -75,6 +77,16 @@ def _upsert(
             setattr(row, name, value)
     session.add(row)
     return row
+
+
+def _drop_stale_hour(row: EconomicEventRow) -> None:
+    """A schedule can have given a released period another day than the one it came out on. The
+    calendar files a release by its hour, so an hour of another day, and who gave it, go."""
+    if row.release_at is None:
+        return
+    zone = ZoneInfo(row.time_zone or "UTC")
+    if as_utc(row.release_at).astimezone(zone).date() != row.release_date:
+        row.release_at = row.release_time_utc = row.time_zone = row.time_source = None
 
 
 def published_after(dates: list[date] | None, after: date) -> date | None:
@@ -161,6 +173,7 @@ def _build(session: Session, today: date) -> CalendarResult:
                 previous_value=previous,
                 actual_value=first.value,
             )
+            _drop_stale_hour(row)
             history = [
                 s
                 for e in with_consensus[series.id]

@@ -92,6 +92,7 @@ def calendar_window(
         select(EconomicEventRow, MacroSeriesRow)
         .join(MacroSeriesRow, MacroSeriesRow.id == EconomicEventRow.series_id)
         .where(EconomicEventRow.release_date >= first, EconomicEventRow.release_date <= last)
+        .where(MacroSeriesRow.lifecycle == "live")  # a retired or trial series is not served
         .order_by(EconomicEventRow.release_date, EconomicEventRow.series_id)
         .limit(limit)
     )

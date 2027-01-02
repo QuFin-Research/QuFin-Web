@@ -12,6 +12,7 @@ import type { CalendarRelease, CalendarWindow, LiveFigure } from '../api/types';
 import {
   delayText,
   hasDay,
+  isLate,
   localDay,
   periods,
   releaseTime,
@@ -57,7 +58,18 @@ function useWindow(): CalendarWindow | null {
   }, [seen]);
 }
 
-function Release({ release }: { release: CalendarRelease }) {
+/** The time now, kept to the minute, so a release turns late while the page is open. */
+function useNow() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+  return now;
+}
+
+function Release({ release, now }: { release: CalendarRelease; now: Date }) {
+  const late = isLate(release, now);
   const name = release.releaseName ?? release.publisher ?? release.events[0].title;
   const where =
     release.countries.length > 3 ? `${release.countries.length} countries` : release.countries;
@@ -75,8 +87,10 @@ function Release({ release }: { release: CalendarRelease }) {
             <span className='text-muted-foreground block text-xs'>{release.scheduleNote}</span>
           )}
         </span>
-        <Badge variant={release.status === 'released' ? 'default' : 'outline'}>
-          {release.status === 'released' ? 'Out' : `${release.indicators} to come`}
+        <Badge
+          variant={release.status === 'released' ? 'default' : late ? 'destructive' : 'outline'}
+        >
+          {release.status === 'released' ? 'Out' : late ? 'Late' : `${release.indicators} to come`}
         </Badge>
       </summary>
       <table className='w-full text-sm'>
@@ -116,6 +130,7 @@ export function CalendarView() {
   const [country, setCountry] = useQueryState('country', parseAsString.withDefault(''));
   const enabled = calendarAvailable && window !== null;
   const live = useLiveFigures(enabled);
+  const now = useNow();
   const { data, error } = useQuery({
     ...calendarQueries.releases(window ?? { from: '', to: '', tz: '' }),
     enabled
@@ -159,6 +174,7 @@ export function CalendarView() {
               <Release
                 key={`${release.publisher}-${release.releaseName}-${release.releaseDate}-${release.releaseAt}-${release.estimated}`}
                 release={release}
+                now={now}
               />
             ))}
           </div>
@@ -172,6 +188,7 @@ export function CalendarView() {
               <Release
                 key={`${release.publisher}-${release.releaseName}-${release.releaseDate}-${release.scheduleStatus}`}
                 release={release}
+                now={now}
               />
             ))}
           </div>

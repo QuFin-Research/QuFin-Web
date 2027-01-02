@@ -259,7 +259,10 @@ def expected_releases(session: Session, now: datetime) -> dict[str, EconomicEven
         if last is not None and event.period <= last:
             continue
         ahead = event.release_at and as_utc(event.release_at) > now - RELEASE_WINDOW
-        if not ahead and event.release_date < next_period(event.period, frequency):
+        # A week named by its last day has ended the day after it.
+        weekly = "ending" in frequency.lower()
+        ended = event.period + timedelta(1) if weekly else next_period(event.period, frequency)
+        if not ahead and event.release_date < ended:
             continue
         soonest.setdefault(event.series_id, event)
     return soonest

@@ -7,22 +7,20 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Path, Query
 from sqlalchemy import select
 
-from app.connectors.policy import supplier
-from app.connectors.throttle import Throttle
 from app.core.auth import DbSession
 from app.core.clock import Today
 from app.data.aliases import catalog_id
 from app.data.indicator_concepts import COMPARED_AS, CONCEPTS, SERIES_CONCEPTS
 from app.data.macro_catalog import BY_ID
-from app.data.release_times import ESTIMATED, to_local, valid_zone
-from app.data.schedule_status import schedule_status
+from app.data.release_times import to_local, valid_zone
+from app.data.schedule_status import derived_day, schedule_status
 from app.data.series_variants import variant_notice, variant_of
 from app.data.taxonomy import COUNTRY_BY_ISO2, COUNTRY_BY_ISO3, PILLARS, pillar_for
 from app.domain.comparability import concept_scales
 from app.domain.comparison import BASES, Point, on_basis, points_ago
 from app.domain.units import UnitInfo, classify
-from app.jobs import build_calendar
 from app.jobs.check_data import LAG_WINDOW, macro_status
+from app.jobs.publisher_news import publisher_news
 from app.schemas.disclaimer import series_disclaimers
 from app.schemas.taxonomy import (
     CalendarRelease,
@@ -318,25 +316,11 @@ def get_calendar(
     kept.sort(key=lambda r: (r[0], _moment(r[1]), r[2].id))  # untimed events lead their day
     kept = kept[:MAX_EVENTS]
     seen = arrivals.first_seen(session, (series.id for _, _, series in kept))
-    news = _publisher_news(session, today, [(event, series) for _, event, series in kept])
+    news = publisher_news(session, today, [(event, series) for _, event, series in kept])
     return [
         _event_out(event, series, tz, seen.get((series.id, event.period)), news)
         for _, event, series in kept
     ]
-
-
-def _publisher_news(session, today: date, rows: list) -> dict[str, str]:
-    """By series: a supplier's notice in force over its release, or a day its calendar moved."""
-    notices = Throttle().paused()
-    moved, _ = build_calendar.date_changes(session, today)
-    news: dict[str, str] = {}
-    for event, series in rows:
-        if old := moved.get((series.source, series.release_name, event.release_date)):
-            news[series.id] = f"Moved from {old:%d %b} by the publisher's calendar"
-        noted = notices.get(supplier(series.source))
-        if noted and event.release_date <= datetime.fromtimestamp(noted[0], UTC).date():
-            news[series.id] = f"Publisher notice: {noted[1]}"
-    return news
 
 
 def _moment(event) -> datetime:
@@ -345,7 +329,7 @@ def _moment(event) -> datetime:
 
 def _local_day(event, tz: str) -> date:
     """The event's day on the clock of `tz`; the publisher's date when no hour is recorded."""
-    if event.release_at is None:
+    if event.release_at is None or derived_day(event.time_source):
         return event.release_date
     return to_local(as_utc(event.release_at), tz).date()
 
@@ -358,6 +342,8 @@ def _event_out(
     )
     if event.status != "released":
         note = news.get(event.series_id) or note
+    # An hour stands only on a day that does: nor is a delay measured from one that does not.
+    at = as_utc(event.release_at) if event.release_at and status == "confirmed" else None
     return EconomicEvent(
         schedule_status=status,
         schedule_note=note,
@@ -369,11 +355,11 @@ def _event_out(
         period=event.period,
         frequency=series.frequency,
         release_date=event.release_date,
-        estimated=event.status != "released" and event.time_source == ESTIMATED,
+        estimated=status != "confirmed",
         local_date=_local_day(event, tz),
-        release_time_utc=event.release_time_utc,
-        release_at=as_utc(event.release_at) if event.release_at else None,
-        release_at_local=to_local(as_utc(event.release_at), tz) if event.release_at else None,
+        release_time_utc=event.release_time_utc if at else None,
+        release_at=at,
+        release_at_local=to_local(at, tz) if at else None,
         time_zone=tz,
         publisher_time_zone=event.time_zone,
         time_source=event.time_source,
@@ -384,7 +370,7 @@ def _event_out(
         actual_value=event.actual_value,
         surprise_score=event.surprise_score,
         first_observed_at=seen,
-        delay_seconds=arrivals.delay_seconds(seen, event.release_at),
+        delay_seconds=arrivals.delay_seconds(seen, at),
     )
 
 
