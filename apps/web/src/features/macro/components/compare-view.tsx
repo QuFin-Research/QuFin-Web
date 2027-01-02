@@ -2,9 +2,12 @@
 
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -20,7 +23,7 @@ import { macroQueries } from '../api/queries';
 import { macroAvailable } from '../api/service';
 import type { ComparableConcept, Comparison, ComparisonRow } from '../api/types';
 import { compareScale, moveTone, rankLabel, sparkPath, writeValue } from '../lib/compare';
-import { DisclaimerBadge, DisclaimerBox } from './disclaimers';
+import { SeriesCaution } from './disclaimers';
 
 const TABS: { value: ComparableConcept; label: string; hint: string }[] = [
   {
@@ -89,7 +92,10 @@ function CompareTable({ data }: { data: Comparison }) {
               {rankLabel(i, r.usable)}
             </TableCell>
             <TableCell>
-              <div className='font-medium'>{r.country}</div>
+              <div className='flex items-center gap-1 font-medium'>
+                {r.country}
+                <SeriesCaution compact countryName={r.country} items={r.disclaimers} />
+              </div>
               <div className='text-muted-foreground font-mono text-xs'>{r.iso3}</div>
             </TableCell>
             <TableCell>
@@ -130,7 +136,6 @@ function CompareTable({ data }: { data: Comparison }) {
               >
                 {r.publisher ?? r.sourceName ?? '—'}
               </div>
-              <DisclaimerBadge disclaimers={r.disclaimers} />
               {r.converted && (
                 <Badge
                   variant='outline'
@@ -160,18 +165,31 @@ function Basis({ data }: { data: Comparison }) {
         </CardTitle>
         <CardDescription>{data.explanation}</CardDescription>
       </CardHeader>
-      <CardContent className='text-muted-foreground space-y-1 text-sm'>
-        <p>
-          <span className='text-foreground font-medium'>How the numbers are made comparable: </span>
-          {data.concept === 'consumer_prices'
-            ? 'each office publishes its price index differently, so every country is read as the change on the same month a year earlier; the US index level is converted, the others are published that way.'
-            : 'each country’s rate is the unemployed as a share of its own labour force (International Labour Organization definition, seasonally adjusted), so a large country and a small one can be ranked together.'}
-        </p>
-        <p>
-          {data.notices.join(' ')} Method here: {data.method}. Moves are in percentage points, not
-          percent. Rate of change and unemployment rates are shown as the source defines them;
-          national definitions can still differ at the margin.
-        </p>
+      <CardContent>
+        <Popover>
+          <PopoverTrigger render={<Button variant='outline' size='sm' />}>
+            <Icons.info className='size-4' />
+            Methodology
+          </PopoverTrigger>
+          <PopoverContent
+            align='start'
+            className='text-muted-foreground max-h-96 w-[420px] max-w-[92vw] overflow-y-auto'
+          >
+            <p>
+              <span className='text-foreground font-medium'>
+                How the numbers are made comparable:{' '}
+              </span>
+              {data.concept === 'consumer_prices'
+                ? 'each office publishes its price index differently, so every country is read as the change on the same month a year earlier; the US index level is converted, the others are published that way.'
+                : 'each country’s rate is the unemployed as a share of its own labour force (International Labour Organization definition, seasonally adjusted), so a large country and a small one can be ranked together.'}
+            </p>
+            <p>
+              {data.notices.join(' ')} Method here: {data.method}. Moves are in percentage points,
+              not percent. Rate of change and unemployment rates are shown as the source defines
+              them; national definitions can still differ at the margin.
+            </p>
+          </PopoverContent>
+        </Popover>
       </CardContent>
     </Card>
   );
@@ -221,13 +239,6 @@ export function CompareView() {
       ) : (
         <>
           <Basis data={data} />
-          <DisclaimerBox
-            series={data.rows.map((r) => ({
-              id: r.seriesId,
-              label: r.country,
-              disclaimers: r.disclaimers
-            }))}
-          />
           <Card>
             <CardContent className='pt-6'>
               <CompareTable data={data} />

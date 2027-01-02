@@ -254,6 +254,7 @@ export type StudioCatalogSeries = {
   variant: string | null;
   lastPeriod: string | null;
   lastUpdated: string | null;
+  disclaimers: SeriesDisclaimer[];
 };
 
 export type StudioCatalog = {

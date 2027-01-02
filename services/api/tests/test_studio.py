@@ -241,6 +241,7 @@ def test_overlay_refuses_a_series_the_country_does_not_have(studio, client):
 
 def test_catalog_lists_indicators_adjustment_tags_and_the_cap(studio, client):
     body = client.get("/v1/studio/catalog").json()
+    assert all(isinstance(s["disclaimers"], list) for s in body["series"])
     assert body["maxCountries"] == 10 and "weekly" in body["frequencies"]
     concept = next(i for i in body["indicators"] if i["concept"] == "unemployment_rate")
     assert {"USA", "DEU"} <= set(concept["countries"])

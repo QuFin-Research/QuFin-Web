@@ -297,6 +297,7 @@ def catalog(session: DbSession) -> StudioCatalog:
                 variant=variant_of(s.meta.id, s.meta.country),
                 last_period=s.last_period,
                 last_updated=s.meta.last_updated.date() if s.meta.last_updated else None,
+                disclaimers=series_disclaimers(s.meta.id),
             )
         )
     rows.sort(key=lambda r: (r.iso3, r.name))

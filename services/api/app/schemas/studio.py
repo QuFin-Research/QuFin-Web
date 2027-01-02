@@ -90,6 +90,10 @@ class StudioCatalogSeries(ApiModel):
     variant: str | None = None
     last_period: date | None
     last_updated: date | None = Field(description="When the source last updated the series")
+    disclaimers: list[SeriesDisclaimer] = Field(
+        default_factory=list,
+        description="What to know before using the series (rule 46); marked in the picker",
+    )
 
 
 class StudioCatalog(ApiModel):
