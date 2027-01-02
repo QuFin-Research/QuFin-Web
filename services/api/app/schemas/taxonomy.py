@@ -92,6 +92,10 @@ class EconomicEvent(ApiModel):
     title: str = Field(description="The series' name")
     units: str
     country: str | None = Field(description="ISO3")
+    currency: str | None = Field(default=None, description="The country's currency, ISO 4217")
+    cycle: Literal["leading", "coincident", "lagging"] | None = Field(
+        default=None, description="When the series tends to turn relative to the business cycle"
+    )
     period: date
     frequency: str = Field(default="", description="What `period` is: Monthly, Quarterly, ...")
     release_date: date = Field(

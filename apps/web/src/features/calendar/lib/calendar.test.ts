@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import type { CalendarEvent, CalendarRelease, LiveFigure } from '../api/types';
+import type { ApiEvent, CalendarRelease, LiveFigure } from '../api/types';
 import { delayText, isLate, localDay, releaseTime, withFigure } from './calendar';
+import { toCalendarEvents } from '../api/service';
+import { buildReleaseIcs, formatShortIndicator } from './calendar-utils';
 
-const event = (seriesId: string): CalendarEvent => ({
+const event = (seriesId: string): ApiEvent => ({
   seriesId,
   title: seriesId,
   units: 'Percent',
   country: 'USA',
+  currency: 'USD',
+  consensusEstimate: null,
+  surpriseScore: null,
+  timeSource: null,
+  cycle: null,
   period: '2026-12-01',
   frequency: 'Monthly',
   status: 'scheduled',
@@ -90,5 +97,53 @@ describe('isLate', () => {
   it('is never late without a day', () => {
     const undated = { ...release, releaseAt: null, scheduleStatus: 'unavailable' as const };
     expect(isLate(undated, noon('2027-02-01'))).toBe(false);
+  });
+});
+
+describe('short indicator names', () => {
+  it.each([
+    ['Real Gross Domestic Product (GDP) for Canada', 'Canada', 'Real GDP'],
+    ['Reserves Excluding Gold for Spain', 'Spain', 'Reserves ex-Gold'],
+    [
+      'Swiss Confederation 3-month money market debt register claims, monthly average',
+      'Switzerland',
+      '3M Money Market Claims'
+    ],
+    [
+      'Assets: Total Assets: Total Assets (Less Eliminations from Consolidation): Wednesday Level',
+      'United States',
+      'Fed Balance Sheet (Total Assets)'
+    ],
+    ['Consumer Prices: All items', 'Japan', 'Consumer Prices: All items'],
+    ['Unemployment Rate', 'United States', 'Unemployment Rate']
+  ])('shortens %s', (full, country, short) => {
+    expect(formatShortIndicator(full, country)).toBe(short);
+  });
+});
+
+describe('live rows as calendar lines', () => {
+  const now = new Date('2027-01-01T00:00:00Z');
+
+  it('makes up nothing the API does not supply', () => {
+    const [line] = toCalendarEvents([release], now, 'UTC');
+    expect(line).toMatchObject({
+      country: 'United States',
+      timed: true,
+      impact: null,
+      consensus: null,
+      actual: null,
+      pitQuality: null,
+      status: 'expected'
+    });
+  });
+
+  it('gives no hour where none is published', () => {
+    const [line] = toCalendarEvents(
+      [{ ...release, releaseAt: null, estimated: true, scheduleStatus: 'estimated' }],
+      now,
+      'UTC'
+    );
+    expect(line.timed).toBe(false);
+    expect(buildReleaseIcs(line)).toContain('DTSTART;VALUE=DATE:20270108');
   });
 });

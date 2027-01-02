@@ -53,7 +53,7 @@ AsOf = Annotated[
         "day; a day ('2026-09-10') sees everything published through that day.",
     ),
 ]
-MAX_EVENTS = 1000
+MAX_EVENTS = 5000
 
 
 def parse_as_of(value: str | None) -> datetime | None:
@@ -352,6 +352,8 @@ def _event_out(
         title=series.title,
         units=series.units,
         country=place.iso3 if (place := COUNTRY_BY_ISO2.get(series.country or "")) else None,
+        currency=place.currency if place else None,
+        cycle=entry.cycle if (entry := BY_ID.get(catalog_id(series.id))) else None,
         period=event.period,
         frequency=series.frequency,
         release_date=event.release_date,

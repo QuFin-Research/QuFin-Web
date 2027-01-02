@@ -1,5 +1,5 @@
 import { periodLabel } from '@/features/admin/lib/checks';
-import type { CalendarEvent, CalendarRelease, LiveFigure } from '../api/types';
+import type { ApiEvent, CalendarRelease, LiveFigure } from '../api/types';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -36,27 +36,36 @@ export function withFigure(releases: CalendarRelease[], figure: LiveFigure) {
 export const hasDay = (release: Pick<CalendarRelease, 'scheduleStatus'>) =>
   release.scheduleStatus === 'confirmed' || release.scheduleStatus === 'estimated';
 
+/** The day it is at `now` in `zone`, or on the viewer's own calendar. */
+export const dayIn = (now: Date, zone?: string) =>
+  zone ? new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(now) : localDay(now);
+
 /** Whether a release is past its time, or its day where no hour is given, and not all out. */
 export function isLate(
   release: Pick<CalendarRelease, 'status' | 'scheduleStatus' | 'releaseAt' | 'localDate'>,
-  now: Date
+  now: Date,
+  zone?: string
 ) {
   if (release.status === 'released' || !hasDay(release)) return false;
   if (release.releaseAt) return now > new Date(release.releaseAt);
-  return release.localDate < localDay(now);
+  return release.localDate < dayIn(now, zone);
 }
 
 /** The months or quarters a release's figures are for. */
-export const periods = (events: Pick<CalendarEvent, 'period' | 'frequency'>[]) =>
+export const periods = (events: Pick<ApiEvent, 'period' | 'frequency'>[]) =>
   [...new Set(events.map((e) => periodLabel(e.period, e.frequency)))].join(', ');
 
-/** The time on the viewer's clock, or why there is none. */
-export function releaseTime(release: Pick<CalendarRelease, 'releaseAt' | 'estimated'>) {
+/** The time on the viewer's clock, or on `zone`'s, or why there is none. */
+export function releaseTime(
+  release: Pick<CalendarRelease, 'releaseAt' | 'estimated'>,
+  zone?: string
+) {
   if (release.estimated) return 'Date estimated';
   if (!release.releaseAt) return 'Time not published';
   return new Date(release.releaseAt).toLocaleTimeString(undefined, {
     hour: '2-digit',
-    minute: '2-digit'
+    minute: '2-digit',
+    timeZone: zone
   });
 }
 

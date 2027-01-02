@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Area, AreaChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
 import { Button } from '@/components/ui/button';
+import { SampleDataBadge } from '@/components/sample-data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   ChartContainer,
@@ -15,7 +16,11 @@ import {
 } from '@/components/ui/chart';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from '@/components/ui/native-select';
+import {
+  NativeSelect,
+  NativeSelectOptGroup,
+  NativeSelectOption
+} from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { listAssets } from '@/features/market/api/service';
 import { formatPct } from '@/features/market/lib/format';
@@ -25,8 +30,16 @@ import { backtestQueries } from '../api/queries';
 import type { StrategyBacktestParams, StrategyKind } from '../api/types';
 
 const STRATEGIES: { value: StrategyKind; label: string; hint: string }[] = [
-  { value: 'all-signals', label: 'Follow signals', hint: 'Long or short whenever the edge clears your threshold' },
-  { value: 'high-conviction', label: 'High conviction', hint: 'Trade only when the edge is 10 points or more' },
+  {
+    value: 'all-signals',
+    label: 'Follow signals',
+    hint: 'Long or short whenever the edge clears your threshold'
+  },
+  {
+    value: 'high-conviction',
+    label: 'High conviction',
+    hint: 'Trade only when the edge is 10 points or more'
+  },
   { value: 'buy-hold', label: 'Buy & hold', hint: 'Benchmark: always long' }
 ];
 
@@ -45,7 +58,17 @@ const drawdownConfig = {
   drawdown: { label: 'Drawdown', color: 'var(--bear)' }
 } satisfies ChartConfig;
 
-function StatCard({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: 'up' | 'down' }) {
+function StatCard({
+  label,
+  value,
+  hint,
+  tone
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  tone?: 'up' | 'down';
+}) {
   return (
     <Card size='sm'>
       <CardHeader>
@@ -101,12 +124,19 @@ export function BacktestLab() {
       <Card className='xl:col-span-1 xl:self-start'>
         <CardHeader>
           <CardTitle>Setup</CardTitle>
-          <CardDescription>Signals act on the next day&apos;s return. Costs are charged on every position change.</CardDescription>
+          <CardDescription>
+            Signals act on the next day&apos;s return. Costs are charged on every position change.
+          </CardDescription>
         </CardHeader>
         <CardContent className='flex flex-col gap-4'>
           <div className='flex flex-col gap-1.5'>
             <Label htmlFor='bt-asset'>Asset</Label>
-            <NativeSelect id='bt-asset' className='w-full' value={symbol} onChange={(e) => setSymbol(e.target.value)}>
+            <NativeSelect
+              id='bt-asset'
+              className='w-full'
+              value={symbol}
+              onChange={(e) => setSymbol(e.target.value)}
+            >
               {groups.map((g) => (
                 <NativeSelectOptGroup key={g} label={g}>
                   {assets
@@ -153,15 +183,34 @@ export function BacktestLab() {
             </div>
             <div className='flex flex-col gap-1.5'>
               <Label htmlFor='bt-rebalance'>Rebalance (days)</Label>
-              <Input id='bt-rebalance' type='number' min={1} max={20} value={rebalanceDays} onChange={(e) => setRebalanceDays(Math.max(1, Math.round(Number(e.target.value))))} />
+              <Input
+                id='bt-rebalance'
+                type='number'
+                min={1}
+                max={20}
+                value={rebalanceDays}
+                onChange={(e) => setRebalanceDays(Math.max(1, Math.round(Number(e.target.value))))}
+              />
             </div>
             <div className='flex flex-col gap-1.5'>
               <Label htmlFor='bt-cost'>Cost (bps/side)</Label>
-              <Input id='bt-cost' type='number' min={0} step={0.5} value={costBps} onChange={(e) => setCostBps(Number(e.target.value))} />
+              <Input
+                id='bt-cost'
+                type='number'
+                min={0}
+                step={0.5}
+                value={costBps}
+                onChange={(e) => setCostBps(Number(e.target.value))}
+              />
             </div>
             <div className='flex flex-col gap-1.5'>
               <Label htmlFor='bt-period'>Period</Label>
-              <NativeSelect id='bt-period' className='w-full' value={String(lookbackDays)} onChange={(e) => setLookbackDays(Number(e.target.value))}>
+              <NativeSelect
+                id='bt-period'
+                className='w-full'
+                value={String(lookbackDays)}
+                onChange={(e) => setLookbackDays(Number(e.target.value))}
+              >
                 {PERIODS.map((p) => (
                   <NativeSelectOption key={p.value} value={p.value}>
                     {p.label}
@@ -171,7 +220,8 @@ export function BacktestLab() {
             </div>
           </div>
           <p className='text-muted-foreground text-xs'>
-            Edge = how far the model&apos;s probability is from 50%. 5 pts means 55% or more one way.
+            Edge = how far the model&apos;s probability is from 50%. 5 pts means 55% or more one
+            way.
           </p>
           <Button
             variant='outline'
@@ -201,6 +251,9 @@ export function BacktestLab() {
           <Skeleton className='h-[560px] w-full rounded-xl' />
         ) : (
           <>
+            <div className='flex justify-end empty:hidden'>
+              <SampleDataBadge origin={result.data} />
+            </div>
             <div className='grid grid-cols-2 gap-4 lg:grid-cols-4'>
               <StatCard
                 label='Total return'
@@ -208,8 +261,17 @@ export function BacktestLab() {
                 hint={`Buy & hold ${formatPct(s.benchmarkReturn)}`}
                 tone={s.totalReturn >= 0 ? 'up' : 'down'}
               />
-              <StatCard label='Sharpe ratio' value={s.sharpe.toFixed(2)} hint={`Volatility ${formatPct(s.annualVol, 1, false)} a year`} />
-              <StatCard label='Max drawdown' value={formatPct(s.maxDrawdown)} tone='down' hint={`CAGR ${formatPct(s.cagr)}`} />
+              <StatCard
+                label='Sharpe ratio'
+                value={s.sharpe.toFixed(2)}
+                hint={`Volatility ${formatPct(s.annualVol, 1, false)} a year`}
+              />
+              <StatCard
+                label='Max drawdown'
+                value={formatPct(s.maxDrawdown)}
+                tone='down'
+                hint={`CAGR ${formatPct(s.cagr)}`}
+              />
               <StatCard
                 label='Hit rate'
                 value={formatPct(s.hitRate, 1, false)}
@@ -219,19 +281,45 @@ export function BacktestLab() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Equity curve</CardTitle>
+                <CardTitle className='flex items-center gap-2'>
+                  Equity curve
+                  <SampleDataBadge origin={result.data} />
+                </CardTitle>
                 <CardDescription>Growth of 1 unit of capital, after costs</CardDescription>
               </CardHeader>
               <CardContent>
                 <ChartContainer config={equityConfig} className='aspect-auto h-72 w-full'>
                   <LineChart data={result.equity} margin={{ left: 0, right: 8, top: 8 }}>
                     <CartesianGrid vertical={false} strokeDasharray='3 3' />
-                    <XAxis dataKey='time' tickLine={false} axisLine={false} minTickGap={56} tickFormatter={(v: string) => v.slice(0, 7)} />
-                    <YAxis tickLine={false} axisLine={false} width={40} domain={['auto', 'auto']} tickFormatter={(v: number) => v.toFixed(2)} />
+                    <XAxis
+                      dataKey='time'
+                      tickLine={false}
+                      axisLine={false}
+                      minTickGap={56}
+                      tickFormatter={(v: string) => v.slice(0, 7)}
+                    />
+                    <YAxis
+                      tickLine={false}
+                      axisLine={false}
+                      width={40}
+                      domain={['auto', 'auto']}
+                      tickFormatter={(v: number) => v.toFixed(2)}
+                    />
                     <ChartTooltip content={<ChartTooltipContent indicator='line' />} />
                     <ChartLegend content={<ChartLegendContent />} />
-                    <Line dataKey='benchmark' stroke='var(--color-benchmark)' strokeDasharray='4 4' dot={false} strokeWidth={1.25} />
-                    <Line dataKey='strategy' stroke='var(--color-strategy)' dot={false} strokeWidth={2} />
+                    <Line
+                      dataKey='benchmark'
+                      stroke='var(--color-benchmark)'
+                      strokeDasharray='4 4'
+                      dot={false}
+                      strokeWidth={1.25}
+                    />
+                    <Line
+                      dataKey='strategy'
+                      stroke='var(--color-strategy)'
+                      dot={false}
+                      strokeWidth={2}
+                    />
                   </LineChart>
                 </ChartContainer>
               </CardContent>
@@ -239,17 +327,38 @@ export function BacktestLab() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Drawdown</CardTitle>
+                <CardTitle className='flex items-center gap-2'>
+                  Drawdown
+                  <SampleDataBadge origin={result.data} />
+                </CardTitle>
                 <CardDescription>Distance below the previous equity high</CardDescription>
               </CardHeader>
               <CardContent>
                 <ChartContainer config={drawdownConfig} className='aspect-auto h-40 w-full'>
                   <AreaChart data={result.equity} margin={{ left: 0, right: 8, top: 8 }}>
                     <CartesianGrid vertical={false} strokeDasharray='3 3' />
-                    <XAxis dataKey='time' tickLine={false} axisLine={false} minTickGap={56} tickFormatter={(v: string) => v.slice(0, 7)} />
-                    <YAxis tickLine={false} axisLine={false} width={40} tickFormatter={(v: number) => `${Math.round(v * 100)}%`} />
+                    <XAxis
+                      dataKey='time'
+                      tickLine={false}
+                      axisLine={false}
+                      minTickGap={56}
+                      tickFormatter={(v: string) => v.slice(0, 7)}
+                    />
+                    <YAxis
+                      tickLine={false}
+                      axisLine={false}
+                      width={40}
+                      tickFormatter={(v: number) => `${Math.round(v * 100)}%`}
+                    />
                     <ChartTooltip content={<ChartTooltipContent indicator='line' />} />
-                    <Area dataKey='drawdown' type='monotone' stroke='var(--color-drawdown)' fill='var(--color-drawdown)' fillOpacity={0.2} strokeWidth={1.25} />
+                    <Area
+                      dataKey='drawdown'
+                      type='monotone'
+                      stroke='var(--color-drawdown)'
+                      fill='var(--color-drawdown)'
+                      fillOpacity={0.2}
+                      strokeWidth={1.25}
+                    />
                   </AreaChart>
                 </ChartContainer>
               </CardContent>

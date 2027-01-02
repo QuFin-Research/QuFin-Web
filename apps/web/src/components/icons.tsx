@@ -10,6 +10,7 @@ import {
   IconBrandTwitter,
   IconBrightness,
   IconCalendar,
+  IconCalendarPlus,
   IconCheck,
   IconChecks,
   IconChevronDown,
@@ -234,6 +235,7 @@ export const Icons = {
   forms: IconClipboardText,
   slash: IconSlash,
   calendar: IconCalendar,
+  calendarPlus: IconCalendarPlus,
   galleryVerticalEnd: IconStack2,
   moreHorizontal: IconDots
 };

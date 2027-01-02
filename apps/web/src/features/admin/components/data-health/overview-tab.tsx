@@ -167,7 +167,7 @@ export function OverviewTab({
           value={String(coverage.lateSeries.length)}
           note={
             blocked
-              ? `series, all economies; ${blocked} sources blocked`
+              ? `series, all economies; ${blocked} ${blocked === 1 ? 'source' : 'sources'} blocked`
               : 'series past their release, all economies'
           }
           onOpen={() => setView({ tab: 'overdue', q: '' })}
