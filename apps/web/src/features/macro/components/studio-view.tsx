@@ -27,7 +27,8 @@ import type {
   StudioFrequency,
   StudioMetric,
   StudioQuery,
-  StudioResult
+  StudioResult,
+  SeriesDisclaimer
 } from '../api/types';
 import {
   FREQUENCY_LABEL,
@@ -40,7 +41,7 @@ import {
   selectionCounter,
   toCsv
 } from '../lib/studio';
-import { DisclaimerBox } from './disclaimers';
+import { SelectedCautions, SeriesCaution, cautionCount } from './disclaimers';
 
 type Mode = 'countries' | 'indicators';
 
@@ -83,12 +84,14 @@ function CountryPicker({
   available,
   selected,
   max,
+  cautions,
   onChange
 }: {
   countries: StudioCountry[];
   available: Set<string>;
   selected: string[];
   max: number;
+  cautions: Map<string, SeriesDisclaimer[]>;
   onChange: (next: string[]) => void;
 }) {
   const [search, setSearch] = useState('');
@@ -111,6 +114,11 @@ function CountryPicker({
         {selected.map((iso3) => (
           <Badge key={iso3} variant='secondary' className='gap-1'>
             {flagEmoji(byIso3.get(iso3)?.iso2 ?? '')} {byIso3.get(iso3)?.name ?? iso3}
+            <SeriesCaution
+              compact
+              countryName={byIso3.get(iso3)?.name ?? iso3}
+              items={cautions.get(iso3) ?? []}
+            />
             <button
               type='button'
               aria-label={`Remove ${byIso3.get(iso3)?.name ?? iso3}`}
@@ -136,22 +144,24 @@ function CountryPicker({
           const on = selected.includes(c.iso3);
           const blocked = !on && !canAdd(selected.length, max);
           return (
-            <button
-              key={c.iso3}
-              type='button'
-              disabled={blocked}
-              aria-pressed={on}
-              title={blocked ? `At most ${max} countries` : undefined}
-              onClick={() => toggle(c.iso3)}
-              className={cn(
-                'hover:bg-muted flex items-center gap-2 rounded-md border px-2 py-1 text-left text-sm',
-                on && 'border-primary bg-primary/10',
-                blocked && 'cursor-not-allowed opacity-40'
-              )}
-            >
-              <span>{flagEmoji(c.iso2)}</span>
-              <span className='truncate'>{c.name}</span>
-            </button>
+            <div key={c.iso3} className='flex min-w-0 items-center gap-1'>
+              <button
+                type='button'
+                disabled={blocked}
+                aria-pressed={on}
+                title={blocked ? `At most ${max} countries` : undefined}
+                onClick={() => toggle(c.iso3)}
+                className={cn(
+                  'hover:bg-muted flex min-w-0 flex-1 items-center gap-2 rounded-md border px-2 py-1 text-left text-sm',
+                  on && 'border-primary bg-primary/10',
+                  blocked && 'cursor-not-allowed opacity-40'
+                )}
+              >
+                <span>{flagEmoji(c.iso2)}</span>
+                <span className='truncate'>{c.name}</span>
+              </button>
+              <SeriesCaution compact countryName={c.name} items={cautions.get(c.iso3) ?? []} />
+            </div>
           );
         })}
         {shown.length === 0 && (
@@ -204,7 +214,7 @@ function StudioTooltip({ active, payload, label, result }: TooltipProps) {
       {payload.map((p) => {
         const s = result.series.find((x) => x.seriesId === p.dataKey);
         return (
-          <div key={String(p.dataKey)} className='flex items-center gap-2'>
+          <div key={String(p.dataKey)} className='flex flex-wrap items-center gap-2'>
             <span className='size-2 rounded-full' style={{ background: p.color }} aria-hidden />
             <span className='flex-1'>{s?.label ?? String(p.dataKey)}</span>
             <span className='font-medium tabular-nums'>
@@ -212,6 +222,12 @@ function StudioTooltip({ active, payload, label, result }: TooltipProps) {
               {s ? ` ${s.displayUnit}` : ''}
             </span>
             {s && <span className='text-muted-foreground'>{s.adjustment}</span>}
+            {s && s.disclaimers.length > 0 && (
+              <span className='text-muted-foreground flex w-full items-center gap-1 pl-4'>
+                <Icons.warning className='size-3 text-amber-500' />
+                {cautionCount(s.disclaimers.length)}: see the mark beside this series
+              </span>
+            )}
           </div>
         );
       })}
@@ -290,7 +306,8 @@ function SeriesTable({ result }: { result: StudioResult }) {
                   style={{ background: SERIES_COLORS[i] }}
                   aria-hidden
                 />
-                <span title={s.variant ? `Definition: ${s.variant}` : undefined}>{s.label}</span>
+                <span title={s.variant ? `Definition: ${s.variant}` : undefined}>{s.label}</span>{' '}
+                <SeriesCaution compact countryName={s.label} items={s.disclaimers} />
                 {!s.usable && (
                   <Badge variant='destructive' className='ml-2' title={s.statusNote}>
                     Overdue
@@ -336,6 +353,13 @@ function Controls({ catalog, countries }: { catalog: StudioCatalog; countries: S
   const indicator = catalog.indicators.find((i) => i.concept === concept);
   const available = new Set(indicator?.countries ?? []);
   const countrySeries = catalog.series.filter((s) => s.iso3 === country);
+  // Each country's notes for the chosen indicator, known before it is picked.
+  const cautions = new Map<string, SeriesDisclaimer[]>();
+  for (const s of catalog.series.filter((x) => x.concept === concept)) {
+    const held = cautions.get(s.iso3) ?? [];
+    const fresh = s.disclaimers.filter((d) => !held.some((h) => h.text === d.text));
+    cautions.set(s.iso3, [...held, ...fresh]);
+  }
   const overlayIds = seriesIds.filter((id) => countrySeries.some((s) => s.seriesId === id));
 
   const query: StudioQuery | null =
@@ -375,11 +399,13 @@ function Controls({ catalog, countries }: { catalog: StudioCatalog; countries: S
   return (
     <div className='space-y-4'>
       <Tabs value={mode} onValueChange={(v) => setMode(v as Mode)}>
-        <TabsList>
-          <TabsTrigger value='countries'>
+        <TabsList className='!h-auto max-w-full flex-wrap'>
+          <TabsTrigger value='countries' className='whitespace-normal'>
             Multi-Country Comparison (1 indicator, up to {catalog.maxCountries} countries)
           </TabsTrigger>
-          <TabsTrigger value='indicators'>Single-Country Multi-Indicator Overlay</TabsTrigger>
+          <TabsTrigger value='indicators' className='whitespace-normal'>
+            Single-Country Multi-Indicator Overlay
+          </TabsTrigger>
         </TabsList>
       </Tabs>
 
@@ -413,6 +439,7 @@ function Controls({ catalog, countries }: { catalog: StudioCatalog; countries: S
                 available={available}
                 selected={picked.filter((c) => available.has(c))}
                 max={catalog.maxCountries}
+                cautions={cautions}
                 onChange={setPicked}
               />
             </>
@@ -438,24 +465,26 @@ function Controls({ catalog, countries }: { catalog: StudioCatalog; countries: S
                 {countrySeries.map((s) => {
                   const on = overlayIds.includes(s.seriesId);
                   return (
-                    <button
-                      key={s.seriesId}
-                      type='button'
-                      aria-pressed={on}
-                      disabled={!on && !canAdd(overlayIds.length, catalog.maxCountries)}
-                      onClick={() => toggleSeries(s.seriesId)}
-                      className={cn(
-                        'hover:bg-muted flex items-center justify-between gap-2 rounded-md border px-2 py-1 text-left text-sm',
-                        on && 'border-primary bg-primary/10'
-                      )}
-                    >
-                      <span className='truncate' title={s.units}>
-                        {s.name}
-                      </span>
-                      <span className='text-muted-foreground shrink-0 text-xs'>
-                        {FREQUENCY_LABEL[s.nativeFrequency]} · {s.adjustment}
-                      </span>
-                    </button>
+                    <div key={s.seriesId} className='flex min-w-0 items-center gap-1'>
+                      <button
+                        type='button'
+                        aria-pressed={on}
+                        disabled={!on && !canAdd(overlayIds.length, catalog.maxCountries)}
+                        onClick={() => toggleSeries(s.seriesId)}
+                        className={cn(
+                          'hover:bg-muted flex min-w-0 flex-1 items-center justify-between gap-2 rounded-md border px-2 py-1 text-left text-sm',
+                          on && 'border-primary bg-primary/10'
+                        )}
+                      >
+                        <span className='truncate' title={s.units}>
+                          {s.name}
+                        </span>
+                        <span className='text-muted-foreground shrink-0 text-xs'>
+                          {FREQUENCY_LABEL[s.nativeFrequency]} · {s.adjustment}
+                        </span>
+                      </button>
+                      <SeriesCaution compact countryName={s.name} items={s.disclaimers} />
+                    </div>
                   );
                 })}
               </div>
@@ -560,10 +589,10 @@ function Controls({ catalog, countries }: { catalog: StudioCatalog; countries: S
               </div>
             </CardHeader>
             <CardContent className='space-y-4'>
-              <DisclaimerBox
+              <SelectedCautions
                 series={data.series.map((s) => ({
                   id: s.seriesId,
-                  label: s.label,
+                  name: data.mode === 'countries' ? s.country : s.label,
                   disclaimers: s.disclaimers
                 }))}
               />
