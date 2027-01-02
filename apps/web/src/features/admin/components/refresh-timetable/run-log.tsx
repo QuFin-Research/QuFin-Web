@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import { adminQueries } from '../../api/queries';
 import type { RunDetail, RunSummary } from '../../api/types';
 import { formatTook, sortRuns } from '../../lib/run-log';
-import { formatWhen } from '../../lib/timetable';
+import { useWhen } from '../../lib/use-when';
 import { Nothing } from '../data-health/parts';
 
 const FILTERS = {
@@ -220,6 +220,7 @@ function OpenRun({ id }: { id: string }) {
 }
 
 function Row({ run, open, onToggle }: { run: RunSummary; open: boolean; onToggle: () => void }) {
+  const when = useWhen();
   return (
     <TableRow>
       <TableCell>
@@ -229,7 +230,7 @@ function Row({ run, open, onToggle }: { run: RunSummary; open: boolean; onToggle
           onClick={onToggle}
           className='underline underline-offset-4'
         >
-          {formatWhen(run.startedAt)}
+          {when(run.startedAt)}
         </button>
       </TableCell>
       <TableCell>{run.trigger === 'button' ? run.requestedBy : 'scheduler'}</TableCell>

@@ -2,6 +2,7 @@
 
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import { useQuery } from '@tanstack/react-query';
+import { TimezoneToggle } from '@/components/timezone-toggle';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { authQueries } from '@/features/auth/api/queries';
@@ -60,6 +61,9 @@ export function RefreshTimetableView() {
   return (
     <div className='min-w-0 space-y-4'>
       {timetable.schedulerOutdated ? <RestartNote /> : null}
+      <div className='flex justify-end'>
+        <TimezoneToggle />
+      </div>
       <Figures timetable={timetable} />
       <Tabs value={view} onValueChange={(next) => setView(next as View)}>
         <div className='max-w-full overflow-x-auto overflow-y-hidden [scrollbar-width:none]'>

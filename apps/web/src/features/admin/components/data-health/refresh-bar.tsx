@@ -13,6 +13,8 @@ import type { Role } from '@/features/auth/api/types';
 import { adminMutations, adminQueries } from '../../api/queries';
 import type { AdminStatus, JobRun, RefreshTimetable, StepStatus } from '../../api/types';
 import { formatAgo, refreshButton, scorecardBadge, stepProgress } from '../../lib/admin-status';
+import { TimezoneToggle } from '@/components/timezone-toggle';
+import { useTimezoneMode } from '@/hooks/use-timezone-mode';
 import { lastRunLine, nextLookLine } from '../../lib/timetable';
 
 const STEP_TONE: Record<StepStatus, 'secondary' | 'outline' | 'destructive'> = {
@@ -65,6 +67,7 @@ export function RefreshBar({
   });
   const button = refreshButton(role, status, refresh.isPending);
   const badge = scorecardBadge(status.scorecard.state);
+  const { tzMode } = useTimezoneMode();
   const run = status.lastRun;
   const { done, total } = stepProgress(run);
   const busy = status.running || refresh.isPending;
@@ -98,7 +101,7 @@ export function RefreshBar({
           {timetable ? (
             <div className='text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-2 text-xs'>
               <span>
-                {nextLookLine(timetable)} {lastRunLine(timetable)}
+                {nextLookLine(timetable, undefined, tzMode)} {lastRunLine(timetable)}
               </span>
               <Link
                 href='/dashboard/admin/refresh-timetable'
@@ -113,6 +116,7 @@ export function RefreshBar({
           ) : null}
         </div>
         <div className='flex flex-wrap items-center gap-3'>
+          <TimezoneToggle />
           {button.hint && !busy ? (
             <span className='text-muted-foreground text-xs'>{button.hint}</span>
           ) : null}

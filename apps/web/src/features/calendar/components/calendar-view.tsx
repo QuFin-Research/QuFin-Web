@@ -55,6 +55,8 @@ import {
   QUFIN_CURRENCIES,
   resolveCountryMeta
 } from '../lib/countries';
+import { TimezoneToggle } from '@/components/timezone-toggle';
+import { useTimezoneMode } from '@/hooks/use-timezone-mode';
 import { CountryFlag } from './country-flag';
 
 /** Puts each figure from the live feed into the loaded rows, without loading the page again. */
@@ -184,7 +186,7 @@ function Board({ today, tz }: { today: string; tz: string }) {
   const anchorDate = useMemo(() => new Date(`${today}T12:00:00Z`), [today]);
   const initialWeekStart = useMemo(() => startOfWeekMonday(anchorDate), [anchorDate]);
 
-  const [tzMode, setTzMode] = useState<TzMode>('utc');
+  const { tzMode } = useTimezoneMode();
   const [weekStart, setWeekStart] = useState<Date>(initialWeekStart);
   const [showAllDates, setShowAllDates] = useState<boolean>(false);
   const [selectedDayKey, setSelectedDayKey] = useState<string | null>(null);
@@ -442,23 +444,7 @@ function Board({ today, tz }: { today: string; tz: string }) {
               <Icons.clock className='size-3.5' />
               <span className='font-mono tabular-nums'>{liveClockLabel}</span>
             </div>
-            <div className='bg-muted inline-flex items-center gap-0.5 rounded-md p-0.5'>
-              {(['local', 'utc'] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type='button'
-                  onClick={() => setTzMode(mode)}
-                  className={cn(
-                    'rounded px-2.5 py-1 text-[11px] font-medium uppercase transition-colors',
-                    tzMode === mode
-                      ? 'bg-background text-foreground shadow-xs'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  {mode}
-                </button>
-              ))}
-            </div>
+            <TimezoneToggle />
             <SampleDataBadge origin='live' />
           </div>
         </div>
