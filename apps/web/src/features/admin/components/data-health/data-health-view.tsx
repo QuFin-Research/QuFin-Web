@@ -93,7 +93,7 @@ export function DataHealthView() {
           ) : !coverage ? (
             <Loading />
           ) : view.tab === 'overview' ? (
-            <OverviewTab coverage={coverage} alerts={status?.alerts ?? []} cells={cells} />
+            <OverviewTab coverage={coverage} cells={cells} />
           ) : view.tab === 'missing' ? (
             <MissingTab cells={cells} />
           ) : view.tab === 'history' ? (

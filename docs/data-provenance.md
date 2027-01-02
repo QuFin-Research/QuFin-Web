@@ -7,22 +7,22 @@ Every badge and note follows the `data` origin the API returns (or the offline m
 
 | Page / surface | Numbers | Origin | How it is labelled |
 |---|---|---|---|
-| All dashboard pages | — | — | Red banner while prices and signals are sample data, signed in or not |
+| All dashboard pages | — | — | Header Alerts button, Data scope tab: the warning while prices and signals are sample data, signed in or not |
 | Account menu | — | — | "Prices and signals: sample data" while the API reports sample prices |
 | Overview: KPIs | High-conviction count, hit rate, assets covered | **Sample** (generator) | Badge on each market KPI |
 | Overview: Decisions logged | Count of the user's journal entries | User input | None (not market data) |
 | Overview: Today's signals | Direction, probability, conviction, price, change | **Sample** | Badge on card |
 | Overview: Macro scorecard | Pillar scores, confidence, pending releases | **Live** (FRED/ALFRED, point in time) | "Live · as of" badge; falls back to labelled sample without macro data |
-| All dashboard pages, admins and data scientists only | Coverage headline, scorecard state, last refresh | **Live** (the QuFin database and job log) | Banner and one toast per session; nothing is shown to other users |
+| All dashboard pages, admins and data scientists only | Coverage headline, scorecard state, last refresh | **Live** (the QuFin database and job log) | Header Alerts button and one toast per session; nothing is shown to other users |
 | Admin: Data health, coverage and refresh | Countries and indicators missing, overdue series, refresh steps | **Live** (the QuFin database) | Counts the stored series against the catalog, never estimates; admin or data scientist only |
 | Admin: Refresh timetable, Past runs | Each run, its supplier, requests, failures and time taken, the series it asked for, the figures it changed with the value before, and the run alarms | **Live** (job log and the request record, kept 30 days) | A dash where a run was not recorded; admin or data scientist only |
 | Overview: scorecard backend badge | Whether the scorecard's data is being kept current | **Live** (release check of the scored series) | `Backend: updated / partly updated / not updating`, with the reason on hover; admin or data scientist only |
-| Markets | Prices, signals, regimes, hit rates | **Sample** | Banner |
+| Markets | Prices, signals, regimes, hit rates | **Sample** | Badge on card |
 | Asset page: chart | Daily prices, signal markers | **Sample** | Badge on card |
 | Asset page: signal and drivers | Probability, conviction, drivers | **Sample** | Badge on card |
 | Asset page: your decision | Rule backtest of the plan | **Sample** prices and signals | Badge and description |
 | Journal | Decisions (user input), marks to latest close, backtest summary | User input + **sample** prices | Badge when any decision was logged on sample data; each decision stores its origin |
-| Backtest lab | Equity curve, statistics | **Sample** | Banner and in-card note, from the result's origin |
+| Backtest lab | Equity curve, statistics | **Sample** | Badge on the results and in-card note, from the result's origin |
 | Macro data | Series, vintages, revisions, release status, weight, 1m/3m/1y change | **Live** (FRED/ALFRED) | Source, release dates and status per series; changes in % or points per the series' kind; the chart switches between the actual values and the change over a year (not offered for series already published as a growth rate) |
 | Macro data: Markets | Daily reference prices: 19 FX pairs (Fed H.10), WTI, Brent, Henry Hub (EIA) | **Live** (FRED/ALFRED), reference prices, not tradable quotes | "markets" group; not scored; asset prices elsewhere stay sample until wired |
 | Macro data: Energy | 12 weekly oil series (stocks, production, refinery use, trade, demand) | **Live** (EIA API v2, Weekly Petroleum Status Report) | "energy" group; not scored; release dates derived from EIA's weekly rule; revisions stored as vintages from the day QuFin sees them |

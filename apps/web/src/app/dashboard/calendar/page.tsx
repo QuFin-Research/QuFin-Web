@@ -3,14 +3,14 @@ import PageContainer from '@/components/layout/page-container';
 import { CalendarView } from '@/features/calendar/components/calendar-view';
 
 export const metadata = {
-  title: 'Calendar'
+  title: 'Economic calendar'
 };
 
 export default function CalendarPage() {
   return (
     <PageContainer
       pageTitle='Economic calendar'
-      pageDescription='Releases on your own clock. Figures appear as they arrive.'
+      pageDescription='Release schedule for 87 economies, with previous and actual figures and publication times.'
     >
       <Suspense>
         <CalendarView />
