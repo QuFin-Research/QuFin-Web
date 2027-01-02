@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
+import { usePageAlerts } from '@/components/layout/page-alerts';
 import { SAMPLE_SCOPE, SAMPLE_WARNING, useSamplePrices } from '@/components/sample-data';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -95,7 +96,8 @@ function Notices() {
   const { staff, status } = useOpsStatus();
   const sample = useSamplePrices();
   const [open, setOpen] = useState(false);
-  const count = status?.alerts.length ?? 0;
+  const page = usePageAlerts((s) => s.notices);
+  const count = (status?.alerts.length ?? 0) + page.length;
   const scope = (
     <div className='space-y-2'>
       {sample && <p className='text-destructive font-medium'>{SAMPLE_WARNING}</p>}
@@ -127,10 +129,29 @@ function Notices() {
         align='end'
         className='max-h-[80vh] w-[420px] max-w-[92vw] overflow-y-auto p-3'
       >
+        {page.length > 0 && (
+          <ul className='space-y-1'>
+            {page.map((n) => (
+              <li key={n.title} className='break-words'>
+                <span className='text-destructive font-medium'>{n.title}.</span>{' '}
+                {n.detail.length < 200 ? (
+                  n.detail
+                ) : (
+                  <details>
+                    <summary className='text-muted-foreground cursor-pointer'>
+                      Show the list
+                    </summary>
+                    {n.detail}
+                  </details>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
         {staff ? (
           <Tabs defaultValue='ops'>
             <TabsList className='w-full'>
-              <TabsTrigger value='ops'>Ops health ({count})</TabsTrigger>
+              <TabsTrigger value='ops'>Ops health ({status?.alerts.length ?? 0})</TabsTrigger>
               <TabsTrigger value='scope'>Data scope</TabsTrigger>
             </TabsList>
             <TabsContent value='ops'>

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Bar, CartesianGrid, ComposedChart, Line, ReferenceLine, XAxis, YAxis } from 'recharts';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { PageAlert } from '@/components/layout/page-alerts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   ChartContainer,
@@ -119,13 +119,10 @@ export function PositioningView() {
   return (
     <div className='flex flex-col gap-4'>
       {unusable.length > 0 && (
-        <Alert variant='destructive'>
-          <AlertTitle>
-            CFTC reports overdue for {unusable.map((s) => s.symbol).join(', ')}: do not treat this
-            positioning as current
-          </AlertTitle>
-          <AlertDescription>{unusable[0].freshness.reason}.</AlertDescription>
-        </Alert>
+        <PageAlert
+          title={`CFTC reports overdue for ${unusable.map((s) => s.symbol).join(', ')}: do not treat this positioning as current`}
+          detail={`${unusable[0].freshness.reason}.`}
+        />
       )}
       <Card>
         <CardHeader>
@@ -172,6 +169,11 @@ export function PositioningView() {
                         <span className='text-muted-foreground block text-xs'>
                           {s.report === 'tff' ? 'Leveraged funds' : 'Non-commercial'}
                         </span>
+                        {!s.freshness.usable && (
+                          <span className='text-destructive block text-xs'>
+                            Overdue: not current
+                          </span>
+                        )}
                         {s.caveat && (
                           <span className='text-bear block text-xs'>
                             Partial view of the market

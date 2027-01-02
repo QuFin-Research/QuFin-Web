@@ -3,8 +3,7 @@
 import { useMemo } from 'react';
 import { IconArrowRight } from '@tabler/icons-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
-import type { OpsAlert, CoverageSummary } from '../../api/types';
+import type { CoverageSummary } from '../../api/types';
 import {
   closedByCloseMatch,
   collectNext,
@@ -83,15 +82,7 @@ function MissingRow({
   );
 }
 
-export function OverviewTab({
-  coverage,
-  alerts,
-  cells
-}: {
-  coverage: CoverageSummary;
-  alerts: OpsAlert[];
-  cells: Cell[];
-}) {
+export function OverviewTab({ coverage, cells }: { coverage: CoverageSummary; cells: Cell[] }) {
   const [view, setView] = useHealthView();
   const scoped = useMemo(
     () => filterCells(cells, { scope: view.scope, timing: 'all', topic: 'all', search: '' }),
@@ -123,26 +114,6 @@ export function OverviewTab({
 
   return (
     <div className='space-y-4'>
-      {alerts.length > 0 ? (
-        <Card className='border-amber-500/50'>
-          <CardHeader>
-            <CardTitle>Needs you now</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className='space-y-2 text-sm'>
-              {alerts.map((a) => (
-                <li key={a.title}>
-                  <span className={cn('font-medium', a.level === 'error' && 'text-destructive')}>
-                    {a.title}.
-                  </span>{' '}
-                  <span className='text-muted-foreground break-words'>{a.detail}</span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      ) : null}
-
       <div className='flex flex-wrap items-center justify-between gap-2'>
         <h3 className='text-sm font-medium'>
           {coverage.globalIndicators} indicators that every economy could have

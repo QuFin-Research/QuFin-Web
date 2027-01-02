@@ -1,9 +1,9 @@
 'use client';
 
+import { PageAlert } from '@/components/layout/page-alerts';
 import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -149,21 +149,12 @@ function DataChecks({ list }: { list: MacroSeriesSummary[] }) {
   return (
     <div className='flex flex-col gap-3'>
       {health.unusable.length > 0 && (
-        <Alert variant='destructive'>
-          <AlertTitle>
-            {health.unusable.length} series not usable: excluded from signals and scorecards
-          </AlertTitle>
-          <AlertDescription>
-            <ul className='list-disc pl-4'>
-              {health.unusable.map((s) => (
-                <li key={s.id}>
-                  <span className='font-medium'>{s.name}</span> ({s.sourceName ?? 'unknown source'}
-                  ): {s.freshness.reason}
-                </li>
-              ))}
-            </ul>
-          </AlertDescription>
-        </Alert>
+        <PageAlert
+          title={`${health.unusable.length} series not usable: excluded from signals and scorecards`}
+          detail={health.unusable
+            .map((s) => `${s.name} (${s.sourceName ?? 'unknown source'}): ${s.freshness.reason}`)
+            .join('; ')}
+        />
       )}
       <Card>
         <CardHeader>
