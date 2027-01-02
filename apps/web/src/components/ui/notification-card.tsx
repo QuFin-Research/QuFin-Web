@@ -2,6 +2,7 @@
 
 import type { FC } from 'react';
 import { Icons } from '@/components/icons';
+import { useTimezoneMode } from '@/hooks/use-timezone-mode';
 import { cn } from '@/lib/utils';
 
 export type NotificationStatus = 'unread' | 'read' | 'archived';
@@ -29,7 +30,7 @@ export interface NotificationCardProps {
   className?: string;
 }
 
-const formatDate = (date: string | Date): string => {
+const formatDate = (date: string | Date, timeZone?: string): string => {
   const d = new Date(date);
   const now = new Date();
   const diffMs = now.getTime() - d.getTime();
@@ -44,7 +45,8 @@ const formatDate = (date: string | Date): string => {
 
   return d.toLocaleDateString('en-US', {
     month: 'short',
-    day: 'numeric'
+    day: 'numeric',
+    timeZone
   });
 };
 
@@ -76,6 +78,7 @@ export const NotificationCard: FC<NotificationCardProps> = ({
   loadingActionId,
   className
 }) => {
+  const { tzMode } = useTimezoneMode();
   const isUnread = status === 'unread';
 
   return (
@@ -177,7 +180,7 @@ export const NotificationCard: FC<NotificationCardProps> = ({
           {/* Timestamp */}
           {createdAt && (
             <span className='text-muted-foreground/60 inline-block text-[11px]'>
-              {formatDate(createdAt)}
+              {formatDate(createdAt, tzMode === 'utc' ? 'UTC' : undefined)}
             </span>
           )}
         </div>

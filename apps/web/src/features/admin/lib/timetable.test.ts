@@ -89,3 +89,11 @@ describe('refresh timetable', () => {
     expect(dayLabels('2026-12-29').slice(0, 2)).toEqual(['Today', 'Wed 30']);
   });
 });
+
+describe('formatWhen in UTC', () => {
+  it('names the zone, and leaves a day without an hour alone', () => {
+    const now = new Date('2026-12-29T12:00:00Z');
+    expect(formatWhen('2026-12-29T23:30:00Z', true, now, 'utc')).toBe('Today 23:30 UTC');
+    expect(formatWhen('2026-12-29T00:00:00Z', false, now, 'utc')).toBe('Today');
+  });
+});

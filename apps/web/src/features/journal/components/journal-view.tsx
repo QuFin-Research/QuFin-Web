@@ -7,7 +7,13 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle
+} from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -20,6 +26,7 @@ import {
 import { Icons } from '@/components/icons';
 import { marketQueries } from '@/features/market/api/queries';
 import { formatPct, formatPrice } from '@/features/market/lib/format';
+import { useTimezoneMode } from '@/hooks/use-timezone-mode';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { journalMutations, journalQueries } from '../api/queries';
@@ -33,6 +40,7 @@ function openR(d: Decision, lastPrice: number) {
 }
 
 export function JournalView() {
+  const { tzMode } = useTimezoneMode();
   const queryClient = useQueryClient();
   const { data: decisions, error } = useQuery(journalQueries.list());
   const { data: snapshots } = useQuery(marketQueries.snapshots());
@@ -64,7 +72,10 @@ export function JournalView() {
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Button nativeButton={false} render={<Link href='/dashboard/markets' aria-label='Browse markets' />}>
+          <Button
+            nativeButton={false}
+            render={<Link href='/dashboard/markets' aria-label='Browse markets' />}
+          >
             Browse markets
           </Button>
         </EmptyContent>
@@ -78,7 +89,9 @@ export function JournalView() {
   });
   const withR = priced.filter((p) => p.r !== null);
   const totalR = withR.reduce((s, p) => s + (p.r ?? 0), 0);
-  const aligned = decisions.filter((d) => (d.signalProbUp >= 0.5 ? 'long' : 'short') === d.direction).length;
+  const aligned = decisions.filter(
+    (d) => (d.signalProbUp >= 0.5 ? 'long' : 'short') === d.direction
+  ).length;
 
   return (
     <div className='flex flex-col gap-4'>
@@ -92,7 +105,12 @@ export function JournalView() {
         <Card size='sm'>
           <CardHeader>
             <CardDescription>Open result (sum of R)</CardDescription>
-            <CardTitle className={cn('font-mono text-2xl tabular-nums', totalR >= 0 ? 'text-bull' : 'text-bear')}>
+            <CardTitle
+              className={cn(
+                'font-mono text-2xl tabular-nums',
+                totalR >= 0 ? 'text-bull' : 'text-bear'
+              )}
+            >
               {totalR >= 0 ? '+' : ''}
               {totalR.toFixed(2)}R
             </CardTitle>
@@ -142,22 +160,33 @@ export function JournalView() {
                 return (
                   <TableRow key={d.id}>
                     <TableCell className='text-muted-foreground pl-4 text-xs'>
-                      {formatDate(d.createdAt, { month: 'short' })}
+                      {formatDate(d.createdAt, {
+                        month: 'short',
+                        timeZone: tzMode === 'utc' ? 'UTC' : undefined
+                      })}
                     </TableCell>
                     <TableCell>
-                      <Link href={`/dashboard/markets/${d.symbol}`} className='font-medium hover:underline'>
+                      <Link
+                        href={`/dashboard/markets/${d.symbol}`}
+                        className='font-medium hover:underline'
+                      >
                         {d.symbol}
                       </Link>
                       <div>
                         <Badge
                           variant='outline'
-                          className={cn('mt-1 border-transparent', d.direction === 'long' ? 'bg-bull/12 text-bull' : 'bg-bear/12 text-bear')}
+                          className={cn(
+                            'mt-1 border-transparent',
+                            d.direction === 'long' ? 'bg-bull/12 text-bull' : 'bg-bear/12 text-bear'
+                          )}
                         >
                           {d.direction === 'long' ? 'Long' : 'Short'}
                         </Badge>
                       </div>
                     </TableCell>
-                    <TableCell className='text-right font-mono tabular-nums'>{formatPrice(d.entry, p)}</TableCell>
+                    <TableCell className='text-right font-mono tabular-nums'>
+                      {formatPrice(d.entry, p)}
+                    </TableCell>
                     <TableCell className='text-right font-mono text-xs tabular-nums'>
                       <div className='text-bear'>{formatPrice(d.stop, p)}</div>
                       <div className='text-bull'>{formatPrice(d.target, p)}</div>

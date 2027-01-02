@@ -29,7 +29,7 @@ import {
   type Slot
 } from '../../lib/checks';
 import { groupBy } from '../../lib/coverage';
-import { formatWhen } from '../../lib/timetable';
+import { useWhen } from '../../lib/use-when';
 import { Nothing } from '../data-health/parts';
 
 const PAGE = 50;
@@ -50,6 +50,7 @@ const supplier = (source: string) => source.replace('_', ' ').toUpperCase();
 /** The publisher’s minute or day as the calendar shows it; a day no publisher gave is marked as
  * our estimate, and a notice stands beside the day, not in its place. */
 function Release({ check }: { check: ScheduledCheck }) {
+  const when = useWhen();
   const { releaseAt, releaseDate, releaseEstimated, releasePeriod } = check;
   const [now] = useState(() => new Date());
   if (!releaseAt && !releaseDate)
@@ -61,7 +62,7 @@ function Release({ check }: { check: ScheduledCheck }) {
   );
   return (
     <>
-      {releaseAt ? formatWhen(releaseAt) : formatWhen(`${releaseDate}T00:00:00Z`, false)}
+      {releaseAt ? when(releaseAt) : when(`${releaseDate}T00:00:00Z`, false)}
       <span className='text-muted-foreground block text-xs'>
         {late ? 'late, ' : ''}
         {releaseEstimated
@@ -77,6 +78,7 @@ function Release({ check }: { check: ScheduledCheck }) {
 }
 
 function SlotRow({ slot, first }: { slot: Slot; first: boolean }) {
+  const when = useWhen();
   const suppliers = [...groupBy(slot.series, (c) => c.source)].toSorted(
     (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])
   );
@@ -87,7 +89,7 @@ function SlotRow({ slot, first }: { slot: Slot; first: boolean }) {
         <div className='grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-[11rem_1fr_auto]'>
           <div>
             <div className='flex items-center gap-2 font-medium tabular-nums'>
-              {formatWhen(slot.at)}
+              {when(slot.at)}
               {first ? <Badge>Next</Badge> : null}
             </div>
             <div className='text-muted-foreground text-xs'>{countdown(slot.at)}</div>
@@ -165,6 +167,7 @@ function CheckTable({
   nextLook: string | null;
   staging?: boolean;
 }) {
+  const when = useWhen();
   const [shown, setShown] = useState(PAGE);
   if (rows.length === 0) return <Nothing>No series matches.</Nothing>;
   return (
@@ -200,7 +203,7 @@ function CheckTable({
                   </TableCell>
                   <TableCell className='font-medium'>{supplier(c.source)}</TableCell>
                   <TableCell className='tabular-nums'>
-                    {at ? formatWhen(at) : 'Not planned'}
+                    {at ? when(at) : 'Not planned'}
                     <span className='text-muted-foreground block text-xs'>
                       {at ? countdown(at) : ''}
                     </span>
@@ -218,7 +221,7 @@ function CheckTable({
                     </Badge>
                   </TableCell>
                   <TableCell className='text-muted-foreground tabular-nums'>
-                    {c.lastAskedAt ? formatWhen(c.lastAskedAt) : 'Not by a refresh'}
+                    {c.lastAskedAt ? when(c.lastAskedAt) : 'Not by a refresh'}
                   </TableCell>
                   <TableCell className='text-muted-foreground tabular-nums'>
                     {staging

@@ -13,7 +13,9 @@ import {
 import { cn } from '@/lib/utils';
 import type { RefreshTimetable, SourceTimetable } from '../../api/types';
 import { formatAgo } from '../../lib/admin-status';
-import { dayLabels, formatWhen, mechanism, runLine } from '../../lib/timetable';
+import { dayLabels, mechanism, runLine } from '../../lib/timetable';
+import { useTimezoneMode } from '@/hooks/use-timezone-mode';
+import { useWhen } from '../../lib/use-when';
 import { Nothing } from '../data-health/parts';
 
 const plural = (n: number, word: string) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
@@ -29,6 +31,7 @@ function Figure({ label, value, note }: { label: string; value: string; note: st
 }
 
 export function Figures({ timetable: t }: { timetable: RefreshTimetable }) {
+  const when = useWhen();
   const next = t.sources.filter((s) => s.atNextLook > 0);
   const series = next.reduce((sum, s) => sum + s.atNextLook, 0);
   const run = t.runs[0];
@@ -42,7 +45,7 @@ export function Figures({ timetable: t }: { timetable: RefreshTimetable }) {
     <div className='grid gap-3 sm:grid-cols-3'>
       <Figure
         label='Next look'
-        value={t.nextLookAt ? formatWhen(t.nextLookAt) : stopped[t.state] || 'Unknown'}
+        value={t.nextLookAt ? when(t.nextLookAt) : stopped[t.state] || 'Unknown'}
         note={`Last look ${formatAgo(t.lastLookAt)}.`}
       />
       <Figure
@@ -56,7 +59,7 @@ export function Figures({ timetable: t }: { timetable: RefreshTimetable }) {
       />
       <Figure
         label='Last run'
-        value={run ? formatWhen(run.startedAt) : 'None yet'}
+        value={run ? when(run.startedAt) : 'None yet'}
         note={
           run ? `By ${run.requestedBy}: ${runLine(run, t.sources.length)}.` : 'No run recorded.'
         }
@@ -89,6 +92,7 @@ export function StagingNote({ timetable: t }: { timetable: RefreshTimetable }) {
 }
 
 function NextAsk({ row, look }: { row: SourceTimetable; look: string | null }) {
+  const when = useWhen();
   if (row.state !== 'ready') {
     return (
       <span className='text-destructive whitespace-normal'>
@@ -101,22 +105,23 @@ function NextAsk({ row, look }: { row: SourceTimetable; look: string | null }) {
     // Due already: a series is asked at a look, not between two.
     return (
       <>
-        {formatWhen(look)}
+        {when(look)}
         <Badge variant='secondary' className='ml-2'>
           next look
         </Badge>
       </>
     );
   }
-  return <>{formatWhen(row.nextAskAt)}</>;
+  return <>{when(row.nextAskAt)}</>;
 }
 
 function LastContact({ row }: { row: SourceTimetable }) {
+  const when = useWhen();
   if (row.lastContactAt) {
     const sent = row.lastContactRequests;
     return (
       <>
-        {formatWhen(row.lastContactAt)}
+        {when(row.lastContactAt)}
         <span className='text-muted-foreground block text-xs'>
           {sent === null ? 'requests not counted' : plural(sent, 'request')}
         </span>
@@ -127,13 +132,14 @@ function LastContact({ row }: { row: SourceTimetable }) {
     <span className='text-muted-foreground'>
       Not by a refresh
       <span className='block text-xs'>
-        {row.lastLoadedAt ? `data loaded ${formatWhen(row.lastLoadedAt)}` : 'last load unknown'}
+        {row.lastLoadedAt ? `data loaded ${when(row.lastLoadedAt)}` : 'last load unknown'}
       </span>
     </span>
   );
 }
 
 function Limit({ row }: { row: SourceTimetable }) {
+  const when = useWhen();
   if (!row.limit) return null; // a server started before limits were reported
   return (
     <div className='text-xs tabular-nums'>
@@ -144,7 +150,7 @@ function Limit({ row }: { row: SourceTimetable }) {
       </span>
       {row.restingUntil ? (
         <span className='block text-amber-700 dark:text-amber-300'>
-          Resting until {formatWhen(row.restingUntil)}
+          Resting until {when(row.restingUntil)}
         </span>
       ) : null}
     </div>
@@ -152,6 +158,7 @@ function Limit({ row }: { row: SourceTimetable }) {
 }
 
 export function Suppliers({ timetable: t }: { timetable: RefreshTimetable }) {
+  const { tzMode } = useTimezoneMode();
   const days = dayLabels(t.today);
   const most = Math.max(1, ...t.sources.flatMap((s) => s.nextDays));
   if (t.sources.length === 0) return <Nothing>No series is stored yet.</Nothing>;
@@ -161,7 +168,8 @@ export function Suppliers({ timetable: t }: { timetable: RefreshTimetable }) {
         <CardTitle>Who is asked when</CardTitle>
         <CardDescription>
           {plural(t.sources.length, 'supplier')}, the next to be asked first. The day columns count
-          the series whose next ask falls on that day (UTC). Times are on your clock.
+          the series whose next ask falls on that day (UTC). Times are{' '}
+          {tzMode === 'utc' ? 'in UTC' : 'on your clock'}.
         </CardDescription>
       </CardHeader>
       <CardContent>

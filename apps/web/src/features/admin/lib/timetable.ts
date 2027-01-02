@@ -1,3 +1,4 @@
+import type { TzMode } from '@/features/calendar/lib/calendar-utils';
 import type { RefreshPolicy, RefreshTimetable, RunContacts, RunSource } from '../api/types';
 
 const DAY = 86_400_000;
@@ -10,13 +11,19 @@ export function formatWait(minutes: number): string {
   return `${hours} hour${hours === 1 ? '' : 's'}`;
 }
 
-/** A moment on the reader's own clock, or, where only the UTC day is known, that day. */
-export function formatWhen(iso: string, exact = true, now: Date = new Date()): string {
+/** A moment on the reader's clock or in UTC, or, where only the UTC day is known, that day. */
+export function formatWhen(
+  iso: string,
+  exact = true,
+  now: Date = new Date(),
+  tzMode: TzMode = 'local'
+): string {
   const at = new Date(iso);
-  const timeZone = exact ? undefined : 'UTC';
+  const timeZone = exact && tzMode === 'local' ? undefined : 'UTC';
   const key = (d: Date) => d.toLocaleDateString('en-CA', { timeZone });
+  const clock = { timeZone, hour: '2-digit', minute: '2-digit' } as const;
   const time = exact
-    ? ` ${at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`
+    ? ` ${at.toLocaleTimeString('en-GB', clock)}${tzMode === 'utc' ? ' UTC' : ''}`
     : '';
   if (key(at) === key(now)) return `Today${time}`;
   if (key(at) === key(new Date(now.getTime() + DAY))) return `Tomorrow${time}`;
@@ -45,13 +52,17 @@ export function dayLabels(today: string): string[] {
   );
 }
 
-export function nextLookLine(t: RefreshTimetable, now: Date = new Date()): string {
+export function nextLookLine(
+  t: RefreshTimetable,
+  now: Date = new Date(),
+  tzMode: TzMode = 'local'
+): string {
   if (t.state === 'running') return 'A refresh is running now.';
   if (t.state === 'never') return 'The automatic refresh has never run.';
   if (t.state === 'late' || !t.nextLookAt) return 'The automatic refresh has stopped looking.';
   const minutes = Math.round((new Date(t.nextLookAt).getTime() - now.getTime()) / 60_000);
   const wait = minutes < 1 ? 'any moment now' : `in ${minutes} min`;
-  return `Next automatic look ${wait} (${formatWhen(t.nextLookAt, true, now)}).`;
+  return `Next automatic look ${wait} (${formatWhen(t.nextLookAt, true, now, tzMode)}).`;
 }
 
 export const isStaging = (s: RunSource) => s.source === 'staging';
